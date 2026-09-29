@@ -1,0 +1,371 @@
+<!-- LOGO LUNEXIA -->
+<div class="lunexia-logo">
+  <svg
+    viewBox="0 0 700 700"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-label="Lunexia"
+    role="img"
+  >
+    <defs>
+
+      <!-- Fundo/glow -->
+      <radialGradient id="moonGlow">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="35%" stop-color="#a99cff"/>
+        <stop offset="70%" stop-color="#6557ff"/>
+        <stop offset="100%" stop-color="#321d9e"/>
+      </radialGradient>
+
+      <linearGradient id="moonGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="30%" stop-color="#c8c0ff"/>
+        <stop offset="65%" stop-color="#7c6cff"/>
+        <stop offset="100%" stop-color="#3b24bd"/>
+      </linearGradient>
+
+      <linearGradient id="purpleOrbit" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#8c5cff"/>
+        <stop offset="50%" stop-color="#4d7dff"/>
+        <stop offset="100%" stop-color="#67e8ff"/>
+      </linearGradient>
+
+      <linearGradient id="orangeOrbit">
+        <stop offset="0%" stop-color="#ff7a45"/>
+        <stop offset="50%" stop-color="#ffb347"/>
+        <stop offset="100%" stop-color="#a855f7"/>
+      </linearGradient>
+
+      <linearGradient id="wordGradient">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="45%" stop-color="#ddd7ff"/>
+        <stop offset="75%" stop-color="#9b8cff"/>
+        <stop offset="100%" stop-color="#ffffff"/>
+      </linearGradient>
+
+      <!-- Azul -->
+      <linearGradient id="wordBlue">
+        <stop offset="0%" stop-color="#35d8ff"/>
+        <stop offset="100%" stop-color="#7367ff"/>
+      </linearGradient>
+
+      <!-- Brilhos -->
+      <filter id="glow">
+        <feGaussianBlur stdDeviation="9" result="blur"/>
+        <feMerge>
+          <feMergeNode in="blur"/>
+          <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
+
+      <filter id="softGlow">
+        <feGaussianBlur stdDeviation="18"/>
+      </filter>
+
+      <filter id="cardShadow">
+        <feDropShadow
+          dx="0"
+          dy="8"
+          stdDeviation="10"
+          flood-color="#000000"
+          flood-opacity=".45"
+        />
+      </filter>
+
+    </defs>
+
+
+    <!-- ========================= -->
+    <!-- BRILHO ATRÁS DA LUA -->
+    <!-- ========================= -->
+
+    <circle
+      cx="350"
+      cy="285"
+      r="175"
+      fill="#654cff"
+      opacity=".16"
+      filter="url(#softGlow)"
+    />
+
+
+    <!-- ========================= -->
+    <!-- ÓRBITA ROXA/AZUL -->
+    <!-- ========================= -->
+
+    <ellipse
+      cx="350"
+      cy="300"
+      rx="270"
+      ry="105"
+      fill="none"
+      stroke="url(#purpleOrbit)"
+      stroke-width="4"
+      opacity=".9"
+      transform="rotate(3 350 300)"
+    />
+
+    <!-- ponto orbital -->
+    <circle
+      cx="105"
+      cy="365"
+      r="7"
+      fill="#ffffff"
+      filter="url(#glow)"
+    />
+
+
+    <!-- ========================= -->
+    <!-- ÓRBITA LARANJA -->
+    <!-- ========================= -->
+
+    <ellipse
+      cx="350"
+      cy="375"
+      rx="280"
+      ry="115"
+      fill="none"
+      stroke="url(#orangeOrbit)"
+      stroke-width="3"
+      opacity=".8"
+      transform="rotate(-8 350 375)"
+    />
+
+    <circle
+      cx="110"
+      cy="445"
+      r="7"
+      fill="#ffffff"
+      filter="url(#glow)"
+    />
+
+
+    <!-- ========================= -->
+    <!-- LUA -->
+    <!-- ========================= -->
+
+    <path
+      d="
+        M 455 120
+        C 330 125 245 210 245 325
+        C 245 445 345 515 450 490
+        C 365 465 315 390 315 305
+        C 315 215 370 150 455 120
+        Z
+      "
+      fill="url(#moonGradient)"
+      filter="url(#glow)"
+    />
+
+    <!-- brilho interno da lua -->
+    <path
+      d="
+        M 430 145
+        C 350 175 305 235 305 315
+        C 305 390 350 450 410 470
+      "
+      fill="none"
+      stroke="#ffffff"
+      stroke-width="8"
+      opacity=".35"
+      stroke-linecap="round"
+    />
+
+
+    <!-- ========================= -->
+    <!-- ESTRELA CENTRAL -->
+    <!-- ========================= -->
+
+    <path
+      d="
+        M 430 270
+        L 440 298
+        L 468 308
+        L 440 318
+        L 430 346
+        L 420 318
+        L 392 308
+        L 420 298
+        Z
+      "
+      fill="#ffffff"
+      filter="url(#glow)"
+    />
+
+
+    <!-- ========================= -->
+    <!-- PACOTE WORD -->
+    <!-- ========================= -->
+
+    <g
+      transform="translate(125 120) rotate(-15)"
+      filter="url(#cardShadow)"
+    >
+
+      <rect
+        x="0"
+        y="0"
+        width="95"
+        height="95"
+        rx="16"
+        fill="#1264e8"
+        stroke="#54baff"
+        stroke-width="3"
+      />
+
+      <rect
+        x="15"
+        y="15"
+        width="60"
+        height="60"
+        rx="10"
+        fill="#1557c7"
+      />
+
+      <text
+        x="45"
+        y="60"
+        text-anchor="middle"
+        font-family="Arial, sans-serif"
+        font-size="39"
+        font-weight="800"
+        fill="white"
+      >W</text>
+
+    </g>
+
+
+    <!-- ========================= -->
+    <!-- PACOTE EXCEL -->
+    <!-- ========================= -->
+
+    <g
+      transform="translate(505 205) rotate(14)"
+      filter="url(#cardShadow)"
+    >
+
+      <rect
+        x="0"
+        y="0"
+        width="95"
+        height="95"
+        rx="16"
+        fill="#13b967"
+        stroke="#5affb1"
+        stroke-width="3"
+      />
+
+      <rect
+        x="15"
+        y="15"
+        width="60"
+        height="60"
+        rx="10"
+        fill="#07964f"
+      />
+
+      <text
+        x="45"
+        y="60"
+        text-anchor="middle"
+        font-family="Arial, sans-serif"
+        font-size="39"
+        font-weight="800"
+        fill="white"
+      >X</text>
+
+    </g>
+
+
+    <!-- ========================= -->
+    <!-- PACOTE POWERPOINT -->
+    <!-- ========================= -->
+
+    <g
+      transform="translate(115 390) rotate(-10)"
+      filter="url(#cardShadow)"
+    >
+
+      <rect
+        x="0"
+        y="0"
+        width="95"
+        height="95"
+        rx="16"
+        fill="#f4511e"
+        stroke="#ff9b61"
+        stroke-width="3"
+      />
+
+      <rect
+        x="15"
+        y="15"
+        width="60"
+        height="60"
+        rx="10"
+        fill="#d9360c"
+      />
+
+      <text
+        x="45"
+        y="60"
+        text-anchor="middle"
+        font-family="Arial, sans-serif"
+        font-size="39"
+        font-weight="800"
+        fill="white"
+      >P</text>
+
+    </g>
+
+
+    <!-- ========================= -->
+    <!-- TEXTO LUNEXIA -->
+    <!-- ========================= -->
+
+    <text
+      x="350"
+      y="625"
+      text-anchor="middle"
+      font-family="Arial, Helvetica, sans-serif"
+      font-size="83"
+      font-weight="700"
+      letter-spacing="-3"
+      fill="url(#wordGradient)"
+    >
+      Lunexia
+    </text>
+
+    <!-- detalhe colorido no X -->
+    <path
+      d="M 367 575 L 392 600 L 414 575"
+      fill="none"
+      stroke="url(#wordBlue)"
+      stroke-width="7"
+      stroke-linecap="round"
+      opacity=".9"
+    />
+
+  </svg>
+</div>
+.lunexia-logo {
+  width: 260px;
+  max-width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.lunexia-logo svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+<div class="sidebar-logo">
+  <div class="lunexia-logo">
+    <!-- coloque o SVG aqui -->
+  </div>
+</div>
+.sidebar-logo .lunexia-logo {
+  width: 150px;
+}
