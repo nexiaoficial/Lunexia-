@@ -41,6 +41,7 @@ function sections(){return [
  {key:'privacy',icon:'drafts',title:L('Privacidade','Privacy','Privacidad')},
  {key:'data',icon:'database',title:L('Dados e armazenamento','Data & storage','Datos y almacenamiento')},
  {key:'app',icon:'video',title:L('Aplicativo','App','Aplicación')},
+ {key:'help',icon:'search',title:L('Central de Ajuda','Help Center','Centro de Ayuda')},
  {key:'support',icon:'form',title:L('Suporte / SAC','Support / Help desk','Soporte / SAC')},
  {key:'about',icon:'home',title:L('Sobre','About','Acerca de')}];}
 function row(title,desc,control){
@@ -168,6 +169,7 @@ function panelHTML(key){
    '<button type="button" class="lx-set-secondary" data-lx-update>'+L('Buscar atualização','Check for updates','Buscar actualización')+'</button></div>'+
    '<p>'+L('No iPhone: Compartilhar → Adicionar à Tela de Início.','On iPhone: Share → Add to Home Screen.','En iPhone: Compartir → Añadir a pantalla de inicio.')+'</p>';
  }
+ if(key==='help')return '<div data-lx-help-slot></div>';
  if(key==='support')return '<h3>'+L('Suporte / SAC','Support / Help desk','Soporte / SAC')+'</h3><div data-lx-support-slot></div>';
  return '<h3>'+L('Sobre a Lunexia','About Lunexia','Acerca de Lunexia')+'</h3>'+
   '<p><strong>Lunexia 🌙</strong> · '+L('Uma ideia, uma plataforma. Documentos, planilhas, apresentações, notas, tarefas, formulários, e-mail, banco de dados, design, vídeos e fotos, com a Lunia integrada.',
@@ -197,6 +199,10 @@ function bindPanel(panel,key){
  if(reduce)reduce.addEventListener('change',function(){
   var p=prefs();p.animations=!reduce.checked;savePrefs(p);
   status(panel,L('Preferência salva neste aparelho.','Preference saved on this device.','Preferencia guardada en este aparato.'));});
+ if(key==='help'){
+  var helpSlot=panel.querySelector('[data-lx-help-slot]');
+  if(helpSlot&&window.LunexiaHelp)window.LunexiaHelp.renderInto(helpSlot);
+ }
  if(key==='lunia'){
   var slot=panel.querySelector('[data-lx-character-slot]');
   if(slot&&window.LunexiaCharacter)window.LunexiaCharacter.renderInto(slot,{});
@@ -297,6 +303,9 @@ function render(keepKey,force){
  var settings=document.querySelector('#settings');if(!settings)return;
  var existing=document.querySelector('#lxSettingsHub');
  if(existing&&!force){moveExisting(existing);
+  if(keepKey)select(keepKey,false);
+  var helpSlot=existing.querySelector('[data-lx-help-slot]');
+  if(helpSlot&&!helpSlot.firstChild&&window.LunexiaHelp)window.LunexiaHelp.renderInto(helpSlot);
   var slot=existing.querySelector('[data-lx-character-slot]');
   if(slot&&!slot.firstChild&&window.LunexiaCharacter)window.LunexiaCharacter.renderInto(slot,{});
   return;}
@@ -339,7 +348,8 @@ function render(keepKey,force){
   var q=search.value.trim().toLowerCase();
   hub.querySelectorAll('[data-lx-settings-tab]').forEach(function(tab){
    var panel=hub.querySelector('[data-lx-settings-panel="'+tab.dataset.lxSettingsTab+'"]');
-   var hit=!q||tab.textContent.toLowerCase().includes(q);
+   var hit=!q||tab.textContent.toLowerCase().includes(q)||
+    (panel&&panel.textContent.toLowerCase().includes(q));
    tab.hidden=!hit;
   });
  });
