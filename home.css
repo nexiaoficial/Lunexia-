@@ -363,3 +363,35 @@
 /* Título da pergunta visível acima do campo (correção conferência ao vivo) */
 #home .hero h2,#home .lx-what-create{display:block!important;margin:8px 0 10px;
  font-size:clamp(1.35rem,3vw,2rem);line-height:1.15;color:#fff}
+
+/* Vídeo de boas-vindas na região direita do bloco Lunexia (print da Amanda):
+   órbita | texto | vídeo. No celular empilha sem apertar. */
+.lx-showcase{display:grid;grid-template-columns:clamp(150px,22vw,210px) minmax(180px,.85fr) minmax(300px,1.35fr);
+ align-items:center}
+.lx-show-stage{flex:none;width:100%}
+.lx-show-player{position:relative;margin:0;min-width:0;border-radius:18px;overflow:hidden;
+ background:#070d24;border:1px solid rgba(196,181,253,.4);
+ box-shadow:0 18px 44px rgba(2,6,23,.5)}
+.lx-show-player .lx-show-video{display:block;width:100%;aspect-ratio:16/9;height:auto;object-fit:cover;border-radius:0;cursor:pointer}
+.lx-show-controls{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;
+ padding:22px 12px 10px;background:linear-gradient(transparent,rgba(3,7,24,.82))}
+.lx-show-progress{flex:1;min-width:0;height:22px;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer}
+.lx-show-progress::-webkit-slider-runnable-track{height:5px;border-radius:99px;
+ background:linear-gradient(90deg,#f7c873,#a855f7)}
+.lx-show-progress::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;margin-top:-5px;
+ border-radius:50%;background:#fff;border:2px solid #a855f7;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.lx-show-progress::-moz-range-track{height:5px;border-radius:99px;background:linear-gradient(90deg,#f7c873,#a855f7)}
+.lx-show-progress::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#fff;border:2px solid #a855f7}
+.lx-show-mute{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.45);
+ background:rgba(15,23,42,.68);color:#fff;font-size:1.05rem;cursor:pointer;display:grid;place-items:center}
+.lx-show-mute:hover,.lx-show-mute:focus-visible{background:rgba(124,58,237,.85);outline:2px solid #f7c873;outline-offset:2px}
+@media(max-width:900px){
+ .lx-showcase{grid-template-columns:150px minmax(0,1fr)}
+ .lx-show-player{grid-column:1/-1}
+}
+@media(max-width:560px){
+ .lx-showcase{display:flex;flex-direction:column;text-align:center}
+ .lx-show-stage{width:170px}
+ .lx-show-player{width:100%}
+ .lx-show-text span{margin:auto}
+}
