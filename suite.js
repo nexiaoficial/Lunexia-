@@ -166,7 +166,7 @@ function renderDrafts(){
  list.sort((a,b)=>b.updated-a.updated);
  g.innerHTML=list.length?list.map(p=>projectCard(p,true)).join(''):`<div class="empty-box">${tr('noDrafts')}</div>`;
 }
-showView=function(name){origShow(name);if(name==='drafts')renderDrafts();if(name==='studio')renderStudio();if(name==='projects')renderProjects()};
+showView=function(name){origShow(name);if(name==='drafts')renderDrafts();if(name==='studio')renderStudio();if(name==='projects')renderProjects();window.scrollTo(0,0);var sb=document.querySelector('#sidebar');if(sb&&window.innerWidth<=900){sb.classList.remove('open');document.querySelector('#mobileBackdrop')?.classList.remove('show')}};
 renderAll=function(){origRenderAll();renderCounts();renderProjects();renderDrafts();renderSuiteHome();const st=document.querySelector('#studio');if(st&&st.classList.contains('active')&&active()&&!['doc','sheet','slides'].includes(active().type)&&!renderAll._busy){/* não re-renderizar editor em edição para não perder foco */}};
 
 /* ---------- DOM: navegação, home, rascunhos, estúdio ---------- */
