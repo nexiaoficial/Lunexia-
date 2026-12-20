@@ -660,3 +660,14 @@ html[dir="rtl"] #sidebar .nav>.nav-btn.lx-nav-topic:not(.active) .lx-nav-chev{tr
  #suiteGrid .suite-card{transition:none}
  #suiteGrid .suite-card:hover{transform:none}
 }
+
+/* comando pra Lunia direto na tela inicial, sem bolinha flutuante */
+.lx-home-ai-status{margin-top:12px;padding:12px 16px;border-radius:16px;
+ background:rgba(124,108,255,.12);border:1px solid rgba(167,139,250,.35);
+ color:#e6ebff;font-size:.98rem;line-height:1.45;max-width:760px}
+.lx-home-ai-status[hidden]{display:none!important}
+.lx-home-ai-status .lunia-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.lx-home-ai-status .lunia-quick-btn{min-height:44px;padding:10px 14px;border-radius:999px;
+ border:1px solid rgba(167,139,250,.65);background:rgba(124,108,255,.16);color:inherit;
+ font:inherit;cursor:pointer;touch-action:manipulation}
+@media(max-width:760px){.lx-home-ai-status{margin-top:10px;padding:11px 13px}}

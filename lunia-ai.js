@@ -553,7 +553,29 @@ function injectQuickStyles(){
     +'.lunia-quick-btn:disabled{opacity:.45;cursor:default}';
   document.head.appendChild(st);
 }
+function homeAiBox(){
+  if(typeof document==='undefined')return null;
+  var panel=document.querySelector('#luniaPanel');
+  if(panel&&panel.classList.contains('show'))return null;
+  var box=document.querySelector('#lxHomeAiStatus');
+  if(!box){var row=document.querySelector('#home .hero-row');if(!row)return null;
+    box=document.createElement('div');box.id='lxHomeAiStatus';box.className='lx-home-ai-status';
+    box.setAttribute('role','status');box.setAttribute('aria-live','polite');row.after(box);}
+  return box;
+}
+function mirrorHome(text,buttons){
+  var box=homeAiBox();if(!box)return;
+  box.hidden=false;box.innerHTML='';
+  var span=document.createElement('span');span.textContent='🌙 '+text;box.appendChild(span);
+  if(buttons&&buttons.length){var row=document.createElement('div');row.className='lunia-quick';
+    buttons.forEach(function(b){var btn=document.createElement('button');btn.type='button';
+      btn.className='lunia-quick-btn';btn.textContent=b.label;
+      btn.onclick=function(){row.querySelectorAll('button').forEach(function(x){x.disabled=true});if(b.onClick)b.onClick();};
+      row.appendChild(btn);});
+    box.appendChild(row);}
+}
 function sayRich(text,buttons){
+  mirrorHome(text,buttons);
   injectQuickStyles();
   var log=typeof document!=='undefined'&&document.querySelector('#luniaLog');
   if(!log){say(text);return null}
@@ -755,16 +777,18 @@ function applyAddPart(p,part,topic,lang){
 /* ---------- integração com a interface ---------- */
 function getActive(){try{return typeof active==='function'?active():null}catch(e){return null}}
 function say(text,who){
+  if((who||'lunia')!=='user')mirrorHome(text);
   try{if(typeof luniaSay==='function'){luniaSay(text,who||'lunia');return}}catch(e){}
   var log=document.querySelector('#luniaLog');if(!log)return;
   var d=document.createElement('div');d.className='msg '+(who||'lunia');d.textContent=text;log.appendChild(d);log.scrollTop=1e9;
 }
 function progressEl(text){
-  var log=document.querySelector('#luniaLog');if(!log)return{update:function(){},done:function(){}};
+  mirrorHome(text);
+  var log=document.querySelector('#luniaLog');if(!log)return{update:function(t){mirrorHome(t)},done:function(){}};
   var d=document.createElement('div');d.className='msg lunia lunia-progress';d.setAttribute('role','status');
   d.innerHTML='<span class="lunia-orb" aria-hidden="true">🌙</span><span class="lunia-progress-text"></span><span class="lunia-dots" aria-hidden="true"><i></i><i></i><i></i></span>';
   d.querySelector('.lunia-progress-text').textContent=text;log.appendChild(d);log.scrollTop=1e9;
-  return{update:function(t){d.querySelector('.lunia-progress-text').textContent=t;log.scrollTop=1e9},done:function(){d.remove()}};
+  return{update:function(t){mirrorHome(t);d.querySelector('.lunia-progress-text').textContent=t;log.scrollTop=1e9},done:function(){d.remove()}};
 }
 function openProjectView(p){
   var view=p.type==='doc'?'docs':p.type==='sheet'?'sheets':p.type==='slides'?'slides':'studio';
@@ -986,8 +1010,7 @@ function init(){
   global.generateFromAI=function(){
     var input=document.querySelector('#aiPrompt');
     var q=input?input.value.trim():'';
-    if(!q){if(typeof toggleLunia==='function')toggleLunia(true);say(S(currentLang()).need);return}
-    if(typeof toggleLunia==='function')toggleLunia(true);
+    if(!q){say(S(currentLang()).need);if(input)input.focus();return}
     say(q,'user');if(input)input.value='';
     handlePrompt(q);
   };

@@ -1028,7 +1028,7 @@
 <link rel="stylesheet" href="languages.css">
 <link rel="stylesheet" href="responsive-all.css">
 <link rel="stylesheet" href="icons.css">
-<link rel="stylesheet" href="home.css?v=30">
+<link rel="stylesheet" href="home.css?v=31">
 <link rel="stylesheet" href="support.css?v=40">
 <link rel="stylesheet" href="settings.css?v=41">
 <link rel="stylesheet" href="help.css?v=41">
@@ -1080,9 +1080,10 @@
           <p data-i18n="heroText">Documentos, planilhas, apresentações e a Lunia, sua assistente de IA, em um único ambiente.</p>
 
           <div class="hero-row">
-            <input id="aiPrompt" data-i18n-ph="promptPh" placeholder="Ex.: apresentação sobre energia solar para a faculdade">
-            <button class="primary-btn" onclick="generateFromAI()" data-i18n="createAI">✨ Criar com a Lunia</button>
+            <input id="aiPrompt" type="text" autocomplete="off" enterkeyhint="send" aria-label="Dê um comando para a Lunia" data-i18n-ph="promptPh" placeholder="Ex.: apresentação sobre energia solar para a faculdade">
+            <button type="button" class="primary-btn" onclick="generateFromAI()" data-i18n="createAI">✨ Criar com a Lunia</button>
           </div>
+          <div id="lxHomeAiStatus" class="lx-home-ai-status" role="status" aria-live="polite" hidden></div>
         </div>
 
         <div class="stats">
@@ -1499,7 +1500,7 @@ if(!li.dataset.lxFocusFix){li.dataset.lxFocusFix='1';
  ['pointerdown','touchstart','focus','click'].forEach(ev=>li.addEventListener(ev,()=>{setTimeout(()=>{try{const sel=getSelection();if(sel&&sel.anchorNode&&!$('#luniaPanel').contains(sel.anchorNode)){sel.removeAllRanges();li.focus();li.setSelectionRange(li.value.length,li.value.length)}}catch(e){}},260)},true));}}}
 function openAI(){toggleLunia(true)}
 function closeAI(){toggleLunia(false)}
-function generateFromAI(){const q=$('#aiPrompt').value.trim();if(!q){toggleLunia(true);return showToast(t().needPrompt)}toggleLunia(true);luniaSay(q,'user');const p=luniaCreate(q);luniaSay(t().luniaDone(p.title,t().fmt[p.type]));$('#aiPrompt').value=''}
+function generateFromAI(){const inp=$('#aiPrompt'),q=inp.value.trim();if(!q){inp.focus();return showToast(t().needPrompt)}luniaSay(q,'user');const p=luniaCreate(q);if(p&&p.title)luniaSay(t().luniaDone(p.title,t().fmt[p.type]));inp.value=''}
 $('#aiPrompt').addEventListener('keydown',e=>{if(e.key==='Enter')generateFromAI()});
 $('#luniaForm').addEventListener('submit',e=>{e.preventDefault();const q=$('#luniaInput').value.trim();if(!q)return;luniaSay(q,'user');$('#luniaInput').value='';const p=luniaCreate(q);luniaSay(t().luniaDone(p.title,t().fmt[p.type]))});
 
@@ -1542,8 +1543,8 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 <script src="extras.js?v=41" defer></script>
 <script src="pwa.js" defer></script>
 <script src="motion.js" defer></script>
-<script src="lunia-ai.js?v=40" defer></script>
-<script src="home.js?v=42" defer></script>
+<script src="lunia-ai.js?v=41" defer></script>
+<script src="home.js?v=43" defer></script>
 <script src="support.js?v=40" defer></script>
 <script src="help.js?v=41" defer></script>
 <script src="settings.js?v=41" defer></script>

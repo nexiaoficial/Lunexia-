@@ -88,7 +88,7 @@ function askLunia(text){
  var input=document.querySelector('#aiPrompt');
  if(input&&text){input.value=text;}
  if(typeof window.generateFromAI==='function'&&text){window.generateFromAI();return;}
- if(typeof window.toggleLunia==='function')window.toggleLunia(true);
+ if(input){input.scrollIntoView({block:'center'});input.focus();}
 }
 function enhanceHero(){
  var hero=document.querySelector('#home .hero');if(!hero)return;
