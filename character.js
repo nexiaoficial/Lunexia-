@@ -82,9 +82,9 @@ function dataUrl(c){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponen
 var officialSrc='';
 function applyAvatar(c){
  c=c||read();
- var img=document.querySelector('#avatarInitial img');
+ var img=document.querySelector('#luniaOfficialImg')||document.querySelector('#avatarInitial img');
  if(img&&!officialSrc)officialSrc=img.getAttribute('src')||'';
- var src=c.useAvatar?dataUrl(c):officialSrc;
+ var src=officialSrc; /* Lunia oficial em todos os lugares da IA */
  document.querySelectorAll('#avatarInitial img,.lx-lunia-photo,.lx-show-lunia,.lunia-head img').forEach(function(el){
   if(el.tagName==='IMG'&&src)el.src=src;});
  document.querySelectorAll('.lunia-fab,.lx-lunia-name').forEach(function(el){

@@ -306,7 +306,7 @@ function gateShell(inner,title){
   gate.innerHTML='';
   var card=el('<div class="lx-card" role="dialog" aria-modal="true" aria-label="'+esc(title||t().welcome)+'"></div>');
   var orbit=['doc','sheet','slides','video','photo','notes'].map(function(e,i){return '<span class="lx-orbit-icon" style="--i:'+i+'">'+(window.LunexiaIcons?window.LunexiaIcons.svg(e,'orbit'):'')+'</span>'}).join('');
-  card.innerHTML='<div class="lx-hero"><div class="lx-moon-wrap">'+orbit+'<img class="lx-lunia" alt="Lunia" src="'+luniaImg()+'"><span class="lx-moon" aria-hidden="true">🌙</span></div>'+
+  card.innerHTML='<div class="lx-hero"><div class="lx-moon-wrap">'+orbit+'<img class="lx-lunia" alt="Lunia" src="'+luniaImg()+'"></div>'+
     '<div class="lx-hero-text"><h1>Lunexia<span>.</span></h1><p class="lx-orbit-text">'+esc(t().orbit)+'</p></div>'+
     '<figure class="lx-gate-player"><video class="lx-gate-video" muted loop playsinline preload="none" aria-label="Vídeo de boas-vindas da Lunexia"></video>'+
     '<figcaption class="lx-gate-controls"><input type="range" class="lx-gate-progress" min="0" max="1000" value="0" aria-label="Progresso do vídeo">'+

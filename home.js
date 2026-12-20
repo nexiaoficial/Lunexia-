@@ -81,6 +81,9 @@ function createModule(type){
  if(type==='slides'&&typeof window.newSlide==='function')return window.newSlide();
  if(typeof window.suiteNew==='function')return window.suiteNew(type);
 }
+function officialLunia(cls){var a=document.querySelector('#luniaOfficialImg');
+ var src=a?a.getAttribute('src'):'';
+ return src?'<img class="'+(cls||'lx-lunia-official')+'" src="'+src+'" alt="Lunia oficial">':icon('lunia','small');}
 function askLunia(text){
  var input=document.querySelector('#aiPrompt');
  if(input&&text){input.value=text;}
@@ -118,7 +121,7 @@ function enhanceHero(){
   head=document.createElement('div');head.className='lx-hero-head';
   left2.insertBefore(head,left2.firstChild);
  }
- head.innerHTML='<span class="lx-eyebrow">'+icon('lunia','small')+esc(L.eyebrow)+'</span>'+
+ head.innerHTML='<span class="lx-eyebrow">'+officialLunia('lx-lunia-official small')+esc(L.eyebrow)+'</span>'+
   '<p class="lx-greeting">'+greeting()+'</p>'+
   '<p class="lx-date">'+esc(dateLine())+'</p>';
  var sug=left2.querySelector('.lx-suggestions');
@@ -192,7 +195,7 @@ function renderContinue(){
        '<span class="lx-recent-meta">'+esc(L.names[p.type]||p.type||'')+' · '+
         esc(relTime(p.updated))+' · '+esc(pinned?L.pinned:(p.status==='done'?L.done:L.draft))+'</span>'+
        '<span class="lx-recent-open">'+esc(L.open)+'</span></button></article>';}).join('')+'</div>'
-   : '<div class="lx-empty-home">'+icon('lunia','large')+
+   : '<div class="lx-empty-home">'+officialLunia('lx-lunia-official large')+
      '<strong>'+esc(L.emptyTitle)+'</strong><p>'+esc(L.empty)+'</p>'+
      '<button type="button" class="primary-btn" data-lx-ask>'+esc(L.ask)+'</button></div>');
  var lp=document.querySelector('#lpPlus');
@@ -581,7 +584,7 @@ function renderQuickGuide(){
  var guide=document.createElement('nav');
  guide.id='lxQuickGuide';guide.className='lx-guide';
  guide.setAttribute('aria-label',L.guide);
- guide.innerHTML='<h2 class="lx-guide-title">'+icon('lunia','small')+' '+esc(L.guide)+'</h2>'+
+ guide.innerHTML='<h2 class="lx-guide-title">'+officialLunia('lx-lunia-official small')+' '+esc(L.guide)+'</h2>'+
   guideTopics().map(function(topic){
    var open=st['guide-'+topic.key]!==undefined?!st['guide-'+topic.key]:(topic.key==='start');
    return '<div class="lx-guide-topic'+(open?' is-open':'')+'">'+
@@ -627,7 +630,7 @@ function renderTopbar(){
  var right=bar.querySelector('.lx-top-right');
  if(!right){
   right=document.createElement('div');right.className='lx-top-right';
-  right.innerHTML='<span class="lx-top-logo">'+icon('lunia')+
+  right.innerHTML='<span class="lx-top-logo">'+officialLunia('lx-lunia-official top')+
    '<span class="lx-top-brand">Lunexia<span>.</span></span></span>'+
    '<button type="button" class="lx-profile-btn" data-lx-profile aria-haspopup="menu" aria-expanded="false"></button>';
   bar.appendChild(right);
@@ -638,7 +641,8 @@ function renderTopbar(){
  btn.setAttribute('aria-label',L.profile+(info.name?': '+info.name:''));
  btn.innerHTML=info.pic
   ? '<img src="'+esc(info.pic)+'" alt="">'
-  : '<span class="lx-profile-initial" aria-hidden="true">'+esc(info.initial)+'</span>';
+  : officialLunia('lx-lunia-official profile');
+ var logoImg=right.querySelector('.lx-top-logo');if(logoImg&&!logoImg.querySelector('img.lx-lunia-official'))logoImg.innerHTML=officialLunia('lx-lunia-official top')+'<span class="lx-top-brand">Lunexia<span>.</span></span>';
  var brand=right.querySelector('.lx-top-brand');
  if(brand)brand.innerHTML='Lunexia<span>.</span>';
  var create=document.querySelector('[data-lx-create]');
@@ -654,7 +658,7 @@ function toggleProfileMenu(anchor){
  var menu=document.createElement('div');
  menu.id='lxProfileMenu';menu.className='lx-profile-menu';menu.setAttribute('role','menu');
  menu.innerHTML='<strong>'+esc(info.name||L.account)+'</strong>'+
-  '<button type="button" role="menuitem" data-pm="account">'+icon('lunia','small')+esc(L.myAccount)+'</button>'+
+  '<button type="button" role="menuitem" data-pm="account">'+officialLunia('lx-lunia-official small')+esc(L.myAccount)+'</button>'+
   '<button type="button" role="menuitem" data-pm="settings">'+icon('settings','small')+esc(L.settings)+'</button>'+
   '<button type="button" role="menuitem" data-pm="account">'+icon('home','small')+esc(L.logout)+'</button>';
  document.body.appendChild(menu);
