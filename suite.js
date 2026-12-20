@@ -172,12 +172,14 @@ renderAll=function(){origRenderAll();renderCounts();renderProjects();renderDraft
 /* ---------- DOM: navegação, home, rascunhos, estúdio ---------- */
 function injectDom(){
  const nav=document.querySelector('.nav');
- if(nav&&!document.querySelector('#suiteNav')){
+ if(nav&&!nav.querySelector('[data-view="drafts"]')){
   const drafts=document.createElement('button');drafts.className='nav-btn';drafts.dataset.view='drafts';drafts.innerHTML='<span>'+(window.LunexiaIcons?window.LunexiaIcons.svg('drafts','small'):'')+'</span><span id="draftNavLabel"></span>';
   drafts.onclick=()=>showView('drafts');nav.insertBefore(drafts,nav.querySelector('[data-view="projects"]'));
-  const title=document.createElement('div');title.className='suite-nav-title';title.id='suiteNavTitle';nav.appendChild(title);
-  const box=document.createElement('div');box.className='suite-nav';box.id='suiteNav';nav.appendChild(box);
  }
+ /* A lista “Suíte Lunexia” não fica mais solta na lateral: os módulos
+    vivem no tópico Suíte Lunexia da Guia Rápida (home.js). Remove
+    qualquer resíduo de versões em cache. */
+ document.querySelectorAll('#suiteNav,#suiteNavTitle').forEach(el=>el.remove());
  const home=document.querySelector('#home');
  if(home&&!document.querySelector('#suiteSection')){
   const sec=document.createElement('section');sec.id='suiteSection';
@@ -201,12 +203,10 @@ function renderSuiteHome(){
  injectDom();
  const title=document.querySelector('#suiteTitle');if(!title)return;
  title.textContent=tr('suite');document.querySelector('#suiteSub').textContent=tr('suiteSub');
- document.querySelector('#draftNavLabel').textContent=tr('drafts');
- document.querySelector('#suiteNavTitle').textContent=tr('suite');
+ const draftLabel=document.querySelector('#draftNavLabel');if(draftLabel)draftLabel.textContent=tr('drafts');
  document.querySelector('#draftTitle').textContent='🌙 '+tr('drafts');
  const ds=document.querySelector('#draftSearch');ds.placeholder=tr('search');
  const opts=document.querySelectorAll('#draftFilter option');opts[0].textContent=tr('onlyDrafts');opts[1].textContent=tr('all');opts[2].textContent=tr('onlyDone');
- document.querySelector('#suiteNav').innerHTML=Object.keys(MODULES).map(type=>`<button class="nav-btn" onclick="suiteOpenModule('${type}')">${iconHtml(type,'small')}<span>${esc(typeName(type))}</span></button>`).join('');
  document.querySelector('#suiteGrid').innerHTML=Object.keys(MODULES).map(type=>{const m=MODULES[type];return `<button type="button" class="suite-card" style="--c1:${m.c1};--c2:${m.c2}" onclick="suiteNew('${type}')"><span class="orbit"></span>${iconHtml(type,'large')}<h3>${esc(typeName(type))}</h3><p>${esc(tr('descs')[type])}</p></button>`}).join('');
 }
 function studioHead(p){

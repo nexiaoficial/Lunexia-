@@ -204,6 +204,21 @@
   border:1px solid rgba(167,139,250,.32)}
 .lx-guide-head:hover{border-color:#f7c873}
 .lx-guide-head>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+/* Tópicos principais da lateral no mesmo padrão da Guia Rápida:
+   caixinha selecionável, ícone, nome e setinha à direita. */
+#sidebar .nav>.nav-btn.lx-nav-topic{display:flex;align-items:center;gap:10px;
+  width:100%;min-height:48px;padding:10px 12px;border-radius:14px;cursor:pointer;
+  text-align:left;color:#e5eefb;font-weight:850;
+  background:rgba(124,108,255,.12);border:1px solid rgba(167,139,250,.32)}
+#sidebar .nav>.nav-btn.lx-nav-topic:hover{border-color:#f7c873}
+#sidebar .nav>.nav-btn.lx-nav-topic.active{color:#fff;border-color:rgba(247,200,115,.65);
+  background:linear-gradient(135deg,rgba(124,108,255,.42),rgba(216,180,254,.18))}
+#sidebar .nav>.nav-btn.lx-nav-topic>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.lx-nav-chev{flex:0 0 auto;color:#fde68a;transition:transform .25s ease}
+#sidebar .nav>.nav-btn.lx-nav-topic:not(.active) .lx-nav-chev{transform:rotate(-90deg)}
+html[dir="rtl"] #sidebar .nav>.nav-btn.lx-nav-topic:not(.active) .lx-nav-chev{transform:rotate(90deg)}
+@media(max-width:900px){#sidebar .nav>.nav-btn.lx-nav-topic{min-height:52px}}
+@media(prefers-reduced-motion:reduce){.lx-nav-chev{transition:none}}
 .lx-guide-chev{transition:transform .25s ease;color:#fde68a}
 .lx-guide-topic:not(.is-open) .lx-guide-chev{transform:rotate(-90deg)}
 .lx-guide-panel{display:grid;grid-template-rows:1fr;opacity:1;

@@ -576,9 +576,29 @@ function guideAction(action){
  var sb=document.querySelector('#sidebar');
  if(sb&&window.innerWidth<=900)sb.classList.remove('open','show');
 }
+function decoratePrimaryNav(sidebar){
+ /* Tópicos principais (Início, Documentos, Planilhas, Slides,
+    Rascunhos, Projetos, Configurações) no mesmo visual dos tópicos
+    da Guia Rápida: caixinha selecionável com setinha à direita.
+    A setinha aponta para o lado e vira para baixo no tópico
+    selecionado, acompanhando o estado ativo da navegação. */
+ sidebar.querySelectorAll('.nav > .nav-btn[data-view]').forEach(function(b){
+  b.classList.add('lx-nav-topic');
+  if(!b.querySelector('.lx-nav-chev')){
+   var chev=document.createElement('span');
+   chev.className='lx-nav-chev';chev.setAttribute('aria-hidden','true');
+   chev.textContent='▾';b.appendChild(chev);
+  }
+  if(b.classList.contains('active'))b.setAttribute('aria-current','page');
+  else b.removeAttribute('aria-current');
+ });
+}
 function renderQuickGuide(){
  var sidebar=document.querySelector('#sidebar')||document.querySelector('.sidebar');
  if(!sidebar)return;
+ /* sem a lista solta da Suíte na lateral (fica só na Guia Rápida) */
+ sidebar.querySelectorAll('#suiteNav,#suiteNavTitle').forEach(function(el){el.remove();});
+ decoratePrimaryNav(sidebar);
  var old=document.querySelector('#lxQuickGuide');if(old)old.remove();
  var L=t(),st=collapsedState();
  var guide=document.createElement('nav');
@@ -598,7 +618,12 @@ function renderQuickGuide(){
        icon(it.icon,'small')+'<span>'+esc(it.label)+'</span></button>';}).join('')+
     '</div></div></div>';
   }).join('');
- sidebar.appendChild(guide);
+ /* Guia Rápida logo abaixo dos tópicos principais, sem a lista
+    duplicada da Suíte empurrando ela para baixo. */
+ var mainNav=sidebar.querySelector('.nav');
+ if(mainNav&&mainNav.parentElement===sidebar)
+  sidebar.insertBefore(guide,mainNav.nextSibling);
+ else sidebar.appendChild(guide);
  guide.querySelectorAll('[data-guide-topic]').forEach(function(head){
   head.addEventListener('click',function(){
    var topic=head.closest('.lx-guide-topic');
@@ -700,8 +725,12 @@ function init(){
  document.addEventListener('change',function(e){
   if(e.target&&e.target.id==='langSelect')setTimeout(refresh,80);});
  document.addEventListener('click',function(e){
-  var nav=e.target.closest&&e.target.closest('[data-view="home"]');
-  if(nav)setTimeout(refresh,80);});
+  var nav=e.target.closest&&e.target.closest('[data-view]');
+  if(nav)setTimeout(function(){
+   var sb=document.querySelector('#sidebar');
+   if(sb)decoratePrimaryNav(sb);
+   if(nav.dataset.view==='home')refresh();
+  },80);});
  window.addEventListener('storage',function(e){
   if(e.key==='lunexia.lang')refresh();});
  document.addEventListener('keydown',function(e){
