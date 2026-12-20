@@ -122,6 +122,14 @@
   .sheet-grid-wrap,.grid-wrap,.table-wrap{overflow:auto;-webkit-overflow-scrolling:touch;max-width:100%}
   .slide-canvas,.studio-canvas,canvas{max-width:100%}
   .suite-form-grid{grid-template-columns:minmax(0,1fr)!important}
+  /* cabeçalho do estúdio: título inteiro na 1ª linha (ícone+título),
+     selo/salvo descem pra linha seguinte, ações em largura total */
+  .studio-head{gap:10px}
+  .studio-head .module-icon.large{width:50px;height:50px;border-radius:16px}
+  .studio-head .title-input{flex:1 1 220px;min-width:min(220px,60vw);max-width:100%}
+  .studio-head .badge{order:3}
+  .studio-head .muted-small{order:4}
+  .studio-head .studio-actions{order:5;width:100%}
   .studio-actions{flex-wrap:wrap}
   .item-row{flex-wrap:wrap}
   /* Lunia: botão redondo e painel inteiro, campo largo */
@@ -203,6 +211,14 @@
   .word-page-sheet .word-page-body,#odBody{font-size:3.3vw!important;line-height:1.65}
   .word-tab,.word-btn,.word-status-btn{min-height:2.7em;font-size:.9em}
   .word-titlebox input,.title-input{font-size:1em;min-height:2.7em}
+  /* estúdio ampliado: título inteiro também no viewport largo */
+  .studio-head{gap:.55em;padding:.8em}
+  .studio-head .module-icon.large{width:2.3em;height:2.3em;border-radius:.7em;font-size:1.2em}
+  .studio-head .title-input{flex:1 1 10em;min-width:min(10em,62vw);font-size:1.05em}
+  .studio-head .badge{font-size:.78em;padding:.3em .7em}
+  .studio-head .muted-small{font-size:.85em}
+  .studio-actions{gap:.45em}
+  .studio-actions button{min-height:2.9em;font-size:.92em;padding:.6em .9em}
   /* lunia ampliada */
   .lunia-fab{width:3.6em;height:3.6em;bottom:calc(168px + var(--safe-bottom,0px))!important}
   .lunia-fab img{width:3.1em;height:3.1em}
