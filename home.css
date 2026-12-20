@@ -483,3 +483,19 @@ html[dir="rtl"] #sidebar .nav>.nav-btn.lx-nav-topic:not(.active) .lx-nav-chev{tr
  #suiteGrid .suite-card .lx-icon,#suiteGrid .suite-card svg{width:42px;height:42px}
  #suiteGrid .suite-card h3{font-size:.63rem}
 }
+
+/* Área da Lunia no celular (Amanda, 2026-12-20): campo de escrever
+   largo, botão Enviar do tamanho certo, painel inteiro na tela. */
+@media(max-width:760px){
+ .lunia-panel{left:10px;right:10px;width:auto;top:10px;
+  bottom:calc(var(--bottom-nav-h,64px) + var(--safe-bottom,0px) + 10px);
+  height:auto;max-height:none;z-index:80;border-radius:22px;background:#11173d}
+ .lunia-head{padding:12px 14px}
+ .lunia-head img{width:46px;height:46px}
+ .lunia-log{padding:14px}
+ .lunia-log .msg{max-width:92%}
+ .lunia-suggestions{padding:0 14px 10px;max-height:32dvh;overflow:auto}
+ .lunia-form{display:flex;gap:8px;align-items:stretch;padding:12px}
+ .lunia-form textarea{flex:1 1 auto;min-width:0;width:auto;min-height:52px;font-size:16px}
+ .lunia-form button{flex:0 0 auto;width:auto;min-width:96px;padding:0 20px;border-radius:14px}
+}
