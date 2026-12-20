@@ -463,3 +463,23 @@ html[dir="rtl"] #sidebar .nav>.nav-btn.lx-nav-topic:not(.active) .lx-nav-chev{tr
  #suiteGrid .suite-card h3{font-size:.7rem}
  .lx-create-top{padding:0 12px}
 }
+
+/* Início minimalista e delicado no celular (Amanda, 2026-12-20):
+   sem o bloco de informações do vídeo; módulos pequenos e leves. */
+@media(max-width:760px){
+ .lx-showcase{display:none!important}
+ #home .hero{padding:16px;border-radius:20px}
+ .lx-greeting{font-size:1.18rem}
+ .lx-date{font-size:.9rem;margin-bottom:10px}
+ #home #suiteSection{margin-top:18px}
+ #suiteGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 4px}
+ #suiteGrid .suite-card{min-height:0;padding:10px 1px 8px;gap:6px;
+  background:transparent!important;border:0!important;box-shadow:none!important}
+ #suiteGrid .suite-card .lx-icon,#suiteGrid .suite-card svg{width:46px;height:46px}
+ #suiteGrid .suite-card h3{font-size:.62rem;font-weight:700;color:#dbe4ff;letter-spacing:-.03em}
+}
+@media(max-width:380px){
+ #suiteGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #suiteGrid .suite-card .lx-icon,#suiteGrid .suite-card svg{width:42px;height:42px}
+ #suiteGrid .suite-card h3{font-size:.63rem}
+}

@@ -90,3 +90,14 @@ td.fid-last-col,th.fid-last-col{font-weight:700}
 .fid-img-shadow{box-shadow:0 16px 36px rgba(25,10,80,.4)}
 @media (prefers-reduced-motion:reduce){.fid-menu,.fid-dialog,.fid-floatbar{transition:none!important;animation:none!important}}
 @media (max-width:760px){.fid-emoji-grid{grid-template-columns:repeat(6,1fr)}.fid-dialog{padding:16px}.fid-btn{min-height:48px}}
+
+/* Barra do sumário: só aparece sobre o sumário dentro do documento,
+   nunca solta no rodapé do aplicativo. */
+.fid-toc-bar{position:fixed;z-index:90;display:none;gap:6px;padding:6px;
+  border-radius:999px;background:rgba(13,18,44,.96);
+  border:1px solid rgba(196,181,253,.5);box-shadow:0 16px 40px rgba(2,6,23,.55)}
+.fid-toc-bar.is-visible{display:flex}
+.fid-toc-bar button{min-height:44px;padding:0 14px;border-radius:999px;cursor:pointer;
+  color:#e5eefb;font-weight:800;background:rgba(124,108,255,.16);
+  border:1px solid rgba(167,139,250,.4);white-space:nowrap}
+.fid-toc-bar button:disabled{opacity:.45;cursor:default}
