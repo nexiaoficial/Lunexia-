@@ -513,3 +513,24 @@ html[dir="rtl"] #sidebar .nav>.nav-btn.lx-nav-topic:not(.active) .lx-nav-chev{tr
  background:rgba(124,108,255,.12);border:1px solid rgba(167,139,250,.3)}
 .lx-nav-sub-item:hover,.lx-nav-sub-item:active{border-color:#f7c873;background:rgba(124,108,255,.24)}
 .lx-nav-topic.lx-sub-open .lx-nav-chev{transform:rotate(0deg)}
+
+/* Exemplos prontos + todos os aparelhos */
+.lx-examples{margin-top:26px}
+.lx-examples h2{font-size:1.25rem;margin:0 0 4px}
+.lx-examples p{color:#b7c6de;margin:0 0 14px}
+.lx-examples-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.lx-example{display:flex;align-items:center;gap:12px;min-height:64px;padding:14px 16px;
+ border-radius:18px;cursor:pointer;text-align:left;color:#fff;
+ background:linear-gradient(135deg,rgba(124,108,255,.22),rgba(168,85,247,.12));
+ border:1px solid rgba(196,181,253,.4)}
+.lx-example span{font-size:1.5rem}
+.lx-example:hover,.lx-example:active{border-color:#f7c873}
+@media(max-width:760px){
+ .lx-examples-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .lx-example{min-height:74px;padding:12px;flex-direction:column;align-items:flex-start;gap:6px}
+ .lx-example strong{font-size:.86rem;line-height:1.25}
+}
+@media(min-width:1600px){
+ .lx-examples-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ body{font-size:18px}
+}

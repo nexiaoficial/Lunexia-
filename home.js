@@ -837,3 +837,33 @@ else init();
  var iv=setInterval(function(){build();if(++tries>20)clearInterval(iv);},600);
  document.addEventListener('DOMContentLoaded',build);
 })();
+
+/* Exemplos prontos no início: um toque e a Lunia cria preenchido. */
+(function(){
+ var EXAMPLES=[
+  ['📄','Currículo profissional','Documento: currículo profissional completo com objetivo, experiência, formação e habilidades'],
+  ['📊','Orçamento do mês','Planilha de orçamento mensal com receitas, despesas e fórmulas de total e saldo'],
+  ['🖥️','Apresentação da empresa','Apresentação profissional de empresa com história, serviços, diferenciais e contato'],
+  ['🏢','Proposta comercial','Documento: proposta comercial profissional com serviços, valores, prazos e condições'],
+  ['🎓','Trabalho da faculdade','Documento acadêmico completo com introdução, desenvolvimento, conclusão e referências'],
+  ['🎨','Post para redes sociais','Design de post para Instagram com título chamativo e identidade Lunexia']];
+ function build(){
+  var home=document.querySelector('#home');
+  if(!home||document.querySelector('#lxExamples'))return;
+  var suite=document.querySelector('#suiteSection');
+  if(!suite)return;
+  var sec=document.createElement('section');
+  sec.id='lxExamples';sec.className='lx-examples';
+  sec.innerHTML='<h2>Exemplos para começar ✨</h2><p>Toque em um exemplo e a Lunia cria preenchido pra você editar.</p><div class="lx-examples-grid">'+
+   EXAMPLES.map(function(e,i){
+    return '<button type="button" class="lx-example" data-lx-example="'+i+'"><span>'+e[0]+'</span><strong>'+e[1]+'</strong></button>';
+   }).join('')+'</div>';
+  suite.after(sec);
+  sec.querySelectorAll('[data-lx-example]').forEach(function(b){
+   b.addEventListener('click',function(){
+    if(window.LunexiaHome&&window.LunexiaHome.ask)window.LunexiaHome.ask(EXAMPLES[+b.dataset.lxExample][2]);
+   });
+  });
+ }
+ var tries=0;var iv=setInterval(function(){build();if(++tries>20)clearInterval(iv);},600);
+})();
