@@ -1,4 +1,5 @@
-/* Lunexia — contador de visitas discreto e respeitoso à privacidade.
+/* Lunexia — contador de visitas PRIVADO: só a criadora vê números/gráfico.
+   Visitante e outras contas não veem nenhum número de visitas.
    - Sem backend e sem chave: conta visitas NESTE aparelho (localStorage),
      claramente rotulado, sem fingir número global.
    - Global (opcional, gratuito): GoatCounter — basta preencher
@@ -15,6 +16,23 @@
   'use strict';
   var KEY = 'lunexia.visits.v1';
   var SESSION_KEY = 'lunexia.visits.session';
+  var CREATOR_EMAIL = 'lunexialunia@gmail.com';
+  function currentEmail() {
+    var u = window.LUNEXIA_USER;
+    if (u && u.email) return String(u.email).trim().toLowerCase();
+    try {
+      var store = JSON.parse(localStorage.getItem('lunexia.auth.v1') || 'null');
+      if (store && store.session && !store.session.guest && Array.isArray(store.users)) {
+        var found = store.users.find(function (x) { return x.id === store.session.userId; });
+        if (found && found.email) return String(found.email).trim().toLowerCase();
+      }
+    } catch (e) {}
+    return '';
+  }
+  function isCreator() {
+    var expected = String(window.LUNEXIA_CREATOR_EMAIL || CREATOR_EMAIL).trim().toLowerCase();
+    return !!expected && currentEmail() === expected;
+  }
   function L3(pt, en, es) {
     var l = (document.documentElement.lang || 'pt').slice(0, 2).toLowerCase();
     return l === 'en' ? en : (l === 'es' ? es : pt);
@@ -27,7 +45,7 @@
         if (s && typeof s.visits === 'number') return s;
       }
     } catch (e) {}
-    return { visits: 0, days: [], firstAt: null };
+    return { visits: 0, days: [], perDay: {}, firstAt: null };
   }
   function save(s) {
     try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
@@ -46,11 +64,13 @@
       var day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') +
         '-' + String(d.getDate()).padStart(2, '0');
       s.visits += 1;
+      if (!s.perDay || typeof s.perDay !== 'object') s.perDay = {};
+      s.perDay[day] = (s.perDay[day] || 0) + 1;
       if (s.days.indexOf(day) < 0) s.days.push(day);
       if (!s.firstAt) s.firstAt = d.toISOString();
       save(s);
     }
-    return { visits: s.visits, uniqueDays: s.days.length, firstAt: s.firstAt, counted: counted };
+    return { visits: s.visits, uniqueDays: s.days.length, perDay: s.perDay || {}, firstAt: s.firstAt, counted: counted };
   }
   function fmt(n) {
     try { return Number(n).toLocaleString(); } catch (e) { return String(n); }
@@ -67,6 +87,11 @@
     return el;
   }
   function render(local, global) {
+    if (!isCreator()) {
+      var existing = document.querySelector('.lunexia-visits');
+      if (existing) existing.remove();
+      return null;
+    }
     var el = badge();
     var parts = [];
     if (global && global.total != null) {
@@ -97,7 +122,7 @@
       s.setAttribute('data-goatcounter', 'https://' + code + '.goatcounter.com/count');
       document.head.appendChild(s);
     } catch (e) {}
-    if (!window.fetch) return;
+    if (!window.fetch || !isCreator()) return;
     fetch('https://' + code + '.goatcounter.com/counter/TOTAL.json')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
@@ -132,5 +157,5 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
-  window.LunexiaVisits = { record: record, read: read, render: render, start: start };
+  window.LunexiaVisits = { record: record, read: read, render: render, start: start, isCreator: isCreator, creatorEmail: CREATOR_EMAIL };
 })();

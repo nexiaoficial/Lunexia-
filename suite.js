@@ -48,21 +48,87 @@ function normalizeProject(p){
  if(!['doc','sheet','slides'].includes(p.type)&&(!p.data||typeof p.data!=='object'))p.data=defaultData(p.type,p.title);
  return p;
 }
-state.projects.forEach(normalizeProject);persist();
+state.projects.forEach(normalizeProject);
+/* Regra da Amanda: rascunho só nasce na primeira alteração real.
+   Limpa vazios antigos identificáveis (padrões intactos), sem apagar conteúdo. */
+function lxStrip(html){return String(html||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()}
+function lxIsEmptyProject(p){
+ const untitled=/^(Documento sem título|Untitled document|Documento sin título|Planilha sem título|Untitled spreadsheet|Hoja sin título|Apresentação sem título|Untitled presentation|Presentación sin título|Nota sem título|Untitled note|Lista de tarefas|Task list|Formulário sem título|E-mail sem título|Banco de dados|Design sem título|Vídeo sem título|Foto sem título)$/.test(p.title||'');
+ if(!untitled)return false;
+ const d=p.data||{};
+ switch(p.type){
+  case 'doc':{const t=lxStrip(p.docHtml);return !t||t===(p.title||'').trim();}
+  case 'sheet':{const data=(p.sheet&&p.sheet.data)||{};
+   const vals=Object.values(data).map(String);
+   return vals.every(v=>['Item','Quantidade','Preço','Total','Exemplo','2','49.5','=B2*C2',''].includes(v));}
+  case 'slides':{const t=lxStrip((p.slides||[]).join(' '));return !t||t===(p.title||'').trim();}
+  case 'notes':return !String(d.body||'').trim();
+  case 'tasks':return !(d.items||[]).some(i=>String(i.text||'').trim());
+  case 'form':return !String(d.description||'').trim()&&!(d.responses||[]).length;
+  case 'email':return !String(d.to||'').trim()&&!String(d.body||'').trim();
+  case 'database':return JSON.stringify(d.rows||[])===JSON.stringify([['Exemplo','Lunexia','Ativo']])||!(d.rows||[]).length;
+  case 'design':case 'photo':return !d.image&&(d.elements||[]).every(e=>!String(e.text||'').trim()||String(e.text).trim()===(p.title||'').trim()||String(e.text).trim()==='🌙');
+  case 'video':return (d.scenes||[]).every(sc=>!String(sc.text||'').trim()&&(!String(sc.headline||'').trim()||String(sc.headline).trim()===(p.title||'').trim()||String(sc.headline).trim()==='Lunexia 🌙'));
+  default:return false;
+ }
+}
+state.projects=state.projects.filter(p=>!lxIsEmptyProject(p));
+if(!state.projects.some(p=>p.id===state.activeId))state.activeId=state.projects[0]?.id||null;
+persist();
 
-const origCreate=createProject,origEnsure=ensureActive,origShow=showView,origRenderAll=renderAll,origRenderProjects=renderProjects,origOpen=openProject,origApplyLang=applyLang,origLuniaCreate=luniaCreate;
+const origCreate=createProject,origEnsure=ensureActive,origShow=showView,origRenderAll=renderAll,origRenderProjects=renderProjects,origOpen=openProject,origApplyLang=applyLang,origLuniaCreate=luniaCreate,origPersist=persist,origActive=active;
+/* Projeto efêmero: abrir editor/modelo vazio NÃO cria rascunho.
+   Só materializa (entra em projetos/recents/Rascunhos) na 1ª alteração real,
+   detectada por comparação com a foto inicial em todo persist()/touch().
+   Conteúdo vindo de modelo/Lunia já nasce real. */
+let lxEphemeral=null;const lxEphemerals=new Map();
+const lxSnap=new WeakMap();
+function lxSnapshot(p){try{const c={...p,updated:0};delete c._ephemeral;lxSnap.set(p,JSON.stringify(c))}catch(e){}}
+function lxDirty(p){
+ if(!p||!p._ephemeral)return false;
+ try{const c={...p,updated:0};delete c._ephemeral;return JSON.stringify(c)!==lxSnap.get(p)}catch(e){return true}
+}
+function lxMaterialize(specific){
+ const p=specific&&specific._ephemeral?specific:lxEphemeral;
+ if(!p||!lxDirty(p))return false;
+ delete p._ephemeral;p.updated=now();
+ if(!state.projects.some(x=>x.id===p.id))state.projects.unshift(p);
+ state.activeId=p.id;lxEphemerals.delete(p.id);
+ if(lxEphemeral===p)lxEphemeral=null;
+ return true;
+}
+active=function(){return origActive()||lxEphemerals.get(state.activeId)||lxEphemeral};
+persist=function(){lxMaterialize();origPersist()};
 createProject=function(type,title,content){
- if(['doc','sheet','slides'].includes(type)){const p=origCreate(type,title,content);normalizeProject(p);persist();return p}
- const p={id:uid(),type,title:title||tr('untitled')[type]||typeName(type),created:now(),updated:now(),status:'draft',data:defaultData(type,title)};
- if(content){if(content.data)p.data=Object.assign(p.data,content.data);Object.keys(content).filter(k=>k!=='data').forEach(k=>p[k]=content[k])}
- state.projects.unshift(p);state.activeId=p.id;persist();renderAll();return p;
+ if(content){ /* modelo/Lunia preenchido = conteúdo real */
+  lxEphemeral=null;
+  if(['doc','sheet','slides'].includes(type)){const p=origCreate(type,title,content);normalizeProject(p);persist();return p}
+  const p={id:uid(),type,title:title||tr('untitled')[type]||typeName(type),created:now(),updated:now(),status:'draft',data:defaultData(type,title)};
+  if(content.data)p.data=Object.assign(p.data,content.data);
+  Object.keys(content).filter(k=>k!=='data').forEach(k=>p[k]=content[k]);
+  state.projects.unshift(p);state.activeId=p.id;persist();renderAll();return p;
+ }
+ /* vazio: efêmero, fora de projetos/recents/Rascunhos */
+ let p;
+ if(['doc','sheet','slides'].includes(type)){
+  p={id:uid(),type,title:title||t()[type==='doc'?'untitledDoc':type==='sheet'?'untitledSheet':'untitledSlides'],
+   created:now(),updated:now(),status:'draft',
+   docHtml:'<h1>'+esc(title||t().untitledDoc)+'</h1><p></p>',sheet:blankSheet(),
+   slides:['<h1>'+esc(title||t().untitledSlides)+'</h1><p></p>'],slideIndex:0};
+ }else{
+  p={id:uid(),type,title:title||tr('untitled')[type]||typeName(type),created:now(),updated:now(),
+   status:'draft',data:defaultData(type,title)};
+ }
+ normalizeProject(p);p._ephemeral=true;lxEphemeral=p;lxEphemerals.set(p.id,p);state.activeId=p.id;
+ lxSnapshot(p);renderAll();return p;
 };
 ensureActive=function(type){
- if(['doc','sheet','slides'].includes(type))return normalizeProject(origEnsure(type));
- let p=active();if(!p||p.type!==type){p=state.projects.find(x=>x.type===type)||createProject(type);state.activeId=p.id}
- return normalizeProject(p);
+ let p=active();
+ if(p&&p.type===type)return normalizeProject(p);
+ return createProject(type);
 };
-function touch(p){p.updated=now();persist();const el=document.querySelector('#suiteSaved');if(el)el.textContent=tr('autosaved');renderCounts()}
+window.LunexiaDrafts={isEmpty:lxIsEmptyProject,ephemeral:()=>lxEphemeral,materialize:lxMaterialize};
+function touch(p){p.updated=now();lxMaterialize(p);persist();const el=document.querySelector('#suiteSaved');if(el)el.textContent=tr('autosaved');renderCounts()}
 function renderCounts(){
  const pc=document.querySelector('#countProjects');if(pc)pc.textContent=state.projects.length;
  const dc=document.querySelector('#countDocs');if(dc)dc.textContent=state.projects.filter(p=>p.type==='doc').length;
