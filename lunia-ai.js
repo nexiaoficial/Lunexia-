@@ -3,7 +3,7 @@
    Não é uma IA generativa de nuvem; quando a pesquisa falha, avisa e não inventa fontes. */
 (function(global){
 'use strict';
-var VERSION='2.0.0';
+var VERSION='2.1.0';
 function norm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function cap(s){s=String(s||'').trim();return s?s.charAt(0).toUpperCase()+s.slice(1):s}
@@ -27,18 +27,34 @@ var STR={
 function S(l){return STR[l]||STR.pt}
 
 /* ---------- intenção ---------- */
+/* Erros comuns de digitação/ditado -> forma canônica (só p/ detectar intenção). */
+var TYPO_FIXES=[
+ [/\b(planila|planilhaa|planilhas|planihla|planiha)\b/g,'planilha'],
+ [/\b(apresntacao|apresentassao|aprezentacao|apresentacaoo|slidee|eslaide|eslides)\b/g,'apresentacao'],
+ [/\b(documeto|ducumento|documentoo|documneto|texto|testo)\b/g,'documento'],
+ [/\b(vidio|viedo|videu|filminho|clipe)\b/g,'video'],
+ [/\b(fto|fotu|fotinha|retrato)\b/g,'foto'],
+ [/\b(dezain|desing|disain|convite|cartaz|panfleto)\b/g,'design'],
+ [/\b(negosio|negocioo|coisinha|troco)\b/g,'negocio'],
+ [/\b(fas|faze|faca|fazr|cria|monta|gera)\b/g,'faca'],
+ [/\b(orcamentu|orsamento|gastinhos)\b/g,'orcamento'],
+ [/\b(curriculu|curiculo)\b/g,'curriculo'],
+ [/\b(configurassao|configuracoes|ajustes|opcoes)\b/g,'configuracoes'],
+ [/\b(presupuesto|hoja de calculos)\b/g,'planilha']
+];
+function fixTypos(n){var s=' '+String(n||'')+' ';TYPO_FIXES.forEach(function(pair){s=s.replace(pair[0],pair[1])});return s.trim()}
 var FORMAT_PATTERNS=[
- ['video',/\b(video|vídeo|reels|animacao|animação|animacion|clip)\b/],
+ ['video',/\b(video|reels|animacao|animacion|clip)\b/],
  ['photo',/\b(foto|photo|imagem|imagen|picture|fotografia)\b/],
- ['design',/\b(design|arte|capa|cover|portada|post|flyer|banner|cartaz|poster)\b/],
- ['form',/\b(formulario|formulário|form|inscricao|inscrição|registro|registration|pesquisa de opiniao|encuesta|survey|questionario|questionário)\b/],
+ ['design',/\b(design|arte|capa|cover|portada|post|flyer|banner|poster)\b/],
+ ['form',/\b(formulario|form|inscricao|registro|registration|pesquisa de opiniao|encuesta|survey|questionario)\b/],
  ['tasks',/\b(tarefas?|tasks?|tareas?|planejador|planner|checklist|to ?do|lista de tarefas)\b/],
- ['notes',/\b(notas?|notes?|anotacoes|anotações|anotaciones|ideias|ideas)\b/],
+ ['notes',/\b(notas?|notes?|anotacoes|anotaciones|ideias|ideas)\b/],
  ['email',/\b(e-?mail|correo|carta eletronica|mensagem para|mensaje para)\b/],
  ['database',/\b(banco de dados|database|base de datos|cadastro de|clientes|customers|registros|records)\b/],
- ['sheet',/\b(planilha|spreadsheet|excel|hoja de calculo|orcamento|orçamento|budget|presupuesto|tabela de dados|gastos|controle financeiro)\b/],
- ['slides',/\b(apresentacao|apresentação|slides?|presentation|pitch|powerpoint|diapositivas?|seminario|seminário)\b/],
- ['doc',/\b(documento|document|word|texto|redacao|redação|artigo|relatorio|relatório|trabalho|ensaio|curriculo|currículo|resumo sobre|documento sobre)\b/]
+ ['sheet',/\b(planilha|spreadsheet|excel|hoja de calculo|orcamento|budget|presupuesto|tabela de dados|gastos|controle financeiro)\b/],
+ ['slides',/\b(apresentacao|slides?|presentation|pitch|powerpoint|diapositivas?|seminario)\b/],
+ ['doc',/\b(documento|document|word|redacao|artigo|relatorio|trabalho|ensaio|curriculo|resumo sobre|pdf)\b/]
 ];
 var EDIT_PATTERNS=[
  ['expand',/\b(expanda|expandir|amplie|ampliar|aprofund|detalhe mais|continue|continuar|pesquise e|research and expand|amplia|expande)\b/],
@@ -51,14 +67,14 @@ var EDIT_PATTERNS=[
  ['addChart',/\b(adicion\w*|inclu\w*|coloque|add|anad\w*|añad\w*|crie|gere).{0,24}\b(grafico|gráfico|chart|grafica|gráfica)\b/]
 ];
 function detectFormats(q){
-  var n=norm(q),found=[];
+  var n=fixTypos(norm(q)).replace(/\b(com|con|with)\s+(fotos?|imagens|imagenes|images|photos?)\b/g,' '),found=[];
   FORMAT_PATTERNS.forEach(function(pair){if(pair[1].test(n))found.push(pair[0])});
   /* "documento e apresentação" = composto; mas "apresentação sobre documento" não */
   if(found.length>1&&!/\b(e|and|y|mais|tambem|também|plus)\b/.test(n))found=[found[0]];
   return uniq(found);
 }
 function detectEdit(q){
-  var n=norm(q);
+  var n=fixTypos(norm(q));
   var create=/\b(crie|criar|faca|faça|monte|gere|gerar|create|make|build|crea|haz|genera|quero um|quero uma|preciso de um|preciso de uma)\b/.test(n);
   for(var i=0;i<EDIT_PATTERNS.length;i++){if(EDIT_PATTERNS[i][1].test(n)&&!(create&&EDIT_PATTERNS[i][0]==='summarize'&&/\b(documento|texto)\b/.test(n)))return EDIT_PATTERNS[i][0]}
   return null;
@@ -72,9 +88,11 @@ function cleanTopic(q){
   var s=String(q||'').trim();
   s=s.replace(/^(lunia[,!]?\s*)?(por favor[,!]?\s*)?(voce pode|você pode|pode|please|puedes)?\s*/i,'');
   s=s.replace(/^(quero|preciso de|gostaria de|me faca|me faça|i want|i need|quiero|necesito)\s+/i,'');
-  s=s.replace(/^(crie|criar|faca|faça|monte|gere|gerar|elabore|escreva|create|make|build|write|crea|haz|genera|escribe)\s+(para mim\s+)?(um|uma|a|an|un|una|o|la|el)?\s*/i,'');
+  s=s.replace(/^(crie|criar|cria|faca|faça|faz|monte|monta|gere|gerar|gera|elabore|escreva|create|make|build|write|crea|haz|genera|escribe)\s+(para mim\s+)?(um|uma|a|an|un|una|o|la|el)?\s*/i,'');
   s=s.replace(/^(um|uma|a|an|un|una|o|la|el)\s+/i,'');
-  s=s.replace(/^(documento|planilha|apresentacao|apresentação|slides?|document|spreadsheet|presentation|hoja de calculo|presentacion|presentación|video|vídeo|foto|photo|imagem|design|formulario|formulário|form|tarefas?|notas?|e-?mail|banco de dados|database|texto|artigo|relatorio|relatório|trabalho)\s+(completo|completa|complete|profissional)?\s*(sobre|de|about|sobre|para|for)?\s*/i,'');
+  s=s.replace(/^(documento|planilha|apresentacao|apresentação|slides?|document|spreadsheet|presentation|hoja de calculo|presentacion|presentación|video|vídeo|vidio|foto|fto|photo|imagem|design|dezain|planila|formulario|formulário|form|tarefas?|notas?|e-?mail|banco de dados|database|texto|artigo|relatorio|relatório|trabalho)\s+(completo|completa|complete|profissional)?\s*(sobre|de|da|do|das|dos|about|para|pra|for|del)?\s*/i,'');
+  s=s.replace(/^(neg[oó]cio|coisa|algo|tro[cç]o|pdf)\s+(pra|para|de|sobre)?\s*/i,'');
+  s=s.replace(/^(pra|para)\s+(a|o|uma|um)?\s*/i,'');
   s=s.replace(/\b(com fotos?|com imagens|com tudo|with photos?|with images|con fotos|con imagenes|bem completo|completo|completa)\b/gi,'');
   s=s.replace(/\b(para a faculdade|para faculdade|para a escola|para escola|for college|for school|para la universidad|para la escuela|para criancas|para crianças|for kids|para ninos|para niños)\b/gi,'');
   s=s.replace(/\b(em formato abnt|nas normas da abnt|abnt|formal|profissional|curto|curta|longo|longa|detalhado|detalhada)\b/gi,'');
@@ -187,10 +205,13 @@ function relevanceScore(text,topic,title){
 
 function research(topic,lang,fetchImpl,onProgress){
   var queries=searchQueries(topic);
-  var jobs=queries.map(function(q){return wikiSearch(q,lang,fetchImpl).catch(function(){return[]})});
-  /* se o idioma local não achar, tenta inglês como reserva */
+  var netErrors=0;
+  var jobs=queries.map(function(q){return wikiSearch(q,lang,fetchImpl).catch(function(){netErrors++;return[]})});
+  /* se o idioma local não achar, tenta inglês como reserva;
+     se a rede falhou em tudo, não faz a pessoa esperar de novo: estrutura local honesta */
   return Promise.all(jobs).then(function(groups){
     var pages=[];groups.forEach(function(g){g.forEach(function(p){if(!pages.some(function(x){return x.url===p.url}))pages.push(p)})});
+    if(!pages.length&&netErrors>=queries.length)throw new Error('offline');
     if(pages.length||lang==='en')return pages;
     return Promise.all(queries.map(function(q){return wikiSearch(q,'en',fetchImpl).catch(function(){return[]})})).then(function(gs){
       var out=[];gs.forEach(function(g){g.forEach(function(p){if(!out.some(function(x){return x.url===p.url}))out.push(p)})});return out;
@@ -353,7 +374,9 @@ function buildSuiteData(intent,researchData){
     case 'database':return{columns:[L.aspect,L.details,L.source],rows:(secs.length?secs.map(function(s){return[s.heading,sentences(s.paras.join(' '),1).join(' ').slice(0,220),s.page||'']}):[[intent.topic,intro.slice(0,220),'']]),query:''};
     case 'video':{
       var scenes=[{id:uid(),headline:intent.title,text:sentences(intro,1).join(' ').slice(0,140),bg:'#312e81',bg2:'#a855f7',duration:4}];
-      secs.slice(0,5).forEach(function(s){scenes.push({id:uid(),headline:s.heading,text:sentences(s.paras.join(' '),1).join(' ').slice(0,140),bg:'#0f172a',bg2:'#2563eb',duration:4})});
+      if(secs.length)secs.slice(0,5).forEach(function(s){scenes.push({id:uid(),headline:s.heading,text:sentences(s.paras.join(' '),1).join(' ').slice(0,140),bg:'#0f172a',bg2:'#2563eb',duration:4})});
+      else (lang==='en'?['Context','Highlights','Why it matters','Next steps']:lang==='es'?['Contexto','Destacados','Por qué importa','Próximos pasos']:['Contexto','Destaques','Por que importa','Próximos passos'])
+        .forEach(function(h){scenes.push({id:uid(),headline:h,text:(lang==='en'?'About ':lang==='es'?'Sobre ':'Sobre ')+intent.topic+' — '+(lang==='en'?'edit this scene with your details, or ask Lunia to expand with research.':lang==='es'?'edita esta escena con tus detalles o pide a Lunia ampliar con investigación.':'edite esta cena com seus detalhes ou peça à Lunia pra expandir com pesquisa.'),bg:'#0f172a',bg2:'#2563eb',duration:4})});
       scenes.push({id:uid(),headline:L.thanks,text:'Lunexia 🌙',bg:'#4c1d95',bg2:'#0ea5e9',duration:3});
       return{scenes:scenes};
     }
@@ -476,6 +499,259 @@ function learn(intent){
 }
 function preferredFormat(p){var best=null,n=-1;Object.keys(p.formats||{}).forEach(function(k){if(p.formats[k]>n){n=p.formats[k];best=k}});return best}
 
+/* ---------- conversa: nome, contexto, ajuda, navegação, esclarecimento ----------
+   A Lunia do site é local e honesta: memória só neste aparelho/navegador,
+   pesquisa em fontes públicas (Wikipedia/Wikimedia) quando há internet,
+   sem voz ao vivo e sem sincronização. Nunca finge o que não faz. */
+var FORMAT_LABELS={
+ pt:{doc:'📄 Documento',sheet:'📊 Planilha',slides:'🖥️ Slides',video:'🎬 Vídeo',photo:'📸 Foto',design:'🎨 Design'},
+ en:{doc:'📄 Document',sheet:'📊 Spreadsheet',slides:'🖥️ Slides',video:'🎬 Video',photo:'📸 Photo',design:'🎨 Design'},
+ es:{doc:'📄 Documento',sheet:'📊 Hoja de cálculo',slides:'🖥️ Diapositivas',video:'🎬 Video',photo:'📸 Foto',design:'🎨 Diseño'}
+};
+function detectPromptLang(q,fallback){
+  var n=norm(q);
+  if(/\b(please|create|make|how do|where are|thank you|hello|spreadsheet|presentation about)\b/.test(n))return 'en';
+  if(/\b(por favor|crea|haz|como creo|donde estan|gracias|hola|presentacion|hoja de)\b/.test(n))return 'es';
+  return fallback||currentLang();
+}
+function userName(){
+  try{var u=global.LunexiaAuth&&global.LunexiaAuth.currentUser&&global.LunexiaAuth.currentUser();
+    if(u&&u.name)return String(u.name).trim().split(/\s+/)[0]}catch(e){}
+  try{if(global.LUNEXIA_USER&&global.LUNEXIA_USER.name)return String(global.LUNEXIA_USER.name).trim().split(/\s+/)[0]}catch(e){}
+  try{var st=typeof state!=='undefined'?state:global.state;
+    var dn=st&&st.settings&&st.settings.displayName;
+    if(dn&&!/usuario lunexia|usuário lunexia/i.test(dn))return String(dn).trim().split(/\s+/)[0]}catch(e){}
+  var p=loadPrefs();return p.name||'';
+}
+function saveContext(patch){
+  var p=loadPrefs();Object.keys(patch||{}).forEach(function(k){p[k]=patch[k]});savePrefs(p);return p;
+}
+function rememberProject(p,intent){
+  if(!p)return;
+  saveContext({lastProject:{id:p.id,title:p.title,type:p.type,topic:(intent&&intent.topic)||p.title,at:Date.now()},
+    lastIntent:intent?{format:intent.format,topic:intent.topic,prompt:intent.prompt}:undefined,pendingClarify:null});
+}
+function greetingText(lang){
+  var name=userName(),prefs=loadPrefs(),last=prefs.lastProject;
+  var hi=lang==='en'?'Hi':lang==='es'?'¡Hola':'Oi';
+  var base=hi+(name?', '+name:'')+'! '+(lang==='en'?'I am Lunia 🌙, your assistant here on Lunexia. Tell me naturally what you need — “make a budget spreadsheet”, “a document about the Moon with photos” — and I open the right area already filled in for you to edit.'
+    :lang==='es'?'Soy Lunia 🌙, tu asistente aquí en Lunexia. Pídeme con naturalidad — “haz una hoja de presupuesto”, “un documento sobre la Luna con fotos” — y abro el área correcta ya completada para editar.'
+    :'Eu sou a Lunia 🌙, sua assistente aqui na Lunexia. Me peça do seu jeito — “faz uma planilha de orçamento”, “um documento sobre a Lua com fotos” — que eu abro a área certa já preenchida pra você editar.');
+  if(last&&last.title)base+=lang==='en'?' Last time we worked on “'+last.title+'”. Want to continue it, or start something new?'
+    :lang==='es'?' La última vez trabajamos en “'+last.title+'”. ¿Quieres continuar o empezar algo nuevo?'
+    :' Da última vez a gente mexeu em “'+last.title+'”. Quer continuar ele ou começar algo novo?';
+  return base;
+}
+/* Botões de resposta rápida dentro da conversa (toque executa). */
+function injectQuickStyles(){
+  if(typeof document==='undefined'||document.querySelector('#luniaQuickStyles'))return;
+  var st=document.createElement('style');st.id='luniaQuickStyles';
+  st.textContent='.lunia-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}'
+    +'.lunia-quick-btn{min-height:44px;padding:10px 14px;border-radius:999px;border:1px solid rgba(167,139,250,.65);'
+    +'background:rgba(124,108,255,.16);color:inherit;font:inherit;font-size:.95em;cursor:pointer;touch-action:manipulation}'
+    +'.lunia-quick-btn:hover,.lunia-quick-btn:focus-visible{background:rgba(124,108,255,.32);outline:2px solid rgba(167,139,250,.8);outline-offset:2px}'
+    +'.lunia-quick-btn:disabled{opacity:.45;cursor:default}';
+  document.head.appendChild(st);
+}
+function sayRich(text,buttons){
+  injectQuickStyles();
+  var log=typeof document!=='undefined'&&document.querySelector('#luniaLog');
+  if(!log){say(text);return null}
+  var d=document.createElement('div');d.className='msg lunia';
+  var span=document.createElement('span');span.textContent=text;d.appendChild(span);
+  if(buttons&&buttons.length){
+    var row=document.createElement('div');row.className='lunia-quick';
+    buttons.forEach(function(b){
+      var btn=document.createElement('button');btn.type='button';btn.className='lunia-quick-btn';
+      btn.textContent=b.label;if(b.action)btn.setAttribute('data-lunia-action',b.action);
+      btn.onclick=function(){
+        row.querySelectorAll('button').forEach(function(x){x.disabled=true});
+        say(b.label,'user');
+        if(b.onClick)b.onClick();
+      };
+      row.appendChild(btn);
+    });
+    d.appendChild(row);
+  }
+  log.appendChild(d);log.scrollTop=1e9;return d;
+}
+function openArea(target){
+  try{
+    if(target==='settings'&&global.LunexiaSettings&&global.LunexiaSettings.open){global.LunexiaSettings.open();return true}
+    if(target==='help'){
+      if(global.LunexiaHelp&&global.LunexiaHelp.openArticle&&global.LunexiaHelp.openArticle('pedir-lunia'))return true;
+      if(global.LunexiaSettings&&global.LunexiaSettings.open){global.LunexiaSettings.open('help');return true}
+    }
+    if(target==='sac'){
+      if(global.LunexiaSupport&&global.LunexiaSupport.open){global.LunexiaSupport.open();return true}
+      if(global.LunexiaSettings&&global.LunexiaSettings.open){global.LunexiaSettings.open('support');return true}
+    }
+    if(typeof showView==='function'){showView(target);return true}
+  }catch(e){}
+  return false;
+}
+function helpButtonFor(action,lang){
+  if(!action)return null;
+  var label=Array.isArray(action.label)?(action.label[lang==='en'?1:lang==='es'?2:0]||action.label[0]):action.label;
+  return {label:'➡️ '+(label||'Abrir'),action:'help-'+action.type+'-'+action.target,onClick:function(){
+    if(action.type==='article'&&global.LunexiaHelp&&global.LunexiaHelp.openArticle)global.LunexiaHelp.openArticle(action.target);
+    else if(action.type==='settings'&&global.LunexiaSettings&&global.LunexiaSettings.open)global.LunexiaSettings.open(action.target);
+    else if(action.type==='sac')openArea('sac');
+    else openArea(action.target);
+  }};
+}
+/* Suporte rápido: usa a Central de Ajuda real quando ela está carregada. */
+var HELP_MATCH=[
+ [/whatsapp/, 'q-whatsapp'],
+ [/instalar|install|instala/, 'q-instalar'],
+ [/\bsac\b|suporte|support|soporte|falar com (o|a|um)|atendimento/, 'q-sac'],
+ [/onde.*(projeto|arquivo)|where.*project|donde.*proyecto|sincroniz|sync/, 'q-projetos'],
+ [/google|entrar|login|senha|password|contrasena/, 'q-google'],
+ [/pdf|curriculo/, 'q-pdf'],
+ [/como.*(documento|criar)|how.*document|como creo/, 'q-doc'],
+ [/pedir.*lunia|ask lunia|pedir a lunia|como.*lunia/, 'q-lunia']
+];
+var HELP_FALLBACK={
+ 'q-doc':{pt:'Toque em Documentos → Novo documento, ou me peça aqui: “crie um documento sobre…” que eu monto o texto inicial pra você editar.',en:'Tap Documents → New document, or ask me here: “create a document about…”.',es:'Toca Documentos → Nuevo documento, o pídeme aquí: “crea un documento sobre…”.',action:{type:'article',target:'criar-documento',label:['Ver artigo completo','Read full article','Ver artículo completo']}},
+ 'q-projetos':{pt:'Seus projetos ficam neste aparelho e neste navegador — ainda não há sincronização entre celular e computador. Para levar pra outro aparelho, exporte um backup em Configurações → Dados e backup.',en:'Your projects live on this device and browser — there is no sync yet. Export a backup in Settings → Data & backup to move devices.',es:'Tus proyectos quedan en este aparato y navegador — aún no hay sincronización. Exporta una copia en Configuración → Datos.',action:{type:'settings',target:'data',label:['Abrir Dados e backup','Open Data & backup','Abrir Datos y copia']}},
+ 'q-whatsapp':{pt:'Ainda não funciono como agente automático no WhatsApp Business. Aqui na Lunexia eu te atendo agora; o WhatsApp oficial da Lunexia atende em horário comercial.',en:'I do not work as an automatic agent in WhatsApp Business yet. I can help you here on Lunexia right now.',es:'Todavía no funciono como agente automático en WhatsApp Business. Aquí en Lunexia te ayudo ahora.',action:{type:'article',target:'ia-disponibilidade',label:['Ver disponibilidade da IA','See AI availability','Ver disponibilidad de la IA']}},
+ 'q-instalar':{pt:'Configurações → Aplicativo → Instalar aplicativo. No iPhone: Compartilhar → Adicionar à Tela de Início.',en:'Settings → App → Install app. On iPhone: Share → Add to Home Screen.',es:'Configuración → Aplicación → Instalar aplicación. En iPhone: Compartir → Añadir a pantalla de inicio.',action:{type:'settings',target:'app',label:['Abrir Aplicativo','Open App settings','Abrir Aplicación']}},
+ 'q-sac':{pt:'Configurações → Suporte / SAC: escolha o tipo, escreva e salve para gerar o protocolo, depois envie pelo e-mail já pronto. Quer que eu abra pra você?',en:'Settings → Support: choose a type, write and save for a protocol, then send by the ready email. Shall I open it?',es:'Configuración → Soporte: elige el tipo, escribe y guarda para generar el protocolo. ¿Lo abro para ti?',action:{type:'sac',target:'support',label:['Abrir o SAC agora','Open support now','Abrir soporte ahora']}},
+ 'q-pdf':{pt:'Em Documentos há Criar PDF e Criar currículo prontos. Num documento aberto, exporte/imprima e escolha “Salvar como PDF”. Se quiser, eu crio o documento agora e você exporta.',en:'Documents has ready Create PDF and Create résumé. From an open document, export/print and choose “Save as PDF”.',es:'En Documentos hay Crear PDF y Crear currículum listos. En un documento abierto, exporta y elige “Guardar como PDF”.',action:{type:'view',target:'docs',label:['Ir para Documentos','Go to Documents','Ir a Documentos']}},
+ 'q-google':{pt:'Na tela de abertura, escolha entrar com Google e conclua na janela oficial do Google — a Lunexia não vê a sua senha.',en:'On the opening screen, choose sign in with Google and finish in the official Google window — Lunexia never sees your password.',es:'En la pantalla inicial, elige entrar con Google y termina en la ventana oficial — Lunexia no ve tu contraseña.',action:{type:'article',target:'entrar-google',label:['Ver artigo completo','Read full article','Ver artículo completo']}},
+ 'q-lunia':{pt:'Me peça com suas palavras: formato + tema, por exemplo “planilha de orçamento mensal” ou “vídeo sobre a festa”. Eu abro a área certa já preenchida. Se ficar vago, eu pergunto com botões rapidinhos.',en:'Ask in your own words: format + topic, e.g. “monthly budget spreadsheet”. I open the right area already filled in.',es:'Pídeme con tus palabras: formato + tema, por ejemplo “hoja de presupuesto mensual”. Abro el área correcta ya completada.',action:{type:'article',target:'pedir-lunia',label:['Ver artigo completo','Read full article','Ver artículo completo']}}
+};
+function answerHelp(id,lang){
+  var entry=null;
+  try{var quick=global.LunexiaHelp&&global.LunexiaHelp.quick;
+    if(quick)entry=quick.filter(function(x){return x.id===id})[0]}catch(e){}
+  var text,action;
+  if(entry){var i=lang==='en'?1:lang==='es'?2:0;text=entry.a[i]||entry.a[0];action=entry.action}
+  else{var f=HELP_FALLBACK[id];if(!f)return false;text=f[lang]||f.pt;action=f.action}
+  var btn=helpButtonFor(action,lang);
+  sayRich(text,btn?[btn]:[]);
+  return true;
+}
+function classifyPrompt(q,langOverride){
+  var raw=String(q||'').trim(),n=fixTypos(norm(raw));
+  var lang=detectPromptLang(raw,langOverride||currentLang());
+  var formats=detectFormats(raw);
+  var isQuestion=/\?/.test(raw)||/^(como|onde|quando|por ?que|o que|quem|qual|posso|consigo|da pra|how|where|when|why|what|who|can i|donde|cuando|que es|quien|puedo)\b/.test(n);
+  var createVerb=/\b(faca|criar|crie|cria|monte|monta|gere|gera|quero|preciso|make|create|build|haz|crea|quiero|necesito)\b/.test(n);
+  /* nome */
+  var nameM=/^(meu nome e|me chama de|pode me chamar de|my name is|call me|me llamo|llamame)\s+([a-zà-ÿ]{2,30})/i.exec(norm(raw))||/^(meu nome é|me chama de|pode me chamar de)\s+([A-Za-zÀ-ÿ]{2,30})/.exec(raw);
+  if(nameM)return{kind:'name',name:cap(nameM[2]),lang:lang};
+  if(/^(oi|ola|eae|hey|hello|hi|hola|bom dia|boa tarde|boa noite|buenas)[!. ]*$/.test(n))return{kind:'greeting',lang:lang};
+  if(/\b(obrigad|valeu|thank|gracias)\b/.test(n)&&!createVerb)return{kind:'thanks',lang:lang};
+  if(/\b(quem e voce|o que voce faz|o que voce consegue|seus limites|voz ao vivo|conversar por voz|who are you|what can you do|quien eres|que puedes hacer)\b/.test(n))return{kind:'capabilities',lang:lang};
+  /* ajuda / suporte rápido (pergunta ou pedido de ajuda) */
+  var wantsHelp=isQuestion||/\b(ajuda|help|ayuda|suporte|support|soporte)\b/.test(n);
+  if(wantsHelp){
+    for(var i=0;i<HELP_MATCH.length;i++)if(HELP_MATCH[i][0].test(n))return{kind:'help',helpId:HELP_MATCH[i][1],lang:lang};
+    if(/\b(ajuda|help|ayuda|central de ajuda)\b/.test(n))return{kind:'nav',target:'help',lang:lang};
+  }
+  /* navegação direta */
+  var navVerb=/\b(abre|abrir|abra|vai para|va para|ir para|leva|mostra|open|go to|show|abre|ve a)\b/.test(n);
+  if(/\b(sac|falar com (o )?suporte|contact support|hablar con soporte)\b/.test(n)&&!isQuestion)return{kind:'nav',target:'sac',lang:lang};
+  if(navVerb||/^(configuracoes|ajuda|meus projetos|inicio|home)$/.test(n)){
+    if(/configuracoes|settings|configuracion/.test(n))return{kind:'nav',target:'settings',lang:lang};
+    if(/ajuda|help|ayuda/.test(n))return{kind:'nav',target:'help',lang:lang};
+    if(/projetos|projects|proyectos/.test(n))return{kind:'nav',target:'projects',lang:lang};
+    if(/inicio|home|tela inicial/.test(n))return{kind:'nav',target:'home',lang:lang};
+    if(/\bpdf\b|ferramentas/.test(n))return{kind:'nav',target:'docs',pdf:true,lang:lang};
+    if(/documentos|documents/.test(n))return{kind:'nav',target:'docs',lang:lang};
+    if(/planilhas|spreadsheets|hojas/.test(n))return{kind:'nav',target:'sheets',lang:lang};
+    if(/slides|apresentacoes|presentations/.test(n))return{kind:'nav',target:'slides',lang:lang};
+  }
+  if(/\b(ferramentas de pdf|criar pdf|gerar pdf|exportar pdf)\b/.test(n)&&!/\bsobre\b/.test(n))return{kind:'nav',target:'docs',pdf:true,lang:lang};
+  /* continuação do contexto */
+  if(/^(continua|continuar|continue|o mesmo|outro igual|de novo|again|otra vez)\b/.test(n)&&!formats.length)return{kind:'continue',lang:lang};
+  /* resposta curta a um esclarecimento pendente: só o formato */
+  var prefs=loadPrefs();
+  if(prefs.pendingClarify&&formats.length===1&&raw.split(/\s+/).length<=3)
+    return{kind:'clarify-answer',format:formats[0],topic:prefs.pendingClarify.topic,lang:lang};
+  /* edições novas sobre o projeto atual */
+  var renameM=/\b(?:muda|mude|troca|troque|renomeia|renomear|rename|cambia)\b[^:]{0,30}?\b(?:titulo|nome|title|nombre)?\s*(?:para|pra|to|a|:)\s+(.+)$/i.exec(raw);
+  if(renameM&&/\b(titulo|nome|renomeia|renomear|rename)\b/.test(n))return{kind:'rename',title:cap(renameM[1].replace(/["“”]/g,'').trim()),lang:lang};
+  var addM=/\b(?:adiciona|adicione|acrescenta|inclui|inclua|coloca|coloque|add|anade|añade)\b\s+(?:uma?|un|una)?\s*(secao|seção|slide|linha|topico|tópico|item|section|row|diapositiva|fila)\b\s*(?:sobre|de|com|about|con|:)?\s*(.*)$/i.exec(raw);
+  if(addM)return{kind:'add-part',part:norm(addM[1]),topic:cap((addM[2]||'').trim())||'Novo tópico',lang:lang};
+  if(detectEdit(raw)&&getActive())return{kind:'edit',lang:lang};
+  /* criação */
+  if(formats.length){
+    var intent0=parseIntent(raw,lang);
+    var generic=/^(documento|planilha|apresentacao|slides?|video|foto|design|pdf|texto)$/i.test(norm(intent0.topic));
+    if(generic&&createVerb)return{kind:'clarify-topic',format:formats[0],lang:lang};
+    return{kind:'create',formats:formats,lang:lang};
+  }
+  if(createVerb||/\b(negocio|coisa|algo)\b/.test(n)){
+    return{kind:'clarify',topic:cleanTopic(raw),lang:lang};
+  }
+  if(isQuestion)return{kind:'question',topic:cleanTopic(raw.replace(/^(o que é|o que e|quem foi|quem é|quem e|what is|who was|qué es|que es|quién fue|quien fue)\s+/i,'').replace(/\?+$/,'')),lang:lang};
+  if(raw.split(/\s+/).length<=4)return{kind:'clarify',topic:cleanTopic(raw),lang:lang};
+  return{kind:'unknown',lang:lang};
+}
+function clarifyButtons(topic,lang){
+  var labels=FORMAT_LABELS[lang]||FORMAT_LABELS.pt;
+  return ['doc','sheet','slides','video','photo','design'].map(function(fmt){
+    return{label:labels[fmt],action:'clarify-'+fmt,onClick:function(){
+      saveContext({pendingClarify:null});
+      var verb={doc:'crie um documento sobre ',sheet:'crie uma planilha sobre ',slides:'crie uma apresentação sobre ',
+        video:'crie um vídeo sobre ',photo:'crie uma foto sobre ',design:'crie um design sobre '}[fmt];
+      handlePrompt(verb+topic,{lang:lang,fromQuick:true});
+    }};
+  });
+}
+function askClarify(topic,lang){
+  topic=topic&&topic.length>1?topic:(lang==='en'?'your idea':lang==='es'?'tu idea':'sua ideia');
+  saveContext({pendingClarify:{topic:topic,at:Date.now()}});
+  var name=userName();
+  var q=lang==='en'?'Of course'+(name?', '+name:'')+'! For “'+topic+'”, what format works best? Tap one and I build it filled in:'
+    :lang==='es'?'¡Claro'+(name?', '+name:'')+'! Para “'+topic+'”, ¿qué formato prefieres? Toca uno y lo creo completado:'
+    :'Claro'+(name?', '+name:'')+'! Pra “'+topic+'”, qual formato combina mais? Toca num que eu já monto preenchido:';
+  sayRich(q,clarifyButtons(topic,lang));
+  return{kind:'clarify',topic:topic};
+}
+function resolveTargetProject(part){
+  var activeP=getActive(),prefs=loadPrefs(),last=null;
+  try{var st=typeof state!=='undefined'?state:global.state;
+    if(st&&prefs.lastProject)last=st.projects.filter(function(x){return x.id===prefs.lastProject.id})[0]||null}catch(e){}
+  var want=/linha|row|fila/.test(part||'')?'sheet':/slide|diapositiva/.test(part||'')?'slides':/secao|section/.test(part||'')?'doc':null;
+  if(want){
+    if(activeP&&activeP.type===want)return activeP;
+    if(last&&last.type===want)return last;
+  }
+  if(activeP&&!/sem título|sem titulo|untitled/i.test(activeP.title||''))return activeP;
+  return last||activeP;
+}
+function applyRename(p,title){
+  if(!p||!title)return false;
+  p.title=title;
+  if(p.type==='doc'&&p.docHtml)p.docHtml=/<h1[^>]*>.*?<\/h1>/i.test(p.docHtml)
+    ?p.docHtml.replace(/<h1[^>]*>.*?<\/h1>/i,'<h1>'+esc(title)+'</h1>'):'<h1>'+esc(title)+'</h1>'+p.docHtml;
+  if(p.type==='slides'&&p.slides&&p.slides[0])p.slides[0]=/<h1[^>]*>.*?<\/h1>/i.test(p.slides[0])
+    ?p.slides[0].replace(/<h1[^>]*>.*?<\/h1>/i,'<h1>'+esc(title)+'</h1>'):'<h1>'+esc(title)+'</h1>'+p.slides[0];
+  p.updated=Date.now();return true;
+}
+function applyAddPart(p,part,topic,lang){
+  if(!p)return false;
+  var body=lang==='en'?'Key points about '+topic+': context, main facts and next steps — edit freely, or ask me to expand with research.'
+    :lang==='es'?'Puntos clave sobre '+topic+': contexto, hechos principales y próximos pasos — edita libremente o pídeme ampliar con investigación.'
+    :'Pontos principais sobre '+topic+': contexto, fatos principais e próximos passos — edite à vontade ou me peça pra expandir com pesquisa.';
+  if(p.type==='slides'||/slide|diapositiva/.test(part)){
+    p.slides=p.slides||[];p.slides.push('<h2>'+esc(topic)+'</h2><ul><li>'+esc(body)+'</li></ul>');
+  }else if(p.type==='sheet'||/linha|row|fila/.test(part)){
+    var tab=p.workbook&&p.workbook.sheets&&p.workbook.sheets[0];
+    if(!tab){p.workbook={sheets:[{name:'Planilha1',data:{},styles:{}}],active:0};tab=p.workbook.sheets[0]}
+    tab.data=tab.data||{};
+    var maxRow=1;Object.keys(tab.data).forEach(function(k){var m=/^[A-Z]+(\d+)$/.exec(k);if(m)maxRow=Math.max(maxRow,+m[1])});
+    var r=maxRow+1;tab.data['A'+r]=topic;tab.data['B'+r]=body;
+    if(p.sheet&&p.sheet.data){p.sheet.data['A'+r]=topic;p.sheet.data['B'+r]=body}
+  }else if(p.type==='tasks'&&p.data){p.data.items=p.data.items||[];p.data.items.push({id:uid(),text:topic,done:false,priority:'normal',due:''})}
+  else if(p.data&&typeof p.data.body==='string'){p.data.body+='\n\n## '+topic+'\n'+body}
+  else{p.docHtml=(p.docHtml||'')+'<h2>'+esc(topic)+'</h2><p>'+esc(body)+'</p>'}
+  p.updated=Date.now();return true;
+}
+
 /* ---------- integração com a interface ---------- */
 function getActive(){try{return typeof active==='function'?active():null}catch(e){return null}}
 function say(text,who){
@@ -491,11 +767,30 @@ function progressEl(text){
   return{update:function(t){d.querySelector('.lunia-progress-text').textContent=t;log.scrollTop=1e9},done:function(){d.remove()}};
 }
 function openProjectView(p){
+  var view=p.type==='doc'?'docs':p.type==='sheet'?'sheets':p.type==='slides'?'slides':'studio';
+  function reassert(){
+    try{
+      var st=typeof state!=='undefined'?state:global.state;
+      var cur=document.querySelector('.view.active');
+      /* módulos da área podem criar um rascunho efêmero e roubar o foco;
+         se a pessoa continua nesta área, o projeto da Lunia volta a ser o ativo */
+      var curP=st&&st.projects.filter(function(x){return x.id===st.activeId})[0];
+      if(st&&cur&&cur.id===view&&st.activeId!==p.id&&(!curP||/sem título|sem titulo|untitled/i.test(curP.title||''))&&st.projects.some(function(x){return x.id===p.id})){
+        st.activeId=p.id;try{persist()}catch(e){}
+        if(global.LunexiaSuite&&global.LunexiaSuite.renderStudio&&!['doc','sheet','slides'].includes(p.type))global.LunexiaSuite.renderStudio();
+        if(typeof renderAll==='function')renderAll();
+      }
+    }catch(e){}
+  }
   try{
-    if(typeof showView==='function')showView(p.type==='doc'?'docs':p.type==='sheet'?'sheets':p.type==='slides'?'slides':'studio');
+    var st0=typeof state!=='undefined'?state:global.state;
+    if(st0&&st0.projects.some(function(x){return x.id===p.id}))st0.activeId=p.id;
+    if(typeof showView==='function')showView(view);
     if(global.LunexiaSuite&&global.LunexiaSuite.renderStudio&&!['doc','sheet','slides'].includes(p.type))global.LunexiaSuite.renderStudio();
     if(typeof renderAll==='function')renderAll();
   }catch(e){}
+  reassert();
+  if(typeof setTimeout!=='undefined'){setTimeout(reassert,450);setTimeout(reassert,1300)}
 }
 function createFromIntent(intent,researchData){
   var created=[];
@@ -520,7 +815,9 @@ function contextualSuggestions(){
     var edit=lang==='en'?['Expand this project with research','Summarize this','Add an image','Make it formal']:lang==='es'?['Amplía este proyecto con investigación','Resume esto','Añade una imagen','Hazlo formal']:['Expanda este projeto com pesquisa','Resuma isto','Adicione uma imagem','Deixe formal'];
     return edit.concat(base.slice(0,2));
   }
-  if(prefs.topics&&prefs.topics[0])base.unshift((lang==='en'?'Create another project about ':lang==='es'?'Crea otro proyecto sobre ':'Crie outro projeto sobre ')+prefs.topics[0]);
+  if(prefs.lastProject&&prefs.lastProject.title)base.unshift(lang==='en'?'Continue “'+prefs.lastProject.title+'”':lang==='es'?'Continuar “'+prefs.lastProject.title+'”':'Continuar “'+prefs.lastProject.title+'”');
+  else if(prefs.topics&&prefs.topics[0])base.unshift((lang==='en'?'Create another project about ':lang==='es'?'Crea otro proyecto sobre ':'Crie outro projeto sobre ')+prefs.topics[0]);
+  base.push(lang==='en'?'How do I create a document?':lang==='es'?'¿Cómo creo un documento?':'Como criar um documento?');
   return base.slice(0,4);
 }
 function renderContextualSuggestions(){
@@ -536,6 +833,98 @@ function handlePrompt(prompt,opts){
   var L=S(intent.lang);
   if(!q){say(L.need);return Promise.resolve(null)}
   if(busy)return Promise.resolve(null);
+  /* conversa antes de criar: ajuda, navegação, nome, ambiguidade… */
+  var cls=classifyPrompt(q,opts.lang);
+  intent.lang=cls.lang||intent.lang;L=S(intent.lang);
+  var name=userName();
+  if(cls.kind==='name'){
+    saveContext({name:cls.name});
+    say(intent.lang==='en'?'Lovely to meet you, '+cls.name+'! 🌙 I saved your name only on this device. What shall we create?'
+      :intent.lang==='es'?'¡Encantada, '+cls.name+'! 🌙 Guardé tu nombre solo en este aparato. ¿Qué creamos?'
+      :'Prazer, '+cls.name+'! 🌙 Guardei seu nome só neste aparelho. O que a gente cria hoje?');
+    return Promise.resolve({kind:'name',name:cls.name});
+  }
+  if(cls.kind==='greeting'){say(greetingText(intent.lang));renderContextualSuggestions();return Promise.resolve({kind:'greeting'})}
+  if(cls.kind==='thanks'){say((intent.lang==='en'?'Anytime':intent.lang==='es'?'Cuando quieras':'Imagina')+(name?', '+name:'')+'! 🌙 '+(intent.lang==='en'?'Want me to expand, summarize or create something else?':intent.lang==='es'?'¿Quieres que amplíe, resuma o cree otra cosa?':'Quer que eu expanda, resuma ou crie outra coisa?'));return Promise.resolve({kind:'thanks'})}
+  if(cls.kind==='capabilities'){
+    say(intent.lang==='en'?'I am Lunia inside Lunexia 🌙. I understand natural requests, ask with quick buttons when something is vague, research public sources (Wikipedia/Wikimedia Commons, always cited) and open documents, spreadsheets, slides, design, photo and video already filled in. Honestly: I run locally in this site — no live voice yet (you can dictate with your phone keyboard), no sync between devices, and your memory with me stays on this device.'
+      :intent.lang==='es'?'Soy Lunia dentro de Lunexia 🌙. Entiendo pedidos naturales, pregunto con botones cuando algo es vago, investigo fuentes públicas (Wikipedia/Wikimedia Commons, siempre citadas) y abro documentos, hojas, diapositivas, diseño, foto y video ya completados. Con honestidad: funciono localmente en este sitio — aún sin voz en vivo (puedes dictar con el teclado), sin sincronización y con memoria solo en este aparato.'
+      :'Eu sou a Lunia aqui dentro da Lunexia 🌙. Entendo pedidos do seu jeito, pergunto com botões rapidinhos quando algo fica vago, pesquiso fontes públicas (Wikipedia/Wikimedia Commons, sempre citadas) e abro documento, planilha, slides, design, foto e vídeo já preenchidos. Sendo honesta: funciono localmente neste site — ainda sem voz ao vivo (dá pra ditar pelo teclado do celular), sem sincronização entre aparelhos, e minha memória com você fica só neste aparelho.');
+    return Promise.resolve({kind:'capabilities'});
+  }
+  if(cls.kind==='help'){answerHelp(cls.helpId,intent.lang);return Promise.resolve({kind:'help',helpId:cls.helpId})}
+  if(cls.kind==='nav'){
+    var opened=openArea(cls.target);
+    var navMsg=cls.pdf?(intent.lang==='en'?'Opening Documents — the PDF tools live there (Create PDF / export as PDF).':intent.lang==='es'?'Abriendo Documentos — ahí están las herramientas de PDF.':'Abrindo Documentos — as ferramentas de PDF ficam lá (Criar PDF / exportar como PDF).')
+      :cls.target==='sac'?(intent.lang==='en'?'Opening support (SAC) for you 🌙':intent.lang==='es'?'Abriendo soporte para ti 🌙':'Abrindo o SAC pra você 🌙')
+      :cls.target==='help'?(intent.lang==='en'?'Opening the Help Center 🌙':intent.lang==='es'?'Abriendo la Central de Ayuda 🌙':'Abrindo a Central de Ajuda 🌙')
+      :cls.target==='settings'?(intent.lang==='en'?'Opening Settings 🌙':intent.lang==='es'?'Abriendo Configuración 🌙':'Abrindo Configurações 🌙')
+      :(intent.lang==='en'?'Opening that area for you 🌙':intent.lang==='es'?'Abriendo esa área para ti 🌙':'Abrindo essa área pra você 🌙');
+    say(opened?navMsg:(intent.lang==='en'?'I could not open that area here — try the menu, please.':'Não consegui abrir essa área daqui — tenta pelo menu, por favor.'));
+    return Promise.resolve({kind:'nav',target:cls.target,opened:opened});
+  }
+  if(cls.kind==='clarify')return Promise.resolve(askClarify(cls.topic,intent.lang));
+  if(cls.kind==='clarify-topic'){
+    var topics=intent.lang==='en'?['Résumé','School assignment','Birthday party','Monthly budget']:intent.lang==='es'?['Currículum','Trabajo escolar','Fiesta de cumpleaños','Presupuesto mensual']:['Currículo','Trabalho escolar','Festa de aniversário','Orçamento mensal'];
+    sayRich(intent.lang==='en'?'Happy to! About what topic? Tap one or type your own:':intent.lang==='es'?'¡Con gusto! ¿Sobre qué tema? Toca uno o escribe el tuyo:':'Com prazer! Sobre qual tema? Toca num ou escreve o seu:',
+      topics.map(function(tp){return{label:tp,action:'topic-'+norm(tp).replace(/\s+/g,'-'),onClick:function(){
+        var verb={doc:'crie um documento sobre ',sheet:'crie uma planilha sobre ',slides:'crie uma apresentação sobre ',video:'crie um vídeo sobre ',photo:'crie uma foto sobre ',design:'crie um design sobre '}[cls.format]||'crie um documento sobre ';
+        handlePrompt(verb+tp,{lang:intent.lang,fromQuick:true});}}}));
+    return Promise.resolve({kind:'clarify-topic',format:cls.format});
+  }
+  if(cls.kind==='clarify-answer'){
+    saveContext({pendingClarify:null});
+    var verb2={doc:'crie um documento sobre ',sheet:'crie uma planilha sobre ',slides:'crie uma apresentação sobre ',video:'crie um vídeo sobre ',photo:'crie uma foto sobre ',design:'crie um design sobre ',notes:'crie notas sobre ',tasks:'crie tarefas sobre ',form:'crie um formulário sobre ',email:'crie um e-mail sobre ',database:'crie um banco de dados sobre '}[cls.format]||'crie um documento sobre ';
+    return handlePrompt(verb2+cls.topic,{lang:intent.lang,fromQuick:true});
+  }
+  if(cls.kind==='continue'){
+    var prefsC=loadPrefs(),lastC=prefsC.lastProject,projC=null;
+    try{var stC=typeof state!=='undefined'?state:global.state;
+      if(stC&&lastC)projC=stC.projects.filter(function(x){return x.id===lastC.id})[0]||stC.projects.filter(function(x){return x.title===lastC.title})[0];
+      if(projC){stC.activeId=projC.id;try{persist()}catch(e){}openProjectView(projC)}}catch(e){}
+    if(projC){say((intent.lang==='en'?'Here it is: “':intent.lang==='es'?'Aquí está: “':'Aqui está: “')+projC.title+'” 🌙 '+(intent.lang==='en'?'Ask me to expand, summarize or add a section.':intent.lang==='es'?'Pídeme ampliar, resumir o añadir una sección.':'Me peça pra expandir, resumir ou adicionar uma seção.'));return Promise.resolve({kind:'continue',project:projC})}
+    say(intent.lang==='en'?'I do not have a recent project on this device yet. What shall we create first?':intent.lang==='es'?'Aún no tengo un proyecto reciente en este aparato. ¿Qué creamos primero?':'Ainda não tenho um projeto recente neste aparelho. O que a gente cria primeiro?');
+    return Promise.resolve(askClarify('',intent.lang));
+  }
+  if(cls.kind==='rename'||cls.kind==='add-part'){
+    var pEdit=resolveTargetProject(cls.part);
+    if(!pEdit){say(L.noProject);return Promise.resolve({kind:cls.kind,ok:false})}
+    var okEdit=cls.kind==='rename'?applyRename(pEdit,cls.title):applyAddPart(pEdit,cls.part,cls.topic,intent.lang);
+    try{persist()}catch(e){}openProjectView(pEdit);rememberProject(pEdit,null);
+    say(L.editDone(cls.kind==='rename'?(intent.lang==='en'?'new title “'+cls.title+'”':intent.lang==='es'?'nuevo título “'+cls.title+'”':'novo título “'+cls.title+'”')
+      :(intent.lang==='en'?'new part about '+cls.topic:intent.lang==='es'?'nueva parte sobre '+cls.topic:'nova parte sobre '+cls.topic)));
+    renderContextualSuggestions();
+    return Promise.resolve({kind:cls.kind,ok:okEdit,project:pEdit});
+  }
+  if(cls.kind==='question'){
+    busy=true;var progQ=progressEl(L.searching);
+    return research(cls.topic,intent.lang,opts.fetch,function(){progQ.update(L.images)}).then(function(rd){
+      progQ.done();busy=false;
+      if(rd.ok&&rd.pages.length){
+        var intentQ=parseIntent('documento sobre '+cls.topic,intent.lang);
+        var summary=introParagraph(intentQ,rd);
+        var srcs=rd.references.map(function(r){return r.title}).join(' · ');
+        sayRich(summary+'\n\n'+(intent.lang==='en'?'Sources: ':intent.lang==='es'?'Fuentes: ':'Fontes: ')+srcs,
+          [{label:(FORMAT_LABELS[intent.lang]||FORMAT_LABELS.pt).doc,action:'question-doc',onClick:function(){handlePrompt('crie um documento sobre '+cls.topic,{lang:intent.lang,fromQuick:true})}},
+           {label:(FORMAT_LABELS[intent.lang]||FORMAT_LABELS.pt).slides,action:'question-slides',onClick:function(){handlePrompt('crie uma apresentação sobre '+cls.topic,{lang:intent.lang,fromQuick:true})}}]);
+      }else{
+        sayRich(intent.lang==='en'?'I could not confirm that in public sources right now, so I will not invent an answer. I can still build an organized structure for you to fill in:'
+          :intent.lang==='es'?'No pude confirmarlo en fuentes públicas ahora, así que no inventaré una respuesta. Puedo crear una estructura organizada:'
+          :'Não consegui confirmar isso em fontes públicas agora, então não vou inventar uma resposta. Posso montar uma estrutura organizada pra você preencher:',
+          clarifyButtons(cls.topic,intent.lang));
+      }
+      return{kind:'question',ok:rd.ok};
+    }).catch(function(){progQ.done();busy=false;say(L.offline);return{kind:'question',ok:false}});
+  }
+  if(cls.kind==='unknown'){
+    sayRich(intent.lang==='en'?'I want to get this right'+(name?', '+name:'')+' — I did not fully understand. I can create something filled in, answer help questions, or open an area:'
+      :intent.lang==='es'?'Quiero hacerlo bien'+(name?', '+name:'')+' — no lo entendí del todo. Puedo crear algo completado, responder ayuda o abrir un área:'
+      :'Quero acertar'+(name?', '+name:'')+' — não entendi tudinho. Posso criar algo já preenchido, responder ajuda ou abrir uma área:',
+      [{label:intent.lang==='en'?'✨ Create something':intent.lang==='es'?'✨ Crear algo':'✨ Criar algo',action:'unknown-create',onClick:function(){askClarify(cleanTopic(q),intent.lang)}},
+       {label:intent.lang==='en'?'❓ Help':intent.lang==='es'?'❓ Ayuda':'❓ Ajuda',action:'unknown-help',onClick:function(){openArea('help')}},
+       {label:intent.lang==='en'?'⚙️ Settings':intent.lang==='es'?'⚙️ Configuración':'⚙️ Configurações',action:'unknown-settings',onClick:function(){openArea('settings')}}]);
+    return Promise.resolve({kind:'unknown'});
+  }
   busy=true;
   learn(intent);
   var prog=progressEl(intent.edit?L.editing:L.searching);
@@ -543,7 +932,7 @@ function handlePrompt(prompt,opts){
   var fail=function(e){prog.done();busy=false;say(L.offline);return null};
 
   if(intent.edit){
-    var p=getActive();
+    var p=resolveTargetProject('');
     if(!p){prog.done();busy=false;say(L.noProject);return Promise.resolve(null)}
     var topicForResearch=p.title||intent.topic;
     var needResearch=['expand','addImage','addTable','addChart'].includes(intent.edit);
@@ -560,7 +949,7 @@ function handlePrompt(prompt,opts){
         }).catch(function(){say(L.translateFail);return finish(p)});
       }
       applyEditToProject(p,intent.edit,intent,rd);
-      try{persist()}catch(e){}openProjectView(p);
+      try{persist()}catch(e){}openProjectView(p);rememberProject(p,intent);
       var label={expand:L.expandedA,summarize:L.summarized,formal:L.formal,correct:L.corrected,addImage:L.imageAdded,addTable:L.tableAdded,addChart:L.chartAdded}[intent.edit]||intent.edit;
       say(L.editDone(label));
       if(needResearch&&!rd.ok)say(L.offline);
@@ -572,7 +961,8 @@ function handlePrompt(prompt,opts){
     prog.update(L.building);
     var created=createFromIntent(intent,rd);
     if(!created.length)throw new Error('create failed');
-    say(L.done(created[0].title));
+    rememberProject(created[0],intent);
+    say(name?(name+', '+L.done(created[0].title).charAt(0).toLowerCase()+L.done(created[0].title).slice(1)):L.done(created[0].title));
     if(!rd.ok)say(L.offline);
     else if(rd.references.length)say((intent.lang==='en'?'Sources used: ':intent.lang==='es'?'Fuentes usadas: ':'Fontes usadas: ')+rd.references.map(function(r){return r.title}).join(' · '));
     return finish(created.length===1?created[0]:created);
@@ -604,7 +994,8 @@ function init(){
   global.luniaCreate=function(prompt){return handlePrompt(prompt)};
   global.renderSuggestions=renderContextualSuggestions;
   var log=document.querySelector('#luniaLog');
-  if(log&&!log.children.length)say(S(currentLang()).hello);
+  injectQuickStyles();
+  if(log&&!log.children.length)say(greetingText(currentLang()));
   renderContextualSuggestions();
   document.addEventListener('change',function(e){if(e.target&&e.target.id==='langSelect')setTimeout(renderContextualSuggestions,0)});
 }
@@ -612,7 +1003,9 @@ var api={version:VERSION,parseIntent:parseIntent,searchQueries:searchQueries,res
   buildDocument:buildDocument,buildSlides:buildSlides,buildSheet:buildSheet,buildSuiteData:buildSuiteData,contentFor:contentFor,
   correctText:correctText,formalizeText:formalizeText,summarizeText:summarizeText,translateText:translateText,
   applyEditToProject:applyEditToProject,learn:learn,loadPrefs:loadPrefs,preferredFormat:preferredFormat,
-  contextualSuggestions:contextualSuggestions,handlePrompt:handlePrompt,init:init,_parseExtract:parseExtract,_bestSections:bestSections};
+  contextualSuggestions:contextualSuggestions,handlePrompt:handlePrompt,init:init,_parseExtract:parseExtract,_bestSections:bestSections,
+  classifyPrompt:classifyPrompt,askClarify:askClarify,answerHelp:answerHelp,openArea:openArea,sayRich:sayRich,
+  userName:userName,greetingText:greetingText,applyRename:applyRename,applyAddPart:applyAddPart,fixTypos:fixTypos};
 global.LuniaAI=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 if(typeof document!=='undefined'){

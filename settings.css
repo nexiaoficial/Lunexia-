@@ -54,3 +54,15 @@ html.lx-big-targets button,html.lx-big-targets input,html.lx-big-targets select{
 @media(min-width:1920px){.lx-settings-hub{font-size:1.08rem}.lx-settings-layout{grid-template-columns:290px minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.lx-settings-hub *{transition:none!important;animation:none!important}}
 @media(forced-colors:active){.lx-settings-panel,.lx-settings-nav button,.lx-switch i{border:1px solid CanvasText}}
+/* Lista agrupada: Conta / Preferências / Feedback e sobre */
+.lx-set-group{margin:14px 4px 4px;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:#a5b4fc}
+.lx-set-group:first-child{margin-top:2px}
+.lx-settings-nav .lx-set-title{flex:1;min-width:0}
+.lx-set-value{color:#cbd5e1;font-weight:650;font-size:.88rem;text-align:right;overflow-wrap:anywhere}
+.lx-set-chev{flex:0 0 auto;color:#f7c873;font-size:1.25rem;line-height:1}
+.lx-set-account-actions{display:grid;gap:9px;margin-top:16px}
+.lx-set-wide{min-height:52px;border-radius:15px;font:inherit;font-weight:800;cursor:pointer;
+ background:rgba(124,108,255,.16);color:#ede9fe;border:1px solid rgba(196,181,253,.5)}
+.lx-set-wide.danger{background:transparent;color:#fecdd3;border-color:rgba(253,164,175,.55)}
+.lx-settings-back{display:none}
+html[data-lx-theme="light"] .lx-set-value{color:#475569}

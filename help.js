@@ -392,7 +392,10 @@ function selectArticle(root,id,scroll){
  refreshCats(root,search?search.value.trim():'');
  bindReader(root);
  try{history.replaceState(null,'','#ajuda/'+id);}catch(e){}
- if(scroll&&reader&&reader.scrollIntoView)reader.scrollIntoView({block:'nearest'});
+ if(scroll&&reader&&reader.scrollIntoView){
+  reader.scrollIntoView({block:'start',behavior:'instant'});
+  try{window.scrollBy({top:-76,behavior:'instant'});}catch(e){}
+ }
 }
 function goSettings(key){
  if(window.LunexiaSettings&&window.LunexiaSettings.select)window.LunexiaSettings.select(key,true);
@@ -523,15 +526,38 @@ function openArticle(id){
  if(root){if(!root.firstChild)renderInto(root);selectArticle(root,id,true);}
  return true;
 }
+/* Deep link frio: o artigo precisa vencer gate de conta, tour e renders
+   tardios (no vídeo da Amanda o link caiu na Home). Reafirma a abertura
+   até o artigo estar de fato visível; depois para, para não lutar com a
+   navegação manual dela. */
+var deepLinkDone=false;
+function deepLinkVisible(id){
+ var gate=document.querySelector('#lxGate');
+ if(gate&&gate.classList.contains('show'))return false;
+ if(document.querySelector('#tourOverlay'))return false;
+ var settings=document.querySelector('#settings');
+ var panel=document.querySelector('[data-lx-settings-panel="help"]');
+ var reader=document.querySelector('[data-lx-help-reader]');
+ if(!settings||!settings.classList.contains('active'))return false;
+ if(!panel||panel.hidden||!reader)return false;
+ var a=byId(id);
+ if(!a||reader.textContent.indexOf(T(a.title))<0)return false;
+ var r=reader.getBoundingClientRect();
+ return r.bottom>0&&r.top<window.innerHeight;
+}
 function initDeepLink(tries){
  var id=articleFromLocation();
- if(!id)return;
- if(window.LunexiaSettings&&document.querySelector('[data-lx-help-slot]')){openArticle(id);return;}
- if((tries||0)<20)setTimeout(function(){initDeepLink((tries||0)+1);},300);
+ if(!id||deepLinkDone)return;
+ if(window.LunexiaSettings&&document.querySelector('[data-lx-help-slot]'))openArticle(id);
+ if(deepLinkVisible(id)){deepLinkDone=true;return;}
+ if((tries||0)<80)setTimeout(function(){initDeepLink((tries||0)+1);},400);
 }
 window.addEventListener('hashchange',function(){
- var id=articleFromLocation();if(id)openArticle(id);
+ var id=articleFromLocation();
+ if(id){deepLinkDone=false;initDeepLink(0);}
 });
+window.addEventListener('pageshow',function(){initDeepLink(0);});
+window.addEventListener('load',function(){initDeepLink(0);});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){initDeepLink(0);});
 else initDeepLink(0);
 window.LunexiaHelp={renderInto:renderInto,openArticle:openArticle,

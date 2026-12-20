@@ -1,0 +1,215 @@
+/* Lunexia — correção móvel sistemática (Amanda, 2026-12-20).
+   Causa raiz do vídeo: no celular em "site para computador"/viewport largo
+   (~980px CSS, UA desktop, tela física 450×1000) os breakpoints só por
+   largura (≤760/820px) não disparam e o layout de computador vaza pro
+   telefone: 2 colunas espremidas, barra inferior branca em fluxo, folha
+   do documento cortada. Por isso o "celular" aqui é definido por toque +
+   retrato estreito (proporção), não só por largura. Tablet retrato
+   (proporção ≥0,69) e desktop/TV ficam fora e não regridem. */
+
+/* ============ CELULAR RETRATO (qualquer viewport CSS) ============ */
+@media (max-width:820px),(pointer:coarse) and (max-width:1100px) and (max-aspect-ratio:13/20){
+  html,body{max-width:100%;overflow-x:clip}
+  .app{display:block}
+  .main{margin-left:0!important;width:auto;min-width:0;
+    padding:calc(12px + var(--safe-top,0px)) calc(12px + var(--safe-right,0px))
+      calc(92px + var(--safe-bottom,0px)) calc(12px + var(--safe-left,0px))}
+  .main>*{max-width:100%}
+  /* regra de landing (section{padding:72px}) vazava pras telas do app */
+  .main .view{padding:0!important}
+  .sidebar{width:min(86vw,350px);transform:translateX(-110%)}
+  .sidebar.open{transform:translateX(0)}
+  /* topo em uma linha */
+  .topbar{position:sticky;top:0;z-index:58;display:flex;flex-direction:row;flex-wrap:nowrap;
+    align-items:center;gap:8px;padding:8px 2px;margin:-6px 0 10px;
+    background:linear-gradient(180deg,rgba(7,10,28,.94),rgba(7,10,28,.82));
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .topbar .mobile-toggle{flex:0 0 46px;width:46px;height:46px;border-radius:14px}
+  #appTitle{white-space:nowrap;margin:0}
+  .lx-top-right{margin-left:auto;gap:8px}
+  .lx-top-logo{display:none!important}
+  /* barra inferior lunar: fixa, escura, 5 colunas, safe-area */
+  .bottom-nav{position:fixed!important;left:0;right:0;bottom:0;z-index:64;
+    display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:2px;
+    padding:6px calc(8px + var(--safe-right,0px)) calc(6px + var(--safe-bottom,0px)) calc(8px + var(--safe-left,0px));
+    background:rgba(11,17,48,.97)!important;border-top:1px solid rgba(196,181,253,.35);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+  .bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    min-height:56px;padding:5px 2px;border-radius:14px;background:transparent!important;
+    border:1px solid transparent;color:#c7d2e8;font:inherit;font-size:.72rem;font-weight:750;line-height:1.1}
+  .bottom-nav button.active{background:linear-gradient(135deg,rgba(124,108,255,.45),rgba(216,180,254,.2))!important;
+    color:#fff;border-color:rgba(247,200,115,.5)}
+  /* Home */
+  .lx-home-hero{grid-template-columns:1fr!important}
+  .lx-showcase{display:none!important}
+  #suiteGrid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px 4px}
+  .lx-examples-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .project-grid,.cards-grid{grid-template-columns:1fr!important}
+  .lx-recent-grid,.lx-goal-grid{grid-template-columns:1fr!important}
+  /* Configurações: largura total, seções em faixa rolável no topo */
+  #lxSettingsHub{width:100%!important;max-width:100%!important;box-sizing:border-box;
+    padding:14px 12px;margin:0 0 14px}
+  .lx-settings-hero{gap:11px;margin-bottom:12px}
+  .lx-settings-orb{width:48px;height:48px;font-size:1.5rem}
+  .lx-settings-hero h2{font-size:1.35rem}
+  .lx-settings-hero p{font-size:.95rem}
+  .lx-settings-layout{display:block!important}
+  /* lista agrupada em largura total, linhas tocáveis com valor e › */
+  .lx-settings-nav{position:static;display:grid!important;gap:8px;padding:0}
+  .lx-settings-nav button{width:100%;min-height:60px;padding:11px 14px;border-radius:16px;
+    background:rgba(255,255,255,.055);border:1px solid rgba(196,181,253,.28)}
+  .lx-set-group{margin:16px 4px 2px;font-size:.85rem}
+  .lx-set-wide{min-height:58px;width:100%}
+  /* lista x detalhe: um de cada vez, painel em largura total com voltar */
+  #lxSettingsHub[data-lx-mode="list"] .lx-settings-panels{display:none}
+  #lxSettingsHub[data-lx-mode="detail"] .lx-settings-nav,
+  #lxSettingsHub[data-lx-mode="detail"] .lx-settings-hero,
+  #lxSettingsHub[data-lx-mode="detail"] .lx-settings-search{display:none!important}
+  #lxSettingsHub[data-lx-mode="detail"] .lx-settings-back{display:inline-flex;align-items:center;
+    min-height:52px;padding:10px 16px;margin-bottom:12px;border-radius:999px;cursor:pointer;
+    font:inherit;font-weight:800;color:#ede9fe;background:rgba(124,108,255,.18);
+    border:1px solid rgba(196,181,253,.55)}
+  .lx-settings-nav .lx-set-icon{width:30px;height:30px;border-radius:9px}
+  .lx-settings-panels{width:100%;min-width:0}
+  .lx-settings-panel{width:100%;box-sizing:border-box;padding:16px 14px;font-size:16px}
+  .lx-set-row{flex-direction:column;align-items:flex-start;gap:10px}
+  .lx-set-control{width:100%;flex-basis:auto}
+  .lx-set-kv{grid-template-columns:1fr}
+  /* uma busca só por vez: na Ajuda vale a busca da ajuda */
+  #lxSettingsHub:has([data-lx-settings-panel="help"]:not([hidden])) .lx-settings-search{display:none}
+  #lxSettingsHub:has([data-lx-settings-panel="help"]:not([hidden])) .lx-settings-hero p{display:none}
+  /* Central de Ajuda: largura total, categorias e artigo empilhados */
+  .lx-help{font-size:16px}
+  .lx-help-head{gap:11px;margin-bottom:10px}
+  .lx-help-moon{width:44px;height:44px;font-size:1.3rem}
+  .lx-quick{padding:14px}
+  .lx-quick-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:9px}
+  .lx-quick-chip{width:100%;border-radius:15px;min-height:52px}
+  .lx-help-layout{display:block!important}
+  .lx-help-cats{margin-bottom:14px}
+  .lx-help-reader{width:100%;box-sizing:border-box;padding:16px 14px}
+  .lx-help-body{font-size:16px;line-height:1.65}
+  .lx-help-reader-top{flex-direction:column;gap:10px}
+  .lx-help-copy{width:100%}
+  .lx-help-actions .lx-help-btn{flex:1 1 100%}
+  /* SAC: campos empilhados e digitáveis */
+  .lx-support{font-size:16px}
+  .lx-support-grid{grid-template-columns:1fr!important}
+  .lx-support-actions button{flex:1 1 100%}
+  /* Documentos: folha ajustada à tela, sem corte lateral */
+  .word-stage-wrap{display:block!important}
+  #odStage,.word-stage{overflow-x:hidden!important;max-width:100%}
+  .of-wrap{width:100%}
+  #odStage{padding:12px 0 20px}
+  .word-pages{width:100%;box-sizing:border-box;padding:14px 6px 96px!important;gap:16px;--word-page-width:calc(100vw - 36px)}
+  #odPage{padding:0!important}
+  #odBody .word-sheet{width:100%!important;max-width:100%!important;box-sizing:border-box;
+    min-height:60dvh!important;padding:28px 20px!important}
+  .word-page-sheet,#odPage{width:calc(100vw - 36px)!important;max-width:calc(100vw - 36px)!important;
+    min-height:68dvh!important;margin-inline:auto!important;padding:30px 20px!important;
+    box-sizing:border-box}
+  .word-page-sheet .word-page-body,#odBody{font-size:16px;line-height:1.65;min-height:40dvh}
+  .word-header,.word-tabs,.word-pane.is-open,.word-statusbar{
+    overflow-x:auto!important;flex-wrap:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .word-header::-webkit-scrollbar,.word-tabs::-webkit-scrollbar,
+  .word-pane.is-open::-webkit-scrollbar{display:none}
+  .word-search{display:none!important}
+  [class*="ruler"]{display:none!important}
+  /* Planilhas / Slides / estúdios */
+  .workspace,.ppt-workspace{grid-template-columns:minmax(0,1fr)!important}
+  .sheet-toolbar,.slides-toolbar,.studio-toolbar,.toolbar,.ribbon{
+    overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .sheet-grid-wrap,.grid-wrap,.table-wrap{overflow:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+  .slide-canvas,.studio-canvas,canvas{max-width:100%}
+  .suite-form-grid{grid-template-columns:minmax(0,1fr)!important}
+  .studio-actions{flex-wrap:wrap}
+  .item-row{flex-wrap:wrap}
+  /* Lunia: botão redondo e painel inteiro, campo largo */
+  .lunia-fab{width:58px;height:58px;padding:4px;border-radius:50%!important;font-size:0;gap:0;
+    right:calc(14px + var(--safe-right,0px));
+    bottom:calc(84px + var(--safe-bottom,0px))!important;justify-content:center}
+  .lunia-fab span{display:none!important}
+  .lunia-fab img{width:50px;height:50px}
+  .lunia-panel{left:10px;right:10px;width:auto;top:10px;
+    bottom:calc(84px + var(--safe-bottom,0px));height:auto;max-height:none;
+    z-index:80;border-radius:22px}
+  .lunia-suggestions{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  .lunia-suggestions::-webkit-scrollbar{display:none}
+  .lunia-suggestions .chip{flex:0 0 auto;white-space:nowrap}
+  .lunia-form{display:flex;gap:8px;align-items:stretch}
+  .lunia-form textarea{flex:1 1 auto;min-width:0;font-size:16px}
+  /* conta / abertura */
+  .lx-gate-box,.login-box,.modal-box{width:calc(100vw - 24px);max-width:calc(100vw - 24px);box-sizing:border-box}
+}
+
+/* ============ CELULAR COM VIEWPORT LARGO (modo desktop ~980px) ============
+   A tela física continua ~450px: tudo é ampliado em proporção à largura
+   CSS para o texto voltar a ter tamanho real de celular. */
+@media (pointer:coarse) and (min-width:761px) and (max-width:1100px) and (max-aspect-ratio:13/20){
+  body{font-size:3.3vw}
+  .main{font-size:3.3vw;padding:26px 24px calc(176px + var(--safe-bottom,0px))}
+  .main button,.main input,.main select,.main textarea{font-size:.92em}
+  .main input,.main select{min-height:2.9em}
+  #appTitle{font-size:1.35em}
+  .topbar .mobile-toggle{flex-basis:2.9em;width:2.9em;height:2.9em}
+  .lx-create-top{min-height:2.9em;padding:0 1em;font-size:.92em}
+  .lx-profile-btn{width:2.9em;height:2.9em;flex-basis:2.9em}
+  .sidebar{width:min(68vw,640px);font-size:3.3vw}
+  .sidebar .nav-btn,.sidebar .quick-access-btn{min-height:2.9em;font-size:.95em}
+  .bottom-nav{padding:12px 16px calc(12px + var(--safe-bottom,0px))}
+  .bottom-nav button{min-height:3.4em;font-size:2.55vw;border-radius:22px}
+  .bottom-nav .bn-icon .lx-icon,.bottom-nav button .bn-icon{width:1.9em;height:1.9em;font-size:1.5em}
+  /* home */
+  .lx-greeting{font-size:1.25em}.lx-date{font-size:.95em}
+  #home .hero h2,.lx-what-create{font-size:1.2em}
+  #suiteGrid .suite-card h3{font-size:.78em}
+  #suiteGrid .suite-card .lx-icon,#suiteGrid .suite-card svg{width:2.9em;height:2.9em}
+  .lx-example strong{font-size:.9em}
+  .lx-guide,.lx-examples p,.project-card,.template-card{font-size:.95em}
+  /* configurações / ajuda / SAC ampliados */
+  #lxSettingsHub{padding:28px 24px;font-size:3.3vw}
+  .lx-settings-orb{width:2.6em;height:2.6em}
+  .lx-settings-hero h2{font-size:1.4em}
+  .lx-settings-search{min-height:2.9em;font-size:.95em;padding:.7em .9em}
+  .lx-settings-nav button{min-height:3.1em;padding:.6em .9em;font-size:.95em}
+  .lx-set-group{font-size:.85em}
+  .lx-set-wide{min-height:3.1em;font-size:.95em}
+  #lxSettingsHub[data-lx-mode="detail"] .lx-settings-back{min-height:2.9em;font-size:.95em;padding:.6em 1em}
+  .lx-settings-panel{padding:30px 26px;font-size:1em}
+  .lx-settings-panel h3{font-size:1.3em}
+  .lx-help{font-size:1em}
+  .lx-help-moon{width:2.4em;height:2.4em}
+  .lx-help-search{min-height:2.9em;font-size:.95em;padding:.7em .9em}
+  .lx-quick{padding:26px}
+  .lx-quick h4{font-size:1.12em}
+  .lx-quick-chips{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+  .lx-quick-chip{min-height:2.9em;font-size:.92em;padding:.6em .9em}
+  .lx-quick-answer{font-size:.98em;line-height:1.6}
+  .lx-help-cat>button{min-height:3em;font-size:.98em;padding:.65em .8em}
+  .lx-help-article-link{min-height:2.6em;font-size:.95em;padding:.55em .7em}
+  .lx-help-reader{padding:30px 26px}
+  .lx-help-reader h4{font-size:1.3em}
+  .lx-help-body{font-size:1em;line-height:1.65}
+  .lx-help-btn{min-height:2.9em;font-size:.95em;padding:.65em 1em}
+  .lx-support{font-size:1em}
+  .lx-support input,.lx-support select,.lx-support textarea{
+    min-height:2.9em;font-size:.95em;padding:.7em .85em}
+  .lx-support textarea{min-height:7em}
+  .lx-support-actions button,.lx-support-history button{min-height:2.9em;font-size:.95em}
+  /* documentos ampliados e ajustados */
+  .word-pages{padding:26px 12px 190px!important}
+  .word-page-sheet,#odPage{width:calc(100vw - 72px)!important;max-width:calc(100vw - 72px)!important}
+  #odBody .word-sheet{padding:52px 44px!important}
+  .word-page-sheet .word-page-body,#odBody{font-size:3.3vw!important;line-height:1.65}
+  .word-tab,.word-btn,.word-status-btn{min-height:2.7em;font-size:.9em}
+  .word-titlebox input,.title-input{font-size:1em;min-height:2.7em}
+  /* lunia ampliada */
+  .lunia-fab{width:3.6em;height:3.6em;bottom:calc(168px + var(--safe-bottom,0px))!important}
+  .lunia-fab img{width:3.1em;height:3.1em}
+  .lunia-panel{font-size:3.3vw;bottom:calc(168px + var(--safe-bottom,0px))}
+  .lunia-form textarea{min-height:3.4em;font-size:.95em}
+  .lunia-form button{min-height:3.4em;font-size:.95em}
+  .lunia-suggestions .chip{min-height:2.6em;font-size:.9em}
+  .lx-gate{font-size:3.3vw}
+  .lx-gate input,.lx-gate button{min-height:2.9em;font-size:.95em}
+}

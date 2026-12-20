@@ -31,19 +31,55 @@ function applyPrefs(p){
  h.style.fontSize=(Number(p.fontScale)||100)+'%';
 }
 function icon(name){return window.LunexiaIcons?window.LunexiaIcons.svg(name,'small'):'🌙';}
+/* Lista agrupada (referência de organização pedida pela Amanda):
+   Conta / Preferências / Feedback e sobre, linhas com valor e setinha. */
 function sections(){return [
- {key:'account',icon:'lunia',title:L('Conta','Account','Cuenta')},
- {key:'language',icon:'search',title:L('Idioma','Language','Idioma')},
- {key:'appearance',icon:'design',title:L('Aparência','Appearance','Apariencia')},
- {key:'lunia',icon:'lunia',title:L('Lunia / minha IA','Lunia / my AI','Lunia / mi IA')},
- {key:'accessibility',icon:'photo',title:L('Acessibilidade','Accessibility','Accesibilidad')},
- {key:'notifications',icon:'email',title:L('Notificações','Notifications','Notificaciones')},
- {key:'privacy',icon:'drafts',title:L('Privacidade','Privacy','Privacidad')},
- {key:'data',icon:'database',title:L('Dados e armazenamento','Data & storage','Datos y almacenamiento')},
- {key:'app',icon:'video',title:L('Aplicativo','App','Aplicación')},
- {key:'help',icon:'search',title:L('Central de Ajuda','Help Center','Centro de Ayuda')},
- {key:'support',icon:'form',title:L('Suporte / SAC','Support / Help desk','Soporte / SAC')},
- {key:'about',icon:'home',title:L('Sobre','About','Acerca de')}];}
+ {key:'account',group:'account',icon:'lunia',title:L('Editar perfil / Administrar conta','Edit profile / Manage account','Editar perfil / Administrar cuenta')},
+ {key:'language',group:'prefs',icon:'search',title:L('Idioma do aplicativo','App language','Idioma de la aplicación')},
+ {key:'appearance',group:'prefs',icon:'design',title:L('Aparência','Appearance','Apariencia')},
+ {key:'lunia',group:'prefs',icon:'lunia',title:L('Lunia / minha IA','Lunia / my AI','Lunia / mi IA')},
+ {key:'accessibility',group:'prefs',icon:'photo',title:L('Acessibilidade','Accessibility','Accesibilidad')},
+ {key:'notifications',group:'prefs',icon:'email',title:L('Notificações','Notifications','Notificaciones')},
+ {key:'help',group:'feedback',icon:'search',title:L('Central de Ajuda','Help Center','Centro de Ayuda')},
+ {key:'support',group:'feedback',icon:'form',title:L('Suporte / SAC','Support / Help desk','Soporte / SAC')},
+ {key:'privacy',group:'feedback',icon:'drafts',title:L('Privacidade / Centro de Confiança','Privacy / Trust Center','Privacidad / Centro de Confianza')},
+ {key:'data',group:'feedback',icon:'database',title:L('Dados e armazenamento','Data & storage','Datos y almacenamiento')},
+ {key:'app',group:'feedback',icon:'video',title:L('Aplicativo','App','Aplicación')},
+ {key:'about',group:'feedback',icon:'home',title:L('Termos, Políticas e Sobre','Terms, Policies & About','Términos, Políticas y Acerca de')}];}
+function groupTitle(g){
+ if(g==='account')return L('Conta','Account','Cuenta');
+ if(g==='prefs')return L('Preferências','Preferences','Preferencias');
+ return L('Feedback e sobre','Feedback & about','Comentarios y acerca de');}
+function sectionValue(key){
+ var acc=account(),p=prefs();
+ if(key==='account')return acc.email||acc.name||L('Visitante','Guest','Visitante');
+ if(key==='language')return lang()==='en'?'English':(lang()==='es'?'Español':'Português (Brasil)');
+ if(key==='appearance')return p.theme==='light'?L('Claro','Light','Claro'):(p.theme==='aurora'?'Aurora':L('Lunar','Lunar','Lunar'));
+ if(key==='accessibility')return (p.fontScale||100)+'%';
+ if(key==='notifications')return p.reminders?L('Ligadas','On','Activadas'):L('Desligadas','Off','Desactivadas');
+ if(key==='help')return L('Suporte rápido','Quick support','Soporte rápido');
+ if(key==='data')return fmtBytes(storageBytes());
+ if(key==='app')return '2026.12';
+ return '';}
+function navHTML(){
+ var html='',lastGroup='';
+ sections().forEach(function(s){
+  if(s.group!==lastGroup){lastGroup=s.group;
+   html+='<h4 class="lx-set-group">'+esc(groupTitle(s.group))+'</h4>';}
+  var v=sectionValue(s.key);
+  html+='<button type="button" role="tab" data-lx-settings-tab="'+s.key+
+   '" aria-selected="'+(s.key===activeKey)+'" aria-controls="lx-panel-'+s.key+'">'+
+   '<span class="lx-set-icon" aria-hidden="true">'+icon(s.icon)+'</span>'+
+   '<span class="lx-set-title">'+esc(s.title)+'</span>'+
+   (v?'<span class="lx-set-value">'+esc(v)+'</span>':'')+
+   '<span class="lx-set-chev" aria-hidden="true">›</span></button>';
+ });
+ html+='<div class="lx-set-account-actions">'+
+  '<button type="button" class="lx-set-wide" data-lx-switch-account>'+
+  L('Trocar de conta','Switch account','Cambiar de cuenta')+'</button>'+
+  '<button type="button" class="lx-set-wide danger" data-lx-logout>'+
+  L('Sair','Sign out','Salir')+'</button></div>';
+ return html;}
 function row(title,desc,control){
  return '<div class="lx-set-row"><div class="lx-set-copy"><strong>'+esc(title)+'</strong><span>'+esc(desc)+'</span></div>'+control+'</div>';}
 function selectPref(key,options){
@@ -299,6 +335,8 @@ function moveExisting(hub){
  if(support&&supportSlot&&support.parentElement!==supportSlot)supportSlot.appendChild(support);
 }
 var activeKey='account';
+/* Deep link da ajuda já nasce na seção certa, sem corrida com renders. */
+try{if(/#(?:ajuda|help)\//i.test(location.hash||''))activeKey='help';}catch(e){}
 function render(keepKey,force){
  var settings=document.querySelector('#settings');if(!settings)return;
  var existing=document.querySelector('#lxSettingsHub');
@@ -328,11 +366,10 @@ function render(keepKey,force){
    L('Buscar nas configurações…','Search settings…','Buscar en configuración…')+'" aria-label="'+
    L('Buscar nas configurações','Search settings','Buscar en configuración')+'">'+
   '<div class="lx-settings-layout"><nav class="lx-settings-nav" role="tablist" aria-label="'+
-   L('Seções de configurações','Settings sections','Secciones de configuración')+'">'+
-   sections().map(function(s){return '<button type="button" role="tab" data-lx-settings-tab="'+s.key+
-    '" aria-selected="'+(s.key===activeKey)+'" aria-controls="lx-panel-'+s.key+'">'+
-    '<span class="lx-set-icon" aria-hidden="true">'+icon(s.icon)+'</span><span>'+esc(s.title)+'</span></button>';}).join('')+
+   L('Seções de configurações','Settings sections','Secciones de configuración')+'">'+navHTML()+
   '</nav><div class="lx-settings-panels">'+
+  '<button type="button" class="lx-settings-back" data-lx-settings-back>‹ '+
+   L('Configurações','Settings','Configuración')+'</button>'+
    sections().map(function(s){return '<section class="lx-settings-panel" id="lx-panel-'+s.key+
     '" role="tabpanel" data-lx-settings-panel="'+s.key+'"'+(s.key===activeKey?'':' hidden')+'>'+
     panelHTML(s.key)+'</section>';}).join('')+
@@ -343,6 +380,13 @@ function render(keepKey,force){
   bindPanel(panel,panel.dataset.lxSettingsPanel);});
  hub.querySelectorAll('[data-lx-settings-tab]').forEach(function(tab){
   tab.addEventListener('click',function(){select(tab.dataset.lxSettingsTab,true);});});
+ var back=hub.querySelector('[data-lx-settings-back]');
+ if(back)back.addEventListener('click',function(){setMode('list');
+  hub.scrollIntoView&&hub.scrollIntoView({block:'start',behavior:'instant'});});
+ hub.querySelectorAll('[data-lx-switch-account],[data-lx-logout]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+   var av=document.querySelector('#avatarInitial');if(av)av.click();});});
+ if(activeKey==='help')hub.dataset.lxMode='detail';
  var search=hub.querySelector('[data-lx-settings-search]');
  search.addEventListener('input',function(){
   var q=search.value.trim().toLowerCase();
@@ -355,20 +399,28 @@ function render(keepKey,force){
  });
  applyPrefs();
 }
+function setMode(mode){
+ var hub=document.querySelector('#lxSettingsHub');
+ if(hub)hub.dataset.lxMode=mode;}
 function select(key,focus){
  activeKey=key;
+ if(focus)setMode('detail');
  document.querySelectorAll('[data-lx-settings-tab]').forEach(function(tab){
-  tab.setAttribute('aria-selected',String(tab.dataset.lxSettingsTab===key));});
+  var on=tab.dataset.lxSettingsTab===key;
+  tab.setAttribute('aria-selected',String(on));
+  if(on){var nav=tab.parentElement;
+   if(nav&&nav.scrollWidth>nav.clientWidth)try{nav.scrollTo({left:tab.offsetLeft-(nav.clientWidth-tab.offsetWidth)/2,behavior:'instant'});}catch(e){}}});
  document.querySelectorAll('[data-lx-settings-panel]').forEach(function(panel){
   panel.hidden=panel.dataset.lxSettingsPanel!==key;});
  if(focus){var panel=document.querySelector('[data-lx-settings-panel="'+key+'"]');
-  if(panel)panel.scrollIntoView&&panel.scrollIntoView({block:'nearest'});}
+  if(panel)panel.scrollIntoView&&panel.scrollIntoView({block:'nearest',behavior:'instant'});}
 }
 function open(key){
  if(typeof window.showView==='function')window.showView('settings');
  render(key||activeKey);
+ setMode(key?'detail':'list');
  var hub=document.querySelector('#lxSettingsHub');
- if(hub)hub.scrollIntoView&&hub.scrollIntoView({block:'start'});
+ if(hub)hub.scrollIntoView&&hub.scrollIntoView({block:'start',behavior:'instant'});
 }
 function init(){
  applyPrefs();render();
@@ -378,9 +430,9 @@ function init(){
   if(e.target&&e.target.id==='langSelect')setTimeout(function(){render(activeKey,true);},120);});
  document.addEventListener('click',function(e){
   if(e.target.closest&&e.target.closest('[data-view="settings"]'))
-   setTimeout(function(){render(activeKey);},100);});
+   setTimeout(function(){render(activeKey);setMode('list');},100);});
 }
-window.LunexiaSettings={render:render,open:open,select:select,prefs:prefs,applyPrefs:applyPrefs};
+window.LunexiaSettings={render:render,open:open,select:select,setMode:setMode,prefs:prefs,applyPrefs:applyPrefs};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
 else init();
 })();
