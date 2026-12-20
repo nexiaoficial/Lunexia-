@@ -1076,12 +1076,15 @@ function exec(cmd){
     if(found)focusCell(found.r,found.c);toast(found?ref(found.r,found.c):'—');break}
   /* inserir */
   case 'pivot': {const ex=extent(tb);if(ex.maxR<1){toast(x().needNum);break}
+    let pc=anchor.c;
+    const hasNum=c=>{for(let r=1;r<=ex.maxR;r++)if(typeof cellVal(r,c)==='number')return true;return false};
+    if(!hasNum(pc)){for(let c=1;c<=ex.maxC;c++)if(hasNum(c)){pc=c;break}}
     const groups={};
-    for(let r=1;r<=ex.maxR;r++){const key=String(cellVal(r,0)??'');const v=cellVal(r,anchor.c);
+    for(let r=1;r<=ex.maxR;r++){const key=String(cellVal(r,0)??'');const v=cellVal(r,pc);
       if(key&&typeof v==='number')groups[key]=(groups[key]||0)+v}
     const keys=Object.keys(groups);if(!keys.length){toast(x().needNum);break}
     S();const nt=blankTab('Dinâmica'+(w.sheets.length+1));
-    nt.data.A1=String(cellVal(0,0)||'Categoria');nt.data.B1='Total '+colName(anchor.c);
+    nt.data.A1=String(cellVal(0,0)||'Categoria');nt.data.B1='Total '+colName(pc);
     keys.forEach((k,i)=>{nt.data['A'+(i+2)]=k;nt.data['B'+(i+2)]=String(groups[k])});
     nt.data['A'+(keys.length+2)]='Total';nt.data['B'+(keys.length+2)]='=SOMA(B2:B'+(keys.length+1)+')';
     nt.tables.push({r1:0,c1:0,r2:keys.length+1,c2:1,total:true});

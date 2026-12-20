@@ -1758,7 +1758,12 @@
   }
   function mount(newOpts) {
     opts = Object.assign({}, opts, newOpts || {});
-    if (mounted) { refresh(getState()); return api; }
+    if (mounted && els.root && document.body.contains(els.root)) { refresh(getState()); return api; }
+    if (mounted) { /* rebuild do editor (ex.: troca de idioma) removeu a faixa: remonta */
+      mounted = false;
+      document.querySelectorAll('.word-panel,.word-dialog,.word-backstage,.word-menus,.word-toasts')
+        .forEach(function (n) { n.remove(); });
+    }
     var container = opts.root || opts.container || document.getElementById('docs');
     if (typeof container === 'string') container = document.querySelector(container);
     var stage0 = document.getElementById('odStage');

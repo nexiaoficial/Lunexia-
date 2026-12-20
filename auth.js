@@ -194,7 +194,7 @@ function handleGoogleCredential(response){
 /* ---------------- interface de abertura ---------------- */
 var gate=null,view='home',mode='email',welcomeTimer=null;
 function luniaImg(){
-  var img=document.querySelector('#luniaOfficialImg')||document.querySelector('#avatarInitial img');
+  var img=document.querySelector('.lunia-fab img')||document.querySelector('#luniaOfficialImg');
   return img?img.src:'';
 }
 function el(html){var d=document.createElement('div');d.innerHTML=html;return d.firstElementChild}

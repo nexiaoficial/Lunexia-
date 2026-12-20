@@ -81,7 +81,7 @@ function createModule(type){
  if(type==='slides'&&typeof window.newSlide==='function')return window.newSlide();
  if(typeof window.suiteNew==='function')return window.suiteNew(type);
 }
-function officialLunia(cls){var a=document.querySelector('#luniaOfficialImg');
+function officialLunia(cls){var a=document.querySelector('.lunia-fab img')||document.querySelector('#luniaOfficialImg');
  var src=a?a.getAttribute('src'):'';
  return src?'<img class="'+(cls||'lx-lunia-official')+'" src="'+src+'" alt="Lunia oficial">':icon('lunia','small');}
 function askLunia(text){
@@ -101,7 +101,7 @@ function enhanceHero(){
   while(hero.firstChild)left.appendChild(hero.firstChild);
   var orbit=left.querySelector('.hero-orbit');if(orbit)orbit.remove();
   var stage=document.createElement('div');stage.className='lx-lunia-stage';
-  var avatar=document.querySelector('#luniaOfficialImg')||document.querySelector('#avatarInitial img');
+  var avatar=document.querySelector('.lunia-fab img')||document.querySelector('#luniaOfficialImg');
   var src=avatar?avatar.getAttribute('src'):'';
   stage.innerHTML=
    ['doc','sheet','slides','video'].map(function(m,i){
@@ -373,7 +373,7 @@ function renderShowcase(){
  if(old)old.remove();
  var sec=document.createElement('section');sec.id='lxShowcase';sec.className='lx-showcase';
  sec.setAttribute('aria-label','Apresentação Lunexia');
- var avatar=document.querySelector('#luniaOfficialImg')||document.querySelector('#avatarInitial img');
+ var avatar=document.querySelector('.lunia-fab img')||document.querySelector('#luniaOfficialImg');
  var src=avatar?avatar.getAttribute('src'):'';
  var icons=['doc','sheet','slides','notes','tasks','design','video','photo'];
  var orbit=icons.map(function(t,i){
