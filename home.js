@@ -146,7 +146,7 @@ function enhanceHero(){
  var rowTitle=left2.querySelector('.hero-row');
  if(rowTitle&&title.nextElementSibling!==rowTitle)left2.insertBefore(title,rowTitle);
  var prompt=left2.querySelector('#aiPrompt');
- if(prompt){prompt.placeholder=L.askPh;prompt.setAttribute('aria-label',L.askPh);}
+ if(prompt){var ph=(window.innerWidth<760)?L.askPh.replace(/\s*\(Ctrl\+K\)/,''):L.askPh;prompt.placeholder=ph;prompt.setAttribute('aria-label',L.askPh);}
  var actions=left2.querySelector('.lx-hero-actions');
  if(!actions){actions=document.createElement('div');actions.className='lx-hero-actions';
   var row2=left2.querySelector('.hero-row');
