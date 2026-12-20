@@ -1,0 +1,38 @@
+/* Lunexia — Suporte / SAC */
+.lx-support{margin-top:18px;text-align:left}
+.lx-support-head{display:flex;gap:14px;align-items:flex-start}
+.lx-support-badge{flex:0 0 auto;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:1.55rem;background:linear-gradient(145deg,rgba(59,130,246,.35),rgba(168,85,247,.35));border:1px solid rgba(196,181,253,.45)}
+.lx-support h2{margin:0 0 4px}.lx-support-head p{margin:0;color:#cbd5e1;line-height:1.5}
+.lx-support-note{margin:16px 0;padding:12px 14px;border-radius:14px;background:rgba(59,130,246,.13);border:1px solid rgba(147,197,253,.35);line-height:1.5}
+.lx-support-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lx-support .field{margin:0}.lx-support .field.full{grid-column:1/-1}
+.lx-support label{display:block;font-weight:700;margin:0 0 7px}
+.lx-support input,.lx-support select,.lx-support textarea{width:100%;box-sizing:border-box;min-height:48px;border-radius:13px;border:1px solid rgba(196,181,253,.4);background:rgba(15,23,42,.82);color:#fff;padding:12px 14px;font:inherit;font-size:16px}
+.lx-support textarea{min-height:132px;resize:vertical;line-height:1.5}
+.lx-support input:focus,.lx-support select:focus,.lx-support textarea:focus{outline:3px solid rgba(96,165,250,.75);outline-offset:2px}
+.lx-support [aria-invalid="true"]{border-color:#fda4af;box-shadow:0 0 0 2px rgba(244,63,94,.25)}
+.lx-support-help,.lx-support-count{color:#cbd5e1;font-size:.9rem;margin-top:6px;line-height:1.4}
+.lx-support-error{color:#fecdd3;font-weight:700;margin-top:6px;min-height:1.25em}
+.lx-support-device{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.12);color:#e2e8f0;line-height:1.55;overflow-wrap:anywhere}
+.lx-support-file{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.lx-support-preview{width:92px;height:64px;object-fit:cover;border-radius:12px;border:1px solid rgba(196,181,253,.5)}
+.lx-support-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.lx-support-actions button,.lx-support-history button{min-height:48px;border-radius:13px;padding:11px 16px;font:inherit;font-weight:750;cursor:pointer}
+.lx-support-actions button:focus-visible,.lx-support-history button:focus-visible,.lx-guide-support:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+.lx-support-secondary{background:rgba(124,108,255,.16);color:#ede9fe;border:1px solid rgba(196,181,253,.45)}
+.lx-support-danger{background:transparent;color:#fecdd3;border:1px solid rgba(253,164,175,.45)}
+.lx-support-status{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(34,197,94,.13);border:1px solid rgba(134,239,172,.4);line-height:1.5}
+.lx-support-status[hidden]{display:none}
+.lx-support-history{margin-top:24px;border-top:1px solid rgba(255,255,255,.13);padding-top:18px}
+.lx-support-history h3{margin:0 0 6px}.lx-support-empty{color:#cbd5e1;line-height:1.5}
+.lx-support-ticket{margin-top:12px;padding:14px;border-radius:16px;background:rgba(255,255,255,.055);border:1px solid rgba(196,181,253,.28)}
+.lx-support-ticket-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lx-support-protocol{font-weight:850;color:#fde68a;letter-spacing:.02em}
+.lx-support-type{display:inline-block;margin:8px 0;padding:4px 9px;border-radius:999px;background:rgba(168,85,247,.25);border:1px solid rgba(216,180,254,.4);font-size:.88rem;font-weight:750}
+.lx-support-ticket p{margin:6px 0;color:#e2e8f0;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.lx-support-ticket-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.lx-support-ticket-actions button{min-height:44px;padding:9px 12px}
+@media(max-width:640px){.lx-support-grid{grid-template-columns:1fr}.lx-support-head{gap:10px}.lx-support-badge{width:46px;height:46px}.lx-support-actions button{flex:1 1 100%}}
+@media(min-width:1920px){.lx-support{font-size:1.08rem}}
+@media(prefers-reduced-motion:reduce){.lx-support *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@media(forced-colors:active){.lx-support input,.lx-support select,.lx-support textarea,.lx-support-ticket{border:1px solid CanvasText}}

@@ -1,0 +1,376 @@
+/* Lunexia — Configurações completas com identidade lunar própria.
+   Preferências locais por conta/aparelho; honesto onde depende do navegador. */
+(function(){
+'use strict';
+if(window.LunexiaSettings)return;
+function lang(){var l='';try{l=localStorage.getItem('lunexia.lang')||''}catch(e){}
+ l=String(l).slice(0,2);return ['pt','en','es'].includes(l)?l:'pt';}
+function L(pt,en,es){return lang()==='en'?en:(lang()==='es'?es:pt);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function account(){var u=window.LUNEXIA_USER||{};
+ var s=null;try{s=(typeof state!=='undefined'&&state)?state:window.state;}catch(e){s=window.state;}
+ var st=(s&&s.settings)||{};
+ return {id:u.id||u.email||st.email||'guest',name:u.name||st.displayName||'',
+  email:u.email||st.email||'',phone:u.phone||'',picture:u.picture||''};}
+function prefKey(){return 'lunexia.preferences.'+account().id;}
+var DEFAULTS={theme:'lunar',density:'comfortable',animations:true,fontScale:100,
+ contrast:false,strongFocus:false,bigTargets:false,notifications:false,
+ reminders:true,sound:false,vibration:true,visitCount:true,autosave:true};
+function prefs(){try{return Object.assign({},DEFAULTS,JSON.parse(localStorage.getItem(prefKey())||'{}'));}
+ catch(e){return Object.assign({},DEFAULTS);}}
+function savePrefs(p){try{localStorage.setItem(prefKey(),JSON.stringify(p));}catch(e){}applyPrefs(p);}
+function applyPrefs(p){
+ p=p||prefs();var h=document.documentElement;
+ h.dataset.lxTheme=p.theme||'lunar';
+ h.classList.toggle('lx-density-compact',p.density==='compact');
+ h.classList.toggle('lx-no-motion',!p.animations);
+ h.classList.toggle('lx-contrast',!!p.contrast);
+ h.classList.toggle('lx-focus-strong',!!p.strongFocus);
+ h.classList.toggle('lx-big-targets',!!p.bigTargets);
+ h.style.fontSize=(Number(p.fontScale)||100)+'%';
+}
+function icon(name){return window.LunexiaIcons?window.LunexiaIcons.svg(name,'small'):'🌙';}
+function sections(){return [
+ {key:'account',icon:'lunia',title:L('Conta','Account','Cuenta')},
+ {key:'language',icon:'search',title:L('Idioma','Language','Idioma')},
+ {key:'appearance',icon:'design',title:L('Aparência','Appearance','Apariencia')},
+ {key:'lunia',icon:'lunia',title:L('Lunia / minha IA','Lunia / my AI','Lunia / mi IA')},
+ {key:'accessibility',icon:'photo',title:L('Acessibilidade','Accessibility','Accesibilidad')},
+ {key:'notifications',icon:'email',title:L('Notificações','Notifications','Notificaciones')},
+ {key:'privacy',icon:'drafts',title:L('Privacidade','Privacy','Privacidad')},
+ {key:'data',icon:'database',title:L('Dados e armazenamento','Data & storage','Datos y almacenamiento')},
+ {key:'app',icon:'video',title:L('Aplicativo','App','Aplicación')},
+ {key:'support',icon:'form',title:L('Suporte / SAC','Support / Help desk','Soporte / SAC')},
+ {key:'about',icon:'home',title:L('Sobre','About','Acerca de')}];}
+function row(title,desc,control){
+ return '<div class="lx-set-row"><div class="lx-set-copy"><strong>'+esc(title)+'</strong><span>'+esc(desc)+'</span></div>'+control+'</div>';}
+function selectPref(key,options){
+ var p=prefs();
+ return '<div class="lx-set-control"><select data-lx-pref="'+key+'" aria-label="'+esc(key)+'">'+
+  options.map(function(o){return '<option value="'+esc(o[0])+'"'+(String(p[key])===String(o[0])?' selected':'')+'>'+esc(o[1])+'</option>';}).join('')+
+  '</select></div>';}
+function switchPref(key,label){
+ var p=prefs();
+ return '<label class="lx-switch"><input type="checkbox" data-lx-pref="'+key+'" aria-label="'+esc(label)+'"'+
+  (p[key]?' checked':'')+'><i aria-hidden="true"></i></label>';}
+function status(panel,msg){
+ var el=panel.querySelector('[data-lx-set-status]');
+ if(!el){el=document.createElement('div');el.className='lx-set-status';
+  el.dataset.lxSetStatus='1';el.setAttribute('role','status');el.setAttribute('aria-live','polite');
+  panel.appendChild(el);}
+ el.textContent=msg;el.hidden=false;
+}
+function storageBytes(){
+ var total=0;
+ try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+  total+=(k.length+(localStorage.getItem(k)||'').length)*2;}}catch(e){}
+ return total;
+}
+function fmtBytes(n){
+ if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';
+ return (n/1048576).toFixed(2)+' MB';}
+function download(name,text,type){
+ if(!URL.createObjectURL)return;
+ var blob=new Blob([text],{type:type||'text/plain;charset=utf-8'});
+ var url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(url);},1000);
+}
+function panelHTML(key){
+ var acc=account(),p=prefs();
+ if(key==='account')return '<h3>'+L('Conta','Account','Cuenta')+'</h3><p>'+
+  L('Seu perfil, workspace e acesso à Lunexia neste aparelho.','Your profile, workspace and Lunexia access on this device.','Tu perfil, espacio de trabajo y acceso a Lunexia en este aparato.')+'</p>'+
+  '<dl class="lx-set-kv"><dt>'+L('Nome','Name','Nombre')+'</dt><dd>'+esc(acc.name||L('Visitante','Guest','Visitante'))+'</dd>'+
+  '<dt>E-mail</dt><dd>'+esc(acc.email||L('não informado','not provided','no informado'))+'</dd>'+
+  (acc.phone?'<dt>'+L('Celular','Mobile','Celular')+'</dt><dd>'+esc(acc.phone)+'</dd>':'')+
+  '<dt>'+L('Tipo de acesso','Access type','Tipo de acceso')+'</dt><dd>'+(acc.id==='guest'?L('Visitante (só neste navegador)','Guest (this browser only)','Visitante (solo en este navegador)'):L('Conta Lunexia neste aparelho','Lunexia account on this device','Cuenta Lunexia en este aparato'))+'</dd></dl>'+
+  '<div data-lx-account-slot></div><div class="lx-set-actions">'+
+  '<button type="button" class="primary-btn" data-lx-open-account>'+L('Minha conta / trocar de conta','My account / switch account','Mi cuenta / cambiar de cuenta')+'</button></div>';
+ if(key==='language')return '<h3>'+L('Idioma','Language','Idioma')+'</h3><p>'+
+  L('Escolha entre todos os idiomas disponíveis. A troca vale para a interface e para a Lunia, sem perder seus projetos.',
+    'Choose from all available languages. It applies to the interface and Lunia, without losing your projects.',
+    'Elige entre todos los idiomas disponibles. Se aplica a la interfaz y a Lunia, sin perder tus proyectos.')+'</p>'+
+  '<div data-lx-settings-language></div>';
+ if(key==='appearance')return '<h3>'+L('Aparência','Appearance','Apariencia')+'</h3><p>'+
+  L('Tema lunar original da Lunexia, do seu jeito.','Lunexia’s original lunar theme, your way.','Tema lunar original de Lunexia, a tu manera.')+'</p>'+
+  row(L('Tema','Theme','Tema'),L('Lunar, aurora ou claro.','Lunar, aurora or light.','Lunar, aurora o claro.'),
+   selectPref('theme',[['lunar',L('🌙 Lunar (padrão)','🌙 Lunar (default)','🌙 Lunar (predeterminado)')],
+    ['aurora',L('✨ Aurora','✨ Aurora','✨ Aurora')],['light',L('☀️ Claro','☀️ Light','☀️ Claro')]]))+
+  row(L('Densidade','Density','Densidad'),L('Espaçamento confortável ou compacto.','Comfortable or compact spacing.','Espaciado cómodo o compacto.'),
+   selectPref('density',[['comfortable',L('Confortável','Comfortable','Cómoda')],['compact',L('Compacta','Compact','Compacta')]]))+
+  row(L('Animações','Animations','Animaciones'),L('Movimentos suaves da lua, órbitas e transições.','Smooth moon, orbit and transition motion.','Movimientos suaves de la luna, órbitas y transiciones.'),
+   switchPref('animations',L('Animações','Animations','Animaciones')));
+ if(key==='lunia')return '<h3>'+L('Personagem da minha IA','My AI character','Personaje de mi IA')+'</h3><p>'+
+  L('Crie um personagem original para representar sua IA, do seu jeito. Você pode editar quando quiser.',
+    'Create an original character to represent your AI, your way. Edit it anytime.',
+    'Crea un personaje original para representar tu IA, a tu manera. Edítalo cuando quieras.')+
+  '</p><div data-lx-character-slot></div>';
+ if(key==='accessibility')return '<h3>'+L('Acessibilidade','Accessibility','Accesibilidad')+'</h3><p>'+
+  L('Ajustes para enxergar, tocar e navegar com conforto em qualquer aparelho.','Adjustments to see, tap and navigate comfortably on any device.','Ajustes para ver, tocar y navegar con comodidad en cualquier aparato.')+'</p>'+
+  row(L('Tamanho do texto','Text size','Tamaño del texto'),L('De 90% a 130%.','From 90% to 130%.','Del 90% al 130%.'),
+   '<div class="lx-set-control"><input type="range" min="90" max="130" step="5" value="'+esc(p.fontScale)+'" data-lx-pref="fontScale" aria-label="'+L('Tamanho do texto','Text size','Tamaño del texto')+'"><span data-lx-font-value>'+esc(p.fontScale)+'%</span></div>')+
+  row(L('Alto contraste','High contrast','Contraste alto'),L('Reforça cores e bordas.','Strengthens colors and borders.','Refuerza colores y bordes.'),switchPref('contrast',L('Alto contraste','High contrast','Contraste alto')))+
+  row(L('Foco bem visível','Strong focus','Foco muy visible'),L('Contorno dourado ao navegar por teclado.','Golden outline for keyboard navigation.','Contorno dorado al navegar con teclado.'),switchPref('strongFocus',L('Foco bem visível','Strong focus','Foco muy visible')))+
+  row(L('Botões maiores','Larger buttons','Botones más grandes'),L('Alvos de toque mais altos.','Taller tap targets.','Objetivos táctiles más altos.'),switchPref('bigTargets',L('Botões maiores','Larger buttons','Botones más grandes')))+
+  row(L('Reduzir animações','Reduce animations','Reducir animaciones'),L('Desliga movimentos decorativos.','Turns off decorative motion.','Apaga movimientos decorativos.'),
+   '<label class="lx-switch"><input type="checkbox" data-lx-reduce-motion aria-label="'+L('Reduzir animações','Reduce animations','Reducir animaciones')+'"'+(!p.animations?' checked':'')+'><i aria-hidden="true"></i></label>');
+ if(key==='notifications'){
+  var perm=('Notification' in window)?Notification.permission:L('não suportado','not supported','no compatible');
+  return '<h3>'+L('Notificações','Notifications','Notificaciones')+'</h3><p>'+
+   L('Avisos locais neste aparelho. Sem servidor, a Lunexia não envia push com o site fechado.',
+     'Local alerts on this device. Without a server, Lunexia cannot send push with the site closed.',
+     'Avisos locales en este aparato. Sin servidor, Lunexia no envía push con el sitio cerrado.')+'</p>'+
+   row(L('Permissão do navegador','Browser permission','Permiso del navegador'),L('Estado atual: ','Current state: ','Estado actual: ')+perm,
+    '<div class="lx-set-actions" style="margin:0"><button type="button" class="lx-set-secondary" data-lx-notify-permission>'+L('Permitir notificações','Allow notifications','Permitir notificaciones')+'</button>'+
+    '<button type="button" class="lx-set-secondary" data-lx-notify-test>'+L('Testar aviso','Test alert','Probar aviso')+'</button></div>')+
+   row(L('Lembretes dentro da Lunexia','In-app reminders','Recordatorios en Lunexia'),L('Avisos de tarefas e projetos ao abrir.','Task and project reminders when you open it.','Avisos de tareas y proyectos al abrir.'),switchPref('reminders',L('Lembretes','Reminders','Recordatorios')))+
+   row(L('Som dos avisos','Alert sound','Sonido de avisos'),L('Um toque lunar discreto.','A discreet lunar chime.','Un toque lunar discreto.'),switchPref('sound',L('Som','Sound','Sonido')))+
+   row(L('Vibração','Vibration','Vibración'),L('Vibrar no celular quando houver aviso.','Vibrate on mobile alerts.','Vibrar en el celular con avisos.'),switchPref('vibration',L('Vibração','Vibration','Vibración')));
+ }
+ if(key==='privacy')return '<h3>'+L('Privacidade','Privacy','Privacidad')+'</h3><p>'+
+  L('Seus projetos e contas ficam neste aparelho/navegador, sem backend. O contador de visitas só aparece para a criadora.',
+    'Your projects and accounts stay on this device/browser, with no backend. The visit counter only appears to the creator.',
+    'Tus proyectos y cuentas quedan en este aparato/navegador, sin backend. El contador de visitas solo aparece para la creadora.')+'</p>'+
+  row(L('Salvamento automático','Autosave','Guardado automático'),L('Salvar ao digitar ou fazer algo.','Save when you type or do something.','Guardar al escribir o hacer algo.'),switchPref('autosave',L('Salvamento automático','Autosave','Guardado automático')))+
+  row(L('Contagem de visitas neste aparelho','Visit counting on this device','Conteo de visitas en este aparato'),
+   L('Sem cookies e sem dados pessoais; números só para a criadora.','No cookies and no personal data; numbers only for the creator.','Sin cookies ni datos personales; números solo para la creadora.'),
+   switchPref('visitCount',L('Contagem de visitas','Visit counting','Conteo de visitas')))+
+  '<div class="lx-set-actions"><a class="lx-set-secondary" style="text-decoration:none" href="privacy.html" target="_blank" rel="noopener">'+L('Política de Privacidade','Privacy Policy','Política de Privacidad')+'</a>'+
+  '<a class="lx-set-secondary" style="text-decoration:none" href="terms.html" target="_blank" rel="noopener">'+L('Termos de Serviço','Terms of Service','Términos de Servicio')+'</a></div>';
+ if(key==='data'){
+  var bytes=storageBytes(),pct=Math.min(100,Math.round(bytes/(5*1048576)*100));
+  return '<h3>'+L('Dados e armazenamento','Data & storage','Datos y almacenamiento')+'</h3><p>'+
+   L('Tudo fica local. Faça backup antes de trocar de aparelho ou limpar o navegador.',
+     'Everything is local. Back up before switching devices or clearing the browser.',
+     'Todo es local. Haz copia antes de cambiar de aparato o limpiar el navegador.')+'</p>'+
+   '<strong>'+L('Uso aproximado neste navegador: ','Approximate use in this browser: ','Uso aproximado en este navegador: ')+fmtBytes(bytes)+'</strong>'+
+   '<div class="lx-set-meter" role="img" aria-label="'+esc(fmtBytes(bytes))+'"><i style="width:'+Math.max(2,pct)+'%"></i></div>'+
+   '<div class="lx-set-actions">'+
+   '<button type="button" class="primary-btn" data-lx-export>'+L('Exportar backup','Export backup','Exportar copia')+'</button>'+
+   '<label class="lx-set-secondary lx-set-file">'+L('Importar backup','Import backup','Importar copia')+
+   '<input type="file" accept="application/json,.json" data-lx-import></label>'+
+   '<button type="button" class="lx-set-secondary" data-lx-clear-cache>'+L('Limpar cache do aplicativo','Clear app cache','Limpiar caché')+'</button>'+
+   '<button type="button" class="lx-set-danger" data-lx-reset-prefs>'+L('Restaurar preferências','Reset preferences','Restaurar preferencias')+'</button></div>'+
+   '<p>'+L('Importar substitui os dados locais da Lunexia neste navegador depois da sua confirmação.',
+     'Importing replaces local Lunexia data in this browser after your confirmation.',
+     'Importar reemplaza los datos locales de Lunexia en este navegador tras tu confirmación.')+'</p>';
+ }
+ if(key==='app'){
+  var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  return '<h3>'+L('Aplicativo','App','Aplicación')+'</h3><p>'+
+   (standalone?L('Você já está usando a Lunexia como aplicativo instalado. 🎉','You are already using Lunexia as an installed app. 🎉','Ya estás usando Lunexia como aplicación instalada. 🎉')
+    :L('Instale para abrir em tela cheia, com ícone próprio, no celular, tablet ou computador.',
+       'Install to open full-screen, with its own icon, on phone, tablet or computer.',
+       'Instala para abrir en pantalla completa, con icono propio, en celular, tablet o computadora.'))+'</p>'+
+   '<div class="lx-set-actions">'+
+   '<button type="button" class="primary-btn" data-lx-install>'+L('📲 Instalar aplicativo','📲 Install app','📲 Instalar aplicación')+'</button>'+
+   '<button type="button" class="lx-set-secondary" data-lx-update>'+L('Buscar atualização','Check for updates','Buscar actualización')+'</button></div>'+
+   '<p>'+L('No iPhone: Compartilhar → Adicionar à Tela de Início.','On iPhone: Share → Add to Home Screen.','En iPhone: Compartir → Añadir a pantalla de inicio.')+'</p>';
+ }
+ if(key==='support')return '<h3>'+L('Suporte / SAC','Support / Help desk','Soporte / SAC')+'</h3><div data-lx-support-slot></div>';
+ return '<h3>'+L('Sobre a Lunexia','About Lunexia','Acerca de Lunexia')+'</h3>'+
+  '<p><strong>Lunexia 🌙</strong> · '+L('Uma ideia, uma plataforma. Documentos, planilhas, apresentações, notas, tarefas, formulários, e-mail, banco de dados, design, vídeos e fotos, com a Lunia integrada.',
+   'One idea, one platform. Documents, spreadsheets, presentations, notes, tasks, forms, email, database, design, videos and photos, with Lunia built in.',
+   'Una idea, una plataforma. Documentos, hojas, presentaciones, notas, tareas, formularios, correo, base de datos, diseño, videos y fotos, con Lunia integrada.')+'</p>'+
+  '<dl class="lx-set-kv"><dt>'+L('Versão','Version','Versión')+'</dt><dd>Lunexia Web · 2026.12</dd>'+
+  '<dt>'+L('Criadora','Creator','Creadora')+'</dt><dd>Amanda Ashiley</dd>'+
+  '<dt>'+L('Suporte','Support','Soporte')+'</dt><dd>lunexialunia@gmail.com</dd></dl>'+
+  '<div class="lx-set-actions"><button type="button" class="lx-set-secondary" data-lx-tour>'+L('Ver tour de boas-vindas','See welcome tour','Ver tour de bienvenida')+'</button>'+
+  '<a class="lx-set-secondary" style="text-decoration:none" href="privacy.html" target="_blank" rel="noopener">'+L('Privacidade','Privacy','Privacidad')+'</a>'+
+  '<a class="lx-set-secondary" style="text-decoration:none" href="terms.html" target="_blank" rel="noopener">'+L('Termos','Terms','Términos')+'</a></div>';
+}
+function bindPanel(panel,key){
+ panel.querySelectorAll('[data-lx-pref]').forEach(function(input){
+  input.addEventListener('change',function(){
+   var p=prefs(),k=input.dataset.lxPref;
+   p[k]=input.type==='checkbox'?input.checked:(k==='fontScale'?Number(input.value):input.value);
+   savePrefs(p);
+   var fv=panel.querySelector('[data-lx-font-value]');
+   if(fv&&k==='fontScale')fv.textContent=input.value+'%';
+   status(panel,L('Preferência salva neste aparelho.','Preference saved on this device.','Preferencia guardada en este aparato.'));
+  });
+  if(input.type==='range')input.addEventListener('input',function(){
+   var fv=panel.querySelector('[data-lx-font-value]');if(fv)fv.textContent=input.value+'%';});
+ });
+ var reduce=panel.querySelector('[data-lx-reduce-motion]');
+ if(reduce)reduce.addEventListener('change',function(){
+  var p=prefs();p.animations=!reduce.checked;savePrefs(p);
+  status(panel,L('Preferência salva neste aparelho.','Preference saved on this device.','Preferencia guardada en este aparato.'));});
+ if(key==='lunia'){
+  var slot=panel.querySelector('[data-lx-character-slot]');
+  if(slot&&window.LunexiaCharacter)window.LunexiaCharacter.renderInto(slot,{});
+ }
+ var openAcc=panel.querySelector('[data-lx-open-account]');
+ if(openAcc)openAcc.addEventListener('click',function(){
+  var av=document.querySelector('#avatarInitial');if(av)av.click();});
+ if(key==='language'){
+  var host=panel.querySelector('[data-lx-settings-language]');
+  if(host&&window.LunexiaLang&&window.LunexiaLang.mount){
+   try{window.LunexiaLang.mount(host);}catch(e){}}
+ }
+ var perm=panel.querySelector('[data-lx-notify-permission]');
+ if(perm)perm.addEventListener('click',function(){
+  if(!('Notification' in window)){status(panel,L('Este navegador não suporta notificações.','This browser does not support notifications.','Este navegador no admite notificaciones.'));return;}
+  Notification.requestPermission().then(function(result){
+   status(panel,L('Permissão de notificações: ','Notification permission: ','Permiso de notificaciones: ')+result);
+   render(key,true);});});
+ var test=panel.querySelector('[data-lx-notify-test]');
+ if(test)test.addEventListener('click',function(){
+  var p=prefs();
+  if(p.vibration&&navigator.vibrate)navigator.vibrate(80);
+  if(p.sound){try{var ctx=new (window.AudioContext||window.webkitAudioContext)();
+   var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;
+   g.gain.setValueAtTime(.08,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.5);
+   o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.5);}catch(e){}}
+  if('Notification' in window&&Notification.permission==='granted'){
+   new Notification('Lunexia 🌙',{body:L('Aviso de teste do suporte lunar.','Lunar support test alert.','Aviso de prueba del soporte lunar.')});
+   status(panel,L('Aviso de teste enviado.','Test alert sent.','Aviso de prueba enviado.'));
+  }else status(panel,L('Permita notificações para ver o aviso do sistema; vibração/som foram testados se ativados.',
+   'Allow notifications to see the system alert; vibration/sound were tested if enabled.',
+   'Permite notificaciones para ver el aviso del sistema; vibración/sonido se probaron si están activados.'));
+ });
+ var exp=panel.querySelector('[data-lx-export]');
+ if(exp)exp.addEventListener('click',function(){
+  var data={app:'Lunexia',exportedAt:new Date().toISOString(),items:{}};
+  try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+   if(k&&k.indexOf('lunexia')===0)data.items[k]=localStorage.getItem(k);}}catch(e){}
+  download('lunexia-backup.json',JSON.stringify(data,null,2),'application/json');
+  status(panel,L('Backup exportado. Guarde o arquivo com carinho.','Backup exported. Keep the file safe.','Copia exportada. Guarda el archivo con cariño.'));});
+ var imp=panel.querySelector('[data-lx-import]');
+ if(imp)imp.addEventListener('change',function(){
+  var f=imp.files&&imp.files[0];if(!f)return;
+  f.text().then(function(text){
+   var data=JSON.parse(text);
+   if(!data||data.app!=='Lunexia'||!data.items)throw new Error('invalid');
+   if(!confirm(L('Importar este backup e substituir os dados locais da Lunexia?','Import this backup and replace local Lunexia data?','¿Importar esta copia y reemplazar los datos locales de Lunexia?')))return;
+   Object.keys(data.items).forEach(function(k){
+    if(k.indexOf('lunexia')===0)localStorage.setItem(k,String(data.items[k]));});
+   status(panel,L('Backup importado. Recarregando…','Backup imported. Reloading…','Copia importada. Recargando…'));
+   setTimeout(function(){location.reload();},700);
+  }).catch(function(){status(panel,L('Arquivo de backup inválido.','Invalid backup file.','Archivo de copia inválido.'));});});
+ var clear=panel.querySelector('[data-lx-clear-cache]');
+ if(clear)clear.addEventListener('click',function(){
+  var done=function(){status(panel,L('Cache do aplicativo limpo. Seus projetos locais não foram apagados.','App cache cleared. Your local projects were not deleted.','Caché limpiada. Tus proyectos locales no se borraron.'));};
+  if(window.caches&&caches.keys){caches.keys().then(function(keys){
+   return Promise.all(keys.map(function(k){return caches.delete(k);}));}).then(done).catch(done);}
+  else done();});
+ var reset=panel.querySelector('[data-lx-reset-prefs]');
+ if(reset)reset.addEventListener('click',function(){
+  try{localStorage.removeItem(prefKey());}catch(e){}
+  applyPrefs(DEFAULTS);render(key,true);
+  var fresh=document.querySelector('[data-lx-settings-panel="'+key+'"]');
+  if(fresh)status(fresh,L('Preferências restauradas.','Preferences reset.','Preferencias restauradas.'));});
+ var install=panel.querySelector('[data-lx-install]');
+ if(install)install.addEventListener('click',function(){
+  var btn=document.querySelector('#installAppBtn');
+  if(btn&&!btn.hidden){btn.click();}
+  else status(panel,L('Se o botão de instalar não aparecer, use o menu do navegador: Instalar aplicativo / Adicionar à Tela de Início.',
+   'If the install button does not appear, use the browser menu: Install app / Add to Home Screen.',
+   'Si no aparece el botón de instalar, usa el menú del navegador: Instalar aplicación / Añadir a pantalla de inicio.'));});
+ var update=panel.querySelector('[data-lx-update]');
+ if(update)update.addEventListener('click',function(){
+  if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(regs){
+   regs.forEach(function(r){if(r.update)r.update();});
+   status(panel,L('Verificação de atualização feita. Recarregue para aplicar, se houver novidade.','Update check done. Reload to apply, if there is anything new.','Verificación hecha. Recarga para aplicar, si hay novedades.'));
+  }).catch(function(){});}
+  else status(panel,L('Atualização automática não suportada neste navegador.','Automatic updates are not supported in this browser.','Actualización automática no compatible en este navegador.'));});
+ var tour=panel.querySelector('[data-lx-tour]');
+ if(tour)tour.addEventListener('click',function(){
+  if(window.lunexiaTour)window.lunexiaTour(true);
+  else status(panel,L('Tour indisponível agora.','Tour unavailable right now.','Tour no disponible ahora.'));});
+}
+function moveExisting(hub){
+ var profile=document.querySelector('#settings > .settings-box:not(.lx-support):not(.lx-settings-hub)');
+ var accountSlot=hub.querySelector('[data-lx-account-slot]');
+ if(profile&&accountSlot&&profile.parentElement!==accountSlot){
+  var langField=profile.querySelector('[data-lx-settings-lang]');
+  if(langField)langField.remove();
+  accountSlot.appendChild(profile);
+ }
+ var support=document.querySelector('#lxSupport');
+ var supportSlot=hub.querySelector('[data-lx-support-slot]');
+ if(support&&supportSlot&&support.parentElement!==supportSlot)supportSlot.appendChild(support);
+}
+var activeKey='account';
+function render(keepKey,force){
+ var settings=document.querySelector('#settings');if(!settings)return;
+ var existing=document.querySelector('#lxSettingsHub');
+ if(existing&&!force){moveExisting(existing);
+  var slot=existing.querySelector('[data-lx-character-slot]');
+  if(slot&&!slot.firstChild&&window.LunexiaCharacter)window.LunexiaCharacter.renderInto(slot,{});
+  return;}
+ if(keepKey)activeKey=keepKey;
+ var old=document.querySelector('#lxSettingsHub');
+ /* preserva perfil/suporte antes de remontar */
+ var profile=document.querySelector('#settings .settings-box:not(.lx-support):not(.lx-settings-hub)');
+ var support=document.querySelector('#lxSupport');
+ if(profile&&old&&old.contains(profile))settings.appendChild(profile);
+ if(support&&old&&old.contains(support))settings.appendChild(support);
+ if(old)old.remove();
+ var hub=document.createElement('div');
+ hub.id='lxSettingsHub';hub.className='settings-box card lx-settings-hub';
+ hub.innerHTML='<div class="lx-settings-hero"><span class="lx-settings-orb" aria-hidden="true">🌙</span><div>'+
+  '<h2>'+L('Configurações','Settings','Configuración')+'</h2><p>'+
+  L('Conta, idioma, aparência, acessibilidade, privacidade e suporte — tudo com a identidade da Lunexia.',
+    'Account, language, appearance, accessibility, privacy and support — all with Lunexia’s identity.',
+    'Cuenta, idioma, apariencia, accesibilidad, privacidad y soporte, todo con la identidad de Lunexia.')+'</p></div></div>'+
+  '<input class="lx-settings-search" type="search" data-lx-settings-search placeholder="'+
+   L('Buscar nas configurações…','Search settings…','Buscar en configuración…')+'" aria-label="'+
+   L('Buscar nas configurações','Search settings','Buscar en configuración')+'">'+
+  '<div class="lx-settings-layout"><nav class="lx-settings-nav" role="tablist" aria-label="'+
+   L('Seções de configurações','Settings sections','Secciones de configuración')+'">'+
+   sections().map(function(s){return '<button type="button" role="tab" data-lx-settings-tab="'+s.key+
+    '" aria-selected="'+(s.key===activeKey)+'" aria-controls="lx-panel-'+s.key+'">'+
+    '<span class="lx-set-icon" aria-hidden="true">'+icon(s.icon)+'</span><span>'+esc(s.title)+'</span></button>';}).join('')+
+  '</nav><div class="lx-settings-panels">'+
+   sections().map(function(s){return '<section class="lx-settings-panel" id="lx-panel-'+s.key+
+    '" role="tabpanel" data-lx-settings-panel="'+s.key+'"'+(s.key===activeKey?'':' hidden')+'>'+
+    panelHTML(s.key)+'</section>';}).join('')+
+  '</div></div>';
+ settings.insertBefore(hub,settings.firstChild);
+ moveExisting(hub);
+ hub.querySelectorAll('[data-lx-settings-panel]').forEach(function(panel){
+  bindPanel(panel,panel.dataset.lxSettingsPanel);});
+ hub.querySelectorAll('[data-lx-settings-tab]').forEach(function(tab){
+  tab.addEventListener('click',function(){select(tab.dataset.lxSettingsTab,true);});});
+ var search=hub.querySelector('[data-lx-settings-search]');
+ search.addEventListener('input',function(){
+  var q=search.value.trim().toLowerCase();
+  hub.querySelectorAll('[data-lx-settings-tab]').forEach(function(tab){
+   var panel=hub.querySelector('[data-lx-settings-panel="'+tab.dataset.lxSettingsTab+'"]');
+   var hit=!q||tab.textContent.toLowerCase().includes(q);
+   tab.hidden=!hit;
+  });
+ });
+ applyPrefs();
+}
+function select(key,focus){
+ activeKey=key;
+ document.querySelectorAll('[data-lx-settings-tab]').forEach(function(tab){
+  tab.setAttribute('aria-selected',String(tab.dataset.lxSettingsTab===key));});
+ document.querySelectorAll('[data-lx-settings-panel]').forEach(function(panel){
+  panel.hidden=panel.dataset.lxSettingsPanel!==key;});
+ if(focus){var panel=document.querySelector('[data-lx-settings-panel="'+key+'"]');
+  if(panel)panel.scrollIntoView&&panel.scrollIntoView({block:'nearest'});}
+}
+function open(key){
+ if(typeof window.showView==='function')window.showView('settings');
+ render(key||activeKey);
+ var hub=document.querySelector('#lxSettingsHub');
+ if(hub)hub.scrollIntoView&&hub.scrollIntoView({block:'start'});
+}
+function init(){
+ applyPrefs();render();
+ [600,1600,3200].forEach(function(ms){setTimeout(function(){render(activeKey);},ms);});
+ document.addEventListener('lunexia:langchange',function(){setTimeout(function(){render(activeKey,true);},80);});
+ document.addEventListener('change',function(e){
+  if(e.target&&e.target.id==='langSelect')setTimeout(function(){render(activeKey,true);},120);});
+ document.addEventListener('click',function(e){
+  if(e.target.closest&&e.target.closest('[data-view="settings"]'))
+   setTimeout(function(){render(activeKey);},100);});
+}
+window.LunexiaSettings={render:render,open:open,select:select,prefs:prefs,applyPrefs:applyPrefs};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+else init();
+})();

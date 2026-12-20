@@ -15,7 +15,7 @@ pt:{eyebrow:'Lunexia · Uma ideia, uma plataforma',morning:'Bom dia',afternoon:'
  ask:'Pedir para a Lunia',luniaRole:'Lunia · sua IA integrada',
  sug:['Documento sobre Van Gogh e a Noite Estrelada, com fotos','Planilha de orçamento mensal com fórmulas','Apresentação sobre energia solar para a faculdade','Roteiro de estudos para a semana'],
  names:{doc:'Documentos',sheet:'Planilhas',slides:'Apresentações',notes:'Notas',tasks:'Tarefas',form:'Formulários',email:'E-mail',database:'Banco de dados',design:'Design',video:'Vídeos',photo:'Fotos'},
- askPh:'Peça para a Lunia ou busque…  (Ctrl+K)',search:'Buscar',create:'＋ Criar',pin:'Fixar',unpin:'Desfixar',pinned:'Fixado',goals:'Modelos por objetivo',goalsSub:'Comece pelo que você quer alcançar — o projeto nasce preenchido e editável.',goalSchool:'Escola e estudos',goalWork:'Trabalho',goalMoney:'Finanças',goalSocial:'Redes sociais',more:'Mais',minimize:'Minimizar',expand:'Expandir',guide:'Guía rápida',startHere:'Empieza aquí',suite:'Suite Lunexia',templates:'Plantillas listas',news:'Novedades en Lunexia',askShort:'Pedir a Lunia',language:'Idioma',account:'Cuenta',settings:'Configuración',logout:'Salir / cambiar de cuenta',myAccount:'Mi cuenta',hello:'¡Hola!',profile:'Perfil',guide:'Guia rápida',startHere:'Comece por aqui',suite:'Suíte Lunexia',templates:'Modelos prontos',news:'Novidades na Lunexia',askShort:'Pedir à Lunia',language:'Idioma',account:'Conta',settings:'Configurações',logout:'Sair / trocar de conta',myAccount:'Minha conta',hello:'Olá!',profile:'Perfil',creator:'Área da criadora · visitas',visitsDay:'Visitas por dia (neste aparelho)',foot:'Feito para criar em qualquer aparelho — celular, tablet, computador e TV.'},
+ whatCreate:'O que você quer criar hoje?',askPh:'Peça para a Lunia ou busque…  (Ctrl+K)',search:'Buscar',create:'＋ Criar',pin:'Fixar',unpin:'Desfixar',pinned:'Fixado',goals:'Modelos por objetivo',goalsSub:'Comece pelo que você quer alcançar — o projeto nasce preenchido e editável.',goalSchool:'Escola e estudos',goalWork:'Trabalho',goalMoney:'Finanças',goalSocial:'Redes sociais',more:'Mais',minimize:'Minimizar',expand:'Expandir',guide:'Guía rápida',startHere:'Empieza aquí',suite:'Suite Lunexia',templates:'Plantillas listas',news:'Novedades en Lunexia',askShort:'Pedir a Lunia',language:'Idioma',account:'Cuenta',settings:'Configuración',logout:'Salir / cambiar de cuenta',myAccount:'Mi cuenta',hello:'¡Hola!',profile:'Perfil',guide:'Guia rápida',startHere:'Comece por aqui',suite:'Suíte Lunexia',templates:'Modelos prontos',news:'Novidades na Lunexia',askShort:'Pedir à Lunia',language:'Idioma',account:'Conta',settings:'Configurações',logout:'Sair / trocar de conta',myAccount:'Minha conta',hello:'Olá!',profile:'Perfil',creator:'Área da criadora · visitas',visitsDay:'Visitas por dia (neste aparelho)',foot:'Feito para criar em qualquer aparelho — celular, tablet, computador e TV.'},
 en:{eyebrow:'Lunexia · One idea, one platform',morning:'Good morning',afternoon:'Good afternoon',evening:'Good evening',
  guest:'creator',projects:'Projects',drafts:'Drafts',modules:'Modules',
  continueTitle:'Pick up where you left off',continueSub:'Your most recent projects, autosaved on this device.',
@@ -25,7 +25,7 @@ en:{eyebrow:'Lunexia · One idea, one platform',morning:'Good morning',afternoon
  ask:'Ask Lunia',luniaRole:'Lunia · your built-in AI',
  sug:['Document about Van Gogh and The Starry Night, with photos','Monthly budget spreadsheet with formulas','Presentation about solar energy for college','Study plan for the week'],
  names:{doc:'Documents',sheet:'Spreadsheets',slides:'Presentations',notes:'Notes',tasks:'Tasks',form:'Forms',email:'Email',database:'Database',design:'Design',video:'Videos',photo:'Photos'},
- askPh:'Ask Lunia or search…  (Ctrl+K)',search:'Search',create:'＋ Create',pin:'Pin',unpin:'Unpin',pinned:'Pinned',goals:'Templates by goal',goalsSub:'Start from what you want to achieve — the project is created filled in and editable.',goalSchool:'School & study',goalWork:'Work',goalMoney:'Finances',goalSocial:'Social media',more:'More',minimize:'Minimize',expand:'Expand',guide:'Quick guide',startHere:'Start here',suite:'Lunexia Suite',templates:'Ready-made templates',news:"What's new in Lunexia",askShort:'Ask Lunia',language:'Language',account:'Account',settings:'Settings',logout:'Sign out / switch account',myAccount:'My account',hello:'Hello!',profile:'Profile',creator:'Creator area · visits',visitsDay:'Visits per day (this device)',foot:'Made to create on any device — phone, tablet, computer and TV.'},
+ whatCreate:'What do you want to create today?',askPh:'Ask Lunia or search…  (Ctrl+K)',search:'Search',create:'＋ Create',pin:'Pin',unpin:'Unpin',pinned:'Pinned',goals:'Templates by goal',goalsSub:'Start from what you want to achieve — the project is created filled in and editable.',goalSchool:'School & study',goalWork:'Work',goalMoney:'Finances',goalSocial:'Social media',more:'More',minimize:'Minimize',expand:'Expand',guide:'Quick guide',startHere:'Start here',suite:'Lunexia Suite',templates:'Ready-made templates',news:"What's new in Lunexia",askShort:'Ask Lunia',language:'Language',account:'Account',settings:'Settings',logout:'Sign out / switch account',myAccount:'My account',hello:'Hello!',profile:'Profile',creator:'Creator area · visits',visitsDay:'Visits per day (this device)',foot:'Made to create on any device — phone, tablet, computer and TV.'},
 es:{eyebrow:'Lunexia · Una idea, una plataforma',morning:'Buenos días',afternoon:'Buenas tardes',evening:'Buenas noches',
  guest:'creadora',projects:'Proyectos',drafts:'Borradores',modules:'Módulos',
  continueTitle:'Sigue donde quedaste',continueSub:'Tus proyectos más recientes, guardados automáticamente en este aparato.',
@@ -35,7 +35,7 @@ es:{eyebrow:'Lunexia · Una idea, una plataforma',morning:'Buenos días',afterno
  ask:'Pedir a Lunia',luniaRole:'Lunia · tu IA integrada',
  sug:['Documento sobre Van Gogh y La noche estrellada, con fotos','Hoja de presupuesto mensual con fórmulas','Presentación sobre energía solar para la universidad','Plan de estudios para la semana'],
  names:{doc:'Documentos',sheet:'Hojas de cálculo',slides:'Presentaciones',notes:'Notas',tasks:'Tareas',form:'Formularios',email:'Correo',database:'Base de datos',design:'Diseño',video:'Videos',photo:'Fotos'},
- askPh:'Pídele a Lunia o busca…  (Ctrl+K)',search:'Buscar',create:'＋ Crear',pin:'Fijar',unpin:'Desfijar',pinned:'Fijado',goals:'Plantillas por objetivo',goalsSub:'Empieza por lo que quieres lograr: el proyecto nace completo y editable.',goalSchool:'Escuela y estudios',goalWork:'Trabajo',goalMoney:'Finanzas',goalSocial:'Redes sociales',more:'Más',minimize:'Minimizar',expand:'Expandir',guide:'Guia rápida',startHere:'Comece por aqui',suite:'Suíte Lunexia',templates:'Modelos prontos',news:'Novidades na Lunexia',askShort:'Pedir à Lunia',language:'Idioma',account:'Conta',settings:'Configurações',logout:'Sair / trocar de conta',myAccount:'Minha conta',hello:'Olá!',profile:'Perfil',creator:'Área de la creadora · visitas',visitsDay:'Visitas por día (este aparato)',foot:'Hecho para crear en cualquier aparato: celular, tablet, computadora y TV.'}};
+ whatCreate:'¿Qué quieres crear hoy?',askPh:'Pídele a Lunia o busca…  (Ctrl+K)',search:'Buscar',create:'＋ Crear',pin:'Fijar',unpin:'Desfijar',pinned:'Fijado',goals:'Plantillas por objetivo',goalsSub:'Empieza por lo que quieres lograr: el proyecto nace completo y editable.',goalSchool:'Escuela y estudios',goalWork:'Trabajo',goalMoney:'Finanzas',goalSocial:'Redes sociales',more:'Más',minimize:'Minimizar',expand:'Expandir',guide:'Guia rápida',startHere:'Comece por aqui',suite:'Suíte Lunexia',templates:'Modelos prontos',news:'Novidades na Lunexia',askShort:'Pedir à Lunia',language:'Idioma',account:'Conta',settings:'Configurações',logout:'Sair / trocar de conta',myAccount:'Minha conta',hello:'Olá!',profile:'Perfil',creator:'Área de la creadora · visitas',visitsDay:'Visitas por día (este aparato)',foot:'Hecho para crear en cualquier aparato: celular, tablet, computadora y TV.'}};
 function lang(){var l='';try{l=localStorage.getItem('lunexia.lang')||''}catch(e){}
  if(!T[l])l=(navigator.language||'pt').slice(0,2);return T[l]?l:'pt';}
 function t(){return T[lang()];}
@@ -137,15 +137,24 @@ function enhanceHero(){
   '<span class="lx-hero-stat"><b>'+drafts+'</b><span>'+esc(L.drafts)+'</span></span>'+
   '<span class="lx-hero-stat"><b>11</b><span>'+esc(L.modules)+'</span></span>';
  var nameEl=wrap.querySelector('.lx-lunia-name');if(nameEl)nameEl.textContent=L.luniaRole;
+ var title=left2.querySelector('h2[data-i18n="whatCreate"]')||left2.querySelector('.lx-what-create');
+ if(!title){title=document.createElement('h2');title.className='lx-what-create';}
+ title.textContent=L.whatCreate;
+ var rowTitle=left2.querySelector('.hero-row');
+ if(rowTitle&&title.nextElementSibling!==rowTitle)left2.insertBefore(title,rowTitle);
  var prompt=left2.querySelector('#aiPrompt');
  if(prompt){prompt.placeholder=L.askPh;prompt.setAttribute('aria-label',L.askPh);}
  var actions=left2.querySelector('.lx-hero-actions');
  if(!actions){actions=document.createElement('div');actions.className='lx-hero-actions';
   var row2=left2.querySelector('.hero-row');
   if(row2&&row2.nextSibling)left2.insertBefore(actions,row2.nextSibling);else left2.appendChild(actions);}
- actions.innerHTML='<button type="button" class="lx-create-btn" data-lx-create aria-haspopup="menu" aria-expanded="false">'+esc(L.create)+'</button>'+
+ var existingCreate=document.querySelector('[data-lx-create]');
+ actions.innerHTML=(existingCreate?'':'<button type="button" class="lx-create-btn" data-lx-create aria-haspopup="menu" aria-expanded="false">'+esc(L.create)+'</button>')+
   '<button type="button" class="ghost-btn" data-lx-search>'+icon('search','small')+' '+esc(L.search)+'</button>';
- actions.querySelector('[data-lx-create]').addEventListener('click',function(e){toggleCreateMenu(e.currentTarget);});
+ var createBtn=actions.querySelector('[data-lx-create]')||existingCreate;
+ if(createBtn){createBtn.textContent=L.create;
+  if(!createBtn.dataset.lxBound){createBtn.dataset.lxBound='1';
+   createBtn.addEventListener('click',function(e){toggleCreateMenu(e.currentTarget);});}}
  actions.querySelector('[data-lx-search]').addEventListener('click',function(){
   var inp=document.querySelector('#lpSearchInput');
   if(inp){inp.scrollIntoView({block:'center'});inp.focus();}});
@@ -597,13 +606,13 @@ function toggleProfileMenu(anchor){
  var first=menu.querySelector('button');if(first)first.focus();
 }
 function renderSettingsLanguage(){
- var box=document.querySelector('#settings .settings-box');
+ var box=document.querySelector('#settings .settings-box:not(.lx-settings-hub):not(.lx-support)');
  if(!box||box.querySelector('[data-lx-settings-lang]'))return;
  var field=document.createElement('div');
  field.className='field';field.dataset.lxSettingsLang='1';
  field.innerHTML='<label>'+esc(t().language)+'</label><div data-lx-lang-mount></div>';
  var saveBtn=box.querySelector('.primary-btn');
- if(saveBtn)box.insertBefore(field,saveBtn);else box.appendChild(field);
+ if(saveBtn&&saveBtn.parentElement===box)box.insertBefore(field,saveBtn);else box.appendChild(field);
  var host=field.querySelector('[data-lx-lang-mount]');
  if(host&&window.LunexiaLang&&window.LunexiaLang.mount){
   try{window.LunexiaLang.mount(host);}catch(e){}

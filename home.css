@@ -267,7 +267,7 @@
    Todo o resto vive na Guia Rápida minimizável. */
 #home .hero{padding:clamp(18px,3vw,30px)}
 .lx-home-hero{grid-template-columns:1fr;gap:0}
-.lx-lunia-stage,.lx-hero-stats,.lx-suggestions,#home .hero h2,#home .hero>p,
+.lx-lunia-stage,.lx-hero-stats,.lx-suggestions,#home .hero>p,
 #home .lp-search,.lx-eyebrow{display:none!important}
 .lx-greeting{font-size:clamp(1.35rem,3vw,2rem);margin:0 0 2px}
 .lx-date{margin:0 0 14px}
@@ -359,3 +359,7 @@
  #home #suiteSection{margin-top:18px}
  .lx-continue{margin-top:20px}
 }
+
+/* Título da pergunta visível acima do campo (correção conferência ao vivo) */
+#home .hero h2,#home .lx-what-create{display:block!important;margin:8px 0 10px;
+ font-size:clamp(1.35rem,3vw,2rem);line-height:1.15;color:#fff}
