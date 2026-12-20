@@ -266,7 +266,7 @@ function modeToggle(onChange){
 function gateShell(inner,title){
   gate.innerHTML='';
   var card=el('<div class="lx-card" role="dialog" aria-modal="true" aria-label="'+esc(title||t().welcome)+'"></div>');
-  var orbit=['📄','📊','🎨','🎬','📸','📝'].map(function(e,i){return '<span class="lx-orbit-icon" style="--i:'+i+'">'+e+'</span>'}).join('');
+  var orbit=['doc','sheet','slides','video','photo','notes'].map(function(e,i){return '<span class="lx-orbit-icon" style="--i:'+i+'">'+(window.LunexiaIcons?window.LunexiaIcons.svg(e,'orbit'):'')+'</span>'}).join('');
   card.innerHTML='<div class="lx-hero"><div class="lx-moon-wrap">'+orbit+'<img class="lx-lunia" alt="Lunia" src="'+luniaImg()+'"><span class="lx-moon" aria-hidden="true">🌙</span></div>'+
     '<h1>Lunexia<span>.</span></h1><p class="lx-orbit-text">'+esc(t().orbit)+'</p></div>';
   var body=el('<div class="lx-body"></div>');body.appendChild(inner);card.appendChild(body);

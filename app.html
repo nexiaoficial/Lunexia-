@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Lunexia">
 <meta name="application-name" content="Lunexia">
 <meta name="msapplication-TileColor" content="#0b1020">
-<link rel="apple-touch-icon" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b1020">
 
@@ -18,9 +18,10 @@
   <meta property="og:title" content="Lunexia — Uma ideia, uma plataforma">
   <meta property="og:description" content="Toda a suíte Lunexia com IA integrada, do rascunho à entrega.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="nexia-logo.png">
+  <meta property="og:image" content="icon-512.png">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" href="icon-192.png">
   <style>
     :root {
       --bg: #0b1020;
@@ -1023,6 +1024,7 @@
 <link rel="stylesheet" href="platform-plus.css">
 <link rel="stylesheet" href="languages.css">
 <link rel="stylesheet" href="responsive-all.css">
+<link rel="stylesheet" href="icons.css">
 </head>
 <body>
   <div class="mobile-backdrop" id="mobileBackdrop"></div>
@@ -1123,7 +1125,7 @@
 
       <section id="docs" class="view">
         <div class="officebar">
-          <div class="brand-mini word">W</div>
+          <div class="brand-mini" data-lx-icon="doc" aria-hidden="true"></div>
           <div class="header">
             <input class="title-input" id="docTitle" value="Documento sem título" aria-label="Título do documento">
             <div class="muted" data-x="quickAccess">Acesso rápido</div>
@@ -1159,7 +1161,7 @@
 
       <section id="sheets" class="view">
         <div class="officebar">
-          <div class="brand-mini sheet">S</div>
+          <div class="brand-mini" data-lx-icon="sheet" aria-hidden="true"></div>
           <div class="header">
             <input class="title-input" id="sheetTitle" value="Planilha sem título" aria-label="Título da planilha">
             <div class="muted" data-x="dataFormulas">Dados e fórmulas</div>
@@ -1196,7 +1198,7 @@
 
       <section id="slides" class="view">
         <div class="officebar">
-          <div class="brand-mini slide">P</div>
+          <div class="brand-mini" data-lx-icon="slides" aria-hidden="true"></div>
           <div class="header">
             <input class="title-input" id="slideTitle" value="Apresentação sem título" aria-label="Título da apresentação">
             <div class="muted" data-x="slidesLabel">Slides</div>
@@ -1280,7 +1282,8 @@
 
   <div id="toast" class="toast" aria-live="polite"></div>
 
-  <script src="config.js"></script>
+  <script src="icons.js"></script>
+<script src="config.js"></script>
   <script src="auth.js"></script>
   <script>
 'use strict';
@@ -1412,7 +1415,7 @@ function downloadSlide(){const p=ensureActive('slides');p.slides[p.slideIndex]=s
 function renderProjects(){
   const g=$('#projectGrid');
   if(!state.projects.length){g.innerHTML=`<div class="empty-box">${t().emptyProjects}</div>`;return}
-  const icon={doc:'📄',sheet:'📊',slides:'🎨'};
+  const icon={doc:'doc',sheet:'sheet',slides:'slides'};
   g.innerHTML=state.projects.map(p=>`<article class="project-card"><div class="emoji">${icon[p.type]}</div><h3>${esc(p.title)}</h3><div class="muted">${t().fmt[p.type]} · ${new Date(p.updated).toLocaleDateString(lang==='pt'?'pt-BR':lang)}</div><div class="project-actions"><button class="small-btn" onclick="openProject('${p.id}')">${t().open}</button><button class="ghost-btn" onclick="duplicateProject('${p.id}')">${t().duplicate}</button><button class="danger-btn" onclick="deleteProject('${p.id}')">${t().del}</button></div></article>`).join('');
 }
 window.openProject=id=>{state.activeId=id;persist();const p=active();showView(p.type==='doc'?'docs':p.type==='sheet'?'sheets':'slides');renderAll()};
@@ -1475,7 +1478,7 @@ $('#langSelect').addEventListener('change',e=>{lang=e.target.value;localStorage.
 function renderAll(){
   $('#countProjects').textContent=state.projects.length;
   $('#countDocs').textContent=state.projects.filter(p=>p.type==='doc').length;
-  const last=state.projects[0];$('#lastType').textContent=last?({doc:'📄',sheet:'📊',slides:'🎨'})[last.type]:'—';
+  const last=state.projects[0];$('#lastType').innerHTML=last&&window.LunexiaIcons?window.LunexiaIcons.svg(last.type,'small'):'—';
   const p=active();
   if(p?.type==='doc'&&$('#docTitle')){$('#docTitle').value=p.title;if(docEditor.innerHTML!==p.docHtml)docEditor.innerHTML=p.docHtml;updateWordCount()}
   if(p?.type==='sheet')renderSheet();

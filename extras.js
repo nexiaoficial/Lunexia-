@@ -58,7 +58,7 @@ function createTemplate(id){
 }
 window.lunexiaTemplate=createTemplate;
 function newsCard(icon,titleKey,descKey,action){
- return '<button type="button" class="news-card" data-news="'+action+'"><span class="news-icon" aria-hidden="true">'+icon+'</span><h3>'+esc(t()[titleKey])+'</h3><p>'+esc(t()[descKey])+'</p></button>';
+ return '<button type="button" class="news-card" data-news="'+action+'"><span class="news-icon" aria-hidden="true">'+(window.LunexiaIcons?window.LunexiaIcons.svg(icon):icon)+'</span><h3>'+esc(t()[titleKey])+'</h3><p>'+esc(t()[descKey])+'</p></button>';
 }
 function renderHomeExtras(){
  var home=document.querySelector('#home');if(!home)return;
@@ -66,11 +66,11 @@ function renderHomeExtras(){
  var day=Math.floor(Date.now()/86400000),tip=t().tips[day%t().tips.length];
  var sec=document.createElement('section');sec.id='lunexiaExtras';sec.className='extras';
  sec.innerHTML=
-  '<div class="tip-card"><span class="tip-moon" aria-hidden="true">🌙</span><div><strong>'+esc(t().tipTitle)+'</strong><p>'+esc(tip)+'</p></div><button type="button" class="ghost-btn" id="tourAgainBtn">'+esc(t().tourAgain)+'</button></div>'+
+  '<div class="tip-card"><span class="tip-moon" aria-hidden="true">'+(window.LunexiaIcons?window.LunexiaIcons.svg('lunia'):'')+'</span><div><strong>'+esc(t().tipTitle)+'</strong><p>'+esc(tip)+'</p></div><button type="button" class="ghost-btn" id="tourAgainBtn">'+esc(t().tourAgain)+'</button></div>'+
   '<div class="section-header"><div><h2>'+esc(t().news)+'</h2><div class="muted">'+esc(t().newsSub)+'</div></div></div>'+
-  '<div class="news-grid">'+newsCard('🎬','nVideo','nVideoD','video')+newsCard('📸','nPhoto','nPhotoD','photo')+newsCard('📁','nDraft','nDraftD','drafts')+newsCard('✨','nLunia','nLuniaD','lunia')+'</div>'+
+  '<div class="news-grid">'+newsCard('video','nVideo','nVideoD','video')+newsCard('photo','nPhoto','nPhotoD','photo')+newsCard('drafts','nDraft','nDraftD','drafts')+newsCard('lunia','nLunia','nLuniaD','lunia')+'</div>'+
   '<div class="section-header"><div><h2>'+esc(t().templates)+'</h2><div class="muted">'+esc(t().templatesSub)+'</div></div></div>'+
-  '<div class="template-gallery">'+TEMPLATES.map(function(x){var k='tpl'+x.id[0].toUpperCase()+x.id.slice(1);return '<button type="button" class="gallery-card" data-template="'+x.id+'"><span class="gallery-icon" aria-hidden="true">'+x.icon+'</span><h3>'+esc(t()[k])+'</h3><p>'+esc(t()[k+'D'])+'</p><span class="gallery-use">'+esc(t().use)+' →</span></button>'}).join('')+'</div>';
+  '<div class="template-gallery">'+TEMPLATES.map(function(x){var k='tpl'+x.id[0].toUpperCase()+x.id.slice(1);return '<button type="button" class="gallery-card" data-template="'+x.id+'"><span class="gallery-icon tpl-icon" aria-hidden="true">'+(window.LunexiaIcons?window.LunexiaIcons.svg(x.type,'large'):x.icon)+'</span><h3>'+esc(t()[k])+'</h3><p>'+esc(t()[k+'D'])+'</p><span class="gallery-use">'+esc(t().use)+' →</span></button>'}).join('')+'</div>';
  var suite=document.querySelector('#suiteSection');
  if(suite)home.insertBefore(sec,suite);else home.appendChild(sec);
  sec.querySelectorAll('[data-template]').forEach(function(b){b.addEventListener('click',function(){createTemplate(b.dataset.template)})});
@@ -85,7 +85,7 @@ function renderHomeExtras(){
 function heroOrbit(){
  var hero=document.querySelector('#home .hero');if(!hero||hero.querySelector('.hero-orbit'))return;
  var o=document.createElement('div');o.className='hero-orbit';o.setAttribute('aria-hidden','true');
- o.innerHTML='<span class="orbit-ring"></span><span class="orbit-chip oc1">W</span><span class="orbit-chip oc2">X</span><span class="orbit-chip oc3">P</span><span class="orbit-chip oc4">▶</span><span class="orbit-moon">🌙</span>';
+ var ic=function(t){return window.LunexiaIcons?window.LunexiaIcons.svg(t,'orbit'):''};o.innerHTML='<span class="orbit-ring"></span><span class="orbit-chip oc1">'+ic('doc')+'</span><span class="orbit-chip oc2">'+ic('sheet')+'</span><span class="orbit-chip oc3">'+ic('slides')+'</span><span class="orbit-chip oc4">'+ic('video')+'</span><span class="orbit-moon">'+ic('lunia')+'</span>';
  hero.appendChild(o);
 }
 /* Tour de boas-vindas */

@@ -235,13 +235,13 @@ function search(q){
     var name=L.modules[m.id]||m.id;
     var allNames=['pt','en','es'].map(function(k){return T[k].modules[m.id]||'';}).join(' ');
     if(!needle||norm(name+' '+allNames+' '+m.kw).indexOf(needle)>-1)
-      out.push({kind:'module',id:m.id,title:name,icon:m.icon,subtitle:L.kindModule});
+      out.push({kind:'module',id:m.id,title:name,icon:m.id,subtitle:L.kindModule});
   });
   TEMPLATES.forEach(function(tpl){
     var meta=L.tpl[tpl.id];
     var allNames=['pt','en','es'].map(function(k){return T[k].tpl[tpl.id].name;}).join(' ');
     if(needle&&norm(meta.name+' '+meta.desc+' '+allNames).indexOf(needle)>-1)
-      out.push({kind:'template',id:tpl.id,title:meta.name,icon:tpl.icon,subtitle:L.kindTemplate+' · '+meta.desc});
+      out.push({kind:'template',id:tpl.id,title:meta.name,icon:tpl.type,subtitle:L.kindTemplate+' · '+meta.desc});
   });
   /* projetos primeiro quando há termo; sem termo, módulos + recentes */
   if(!needle)out.sort(function(a,b){return (a.kind==='module'?0:1)-(b.kind==='module'?0:1);});
@@ -313,7 +313,7 @@ function addSkipLink(){
 var lastQuery='';
 function shortcutBtn(action,icon,label){
   return '<button type="button" class="lp-shortcut" data-lp-action="'+action+'">'+
-    '<span aria-hidden="true">'+icon+'</span>'+esc(label)+'</button>';
+    '<span class="shortcut-icon" aria-hidden="true">'+(window.LunexiaIcons&&/^[a-z]+$/.test(icon)?window.LunexiaIcons.svg(icon,'small'):icon)+'</span>'+esc(label)+'</button>';
 }
 function renderHome(){
   var home=document.querySelector('#home');
@@ -336,9 +336,9 @@ function renderHome(){
      '<p class="lp-sr" id="lpResultsStatus" aria-live="polite"></p>'+
    '</div>'+
    '<div class="lp-block"><h2 class="lp-h2">'+esc(L.shortcuts)+'</h2><div class="lp-shortcuts">'+
-     shortcutBtn('new-doc','📄',L.newDoc)+shortcutBtn('new-sheet','📊',L.newSheet)+
-     shortcutBtn('new-slides','🎨',L.newSlides)+shortcutBtn('drafts','🌙',L.drafts)+
-     shortcutBtn('projects','📁',L.projects)+shortcutBtn('lunia','✨',L.askLunia)+
+     shortcutBtn('new-doc','doc',L.newDoc)+shortcutBtn('new-sheet','sheet',L.newSheet)+
+     shortcutBtn('new-slides','slides',L.newSlides)+shortcutBtn('drafts','drafts',L.drafts)+
+     shortcutBtn('projects','projects',L.projects)+shortcutBtn('lunia','lunia',L.askLunia)+
      (last?shortcutBtn('continue','↪',L.continueLast+': '+(last.title||'')):'')+
    '</div></div>'+
    '<div class="lp-block" id="lpTemplates"><div class="lp-head"><div><h2 class="lp-h2">🌙 '+esc(L.templates)+'</h2>'+
@@ -346,7 +346,7 @@ function renderHome(){
      TEMPLATES.map(function(tpl){var m=L.tpl[tpl.id];return(
        '<button type="button" class="lp-card" data-lp-template="'+tpl.id+'"'+
        ' aria-label="'+esc(L.use+': '+m.name)+'">'+
-       '<span class="lp-card-icon" aria-hidden="true">'+tpl.icon+'</span>'+
+       '<span class="lp-card-icon tpl-icon" aria-hidden="true">'+(window.LunexiaIcons?window.LunexiaIcons.svg(tpl.type,'large'):tpl.icon)+'</span>'+
        '<span class="lp-card-title">'+esc(m.name)+'</span>'+
        '<span class="lp-card-desc">'+esc(m.desc)+'</span>'+
        '<span class="lp-card-use">'+esc(L.use)+' →</span></button>');}).join('')+
@@ -355,7 +355,7 @@ function renderHome(){
      '<p class="lp-sub">'+esc(L.newsSub)+'</p></div></div><div class="lp-news">'+
      L.newsItems.map(function(n){return(
        '<button type="button" class="lp-news-card" data-lp-news="'+n.action+'">'+
-       '<span class="lp-news-icon" aria-hidden="true">'+n.icon+'</span>'+
+       '<span class="lp-news-icon news-icon" aria-hidden="true">'+(window.LunexiaIcons?window.LunexiaIcons.svg(n.action==='search'?'search':n.action==='templates'?'slides':'drafts'):n.icon)+'</span>'+
        '<span class="lp-card-title">'+esc(n.title)+'</span>'+
        '<span class="lp-card-desc">'+esc(n.desc)+'</span></button>');}).join('')+
    '</div></div>';
@@ -375,7 +375,7 @@ function renderResults(sec){
   var results=search(input.value);
   box.innerHTML=results.length?results.map(function(r,i){
     return '<button type="button" class="lp-result" data-lp-result="'+i+'">'+
-      '<span class="lp-result-icon" aria-hidden="true">'+esc(r.icon||'🌙')+'</span>'+
+      '<span class="lp-result-icon search-icon" aria-hidden="true">'+(window.LunexiaIcons?window.LunexiaIcons.svg(r.icon||'lunia','small'):esc(r.icon||''))+'</span>'+
       '<span class="lp-result-main"><span class="lp-result-title">'+esc(r.title)+'</span>'+
       '<span class="lp-result-sub">'+esc(r.subtitle||'')+'</span></span></button>';
   }).join(''):'<p class="lp-empty">'+esc(L.noResults)+'</p>';

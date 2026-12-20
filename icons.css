@@ -1,0 +1,20 @@
+/* Lunexia — ícones originais dos módulos */
+.lx-icon{display:inline-block;width:42px;height:42px;flex:0 0 auto;vertical-align:middle;filter:drop-shadow(0 8px 18px rgba(76,29,149,.45));transition:transform .25s ease,filter .25s ease}
+.lx-icon.small{width:30px;height:30px}
+.lx-icon.large{width:62px;height:62px}
+.lx-icon.orbit{width:38px;height:38px}
+.module-icon{background:none!important;box-shadow:none!important;overflow:visible!important;width:auto!important;height:auto!important}
+.module-icon::before,.module-icon::after{content:none!important}
+.module-icon .lx-icon{width:46px;height:46px}
+.module-icon.small .lx-icon{width:32px;height:32px}
+.module-icon.large .lx-icon{width:66px;height:66px}
+.suite-card:hover .lx-icon,.nav-btn:hover .lx-icon,button:hover>.lx-icon{transform:translateY(-2px) scale(1.05) rotate(-2deg);filter:drop-shadow(0 12px 22px rgba(124,58,237,.6))}
+.template-emoji .lx-icon{width:52px;height:52px}
+.lx-orbit-icon .lx-icon{width:38px;height:38px}
+.orbit-chip .lx-icon{width:42px;height:42px}
+.orbit-chip{background:none!important;box-shadow:none!important}
+.news-icon .lx-icon,.tpl-icon .lx-icon,.shortcut-icon .lx-icon,.search-icon .lx-icon{width:40px;height:40px}
+@media(max-width:640px){.lx-icon{width:38px;height:38px}.lx-icon.large,.module-icon.large .lx-icon{width:56px;height:56px}.lx-orbit-icon .lx-icon{width:32px;height:32px}}
+@media(prefers-reduced-motion:reduce){.lx-icon{transition:none}button:hover>.lx-icon,.suite-card:hover .lx-icon{transform:none}}
+.brand-mini{width:auto!important;height:auto!important;background:none!important}
+.brand-mini .lx-icon{width:40px;height:40px}
