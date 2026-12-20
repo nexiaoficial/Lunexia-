@@ -604,3 +604,59 @@ html[dir="rtl"] #sidebar .nav>.nav-btn.lx-nav-topic:not(.active) .lx-nav-chev{tr
  .lunia-fab span{display:none!important}
  .lunia-fab img{width:50px;height:50px}
 }
+
+/* ===== HOME MINIMALISTA E DELICADA (Amanda, 2026-12-20) =====
+   Uma mudança visível: menos informação, mais respiro.
+   Pedir -> módulos leves -> continuar. Vídeo discreto no
+   computador; no celular segue oculto como ela já aprovou. */
+#home{max-width:1020px;margin-inline:auto}
+#home .hero{background:transparent!important;border:0!important;box-shadow:none!important;
+ padding:clamp(10px,2vw,22px) clamp(4px,1.5vw,14px)!important}
+.lx-greeting{font-size:clamp(1.25rem,2.6vw,1.7rem);font-weight:800;letter-spacing:-.01em}
+.lx-date{color:#93a5c9;font-size:.9rem;margin-bottom:16px}
+#home .hero h2,#home .lx-what-create{font-size:clamp(1.15rem,2.2vw,1.45rem);font-weight:750;margin:4px 0 12px}
+#home .hero-row{gap:10px}
+#home #aiPrompt{min-height:50px;border-radius:999px;padding:12px 20px;
+ background:rgba(255,255,255,.06);border:1px solid rgba(196,181,253,.28)}
+#home #aiPrompt:focus{border-color:rgba(247,200,115,.75);outline:none;
+ box-shadow:0 0 0 3px rgba(247,200,115,.16)}
+#home .hero-row .primary-btn{border-radius:999px;min-height:50px;padding:0 22px}
+/* vídeo discreto: bloco menor, sem brilho pesado */
+.lx-showcase{grid-template-columns:118px minmax(170px,.8fr) minmax(260px,1.15fr);
+ gap:18px;margin-top:18px;padding:16px 18px;border-radius:20px;
+ border-color:rgba(196,181,253,.22);box-shadow:none}
+.lx-show-text strong{font-size:clamp(1.25rem,2.6vw,1.7rem)}
+.lx-show-text span{font-size:.95rem;line-height:1.45;color:#c3cffb}
+.lx-show-player{border-radius:14px;box-shadow:none;border-color:rgba(196,181,253,.25)}
+/* módulos leves, sem caixas pesadas */
+#home #suiteSection{margin-top:30px}
+#suiteGrid{gap:8px 6px}
+#suiteGrid .suite-card{background:transparent!important;border:0!important;box-shadow:none!important;
+ padding:12px 4px 10px;border-radius:16px;transition:background .18s ease,transform .18s ease}
+#suiteGrid .suite-card:hover,#suiteGrid .suite-card:focus-visible{
+ background:rgba(167,139,250,.1)!important;transform:translateY(-2px)}
+#suiteGrid .suite-card h3{font-size:.85rem;font-weight:650;color:#dbe4ff}
+/* continuar e exemplos com respiro, sem texto extra */
+.lx-continue{margin-top:34px}
+.lx-examples{margin-top:34px}
+.lx-examples p{display:none}
+.lx-examples h2,.lx-sec-head h2{font-size:1.1rem;font-weight:750}
+.lx-example{background:rgba(255,255,255,.045);border-color:rgba(196,181,253,.2);min-height:58px}
+.lx-recent-card,.lx-empty-home{box-shadow:none!important}
+/* guia rápida delicada e recolhida por padrão */
+.lx-guide-title{font-size:.82rem;letter-spacing:.04em;text-transform:uppercase;color:#93a5c9}
+.lx-guide-head{min-height:44px}
+@media(max-width:900px){
+ .lx-showcase{grid-template-columns:104px minmax(0,1fr);padding:14px}
+ .lx-show-player{grid-column:1/-1}
+}
+@media(max-width:760px){
+ #home .hero{padding:10px 2px!important}
+ .lx-showcase{display:none!important}
+ #home #suiteSection{margin-top:22px}
+ .lx-continue,.lx-examples{margin-top:26px}
+}
+@media(prefers-reduced-motion:reduce){
+ #suiteGrid .suite-card{transition:none}
+ #suiteGrid .suite-card:hover{transform:none}
+}

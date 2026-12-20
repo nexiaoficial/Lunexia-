@@ -1024,18 +1024,19 @@
 <link rel="stylesheet" href="word-fidelity.css">
 <link rel="stylesheet" href="visits.css">
 <link rel="stylesheet" href="excel.css">
-<link rel="stylesheet" href="platform-plus.css">
+<link rel="stylesheet" href="platform-plus.css?v=41">
 <link rel="stylesheet" href="languages.css">
 <link rel="stylesheet" href="responsive-all.css">
 <link rel="stylesheet" href="icons.css">
-<link rel="stylesheet" href="home.css?v=29">
+<link rel="stylesheet" href="home.css?v=30">
 <link rel="stylesheet" href="support.css?v=40">
-<link rel="stylesheet" href="settings.css?v=40">
-<link rel="stylesheet" href="help.css?v=40">
+<link rel="stylesheet" href="settings.css?v=41">
+<link rel="stylesheet" href="help.css?v=41">
 <link rel="stylesheet" href="character.css">
 <link rel="stylesheet" href="mobile-phone.css?v=40">
 <link rel="stylesheet" href="studio-gallery.css?v=40">
 <link rel="stylesheet" href="pdf-tools.css?v=40">
+  <link rel="stylesheet" href="draft-guard.css?v=41">
 </head>
 <body>
   <div class="mobile-backdrop" id="mobileBackdrop"></div>
@@ -1415,7 +1416,35 @@ function prevSlide(){goSlide(Math.max(0,ensureActive('slides').slideIndex-1))}
 function nextSlide(){const p=ensureActive('slides');goSlide(Math.min(p.slides.length-1,p.slideIndex+1))}
 function addSlideText(){slideCanvas.innerHTML+='<p>Nova linha de conteúdo.</p>';slideCanvas.dispatchEvent(new Event('input'))}
 function addSlideShape(){const d=document.createElement('div');d.style.cssText='width:160px;height:100px;border-radius:18px;background:linear-gradient(135deg,#7c6cff,#a393ff);margin-top:14px';slideCanvas.appendChild(d);slideCanvas.dispatchEvent(new Event('input'))}
-function presentSlides(){slideCanvas.requestFullscreen?.().catch(()=>showToast('⛶'))}
+function presentSlides(){
+  const p=ensureActive('slides');p.slides[p.slideIndex]=slideCanvas.innerHTML;
+  document.querySelector('#lxPresent')?.remove();
+  const ov=document.createElement('div');ov.id='lxPresent';
+  ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Apresentação');
+  ov.style.cssText='position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,#141033,#241a5e);color:#fff;display:flex;flex-direction:column;padding:24px;box-sizing:border-box';
+  ov.innerHTML='<div id="lxPresentSlide" style="flex:1;display:flex;flex-direction:column;justify-content:center;max-width:900px;width:100%;margin:0 auto;font-size:clamp(20px,4vw,34px);line-height:1.5"></div>'+
+   '<div style="display:flex;gap:12px;justify-content:center;align-items:center;padding-top:16px">'+
+   '<button type="button" id="lxPresentPrev" style="min-height:48px;padding:0 22px;border-radius:999px;border:1px solid #8f7bff;background:transparent;color:#fff;font-size:16px">← Anterior</button>'+
+   '<span id="lxPresentCount"></span>'+
+   '<button type="button" id="lxPresentNext" style="min-height:48px;padding:0 22px;border-radius:999px;border:0;background:#f6c453;color:#241a5e;font-size:16px;font-weight:700">Próximo →</button>'+
+   '<button type="button" id="lxPresentExit" style="min-height:48px;padding:0 22px;border-radius:999px;border:1px solid #8f7bff;background:transparent;color:#fff;font-size:16px">Sair ✕</button></div>';
+  document.body.appendChild(ov);
+  let i=p.slideIndex;
+  const show=()=>{ov.querySelector('#lxPresentSlide').innerHTML=p.slides[i];
+    ov.querySelector('#lxPresentCount').textContent=(i+1)+' / '+p.slides.length;};
+  const exit=()=>{ov.remove();document.removeEventListener('keydown',keys);
+    if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+    goSlide(i);};
+  const keys=e=>{if(e.key==='Escape')exit();
+    else if(e.key==='ArrowRight'||e.key===' '){i=Math.min(p.slides.length-1,i+1);show()}
+    else if(e.key==='ArrowLeft'){i=Math.max(0,i-1);show()}};
+  ov.querySelector('#lxPresentPrev').onclick=()=>{i=Math.max(0,i-1);show()};
+  ov.querySelector('#lxPresentNext').onclick=()=>{i=Math.min(p.slides.length-1,i+1);show()};
+  ov.querySelector('#lxPresentExit').onclick=exit;
+  document.addEventListener('keydown',keys);
+  show();ov.querySelector('#lxPresentNext').focus();
+  if(ov.requestFullscreen)ov.requestFullscreen().catch(()=>{});
+}
 function downloadSlide(){const p=ensureActive('slides');p.slides[p.slideIndex]=slideCanvas.innerHTML;const body=p.slides.map((s,i)=>`<section style="page-break-after:always;min-height:90vh;padding:48px;font-family:sans-serif">${s}</section>`).join('');download((p.title||'apresentacao')+'.html',`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(p.title)}</title></head><body>${body}</body></html>`,'text/html');showToast(t().export+' ✓')}
 
 /* ---------- projetos / home / settings / conta ---------- */
@@ -1498,28 +1527,29 @@ applyLang();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 
   </script>
-  <script src="suite.js?v=24"></script>
+  <script src="suite.js?v=41"></script>
 <script src="sheet-engine.js"></script>
 <script src="doc-tools.js"></script>
-<script src="word-ui.js"></script>
-<script src="word-commands.js"></script>
+<script src="word-ui.js?v=41"></script>
+<script src="word-commands.js?v=41"></script>
 <script src="word-adapter.js"></script>
-<script src="office.js"></script>
-<script src="excel.js"></script>
-<script src="platform-plus.js" defer></script>
+<script src="office.js?v=41"></script>
+<script src="excel.js?v=41"></script>
+<script src="platform-plus.js?v=41" defer></script>
 <script src="languages.js" defer></script>
-<script src="word-fidelity.js" defer></script>
+<script src="word-fidelity.js?v=41" defer></script>
 <script src="visits.js" defer></script>
-<script src="extras.js" defer></script>
+<script src="extras.js?v=41" defer></script>
 <script src="pwa.js" defer></script>
 <script src="motion.js" defer></script>
 <script src="lunia-ai.js?v=40" defer></script>
-<script src="home.js?v=27" defer></script>
+<script src="home.js?v=42" defer></script>
 <script src="support.js?v=40" defer></script>
-<script src="help.js?v=40" defer></script>
-<script src="settings.js?v=40" defer></script>
+<script src="help.js?v=41" defer></script>
+<script src="settings.js?v=41" defer></script>
 <script src="studio-gallery.js?v=40" defer></script>
 <script src="pdf-tools.js?v=40" defer></script>
 <script src="character.js?v=20" defer></script>
+<script src="draft-guard.js?v=41" defer></script>
 </body>
 </html>

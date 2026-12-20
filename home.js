@@ -8,7 +8,7 @@ if(window.LunexiaHome)return;
 var T={
 pt:{eyebrow:'Lunexia · Uma ideia, uma plataforma',morning:'Bom dia',afternoon:'Boa tarde',evening:'Boa noite',
  guest:'criadora',projects:'Projetos',drafts:'Rascunhos',modules:'Módulos',
- continueTitle:'Continuar de onde parou',continueSub:'Seus projetos mais recentes, salvos automaticamente neste aparelho.',
+ continueTitle:'Continuar de onde parou',continueSub:'Seus projetos salvos mais recentes neste aparelho.',
  seeDrafts:'Ver todos os rascunhos',open:'Continuar editando →',draft:'Rascunho',done:'Concluído',
  emptyTitle:'Sua próxima ideia nasce aqui 🌙',
  empty:'Ainda não há projetos nesta conta. Peça para a Lunia montar um documento, uma planilha ou uma apresentação completa — ou escolha um módulo abaixo.',
@@ -18,7 +18,7 @@ pt:{eyebrow:'Lunexia · Uma ideia, uma plataforma',morning:'Bom dia',afternoon:'
  whatCreate:'O que você quer criar hoje?',askPh:'Peça para a Lunia ou busque…  (Ctrl+K)',search:'Buscar',create:'＋ Criar',pin:'Fixar',unpin:'Desfixar',pinned:'Fixado',goals:'Modelos por objetivo',goalsSub:'Comece pelo que você quer alcançar — o projeto nasce preenchido e editável.',goalSchool:'Escola e estudos',goalWork:'Trabalho',goalMoney:'Finanças',goalSocial:'Redes sociais',more:'Mais',minimize:'Minimizar',expand:'Expandir',guide:'Guía rápida',startHere:'Empieza aquí',suite:'Suite Lunexia',templates:'Plantillas listas',news:'Novedades en Lunexia',askShort:'Pedir a Lunia',language:'Idioma',account:'Cuenta',settings:'Configuración',logout:'Salir / cambiar de cuenta',myAccount:'Mi cuenta',hello:'¡Hola!',profile:'Perfil',guide:'Guia rápida',startHere:'Comece por aqui',suite:'Suíte Lunexia',templates:'Modelos prontos',news:'Novidades na Lunexia',askShort:'Pedir à Lunia',language:'Idioma',account:'Conta',settings:'Configurações',logout:'Sair / trocar de conta',myAccount:'Minha conta',hello:'Olá!',profile:'Perfil',creator:'Área da criadora · visitas',visitsDay:'Visitas por dia (neste aparelho)',foot:'Feito para criar em qualquer aparelho — celular, tablet, computador e TV.'},
 en:{eyebrow:'Lunexia · One idea, one platform',morning:'Good morning',afternoon:'Good afternoon',evening:'Good evening',
  guest:'creator',projects:'Projects',drafts:'Drafts',modules:'Modules',
- continueTitle:'Pick up where you left off',continueSub:'Your most recent projects, autosaved on this device.',
+ continueTitle:'Pick up where you left off',continueSub:'Your most recent saved projects on this device.',
  seeDrafts:'See all drafts',open:'Keep editing →',draft:'Draft',done:'Done',
  emptyTitle:'Your next idea starts here 🌙',
  empty:'No projects in this account yet. Ask Lunia to build a complete document, spreadsheet or presentation — or pick a module below.',
@@ -308,7 +308,9 @@ function toggleCreateMenu(anchor){
  if(anchor){anchor.setAttribute('aria-expanded','true');
   var r=anchor.getBoundingClientRect();
   menu.style.left=Math.max(10,Math.min(r.left,window.innerWidth-330))+'px';
-  menu.style.top=(r.bottom+10)+'px';}
+  if(r.top>window.innerHeight/2){menu.style.top='auto';
+   menu.style.bottom=(window.innerHeight-r.top+10)+'px';}
+  else menu.style.top=(r.bottom+10)+'px';}
  menu.querySelectorAll('[data-lx-new]').forEach(function(b){
   b.addEventListener('click',function(){menu.remove();
    if(b.dataset.lxNew==='drafts'){if(window.showView)window.showView('drafts');}
@@ -335,7 +337,9 @@ function upgradeBottomNav(){
    '<span class="bn-label">'+esc(it.label)+'</span>';
   b.addEventListener('click',function(){
    if(it.view==='create')toggleCreateMenu(b);
-   else if(it.view==='lunia'){if(window.toggleLunia)window.toggleLunia(true);}
+   else if(it.view==='lunia'){if(window.toggleLunia)window.toggleLunia(true);
+    setTimeout(function(){var inp=document.querySelector('#luniaInput,#luniaText,textarea.lunia-input');
+     if(inp)inp.focus();},250);}
    else if(it.view==='menu'){var tg=document.querySelector('#menuToggle');if(tg)tg.click();}
    else if(window.showView){window.showView(it.view);window.scrollTo({top:0});}
    nav.querySelectorAll('button').forEach(function(x){
@@ -570,7 +574,9 @@ function guideAction(action){
    finance:'Planilha financeira de empresa com receitas, despesas, fluxo de caixa mensal e fórmulas de total e saldo',
    form:'Formulário de cadastro de clientes para empresa com nome, e-mail, telefone, empresa e mensagem',
    email:'E-mail profissional de apresentação de empresa para um novo cliente'};
-  if(parts[1]==='contact'){window.location.href='mailto:lunexialunia@gmail.com?subject='+encodeURIComponent('Lunexia para empresas');}
+  if(parts[1]==='contact'){if(typeof showView==='function')showView('settings');
+   if(window.LunexiaSettings&&window.LunexiaSettings.open)window.LunexiaSettings.open('support');
+   if(typeof showToast==='function')showToast('🌙 Fale com a Lunexia pelo Suporte / SAC');}
   else askLunia(prompts[parts[1]]||'');}
  else if(parts[0]==='platform'&&window.LunexiaPlatformPlus)
   window.LunexiaPlatformPlus.applyTemplate(parts[1]);
@@ -584,8 +590,10 @@ function guideAction(action){
   else if(a==='drafts'){if(window.showView)window.showView('drafts');}
   else if(a==='search'){var inp=document.querySelector('#lpSearchInput');
    if(window.showView)window.showView('home');if(inp){inp.focus();}}
-  else if(a==='templates'){var g=document.querySelector('[data-guide-topic="templates"]');
-   if(g&&g.getAttribute('aria-expanded')!=='true')g.click();}
+  else if(a==='templates'){if(window.showView)window.showView('home');
+   setTimeout(function(){var el=document.querySelector('#lpTemplates');
+    if(el){el.scrollIntoView({block:'start'});el.classList.add('lp-flash');
+     setTimeout(function(){el.classList.remove('lp-flash');},1600);}},120);}
   else createModule(a);
  }
  var sb=document.querySelector('#sidebar');
@@ -621,7 +629,7 @@ function renderQuickGuide(){
  guide.setAttribute('aria-label',L.guide);
  guide.innerHTML='<h2 class="lx-guide-title">'+officialLunia('lx-lunia-official small')+' '+esc(L.guide)+'</h2>'+
   guideTopics().map(function(topic){
-   var open=st['guide-'+topic.key]!==undefined?!st['guide-'+topic.key]:(topic.key==='start');
+   var open=st['guide-'+topic.key]!==undefined?!st['guide-'+topic.key]:false; /* minimalista: guia recolhida por padrão */
    return '<div class="lx-guide-topic'+(open?' is-open':'')+'">'+
     '<button type="button" class="lx-guide-head" data-guide-topic="'+topic.key+
      '" aria-expanded="'+open+'">'+icon(topic.icon,'small')+
