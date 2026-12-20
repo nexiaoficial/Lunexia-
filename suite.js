@@ -519,7 +519,7 @@ Object.keys(I18N).forEach(k=>{
  I18N[k].fmt=Object.assign({},I18N[k].fmt,S[k].names);
  I18N[k].sug=SUITE_SUGGESTIONS[k];
  I18N[k].luniaHi={pt:'Oi! Eu sou a Lunia 🌙, assistente da Lunexia. Posso criar documentos, planilhas, apresentações, notas, tarefas, formulários, e-mails, bancos de dados, designs, fotos e vídeos. O que vamos criar?',en:"Hi! I'm Lunia 🌙, the Lunexia assistant. I can create documents, spreadsheets, presentations, notes, tasks, forms, emails, databases, designs, photos and videos. What shall we create?",es:'¡Hola! Soy Lunia 🌙, asistente de Lunexia. Puedo crear documentos, hojas de cálculo, presentaciones, notas, tareas, formularios, correos, bases de datos, diseños, fotos y videos. ¿Qué creamos?'}[k];
- I18N[k].luniaPh={pt:'Peça um vídeo, foto, nota, tarefa, formulário...',en:'Ask for a video, photo, note, task, form...',es:'Pide un video, foto, nota, tarea, formulario...'}[k];
+ I18N[k].luniaPh={pt:'Peça algo à Lunia...',en:'Ask Lunia for something...',es:'Pídele algo a Lunia...'}[k];
 });
 function detectSuiteFormat(q){
  q=q.toLowerCase();
