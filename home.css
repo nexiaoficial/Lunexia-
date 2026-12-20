@@ -534,3 +534,53 @@ html[dir="rtl"] #sidebar .nav>.nav-btn.lx-nav-topic:not(.active) .lx-nav-chev{tr
  .lx-examples-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
  body{font-size:18px}
 }
+
+/* Todos os segmentos em versão para celular (Amanda, 2026-12-20) */
+@media(max-width:760px){
+ /* Documentos */
+ .doc-shell,.word-ui{margin:0;border-radius:16px;overflow:hidden}
+ .word-header{padding:10px;gap:8px}
+ .word-logo{width:36px;height:36px}
+ .word-titlebox{flex:1 1 0;min-width:0}
+ .word-titlebox #odTitle{font-size:15px}
+ .word-search{order:5;flex:1 1 100%;max-width:none}
+ .word-search input{min-height:42px}
+ .word-head-actions{gap:6px}
+ .word-share{padding:0 14px}
+ .word-avatar{display:none}
+ .word-tabs{padding:4px 6px 0;scrollbar-width:none}
+ .word-tabs::-webkit-scrollbar{display:none}
+ .word-tab{padding:10px 13px}
+ .word-ribbon{min-height:0}
+ .word-pane.is-open{padding:8px 4px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .word-pane::-webkit-scrollbar{display:none}
+ .word-group{padding:0 7px}
+ .word-ruler,.word-ruler-corner,.word-statusbar{display:none!important}
+ .word-pages{padding:14px 8px 90px;gap:16px;--word-page-width:calc(100vw - 16px)}
+ .word-page-sheet,#odPage{width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important;
+  min-height:70dvh!important;padding:30px 22px!important}
+ .word-page-sheet .word-page-body{font-size:16px}
+ /* Planilhas, Slides e estúdio: ferramentas roláveis, nada cortado */
+ .sheet-toolbar,.slides-toolbar,.studio-toolbar,.toolbar,.ribbon{
+  overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .sheet-toolbar::-webkit-scrollbar,.slides-toolbar::-webkit-scrollbar,
+ .studio-toolbar::-webkit-scrollbar,.toolbar::-webkit-scrollbar{display:none}
+ .sheet-grid-wrap,.grid-wrap,.table-wrap{overflow:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+ .slide-canvas,.studio-canvas,canvas{max-width:100%}
+ .panel,.editor-panel,.side-panel{max-width:100%}
+ input,select,textarea{font-size:16px}
+ /* listas de projetos dos módulos */
+ .project-grid,.cards-grid{grid-template-columns:1fr!important}
+}
+@media(max-width:760px){
+ .word-stage-wrap{display:block!important}
+ .word-search{display:none}
+ .word-mode-select{max-width:130px}
+ .word-head-actions{flex-wrap:nowrap}
+}
+@media(max-width:760px){
+ [class*="ruler"]{display:none!important}
+ .word-header{overflow-x:auto;scrollbar-width:none}
+ .word-header::-webkit-scrollbar{display:none}
+ .word-head-actions{flex:0 0 auto}
+}
