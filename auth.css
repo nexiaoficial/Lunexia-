@@ -100,8 +100,14 @@ html.lx-gated .app,html.lx-gated .lunia-fab,html.lx-gated .lunia-panel,html.lx-g
 .lx-character-signup h2,.lx-character-signup .lx-tag{text-align:center}
 @media(max-width:820px){.lx-card:has(.lx-character-signup){width:100%}}
 
-/* Vídeo de boas-vindas na abertura: órbita/Lunia | texto | vídeo */
-.lx-card .lx-hero{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(240px,1.2fr);align-items:center;gap:18px}
+/* Vídeo de boas-vindas na abertura: órbita/Lunia | texto | vídeo.
+   O cartão precisa alargar: em 520px o título "Lunexia" era espremido
+   entre a órbita (132px) e o vídeo (mín. 240px) e quebrava em Lu/ne/xia. */
+.lx-card:has(.lx-gate-player){width:min(880px,100%)}
+.lx-card:has(.lx-gate-player) .lx-body{width:100%;max-width:520px;margin:0 auto}
+.lx-card .lx-hero{display:grid;grid-template-columns:auto minmax(170px,1fr) minmax(260px,1.2fr);align-items:center;gap:18px}
+.lx-hero-text{min-width:0}
+.lx-hero-text h1{white-space:nowrap}
 .lx-gate-player{position:relative;margin:0;min-width:0;border-radius:16px;overflow:hidden;background:#070d24;
  border:1px solid rgba(196,181,253,.45);box-shadow:0 16px 40px rgba(2,6,23,.5)}
 .lx-gate-video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;cursor:pointer}
