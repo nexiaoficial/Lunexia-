@@ -1,0 +1,85 @@
+/* Lunexia — versão para todos os aparelhos eletrônicos.
+   Celular pequeno/grande, dobrável, tablet retrato/paisagem, notebook,
+   desktop, tela grande/TV; toque, mouse e teclado; retrato e paisagem;
+   zoom do navegador e fontes ampliadas do sistema (unidades relativas,
+   sem travar zoom: viewport sem maximum-scale/user-scalable). */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:hidden}
+img,video,iframe,canvas,svg{max-width:100%}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid #8b7fd4;outline-offset:2px}
+
+/* Faixa/painéis/menus nunca estouram a largura; rolam na horizontal */
+.word-tabs,.word-pane,.word-statusbar{
+  max-width:100%;overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:thin;-webkit-overflow-scrolling:touch;
+}
+.word-pane{flex-wrap:nowrap}
+.fid-menu,.fid-context-menu{max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto}
+.fid-dialog{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+.fid-reader-body{width:min(760px,calc(100vw - 32px))}
+.fid-format-panel{width:min(340px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto}
+.word-stage,#odStage{overflow-x:auto;max-width:100%}
+.word-sheet{max-width:100%}
+
+/* Toque: alvos adequados em qualquer aparelho com dedo */
+@media (pointer:coarse){
+  button,.word-btn,.word-tab,.fid-menu button,.fid-context-menu button,
+  .word-status-btn,input[type="checkbox"],input[type="radio"]{
+    min-height:48px;min-width:44px;
+  }
+  input,select,textarea{font-size:max(16px,1rem)} /* evita zoom automático no iOS */
+  .word-btn-label{font-size:.82rem}
+}
+/* Mouse fino: alvos compactos mas ainda confortáveis */
+@media (pointer:fine){
+  button,.word-btn,.word-tab{min-height:36px}
+}
+
+/* Celular pequeno */
+@media (max-width:380px){
+  body{font-size:16px}
+  .word-btn-label{font-size:.78rem}
+  .fid-emoji-grid{grid-template-columns:repeat(6,1fr)}
+  .fid-dialog{width:calc(100vw - 12px);padding:14px}
+  .lunexia-visits{left:6px;bottom:6px}
+}
+/* Celular grande / dobrável fechado */
+@media (min-width:381px) and (max-width:767px){
+  body{font-size:16px}
+  .fid-emoji-grid{grid-template-columns:repeat(8,1fr)}
+}
+/* Dobrável aberto e tablet em retrato */
+@media (min-width:768px) and (max-width:1023px){
+  body{font-size:17px}
+  .fid-dialog{width:min(640px,92vw)}
+}
+/* Tablet paisagem e notebook */
+@media (min-width:1024px) and (max-width:1439px){
+  body{font-size:17px}
+}
+/* Desktop */
+@media (min-width:1440px) and (max-width:1919px){
+  body{font-size:18px}
+}
+/* Tela grande / TV: letras maiores, conteúdo centrado e legível de longe */
+@media (min-width:1920px){
+  body{font-size:20px}
+  .word-btn-label{font-size:.95rem}
+  .fid-dialog{width:min(820px,92vw);font-size:1.05rem}
+  .fid-reader-body{width:min(980px,92vw)}
+}
+/* Paisagem baixa (celular deitado): faixa compacta, página aproveita a altura */
+@media (orientation:landscape) and (max-height:500px){
+  .word-pane{max-height:34dvh}
+  .fid-dialog{max-height:calc(100dvh - 12px)}
+  .fid-reader-bar{flex-wrap:wrap}
+}
+/* Dobrável de duas telas: respeita a dobra */
+@media (horizontal-viewport-segments:2){
+  body{padding-left:env(viewport-segment-left 1 0,0)}
+  .fid-dialog{margin-left:auto;margin-right:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
+}

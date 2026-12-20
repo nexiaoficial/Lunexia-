@@ -1,0 +1,64 @@
+/* Lunexia — movimento profissional (inspiração de padrão: Google Workspace,
+   Microsoft 365, Notion, Canva; identidade visual própria da Lunexia).
+   Só transform/opacity para manter 60fps no celular. */
+:root{--lx-ease:cubic-bezier(.2,.9,.25,1);--lx-spring:cubic-bezier(.2,1.35,.35,1)}
+/* Entrada escalonada de cards/seções */
+.lx-reveal{opacity:0;transform:translateY(18px) scale(.985)}
+.lx-reveal.lx-in{opacity:1;transform:none;transition:opacity .55s var(--lx-ease),transform .55s var(--lx-ease);transition-delay:calc(var(--lx-i,0)*55ms)}
+/* Troca de telas/módulos */
+.view.active{animation:lxViewIn .42s var(--lx-ease) both}
+@keyframes lxViewIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* Cards com elevação e brilho no hover/foco */
+.stat-card,.card,.project-card,.suite-card,.template-card,.news-card{transition:transform .22s var(--lx-ease),box-shadow .22s var(--lx-ease),border-color .22s}
+.stat-card:hover,.card:hover,.project-card:hover,.suite-card:hover,.template-card:hover,.news-card:hover,
+.stat-card:focus-within,.project-card:focus-within,.suite-card:focus-within{transform:translateY(-4px);
+ box-shadow:0 18px 38px rgba(2,6,23,.5),0 0 0 1px rgba(155,140,255,.45),0 0 24px rgba(124,108,255,.28)}
+/* Botões com feedback tátil */
+button{transition:transform .14s var(--lx-ease),box-shadow .18s,background .18s,border-color .18s}
+button:active{transform:scale(.965)}
+.primary-btn:hover,.pill-btn:hover{box-shadow:0 10px 26px rgba(99,88,255,.42)}
+/* Navegação: item ativo desliza com brilho */
+.nav-btn{position:relative;transition:background .25s,color .25s,transform .18s var(--lx-ease)}
+.nav-btn::before{content:"";position:absolute;left:0;top:20%;height:60%;width:4px;border-radius:99px;
+ background:linear-gradient(180deg,#f7b955,#7c6cff);transform:scaleY(0);transition:transform .3s var(--lx-spring)}
+.nav-btn.active::before{transform:scaleY(1)}
+.nav-btn:hover{transform:translateX(3px)}
+/* Abas da planilha e menus */
+.sheet-tab{transition:all .22s var(--lx-ease)}
+.sheet-tab.active{transform:translateY(-2px);box-shadow:0 -6px 18px rgba(124,108,255,.35)}
+/* Painel da Lunia abrindo com movimento */
+.lunia-panel{transform-origin:bottom right}
+.lunia-panel.show{animation:lxLuniaIn .38s var(--lx-spring) both}
+@keyframes lxLuniaIn{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
+.lunia-fab{animation:lxFabFloat 4.5s ease-in-out infinite}
+.lunia-fab:hover{animation-play-state:paused}
+@keyframes lxFabFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.msg{animation:lxMsgIn .3s var(--lx-ease) both}
+@keyframes lxMsgIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.chip{transition:transform .16s var(--lx-ease),background .16s}
+.chip:hover{transform:translateY(-2px)}
+/* Documento e planilha: transições discretas */
+.doc-editor,.sheet-panel,.slide-canvas{transition:box-shadow .3s,transform .3s var(--lx-ease)}
+table.of-grid td{transition:background .12s,box-shadow .12s}
+table.of-grid td.sel{box-shadow:inset 0 0 0 2px #9b8cff;animation:lxCellPulse .28s var(--lx-ease)}
+@keyframes lxCellPulse{0%{box-shadow:inset 0 0 0 2px #f7b955}100%{box-shadow:inset 0 0 0 2px #9b8cff}}
+/* Toast de salvamento elegante */
+.toast{animation:lxToastIn .35s var(--lx-spring) both}
+@keyframes lxToastIn{from{opacity:0;transform:translate(-50%,16px) scale(.95)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+/* Skeleton de carregamento */
+.lx-skeleton{position:relative;overflow:hidden;background:rgba(148,163,184,.16);border-radius:14px;min-height:18px}
+.lx-skeleton::after{content:"";position:absolute;inset:0;transform:translateX(-100%);
+ background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent);animation:lxShimmer 1.3s infinite}
+@keyframes lxShimmer{to{transform:translateX(100%)}}
+/* Ícones flutuando sutilmente (home/abertura) */
+.brand-mark{animation:lxFabFloat 5s ease-in-out infinite}
+.hero{animation:lxViewIn .6s var(--lx-ease) both}
+/* Foco visível consistente */
+:focus-visible{outline:3px solid rgba(247,185,85,.85);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){
+ .lx-reveal{opacity:1;transform:none}
+ .view.active,.lunia-panel.show,.msg,.toast,.hero,table.of-grid td.sel{animation:none!important}
+ .lunia-fab,.brand-mark,.lx-skeleton::after{animation:none!important}
+ *,*::before,*::after{transition-duration:.01ms!important}
+ button:active,.nav-btn:hover,.stat-card:hover,.card:hover,.project-card:hover,.suite-card:hover{transform:none}
+}

@@ -1,0 +1,96 @@
+/* Lunexia — tela de abertura/autenticação no tema da foto de perfil da Lunia */
+html.lx-gated .app,html.lx-gated .lunia-fab,html.lx-gated .lunia-panel,html.lx-gated .mobile-backdrop{visibility:hidden}
+.lx-gate{position:fixed;inset:0;z-index:4000;display:none;overflow:auto;padding:max(18px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));
+ background:
+  radial-gradient(900px 520px at 85% -10%,rgba(124,108,255,.45),transparent 60%),
+  radial-gradient(760px 480px at -10% 110%,rgba(77,212,197,.22),transparent 55%),
+  radial-gradient(2px 2px at 18% 22%,rgba(255,255,255,.85),transparent 60%),
+  radial-gradient(1.6px 1.6px at 72% 14%,rgba(255,255,255,.7),transparent 60%),
+  radial-gradient(1.8px 1.8px at 88% 66%,rgba(255,255,255,.55),transparent 60%),
+  radial-gradient(1.4px 1.4px at 32% 82%,rgba(255,255,255,.6),transparent 60%),
+  linear-gradient(160deg,#070d24,#0b1020 45%,#171038);
+ color:#e5eefb;font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif}
+.lx-gate.show{display:grid;place-items:center}
+.lx-card{width:min(520px,100%);margin:auto;background:rgba(15,23,42,.78);border:1px solid rgba(155,140,255,.35);
+ border-radius:28px;box-shadow:0 30px 80px rgba(2,6,23,.65),0 0 0 1px rgba(255,255,255,.04) inset;
+ backdrop-filter:blur(18px);padding:28px 26px 20px;animation:lxCardIn .55s cubic-bezier(.2,.9,.25,1.15) both}
+@keyframes lxCardIn{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+.lx-hero{text-align:center;margin-bottom:8px}
+.lx-moon-wrap{position:relative;width:132px;height:132px;margin:2px auto 10px}
+.lx-lunia{width:112px;height:112px;object-fit:cover;border-radius:50%;border:3px solid rgba(247,185,85,.75);
+ box-shadow:0 0 0 6px rgba(124,108,255,.22),0 14px 38px rgba(124,108,255,.5);animation:lxFloat 5s ease-in-out infinite}
+.lx-moon{position:absolute;right:2px;top:0;font-size:26px;filter:drop-shadow(0 0 8px rgba(247,185,85,.9));animation:lxFloat 4s ease-in-out infinite reverse}
+.lx-orbit-icon{position:absolute;left:50%;top:50%;font-size:19px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5));
+ animation:lxOrbit 14s linear infinite;animation-delay:calc(var(--i)*-2.33s)}
+@keyframes lxOrbit{from{transform:rotate(0) translateX(74px) rotate(0)}to{transform:rotate(360deg) translateX(74px) rotate(-360deg)}}
+@keyframes lxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.lx-hero h1{margin:0;font-size:2.15rem;letter-spacing:.5px}
+.lx-hero h1 span{color:#f7b955}
+.lx-orbit-text{margin:4px 0 0;color:#b9c6e4;font-size:.92rem}
+.lx-body h2{margin:14px 0 6px;font-size:1.35rem;text-align:center}
+.lx-tag{color:#b9c6e4;line-height:1.55;text-align:center;margin:0 0 16px}
+.lx-actions{display:grid;gap:10px}
+.lx-btn{width:100%;min-height:50px;border-radius:999px;border:1px solid rgba(155,140,255,.45);
+ background:rgba(124,108,255,.14);color:#eef2ff;font:inherit;font-weight:650;cursor:pointer;padding:12px 18px;
+ transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+.lx-btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(124,108,255,.35);background:rgba(124,108,255,.24)}
+.lx-btn:active{transform:translateY(0) scale(.985)}
+.lx-btn.primary{background:linear-gradient(120deg,#4f46e5,#7c6cff 55%,#b388ff);border-color:transparent;box-shadow:0 14px 32px rgba(99,88,255,.45)}
+.lx-btn.google{background:#fff;color:#1f2937;border-color:#e5e7eb}
+.lx-btn.danger{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.5)}
+.lx-btn:disabled{opacity:.55;cursor:wait;transform:none}
+.lx-link{display:block;margin:12px auto 0;background:none;border:0;color:#c4b5fd;font:inherit;font-weight:600;cursor:pointer;padding:8px 10px;min-height:44px}
+.lx-link:hover{text-decoration:underline}
+.lx-note{color:#93a5c4;font-size:.86rem;line-height:1.5;text-align:center;margin:12px 4px 0}
+.lx-notice{display:none;background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.55);color:#fecaca;
+ border-radius:14px;padding:12px 14px;line-height:1.5;margin:0 0 14px;animation:lxShake .35s ease}
+@keyframes lxShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.lx-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(2,6,23,.55);border:1px solid rgba(148,163,184,.25);
+ border-radius:999px;padding:5px;margin:0 0 16px}
+.lx-tabs button{min-height:44px;border:0;border-radius:999px;background:transparent;color:#b9c6e4;font:inherit;font-weight:650;cursor:pointer;transition:all .22s ease}
+.lx-tabs button.active{background:linear-gradient(120deg,#4f46e5,#7c6cff);color:#fff;box-shadow:0 8px 20px rgba(99,88,255,.4)}
+.lx-field{margin:0 0 14px;text-align:left}
+.lx-field label{display:block;font-weight:650;margin:0 0 7px;color:#dbe7ff}
+.lx-field input{width:100%;min-height:50px;border-radius:14px;border:1px solid rgba(148,163,184,.35);
+ background:rgba(2,6,23,.55);color:#f1f5ff;font:inherit;font-size:16px;padding:12px 14px;outline:none;transition:border-color .18s,box-shadow .18s}
+.lx-field input:focus{border-color:#9b8cff;box-shadow:0 0 0 4px rgba(124,108,255,.28)}
+.lx-field input[aria-invalid="true"]{border-color:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.18)}
+.lx-error{display:none;color:#fca5a5;font-size:.9rem;line-height:1.45;margin:7px 2px 0}
+.lx-pw-row{position:relative}
+.lx-pw-row input{padding-right:54px}
+.lx-eye{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:12px;
+ background:transparent;font-size:19px;cursor:pointer}
+.lx-eye:hover{background:rgba(124,108,255,.18)}
+.lx-strength{display:flex;align-items:center;gap:9px;margin:10px 2px 4px;font-size:.88rem;color:#b9c6e4}
+.lx-meter{flex:1;height:8px;border-radius:999px;background:rgba(148,163,184,.25);overflow:hidden}
+.lx-meter i{display:block;height:100%;width:0;border-radius:999px;transition:width .35s cubic-bezier(.2,.9,.3,1.2),background .3s}
+.lx-meter i.weak{background:linear-gradient(90deg,#ef4444,#f97316)}
+.lx-meter i.medium{background:linear-gradient(90deg,#f59e0b,#f7b955)}
+.lx-meter i.strong{background:linear-gradient(90deg,#22c55e,#4dd4c5)}
+.lx-rules{list-style:none;margin:8px 0 2px;padding:12px 14px;display:grid;gap:7px;background:rgba(2,6,23,.42);
+ border:1px solid rgba(148,163,184,.2);border-radius:16px;font-size:.9rem;color:#aebdd8}
+.lx-rules li{display:flex;gap:9px;align-items:flex-start;line-height:1.4;transition:color .25s}
+.lx-rules .lx-check{flex:0 0 20px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;
+ border:1.5px solid rgba(148,163,184,.55);font-size:12px;font-weight:800;color:transparent;transition:all .25s}
+.lx-rules li.ok{color:#bbf7d0}
+.lx-rules li.ok .lx-check{background:#22c55e;border-color:#22c55e;color:#052e16;box-shadow:0 0 12px rgba(34,197,94,.65)}
+.lx-rules li.pop .lx-check{animation:lxPop .38s cubic-bezier(.2,1.6,.4,1)}
+@keyframes lxPop{0%{transform:scale(.4)}60%{transform:scale(1.45)}100%{transform:scale(1)}}
+.lx-recovery-code{text-align:center;font-size:1.45rem;font-weight:800;letter-spacing:2px;color:#fde68a;
+ background:rgba(247,185,85,.1);border:1.5px dashed rgba(247,185,85,.65);border-radius:16px;padding:16px 10px;margin:0 0 18px;user-select:all}
+.lx-lang{text-align:center;margin-top:16px}
+.lx-lang select{min-height:44px;border-radius:999px;border:1px solid rgba(148,163,184,.35);background:rgba(2,6,23,.6);color:#e5eefb;font:inherit;padding:8px 14px}
+.lx-google-holder{display:grid;place-items:center;margin-top:14px}
+.lx-welcome .lx-btn{margin-top:6px}
+@media(max-width:560px){
+ .lx-card{padding:22px 18px 16px;border-radius:24px}
+ .lx-moon-wrap{width:116px;height:116px}.lx-lunia{width:98px;height:98px}
+ .lx-orbit-icon{animation-name:lxOrbitSm}
+ .lx-hero h1{font-size:1.85rem}
+}
+@keyframes lxOrbitSm{from{transform:rotate(0) translateX(64px) rotate(0)}to{transform:rotate(360deg) translateX(64px) rotate(-360deg)}}
+@media(prefers-reduced-motion:reduce){
+ .lx-card,.lx-lunia,.lx-moon,.lx-orbit-icon,.lx-notice,.lx-rules li.pop .lx-check{animation:none!important}
+ .lx-btn,.lx-meter i,.lx-tabs button,.lx-field input{transition:none!important}
+ .lx-btn:hover{transform:none}
+}

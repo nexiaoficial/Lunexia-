@@ -1,5 +1,36 @@
-const CACHE='lunexia-v4';
-const ASSETS=['./','index.html','app.html','image-editor.html','nexia-logo.png','favicon.png','manifest.json','suite.css','suite.js'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return r}).catch(()=>caches.match(e.request)))});
+/* Lunexia service worker — rede primeiro para nunca prender versão antiga;
+   cache só como reserva offline. Suba a versão ao publicar mudanças. */
+const CACHE='lunexia-v10';
+const CORE=['./','index.html','app.html','image-editor.html','suite.css','suite.js','responsive.css','extras.js','pwa.js','office.css','office.js','auth.css','auth.js','config.js','motion.css','motion.js','lunia-ai.css','lunia-ai.js','word.css','word-ui.js','word-commands.js','word-adapter.js','sheet-engine.js','doc-tools.js','word-fidelity.css','word-fidelity.js','visits.css','visits.js','responsive-all.css','manifest.json','favicon.png','nexia-logo.png'];
+self.addEventListener('install',e=>{
+  e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(CORE.map(u=>c.add(u)))).then(()=>self.skipWaiting()));
+});
+self.addEventListener('activate',e=>{
+  e.waitUntil(caches.keys()
+    .then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k))))
+    .then(()=>self.clients.claim()));
+});
+self.addEventListener('fetch',e=>{
+  const req=e.request;
+  if(req.method!=='GET')return;
+  const url=new URL(req.url);
+  if(url.origin!==self.location.origin)return;
+  const isImage=/\.(png|jpe?g|webp|gif|svg|ico)$/i.test(url.pathname);
+  if(isImage){ /* imagens: cache primeiro, atualiza em segundo plano */
+    e.respondWith(caches.match(req).then(hit=>{
+      const net=fetch(req).then(r=>{if(r&&r.ok){const c=r.clone();caches.open(CACHE).then(cache=>cache.put(req,c))}return r}).catch(()=>hit);
+      return hit||net;
+    }));
+    return;
+  }
+  /* páginas/código: rede primeiro (versão nova sempre), cache se offline */
+  e.respondWith(fetch(req).then(r=>{
+    if(r&&r.ok){const c=r.clone();caches.open(CACHE).then(cache=>cache.put(req,c))}
+    return r;
+  }).catch(async()=>{
+    const hit=await caches.match(req,{ignoreSearch:true});
+    if(hit)return hit;
+    if(req.mode==='navigate')return (await caches.match('app.html'))||(await caches.match('index.html'));
+    return Response.error();
+  }));
+});

@@ -2,7 +2,17 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lunexia">
+<meta name="application-name" content="Lunexia">
+<meta name="msapplication-TileColor" content="#0b1020">
+<link rel="apple-touch-icon" href="favicon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b1020">
+
   <title>Lunexia — Documentos, vídeos, fotos e muito mais com IA</title>
   <meta name="description" content="Lunexia: documentos, planilhas, apresentações, notas, tarefas, formulários, e-mail, banco de dados, design, vídeos e fotos em um único ambiente, com a Lunia, assistente de IA integrada.">
   <meta property="og:title" content="Lunexia — Uma ideia, uma plataforma">
@@ -11,8 +21,6 @@
   <meta property="og:image" content="nexia-logo.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#0b1020">
   <style>
     :root {
       --bg: #0b1020;
@@ -1003,6 +1011,15 @@
     @media(max-width:640px){.lunia-fab{right:12px;bottom:12px}.lunia-panel{right:12px;bottom:82px}.top-actions{flex-wrap:wrap}.doc-editor{min-height:60vh}.slide-canvas{min-height:340px}}
     </style>
   <link rel="stylesheet" href="suite.css">
+<link rel="stylesheet" href="responsive.css">
+<link rel="stylesheet" href="office.css">
+<link rel="stylesheet" href="auth.css">
+<link rel="stylesheet" href="motion.css">
+<link rel="stylesheet" href="lunia-ai.css">
+<link rel="stylesheet" href="word.css">
+<link rel="stylesheet" href="word-fidelity.css">
+<link rel="stylesheet" href="visits.css">
+<link rel="stylesheet" href="responsive-all.css">
 </head>
 <body>
   <div class="mobile-backdrop" id="mobileBackdrop"></div>
@@ -1078,19 +1095,19 @@
           <button type="button" class="template-card" onclick="newDoc()">
             <div class="template-emoji">📄</div>
             <h3 data-i18n="doc">Documento</h3>
-            <div class="muted">Relatos, textos, relatórios e conteúdo inteligente.</div>
+            <div class="muted" data-x="docDesc">Relatos, textos, relatórios e conteúdo inteligente.</div>
           </button>
 
           <button type="button" class="template-card" onclick="newSheet()">
             <div class="template-emoji">📊</div>
             <h3 data-i18n="sheet">Planilha</h3>
-            <div class="muted">Dados, orçamento, cálculos e análise rápida.</div>
+            <div class="muted" data-x="sheetDesc">Dados, orçamento, cálculos e análise rápida.</div>
           </button>
 
           <button type="button" class="template-card" onclick="newSlide()">
             <div class="template-emoji">🎨</div>
             <h3 data-i18n="presentation">Apresentação</h3>
-            <div class="muted">Slides bonitos para reunião, aula ou pitch,ou trabalho,ou apresentação.</div>
+            <div class="muted" data-x="presDesc">Slides bonitos para reunião, aula, pitch ou trabalho.</div>
           </button>
 
           <button type="button" class="template-card" onclick="openAI()">
@@ -1106,15 +1123,15 @@
           <div class="brand-mini word">W</div>
           <div class="header">
             <input class="title-input" id="docTitle" value="Documento sem título" aria-label="Título do documento">
-            <div class="muted">Acesso rápido</div>
+            <div class="muted" data-x="quickAccess">Acesso rápido</div>
           </div>
         </div>
         <div class="toolbar">
-          <button onclick="document.execCommand('bold')">Negrito</button>
-          <button onclick="document.execCommand('italic')">Itálico</button>
-          <button onclick="document.execCommand('underline')">Sublinhado</button>
-          <button onclick="document.execCommand('insertUnorderedList')">Lista</button>
-          <button onclick="document.execCommand('formatBlock', false, 'h1')">Título</button>
+          <button onclick="document.execCommand('bold')" data-x="bold">Negrito</button>
+          <button onclick="document.execCommand('italic')" data-x="italic">Itálico</button>
+          <button onclick="document.execCommand('underline')" data-x="underline">Sublinhado</button>
+          <button onclick="document.execCommand('insertUnorderedList')" data-x="list">Lista</button>
+          <button onclick="document.execCommand('formatBlock', false, 'h1')" data-x="heading">Título</button>
           <button onclick="newDoc()" data-i18n="new">Novo</button><button onclick="saveCurrent(true)" data-i18n="save">Salvar</button><button onclick="exportDoc()" data-i18n="export">Exportar</button>
         </div>
         <div class="workspace">
@@ -1126,11 +1143,11 @@
           </div>
           <div class="side-panel">
             <div class="mini-card">
-              <div class="muted">Palavras</div>
+              <div class="muted" data-x="words">Palavras</div>
               <div class="counter" id="wordCount">0</div>
             </div>
             <div class="mini-card">
-              <div class="muted">Status</div>
+              <div class="muted" data-x="status">Status</div>
               <div class="counter" id="docStatus" style="font-size:1.2rem;">Pronto</div>
             </div>
           </div>
@@ -1142,13 +1159,13 @@
           <div class="brand-mini sheet">S</div>
           <div class="header">
             <input class="title-input" id="sheetTitle" value="Planilha sem título" aria-label="Título da planilha">
-            <div class="muted">Dados e fórmulas</div>
+            <div class="muted" data-x="dataFormulas">Dados e fórmulas</div>
           </div>
         </div>
         <div class="toolbar">
-          <button onclick="addRow()">+ Linha</button>
-          <button onclick="addColumn()">+ Coluna</button>
-          <button onclick="sumSelected()">Somar</button>
+          <button onclick="addRow()" data-x="addRow">+ Linha</button>
+          <button onclick="addColumn()" data-x="addCol">+ Coluna</button>
+          <button onclick="sumSelected()" data-x="sum">Somar</button>
           <button onclick="newSheet()" data-i18n="newSheet">Nova planilha</button><button onclick="saveCurrent(true)" data-i18n="save">Salvar</button><button onclick="exportSheet()" data-i18n="exportCsv">Exportar CSV</button>
         </div>
         <div class="sheet-panel">
@@ -1179,18 +1196,18 @@
           <div class="brand-mini slide">P</div>
           <div class="header">
             <input class="title-input" id="slideTitle" value="Apresentação sem título" aria-label="Título da apresentação">
-            <div class="muted">Slides</div>
+            <div class="muted" data-x="slidesLabel">Slides</div>
           </div>
         </div>
         <div class="toolbar">
-          <button onclick="newSlide()">Novo slide</button>
-          <button onclick="addSlideText()">Adicionar texto</button>
-          <button onclick="addSlideShape()">Adicionar bloco</button><button onclick="deleteSlide()" data-i18n="deleteSlide">Excluir slide</button><button onclick="presentSlides()" data-i18n="present">Apresentar</button><button onclick="saveCurrent(true)" data-i18n="save">Salvar</button>
+          <button onclick="newSlide()" data-x="newSlide">Novo slide</button>
+          <button onclick="addSlideText()" data-x="addText">Adicionar texto</button>
+          <button onclick="addSlideShape()" data-x="addBlock">Adicionar bloco</button><button onclick="deleteSlide()" data-i18n="deleteSlide">Excluir slide</button><button onclick="presentSlides()" data-i18n="present">Apresentar</button><button onclick="saveCurrent(true)" data-i18n="save">Salvar</button>
         </div>
         <div class="ppt-workspace">
           <div class="side-panel">
             <div class="mini-card">
-              <div class="muted">Slides</div>
+              <div class="muted" data-x="slidesLabel">Slides</div>
               <div class="thumb-list" id="slideThumbs"></div>
             </div>
           </div>
@@ -1200,8 +1217,8 @@
               <p>Apresentação criativa, leve e moderna para contar sua história.</p>
             </div>
             <div class="slide-controls">
-              <button class="small-btn" onclick="prevSlide()" aria-label="Slide anterior">‹</button><span id="slideCounter"></span><button class="small-btn" onclick="nextSlide()" aria-label="Próximo slide">›</button><button class="small-btn" onclick="addSlide()" data-i18n="addSlide">Adicionar slide</button>
-              <button class="small-btn" onclick="downloadSlide()">Exportar</button>
+              <button class="small-btn" onclick="prevSlide()" data-x-aria="prevSlide" aria-label="Slide anterior">‹</button><span id="slideCounter"></span><button class="small-btn" onclick="nextSlide()" data-x-aria="nextSlide" aria-label="Próximo slide">›</button><button class="small-btn" onclick="addSlide()" data-i18n="addSlide">Adicionar slide</button>
+              <button class="small-btn" onclick="downloadSlide()" data-x="export">Exportar</button>
             </div>
           </div>
         </div>
@@ -1219,15 +1236,15 @@
         <div class="settings-box card">
           <h2 style="margin-top:0;" data-i18n="settings">Configurações</h2>
           <div class="field">
-            <label for="displayName">Nome do perfil</label>
+            <label for="displayName" data-x="profileName">Nome do perfil</label>
             <input id="displayName" value="Usuário Lunexia" />
           </div>
           <div class="field">
-            <label for="workspaceName">Nome do workspace</label>
+            <label for="workspaceName" data-x="workspaceName">Nome do workspace</label>
             <input id="workspaceName" value="Lunexia Studio" />
           </div>
           <div class="field">
-            <label for="bio">Descrição</label>
+            <label for="bio" data-x="description">Descrição</label>
             <textarea id="bio">Crio conteúdo, apresentações e materiais com velocidade e clareza.</textarea>
           </div>
           <button class="primary-btn" onclick="saveSettings()" data-i18n="save">Salvar</button>
@@ -1246,10 +1263,10 @@
 
   <div class="login" id="loginModal" aria-modal="true" role="dialog">
     <div class="login-box">
-      <div class="modal-head"><h2>Conta local</h2><button class="icon-btn" onclick="closeLogin()" aria-label="Fechar">✕</button></div>
+      <div class="modal-head"><h2 data-x="localAccount">Conta local</h2><button class="icon-btn" onclick="closeLogin()" aria-label="Fechar">✕</button></div>
       <p class="muted" data-i18n="localAccount">Seu perfil fica salvo apenas neste navegador. Nenhuma senha é enviada ou armazenada.</p>
       <div class="field">
-        <label for="loginName">Nome</label><input id="loginName" autocomplete="name" placeholder="Seu nome" />
+        <label for="loginName" data-x="name">Nome</label><input id="loginName" autocomplete="name" data-x-ph="yourName" placeholder="Seu nome" />
       </div>
       <div class="field">
         <label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="email" placeholder="seu@email.com" />
@@ -1260,6 +1277,8 @@
 
   <div id="toast" class="toast" aria-live="polite"></div>
 
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
   <script>
 'use strict';
 /* Lunexia + Lunia — app local (sem servidor, sem API externa) */
@@ -1277,7 +1296,7 @@ if(!I18N[lang])lang='pt';
 const t=()=>I18N[lang];
 
 /* ---------- estado / persistência ---------- */
-const KEY='lunexia.v2';
+const KEY=window.LUNEXIA_STATE_KEY||'lunexia.v2';
 let state;
 try{state=JSON.parse(localStorage.getItem(KEY))||null}catch(e){state=null}
 if(!state||!Array.isArray(state.projects))state={projects:[],activeId:null,settings:{displayName:'',workspaceName:'Lunexia Studio',bio:'',email:''}};
@@ -1314,7 +1333,7 @@ function download(name,content,type){const a=document.createElement('a');a.href=
 
 /* ---------- documento ---------- */
 const docEditor=$('#docEditor');
-function updateWordCount(){const txt=(docEditor.innerText||docEditor.textContent||'').trim();$('#wordCount').textContent=txt?txt.split(/\s+/).length:0}
+function updateWordCount(){if(!$('#wordCount'))return;const txt=(docEditor.innerText||docEditor.textContent||'').trim();$('#wordCount').textContent=txt?txt.split(/\s+/).length:0}
 docEditor.addEventListener('input',()=>{updateWordCount();const p=ensureActive('doc');p.docHtml=docEditor.innerHTML;p.updated=Date.now();$('#docStatus').textContent=t().saving;persist();setTimeout(()=>$('#docStatus').textContent=t().saved,500)});
 $('#docTitle').addEventListener('input',e=>{const p=ensureActive('doc');p.title=e.target.value;persist()});
 function newDoc(){createProject('doc');showView('docs');renderAll();docEditor.focus()}
@@ -1455,7 +1474,7 @@ function renderAll(){
   $('#countDocs').textContent=state.projects.filter(p=>p.type==='doc').length;
   const last=state.projects[0];$('#lastType').textContent=last?({doc:'📄',sheet:'📊',slides:'🎨'})[last.type]:'—';
   const p=active();
-  if(p?.type==='doc'){$('#docTitle').value=p.title;if(docEditor.innerHTML!==p.docHtml)docEditor.innerHTML=p.docHtml;updateWordCount()}
+  if(p?.type==='doc'&&$('#docTitle')){$('#docTitle').value=p.title;if(docEditor.innerHTML!==p.docHtml)docEditor.innerHTML=p.docHtml;updateWordCount()}
   if(p?.type==='sheet')renderSheet();
   if(p?.type==='slides')renderSlides();
   renderProjects();
@@ -1465,5 +1484,17 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 
   </script>
   <script src="suite.js"></script>
+<script src="sheet-engine.js"></script>
+<script src="doc-tools.js"></script>
+<script src="word-ui.js"></script>
+<script src="word-commands.js"></script>
+<script src="word-adapter.js"></script>
+<script src="office.js"></script>
+<script src="word-fidelity.js" defer></script>
+<script src="visits.js" defer></script>
+<script src="extras.js" defer></script>
+<script src="pwa.js" defer></script>
+<script src="motion.js" defer></script>
+<script src="lunia-ai.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,11 @@
+/* Lunia IA — progresso, presença e conteúdo gerado */
+.lunia-progress{display:flex;align-items:center;gap:10px}
+.lunia-orb{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c4b5fd,#6d5cff 60%,#312e81);animation:luniaPulse 1.4s ease-in-out infinite;flex:0 0 auto}
+.lunia-dots{display:inline-flex;gap:4px;margin-left:2px}
+.lunia-dots i{width:6px;height:6px;border-radius:50%;background:#c4b5fd;animation:luniaDot 1.1s ease-in-out infinite}
+.lunia-dots i:nth-child(2){animation-delay:.15s}.lunia-dots i:nth-child(3){animation-delay:.3s}
+@keyframes luniaPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(155,140,255,.45)}50%{transform:scale(1.08);box-shadow:0 0 0 9px rgba(155,140,255,0)}}
+@keyframes luniaDot{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+#luniaSuggestions .chip{transition:transform .18s ease,background .18s ease,border-color .18s ease}
+#luniaSuggestions .chip:hover,#luniaSuggestions .chip:focus-visible{transform:translateY(-2px)}
+@media (prefers-reduced-motion:reduce){.lunia-orb,.lunia-dots i{animation:none}#luniaSuggestions .chip{transition:none}}

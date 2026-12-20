@@ -1,0 +1,14 @@
+/* Contador de visitas — discreto, no rodapé/canto, legível em qualquer tela */
+.lunexia-visits{
+  position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));
+  z-index:60;max-width:min(92vw,560px);
+  padding:6px 12px;border-radius:999px;
+  background:rgba(15,18,48,.72);color:#d9d4ff;
+  border:1px solid rgba(155,140,255,.35);
+  font-size:13px;line-height:1.35;backdrop-filter:blur(8px);
+  pointer-events:auto;overflow-wrap:anywhere;
+}
+footer .lunexia-visits{position:static;display:inline-block;margin:8px auto}
+@media (max-width:480px){.lunexia-visits{font-size:12.5px;padding:5px 10px}}
+@media (min-width:1920px){.lunexia-visits{font-size:16px;padding:8px 16px}}
+@media print{.lunexia-visits{display:none}}

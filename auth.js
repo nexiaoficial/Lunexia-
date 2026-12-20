@@ -1,0 +1,524 @@
+/* Lunexia — abertura e autenticação (site estático, sem servidor).
+   Contas locais por e-mail/celular com senha em hash PBKDF2 (WebCrypto) + salt,
+   login com Google via Google Identity Services (Client ID em config.js),
+   documentos separados por conta no armazenamento local do navegador. */
+(function(){
+'use strict';
+var AUTH_KEY='lunexia.auth.v1', LEGACY_KEY='lunexia.v2';
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+function loadStore(){try{var s=JSON.parse(lsGet(AUTH_KEY));if(s&&Array.isArray(s.users))return s}catch(e){}return{users:[],session:null}}
+function saveStore(s){lsSet(AUTH_KEY,JSON.stringify(s))}
+var store=loadStore();
+function currentUser(){if(!store.session||store.session.guest)return null;return store.users.find(function(u){return u.id===store.session.userId})||null}
+function stateKeyFor(user){return user?LEGACY_KEY+'.u.'+user.id:LEGACY_KEY}
+/* Define a chave de documentos ANTES do script principal do app carregar o estado. */
+window.LUNEXIA_STATE_KEY=stateKeyFor(currentUser());
+window.LUNEXIA_USER=currentUser();
+try{document.documentElement.classList.add('lx-gated')}catch(e){}
+
+/* ---------------- i18n ---------------- */
+var L={
+pt:{welcome:'Bem-vinda à Lunexia',welcomeBack:'Que bom te ver de novo',tag:'Uma ideia, uma plataforma. Entre para guardar seus documentos e continuar de onde parou.',create:'Criar conta',login:'Entrar',google:'Continuar com Google',phoneLogin:'Entrar com celular',guest:'Explorar como visitante',guestNote:'Visitante não salva na conta: os projetos ficam só neste navegador e podem se perder.',name:'Seu nome',email:'E-mail',phone:'Número de celular',password:'Senha',confirm:'Confirmar senha',show:'Mostrar senha',hide:'Ocultar senha',haveAccount:'Já tenho conta',noAccount:'Ainda não tenho conta',forgot:'Esqueci minha senha',back:'Voltar',enter:'Entrar na Lunexia',switchAccount:'Trocar de conta',logout:'Sair da conta',account:'Minha conta',signedAs:'Você está usando a Lunexia como',guestUser:'Visitante',createTitle:'Criar sua conta',loginTitle:'Entrar na sua conta',byEmail:'E-mail',byPhone:'Celular',strength:'Força da senha',weak:'Fraca',medium:'Média',strong:'Forte',
+rules:{min:'Mínimo de 8 caracteres',max:'Máximo de 64 caracteres',upper:'Pelo menos 1 letra maiúscula (A-Z)',lower:'Pelo menos 1 letra minúscula (a-z)',digit:'Pelo menos 1 número (0-9)',special:'Pelo menos 1 caractere especial (! @ # $ % ^ & * _ - + = ?)',nospace:'Sem espaços',notIdentity:'Diferente do e-mail, do celular e do seu nome',nosequence:'Sem sequências óbvias (123456, abcdef, qwerty)',norepeat:'Sem caracteres repetidos em sequência (aaa, 111)'},
+err:{name:'Digite seu nome.',email:'Digite um e-mail válido, como voce@email.com.',phone:'Digite um celular válido com DDD, como (11) 98765-4321.',exists:'Já existe uma conta com esse e-mail ou celular. Tente entrar.',notfound:'Não encontramos uma conta com esses dados. Confira ou crie uma conta.',wrong:'Senha incorreta. Confira e tente de novo.',confirm:'As senhas não são iguais. Digite a mesma senha nos dois campos.',password:'A senha ainda não cumpre todas as regras abaixo.',googleMissing:'O login com Google ainda não foi configurado neste site. Falta a Amanda colar o Client ID gratuito do Google no arquivo config.js (passo a passo no relatório). Por enquanto, crie uma conta com e-mail ou celular.',googleFail:'Não foi possível entrar com o Google agora. Tente de novo ou use e-mail/celular.',recovery:'Código de recuperação incorreto. Confira o código que você guardou no cadastro.'},
+recoveryTitle:'Guarde seu código de recuperação',recoveryText:'Como a Lunexia funciona sem servidor, não enviamos e-mail nem SMS. Se esquecer a senha, este código é o único jeito de recuperar a conta neste aparelho. Guarde em um lugar seguro:',recoveryOk:'Guardei, entrar na Lunexia',forgotTitle:'Recuperar senha',forgotText:'Digite seu e-mail ou celular, o código de recuperação que você guardou no cadastro e uma senha nova.',recoveryCode:'Código de recuperação',newPassword:'Nova senha',reset:'Trocar a senha e entrar',localNote:'Sua conta e seus documentos ficam guardados neste navegador/aparelho. Sem servidor, não há sincronização automática entre aparelhos.',googleNote:'O login com Google usa a tela original do Google e não segue as regras de senha da Lunexia.',orbit:'Documentos · Planilhas · Apresentações · Vídeos · Fotos'},
+en:{welcome:'Welcome to Lunexia',welcomeBack:'Good to see you again',tag:'One idea, one platform. Sign in to keep your documents and pick up where you left off.',create:'Create account',login:'Sign in',google:'Continue with Google',phoneLogin:'Sign in with phone',guest:'Explore as guest',guestNote:'Guests do not save to an account: projects stay only in this browser and may be lost.',name:'Your name',email:'Email',phone:'Mobile number',password:'Password',confirm:'Confirm password',show:'Show password',hide:'Hide password',haveAccount:'I already have an account',noAccount:'I do not have an account yet',forgot:'Forgot my password',back:'Back',enter:'Enter Lunexia',switchAccount:'Switch account',logout:'Sign out',account:'My account',signedAs:'You are using Lunexia as',guestUser:'Guest',createTitle:'Create your account',loginTitle:'Sign in to your account',byEmail:'Email',byPhone:'Phone',strength:'Password strength',weak:'Weak',medium:'Medium',strong:'Strong',
+rules:{min:'At least 8 characters',max:'At most 64 characters',upper:'At least 1 uppercase letter (A-Z)',lower:'At least 1 lowercase letter (a-z)',digit:'At least 1 number (0-9)',special:'At least 1 special character (! @ # $ % ^ & * _ - + = ?)',nospace:'No spaces',notIdentity:'Different from your email, phone and name',nosequence:'No obvious sequences (123456, abcdef, qwerty)',norepeat:'No repeated characters in a row (aaa, 111)'},
+err:{name:'Type your name.',email:'Type a valid email, like you@email.com.',phone:'Type a valid mobile number with area code.',exists:'An account with this email or phone already exists. Try signing in.',notfound:'We could not find an account with those details. Check them or create an account.',wrong:'Incorrect password. Check it and try again.',confirm:'Passwords do not match. Type the same password in both fields.',password:'The password does not meet all the rules below yet.',googleMissing:'Google sign-in is not configured on this site yet. The free Google Client ID still needs to be pasted into config.js (steps in the report). For now, create an account with email or phone.',googleFail:'Could not sign in with Google right now. Try again or use email/phone.',recovery:'Incorrect recovery code. Check the code you saved at sign-up.'},
+recoveryTitle:'Save your recovery code',recoveryText:'Lunexia runs without a server, so we cannot send email or SMS. If you forget your password, this code is the only way to recover the account on this device. Keep it somewhere safe:',recoveryOk:'Saved, enter Lunexia',forgotTitle:'Recover password',forgotText:'Type your email or phone, the recovery code you saved at sign-up, and a new password.',recoveryCode:'Recovery code',newPassword:'New password',reset:'Change password and sign in',localNote:'Your account and documents are stored in this browser/device. Without a server there is no automatic sync between devices.',googleNote:'Google sign-in uses Google\u2019s own screen and does not follow Lunexia password rules.',orbit:'Documents · Spreadsheets · Presentations · Videos · Photos'},
+es:{welcome:'Bienvenida a Lunexia',welcomeBack:'Qué bueno verte de nuevo',tag:'Una idea, una plataforma. Entra para guardar tus documentos y seguir donde quedaste.',create:'Crear cuenta',login:'Entrar',google:'Continuar con Google',phoneLogin:'Entrar con celular',guest:'Explorar como visitante',guestNote:'El visitante no guarda en una cuenta: los proyectos quedan solo en este navegador y pueden perderse.',name:'Tu nombre',email:'Correo electrónico',phone:'Número de celular',password:'Contraseña',confirm:'Confirmar contraseña',show:'Mostrar contraseña',hide:'Ocultar contraseña',haveAccount:'Ya tengo cuenta',noAccount:'Todavía no tengo cuenta',forgot:'Olvidé mi contraseña',back:'Volver',enter:'Entrar a Lunexia',switchAccount:'Cambiar de cuenta',logout:'Salir de la cuenta',account:'Mi cuenta',signedAs:'Estás usando Lunexia como',guestUser:'Visitante',createTitle:'Crea tu cuenta',loginTitle:'Entra a tu cuenta',byEmail:'Correo',byPhone:'Celular',strength:'Fuerza de la contraseña',weak:'Débil',medium:'Media',strong:'Fuerte',
+rules:{min:'Mínimo de 8 caracteres',max:'Máximo de 64 caracteres',upper:'Al menos 1 letra mayúscula (A-Z)',lower:'Al menos 1 letra minúscula (a-z)',digit:'Al menos 1 número (0-9)',special:'Al menos 1 carácter especial (! @ # $ % ^ & * _ - + = ?)',nospace:'Sin espacios',notIdentity:'Distinta del correo, el celular y tu nombre',nosequence:'Sin secuencias obvias (123456, abcdef, qwerty)',norepeat:'Sin caracteres repetidos en secuencia (aaa, 111)'},
+err:{name:'Escribe tu nombre.',email:'Escribe un correo válido, como tu@email.com.',phone:'Escribe un celular válido con código de área.',exists:'Ya existe una cuenta con ese correo o celular. Intenta entrar.',notfound:'No encontramos una cuenta con esos datos. Revísalos o crea una cuenta.',wrong:'Contraseña incorrecta. Revísala e inténtalo de nuevo.',confirm:'Las contraseñas no coinciden. Escribe la misma en ambos campos.',password:'La contraseña aún no cumple todas las reglas de abajo.',googleMissing:'El acceso con Google aún no está configurado en este sitio. Falta pegar el Client ID gratuito de Google en config.js (pasos en el informe). Por ahora, crea una cuenta con correo o celular.',googleFail:'No fue posible entrar con Google ahora. Inténtalo de nuevo o usa correo/celular.',recovery:'Código de recuperación incorrecto. Revisa el código que guardaste al registrarte.'},
+recoveryTitle:'Guarda tu código de recuperación',recoveryText:'Lunexia funciona sin servidor, así que no enviamos correo ni SMS. Si olvidas tu contraseña, este código es la única forma de recuperar la cuenta en este aparato. Guárdalo en un lugar seguro:',recoveryOk:'Guardado, entrar a Lunexia',forgotTitle:'Recuperar contraseña',forgotText:'Escribe tu correo o celular, el código de recuperación que guardaste al registrarte y una contraseña nueva.',recoveryCode:'Código de recuperación',newPassword:'Nueva contraseña',reset:'Cambiar la contraseña y entrar',localNote:'Tu cuenta y tus documentos se guardan en este navegador/aparato. Sin servidor no hay sincronización automática entre aparatos.',googleNote:'El acceso con Google usa la pantalla original de Google y no sigue las reglas de contraseña de Lunexia.',orbit:'Documentos · Hojas de cálculo · Presentaciones · Videos · Fotos'}
+};
+function lang(){var l=lsGet('lunexia.lang')||(navigator.language||'pt').slice(0,2);return L[l]?l:'pt'}
+function t(){return L[lang()]}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+/* ---------------- senha: regras da Amanda ---------------- */
+var SPECIALS='!@#$%^&*_-+=?';
+var SEQUENCES=['abcdefghijklmnopqrstuvwxyz','0123456789','qwertyuiop','asdfghjkl','zxcvbnm','qwertzuiop','azertyuiop'];
+function hasObviousSequence(pw){
+  var s=String(pw).toLowerCase();
+  for(var i=0;i<SEQUENCES.length;i++){
+    var seq=SEQUENCES[i], rev=seq.split('').reverse().join('');
+    for(var len=4;len<=Math.min(8,s.length);len++){
+      for(var j=0;j+len<=s.length;j++){
+        var part=s.slice(j,j+len);
+        if(seq.indexOf(part)>=0||rev.indexOf(part)>=0)return true;
+      }
+    }
+  }
+  return false;
+}
+function validatePassword(pw,identity){
+  pw=String(pw==null?'':pw);identity=identity||{};
+  var email=String(identity.email||'').trim().toLowerCase();
+  var phone=String(identity.phone||'').replace(/\D/g,'');
+  var name=String(identity.name||'').trim().toLowerCase();
+  var lower=pw.toLowerCase(), digits=pw.replace(/\D/g,'');
+  var checks={
+    min:pw.length>=8,
+    max:pw.length<=64,
+    upper:/[A-Z]/.test(pw),
+    lower:/[a-z]/.test(pw),
+    digit:/[0-9]/.test(pw),
+    special:pw.split('').some(function(c){return SPECIALS.indexOf(c)>=0}),
+    nospace:!/\s/.test(pw),
+    notIdentity:!(pw&&((email&&lower===email)||(phone&&digits===phone&&/^\d+$/.test(pw))||(name&&(lower===name||lower===name.replace(/\s+/g,''))))),
+    nosequence:!hasObviousSequence(pw),
+    norepeat:!/(.)\1\1/.test(pw)
+  };
+  var ok=Object.keys(checks).every(function(k){return checks[k]});
+  var variety=[checks.upper,checks.lower,checks.digit,checks.special].filter(Boolean).length;
+  var strength=!ok?'weak':(pw.length>=12&&variety>=4?'strong':'medium');
+  return{ok:ok,checks:checks,strength:strength};
+}
+
+/* ---------------- hash de senha (PBKDF2 + salt) ---------------- */
+function bytesToB64(b){var s='';b.forEach(function(x){s+=String.fromCharCode(x)});return btoa(s)}
+function b64ToBytes(s){var bin=atob(s),b=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b}
+function randomBytes(n){var b=new Uint8Array(n);(window.crypto||{}).getRandomValues?crypto.getRandomValues(b):b.forEach(function(_,i){b[i]=Math.floor(Math.random()*256)});return b}
+var ITERATIONS=120000;
+function fallbackHash(text,saltB64){
+  var h1=0xdeadbeef,h2=0x41c6ce57,str=saltB64+'::'+text;
+  for(var round=0;round<10000;round++){for(var i=0;i<str.length;i++){var ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909)}
+  return 'fb-'+(h2>>>0).toString(16)+(h1>>>0).toString(16);
+}
+function hashSecret(secret,saltB64,iterations){
+  saltB64=saltB64||bytesToB64(randomBytes(16));iterations=iterations||ITERATIONS;
+  if(window.crypto&&crypto.subtle&&crypto.subtle.importKey){
+    var enc=new TextEncoder();
+    return crypto.subtle.importKey('raw',enc.encode(secret),'PBKDF2',false,['deriveBits']).then(function(key){
+      return crypto.subtle.deriveBits({name:'PBKDF2',salt:b64ToBytes(saltB64),iterations:iterations,hash:'SHA-256'},key,256);
+    }).then(function(bits){return{salt:saltB64,hash:bytesToB64(new Uint8Array(bits)),iterations:iterations,algo:'PBKDF2-SHA256'}})
+    .catch(function(){return{salt:saltB64,hash:fallbackHash(secret,saltB64),iterations:iterations,algo:'fallback'}});
+  }
+  return Promise.resolve({salt:saltB64,hash:fallbackHash(secret,saltB64),iterations:iterations,algo:'fallback'});
+}
+function verifySecret(secret,rec){
+  if(!rec||!rec.hash)return Promise.resolve(false);
+  return hashSecret(secret,rec.salt,rec.iterations).then(function(r){
+    var a=r.hash,b=rec.hash;if(a.length!==b.length)return false;
+    var diff=0;for(var i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);
+    return diff===0;
+  });
+}
+function makeRecoveryCode(){
+  var alphabet='ABCDEFGHJKMNPQRSTUVWXYZ23456789',out=[];
+  var bytes=randomBytes(12);
+  for(var i=0;i<12;i++){out.push(alphabet[bytes[i]%alphabet.length]);if(i===3||i===7)out.push('-')}
+  return out.join('');
+}
+
+/* ---------------- identidade: e-mail e celular ---------------- */
+function normalizeEmail(v){return String(v||'').trim().toLowerCase()}
+function validEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normalizeEmail(v))}
+function normalizePhone(v){
+  var raw=String(v||'').trim(),d=raw.replace(/\D/g,'');
+  if(d.indexOf('00')===0)d=d.slice(2);
+  else if(raw[0]!=='+'&&(d.length===10||d.length===11))d='55'+d; /* brasileiro sem código do país */
+  return d;
+}
+function validPhone(v){
+  var d=normalizePhone(v);
+  if(d.indexOf('55')===0&&d.length>=12){var rest=d.slice(2);return rest.length===10||(rest.length===11&&rest[2]==='9')}
+  return /^[1-9]\d{10,14}$/.test(d); /* internacional básico (E.164) */
+}
+function maskPhone(v){
+  var d=String(v||'').replace(/\D/g,'');
+  if(d.indexOf('55')===0&&d.length>11)d=d.slice(2);
+  d=d.slice(0,11);
+  if(d.length<=2)return d?'('+d:'';
+  if(d.length<=6)return '('+d.slice(0,2)+') '+d.slice(2);
+  if(d.length<=10)return '('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6);
+  return '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7);
+}
+function findUser(identifier){
+  var email=normalizeEmail(identifier),phone=normalizePhone(identifier);
+  return store.users.find(function(u){return (u.email&&u.email===email)||(u.phone&&u.phone===phone)})||null;
+}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
+
+/* Migra os documentos do visitante (chave antiga) para a primeira conta. */
+function migrateLegacyTo(user){
+  var target=stateKeyFor(user);
+  if(lsGet(target))return false;
+  var legacy=lsGet(LEGACY_KEY);
+  if(!legacy)return false;
+  if(store.users.length>1)return false; /* só a primeira conta herda o visitante */
+  lsSet(target,legacy);lsDel(LEGACY_KEY);
+  return true;
+}
+function startSession(user){
+  store.session={userId:user.id,provider:user.provider,at:Date.now()};saveStore(store);
+  migrateLegacyTo(user);
+  location.reload();
+}
+function createAccount(data){
+  return hashSecret(data.password).then(function(pwRec){
+    var code=makeRecoveryCode();
+    return hashSecret(code.replace(/-/g,'')).then(function(recRec){
+      var user={id:uid(),name:data.name.trim(),provider:data.provider,created:Date.now(),
+        password:pwRec,recovery:recRec};
+      if(data.email)user.email=normalizeEmail(data.email);
+      if(data.phone)user.phone=normalizePhone(data.phone);
+      store.users.push(user);saveStore(store);
+      return{user:user,recoveryCode:code};
+    });
+  });
+}
+function decodeJwt(token){
+  var parts=String(token||'').split('.');if(parts.length!==3)throw new Error('jwt');
+  var payload=parts[1].replace(/-/g,'+').replace(/_/g,'/');
+  while(payload.length%4)payload+='=';
+  return JSON.parse(decodeURIComponent(escape(atob(payload))));
+}
+function handleGoogleCredential(response){
+  var payload=decodeJwt(response&&response.credential);
+  if(!payload.email)throw new Error('google-email');
+  if(payload.exp&&payload.exp*1000<Date.now())throw new Error('google-exp');
+  var email=normalizeEmail(payload.email);
+  var user=store.users.find(function(u){return u.provider==='google'&&u.email===email});
+  if(!user){
+    user={id:uid(),name:payload.name||email.split('@')[0],email:email,provider:'google',
+      googleSub:payload.sub||'',picture:payload.picture||'',created:Date.now()};
+    store.users.push(user);saveStore(store);
+  }
+  startSession(user);
+  return user;
+}
+
+/* ---------------- interface de abertura ---------------- */
+var gate=null,view='home',mode='email',welcomeTimer=null;
+function luniaImg(){
+  var img=document.querySelector('#avatarInitial img');
+  return img?img.src:'';
+}
+function el(html){var d=document.createElement('div');d.innerHTML=html;return d.firstElementChild}
+function fieldError(input,msg){
+  var box=input.closest('.lx-field');if(!box)return;
+  var err=box.querySelector('.lx-error');
+  if(!err){err=el('<p class="lx-error" role="alert"></p>');box.appendChild(err)}
+  err.textContent=msg||'';err.style.display=msg?'block':'none';
+  input.setAttribute('aria-invalid',msg?'true':'false');
+  if(msg)input.focus();
+}
+function passwordField(id,label,identityFn){
+  var wrap=el('<div class="lx-field lx-pw-field"><label for="'+id+'">'+esc(label)+'</label>'+
+    '<div class="lx-pw-row"><input id="'+id+'" type="password" autocomplete="new-password" maxlength="64" aria-describedby="'+id+'-rules '+id+'-strength">'+
+    '<button type="button" class="lx-eye" aria-label="'+esc(t().show)+'">👁</button></div>'+
+    '<div class="lx-strength" id="'+id+'-strength"><span class="lx-strength-label">'+esc(t().strength)+':</span><span class="lx-meter"><i></i></span><strong class="lx-strength-name"></strong></div>'+
+    '<ul class="lx-rules" id="'+id+'-rules" aria-live="polite"></ul></div>');
+  var input=wrap.querySelector('input'),eye=wrap.querySelector('.lx-eye');
+  var rulesBox=wrap.querySelector('.lx-rules'),meter=wrap.querySelector('.lx-meter i'),sName=wrap.querySelector('.lx-strength-name');
+  var order=['min','max','upper','lower','digit','special','nospace','notIdentity','nosequence','norepeat'];
+  rulesBox.innerHTML=order.map(function(k){return '<li data-rule="'+k+'"><span class="lx-check" aria-hidden="true">○</span>'+esc(t().rules[k])+'</li>'}).join('');
+  function update(){
+    var r=validatePassword(input.value,identityFn?identityFn():{});
+    order.forEach(function(k){
+      var li=rulesBox.querySelector('[data-rule="'+k+'"]');
+      var was=li.classList.contains('ok');
+      li.classList.toggle('ok',!!r.checks[k]);
+      li.querySelector('.lx-check').textContent=r.checks[k]?'✓':'○';
+      if(r.checks[k]&&!was){li.classList.remove('pop');void li.offsetWidth;li.classList.add('pop')}
+    });
+    var pct=r.strength==='strong'?100:r.strength==='medium'?66:(input.value?33:0);
+    meter.style.width=pct+'%';
+    meter.className=r.strength;
+    sName.textContent=input.value?t()[r.strength]:'';
+    return r;
+  }
+  input.addEventListener('input',update);update();
+  eye.addEventListener('click',function(){
+    var show=input.type==='password';
+    input.type=show?'text':'password';
+    eye.textContent=show?'🙈':'👁';
+    eye.setAttribute('aria-label',show?t().hide:t().show);
+    input.focus();
+  });
+  return{wrap:wrap,input:input,validate:update};
+}
+function simplePasswordField(id,label,autocomplete){
+  var wrap=el('<div class="lx-field lx-pw-field"><label for="'+id+'">'+esc(label)+'</label>'+
+    '<div class="lx-pw-row"><input id="'+id+'" type="password" autocomplete="'+(autocomplete||'current-password')+'">'+
+    '<button type="button" class="lx-eye" aria-label="'+esc(t().show)+'">👁</button></div></div>');
+  var input=wrap.querySelector('input'),eye=wrap.querySelector('.lx-eye');
+  eye.addEventListener('click',function(){var show=input.type==='password';input.type=show?'text':'password';eye.textContent=show?'🙈':'👁';eye.setAttribute('aria-label',show?t().hide:t().show);input.focus()});
+  return{wrap:wrap,input:input};
+}
+function identifierField(id){
+  var isPhone=mode==='phone';
+  var wrap=el('<div class="lx-field"><label for="'+id+'">'+esc(isPhone?t().phone:t().email)+'</label>'+
+    '<input id="'+id+'" type="'+(isPhone?'tel':'email')+'" autocomplete="'+(isPhone?'tel':'email')+'" placeholder="'+(isPhone?'(11) 98765-4321':'voce@email.com')+'"></div>');
+  var input=wrap.querySelector('input');
+  if(isPhone)input.addEventListener('input',function(){input.value=maskPhone(input.value)});
+  return{wrap:wrap,input:input};
+}
+function modeToggle(onChange){
+  var wrap=el('<div class="lx-tabs" role="tablist"><button type="button" role="tab" data-mode="email">'+esc(t().byEmail)+'</button><button type="button" role="tab" data-mode="phone">'+esc(t().byPhone)+'</button></div>');
+  function paint(){wrap.querySelectorAll('button').forEach(function(b){var on=b.dataset.mode===mode;b.classList.toggle('active',on);b.setAttribute('aria-selected',on?'true':'false')})}
+  wrap.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){mode=b.dataset.mode;paint();onChange()})});
+  paint();return wrap;
+}
+function gateShell(inner,title){
+  gate.innerHTML='';
+  var card=el('<div class="lx-card" role="dialog" aria-modal="true" aria-label="'+esc(title||t().welcome)+'"></div>');
+  var orbit=['📄','📊','🎨','🎬','📸','📝'].map(function(e,i){return '<span class="lx-orbit-icon" style="--i:'+i+'">'+e+'</span>'}).join('');
+  card.innerHTML='<div class="lx-hero"><div class="lx-moon-wrap">'+orbit+'<img class="lx-lunia" alt="Lunia" src="'+luniaImg()+'"><span class="lx-moon" aria-hidden="true">🌙</span></div>'+
+    '<h1>Lunexia<span>.</span></h1><p class="lx-orbit-text">'+esc(t().orbit)+'</p></div>';
+  var body=el('<div class="lx-body"></div>');body.appendChild(inner);card.appendChild(body);
+  var langRow=el('<div class="lx-lang"><label class="sr-only" for="lxLang">Idioma</label><select id="lxLang" aria-label="Idioma"><option value="pt">🇧🇷 Português</option><option value="en">🇺🇸 English</option><option value="es">🇪🇸 Español</option></select></div>');
+  langRow.querySelector('select').value=lang();
+  langRow.querySelector('select').addEventListener('change',function(e){lsSet('lunexia.lang',e.target.value);renderGate()});
+  card.appendChild(langRow);
+  gate.appendChild(card);
+  var first=card.querySelector('input,button:not(.lx-eye)');
+  if(first)setTimeout(function(){try{first.focus()}catch(e){}},60);
+}
+function notice(box,msg,kind){
+  var n=box.querySelector('.lx-notice');
+  if(!n){n=el('<p class="lx-notice" role="alert"></p>');box.prepend(n)}
+  n.textContent=msg;n.className='lx-notice '+(kind||'error');n.style.display=msg?'block':'none';
+}
+function renderHome(){
+  var box=el('<div class="lx-view"></div>');
+  box.innerHTML='<h2>'+esc(t().welcome)+'</h2><p class="lx-tag">'+esc(t().tag)+'</p>';
+  var actions=el('<div class="lx-actions"></div>');
+  function btn(label,cls,fn){var b=el('<button type="button" class="lx-btn '+cls+'">'+esc(label)+'</button>');b.addEventListener('click',fn);actions.appendChild(b);return b}
+  btn(t().create,'primary',function(){view='signup';renderGate()});
+  btn(t().login,'',function(){view='login';renderGate()});
+  var googleBtn=btn('G  '+t().google,'google',function(){startGoogle(box)});
+  googleBtn.id='lxGoogleBtn';
+  btn('📱 '+t().phoneLogin,'',function(){mode='phone';view='login';renderGate()});
+  box.appendChild(actions);
+  box.appendChild(el('<p class="lx-note">'+esc(t().googleNote)+'</p>'));
+  var guest=el('<button type="button" class="lx-link">'+esc(t().guest)+'</button>');
+  guest.addEventListener('click',function(){
+    store.session={guest:true,at:Date.now()};saveStore(store);enterApp();
+  });
+  box.appendChild(guest);
+  box.appendChild(el('<p class="lx-note">'+esc(t().guestNote)+'</p>'));
+  box.appendChild(el('<p class="lx-note">'+esc(t().localNote)+'</p>'));
+  gateShell(box,t().welcome);
+}
+function renderSignup(){
+  var box=el('<div class="lx-view"></div>');
+  box.innerHTML='<h2>'+esc(t().createTitle)+'</h2>';
+  var form=el('<form novalidate></form>');
+  var nameF=el('<div class="lx-field"><label for="lxName">'+esc(t().name)+'</label><input id="lxName" autocomplete="name"></div>');
+  form.appendChild(nameF);
+  var idHolder=el('<div></div>');form.appendChild(idHolder);
+  var idF=null,pw=null,confirm=null;
+  function identity(){return{name:nameF.querySelector('input').value,email:mode==='email'&&idF?idF.input.value:'',phone:mode==='phone'&&idF?idF.input.value:''}}
+  function paintId(){
+    idHolder.innerHTML='';idF=identifierField('lxIdentifier');idHolder.appendChild(idF.wrap);
+    idF.input.addEventListener('input',function(){if(pw)pw.validate()});
+  }
+  form.insertBefore(modeToggle(paintId),idHolder);
+  paintId();
+  nameF.querySelector('input').addEventListener('input',function(){if(pw)pw.validate()});
+  pw=passwordField('lxPassword',t().password,identity);form.appendChild(pw.wrap);
+  confirm=simplePasswordField('lxConfirm',t().confirm,'new-password');form.appendChild(confirm.wrap);
+  var submit=el('<button type="submit" class="lx-btn primary">'+esc(t().create)+'</button>');form.appendChild(submit);
+  form.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var name=nameF.querySelector('input').value.trim();
+    if(!name)return fieldError(nameF.querySelector('input'),t().err.name);
+    if(mode==='email'&&!validEmail(idF.input.value))return fieldError(idF.input,t().err.email);
+    if(mode==='phone'&&!validPhone(idF.input.value))return fieldError(idF.input,t().err.phone);
+    if(findUser(idF.input.value))return fieldError(idF.input,t().err.exists);
+    var r=pw.validate();
+    if(!r.ok){notice(box,t().err.password);pw.input.focus();return}
+    if(confirm.input.value!==pw.input.value)return fieldError(confirm.input,t().err.confirm);
+    submit.disabled=true;
+    createAccount({name:name,provider:mode,email:mode==='email'?idF.input.value:'',phone:mode==='phone'?idF.input.value:'',password:pw.input.value})
+      .then(function(res){renderRecovery(res.user,res.recoveryCode)})
+      .catch(function(){submit.disabled=false;notice(box,t().err.googleFail)});
+  });
+  box.appendChild(form);
+  var alt=el('<button type="button" class="lx-link">'+esc(t().haveAccount)+'</button>');
+  alt.addEventListener('click',function(){view='login';renderGate()});box.appendChild(alt);
+  var back=el('<button type="button" class="lx-link">← '+esc(t().back)+'</button>');
+  back.addEventListener('click',function(){view='home';renderGate()});box.appendChild(back);
+  gateShell(box,t().createTitle);
+}
+function renderRecovery(user,code){
+  var box=el('<div class="lx-view"></div>');
+  box.innerHTML='<h2>🔐 '+esc(t().recoveryTitle)+'</h2><p class="lx-tag">'+esc(t().recoveryText)+'</p>'+
+    '<p class="lx-recovery-code" aria-label="'+esc(t().recoveryCode)+'">'+esc(code)+'</p>';
+  var ok=el('<button type="button" class="lx-btn primary">'+esc(t().recoveryOk)+'</button>');
+  ok.addEventListener('click',function(){startSession(user)});
+  box.appendChild(ok);
+  gateShell(box,t().recoveryTitle);
+}
+function renderLogin(){
+  var box=el('<div class="lx-view"></div>');
+  box.innerHTML='<h2>'+esc(t().loginTitle)+'</h2>';
+  var form=el('<form novalidate></form>');
+  var idHolder=el('<div></div>');var idF=null;
+  function paintId(){idHolder.innerHTML='';idF=identifierField('lxLoginId');idHolder.appendChild(idF.wrap)}
+  form.appendChild(modeToggle(paintId));form.appendChild(idHolder);paintId();
+  var pw=simplePasswordField('lxLoginPassword',t().password,'current-password');form.appendChild(pw.wrap);
+  var submit=el('<button type="submit" class="lx-btn primary">'+esc(t().login)+'</button>');form.appendChild(submit);
+  form.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var user=findUser(idF.input.value);
+    if(!user||user.provider==='google')return fieldError(idF.input,t().err.notfound);
+    submit.disabled=true;
+    verifySecret(pw.input.value,user.password).then(function(ok){
+      if(!ok){submit.disabled=false;return fieldError(pw.input,t().err.wrong)}
+      startSession(user);
+    });
+  });
+  box.appendChild(form);
+  var googleBtn=el('<button type="button" class="lx-btn google">G  '+esc(t().google)+'</button>');
+  googleBtn.addEventListener('click',function(){startGoogle(box)});box.appendChild(googleBtn);
+  var forgot=el('<button type="button" class="lx-link">'+esc(t().forgot)+'</button>');
+  forgot.addEventListener('click',function(){view='forgot';renderGate()});box.appendChild(forgot);
+  var alt=el('<button type="button" class="lx-link">'+esc(t().noAccount)+'</button>');
+  alt.addEventListener('click',function(){view='signup';renderGate()});box.appendChild(alt);
+  var back=el('<button type="button" class="lx-link">← '+esc(t().back)+'</button>');
+  back.addEventListener('click',function(){view='home';renderGate()});box.appendChild(back);
+  gateShell(box,t().loginTitle);
+}
+function renderForgot(){
+  var box=el('<div class="lx-view"></div>');
+  box.innerHTML='<h2>'+esc(t().forgotTitle)+'</h2><p class="lx-tag">'+esc(t().forgotText)+'</p>';
+  var form=el('<form novalidate></form>');
+  var idHolder=el('<div></div>');var idF=null;
+  function paintId(){idHolder.innerHTML='';idF=identifierField('lxForgotId');idHolder.appendChild(idF.wrap)}
+  form.appendChild(modeToggle(paintId));form.appendChild(idHolder);paintId();
+  var codeF=el('<div class="lx-field"><label for="lxRecovery">'+esc(t().recoveryCode)+'</label><input id="lxRecovery" autocomplete="off" placeholder="XXXX-XXXX-XXXX"></div>');
+  form.appendChild(codeF);
+  function identity(){var u=idF?findUser(idF.input.value):null;return{name:u?u.name:'',email:mode==='email'&&idF?idF.input.value:'',phone:mode==='phone'&&idF?idF.input.value:''}}
+  var pw=passwordField('lxNewPassword',t().newPassword,identity);form.appendChild(pw.wrap);
+  var confirm=simplePasswordField('lxNewConfirm',t().confirm,'new-password');form.appendChild(confirm.wrap);
+  var submit=el('<button type="submit" class="lx-btn primary">'+esc(t().reset)+'</button>');form.appendChild(submit);
+  form.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var user=findUser(idF.input.value);
+    if(!user||user.provider==='google')return fieldError(idF.input,t().err.notfound);
+    var code=codeF.querySelector('input').value.replace(/[^A-Za-z0-9]/g,'').toUpperCase();
+    submit.disabled=true;
+    verifySecret(code,user.recovery).then(function(okCode){
+      if(!okCode){submit.disabled=false;return fieldError(codeF.querySelector('input'),t().err.recovery)}
+      var r=pw.validate();
+      if(!r.ok){submit.disabled=false;notice(box,t().err.password);pw.input.focus();return}
+      if(confirm.input.value!==pw.input.value){submit.disabled=false;return fieldError(confirm.input,t().err.confirm)}
+      hashSecret(pw.input.value).then(function(rec){
+        user.password=rec;saveStore(store);startSession(user);
+      });
+    });
+  });
+  box.appendChild(form);
+  var back=el('<button type="button" class="lx-link">← '+esc(t().back)+'</button>');
+  back.addEventListener('click',function(){view='login';renderGate()});box.appendChild(back);
+  gateShell(box,t().forgotTitle);
+}
+function renderWelcomeBack(user){
+  var box=el('<div class="lx-view lx-welcome"></div>');
+  box.innerHTML='<h2>'+esc(t().welcomeBack)+', '+esc((user.name||'').split(' ')[0])+'! 🌙</h2><p class="lx-tag">'+esc(user.email||maskPhone(user.phone||''))+'</p>';
+  var enter=el('<button type="button" class="lx-btn primary">'+esc(t().enter)+'</button>');
+  enter.addEventListener('click',function(){clearTimeout(welcomeTimer);enterApp()});
+  box.appendChild(enter);
+  var sw=el('<button type="button" class="lx-link">'+esc(t().switchAccount)+'</button>');
+  sw.addEventListener('click',function(){clearTimeout(welcomeTimer);store.session=null;saveStore(store);view='home';renderGate()});
+  box.appendChild(sw);
+  gateShell(box,t().welcomeBack);
+  welcomeTimer=setTimeout(enterApp,1600);
+}
+function renderAccount(){
+  var user=currentUser();
+  var box=el('<div class="lx-view"></div>');
+  box.innerHTML='<h2>'+esc(t().account)+'</h2><p class="lx-tag">'+esc(t().signedAs)+' <strong>'+esc(user?user.name:t().guestUser)+'</strong>'+(user?'<br>'+esc(user.email||maskPhone(user.phone||'')):'')+'</p>';
+  if(!user){
+    var create=el('<button type="button" class="lx-btn primary">'+esc(t().create)+'</button>');
+    create.addEventListener('click',function(){view='signup';renderGate()});box.appendChild(create);
+    box.appendChild(el('<p class="lx-note">'+esc(t().guestNote)+'</p>'));
+  }
+  var enter=el('<button type="button" class="lx-btn">'+esc(t().enter)+'</button>');
+  enter.addEventListener('click',enterApp);box.appendChild(enter);
+  var sw=el('<button type="button" class="lx-btn">'+esc(t().switchAccount)+'</button>');
+  sw.addEventListener('click',function(){store.session=null;saveStore(store);location.reload()});box.appendChild(sw);
+  if(user){
+    var out=el('<button type="button" class="lx-btn danger">'+esc(t().logout)+'</button>');
+    out.addEventListener('click',function(){store.session=null;saveStore(store);location.reload()});box.appendChild(out);
+  }
+  box.appendChild(el('<p class="lx-note">'+esc(t().localNote)+'</p>'));
+  gateShell(box,t().account);
+}
+function renderGate(){
+  if(!gate)return;
+  gate.classList.add('show');
+  document.documentElement.classList.add('lx-gated');
+  document.documentElement.classList.remove('lx-entered');
+  ({home:renderHome,signup:renderSignup,login:renderLogin,forgot:renderForgot,account:renderAccount}[view]||renderHome)();
+}
+function enterApp(){
+  clearTimeout(welcomeTimer);
+  if(gate)gate.classList.remove('show');
+  document.documentElement.classList.remove('lx-gated');
+  document.documentElement.classList.add('lx-entered');
+  var user=currentUser();
+  try{
+    if(typeof state!=='undefined'&&state&&state.settings&&user&&!state.settings.displayName){
+      state.settings.displayName=user.name;if(user.email)state.settings.email=user.email;
+      if(typeof persist==='function')persist();
+      if(typeof applyProfile==='function')applyProfile();
+    }
+  }catch(e){}
+}
+function startGoogle(box){
+  var clientId=window.LUNEXIA_GOOGLE_CLIENT_ID||'';
+  if(!clientId){notice(box,t().err.googleMissing);return}
+  function init(){
+    try{
+      google.accounts.id.initialize({client_id:clientId,callback:function(resp){
+        try{handleGoogleCredential(resp)}catch(e){notice(box,t().err.googleFail)}
+      }});
+      google.accounts.id.prompt(function(notification){
+        if(notification&&(notification.isNotDisplayed()||notification.isSkippedMoment())){
+          var holder=el('<div class="lx-google-holder"></div>');box.appendChild(holder);
+          google.accounts.id.renderButton(holder,{theme:'filled_blue',size:'large',shape:'pill',text:'continue_with',locale:lang()==='pt'?'pt-BR':lang()});
+        }
+      });
+    }catch(e){notice(box,t().err.googleFail)}
+  }
+  if(window.google&&google.accounts&&google.accounts.id)return init();
+  var s=document.createElement('script');
+  s.src='https://accounts.google.com/gsi/client';s.async=true;s.defer=true;
+  s.onload=init;s.onerror=function(){notice(box,t().err.googleFail)};
+  document.head.appendChild(s);
+}
+function initGate(){
+  gate=el('<div id="lxGate" class="lx-gate" aria-live="polite"></div>');
+  document.body.appendChild(gate);
+  var user=currentUser();
+  if(user){renderWelcomeBack(user)}
+  else if(store.session&&store.session.guest){enterApp()}
+  else{view='home';renderGate()}
+  /* Botão "Conta" do topo abre o painel da conta da Lunexia. */
+  document.querySelectorAll('button[onclick*="openLogin"]').forEach(function(b){
+    b.removeAttribute('onclick');
+    b.addEventListener('click',function(){view='account';renderGate()});
+  });
+  var avatar=document.querySelector('#avatarInitial');
+  if(avatar){avatar.style.cursor='pointer';avatar.addEventListener('click',function(){view='account';renderGate()})}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initGate);
+else initGate();
+
+window.LunexiaAuth={
+  validatePassword:validatePassword,hasObviousSequence:hasObviousSequence,
+  hashSecret:hashSecret,verifySecret:verifySecret,makeRecoveryCode:makeRecoveryCode,
+  normalizeEmail:normalizeEmail,validEmail:validEmail,normalizePhone:normalizePhone,
+  validPhone:validPhone,maskPhone:maskPhone,decodeJwt:decodeJwt,
+  handleGoogleCredential:handleGoogleCredential,createAccount:createAccount,
+  findUser:findUser,currentUser:currentUser,stateKeyFor:stateKeyFor,
+  store:function(){return store},reloadStore:function(){store=loadStore();return store},
+  enterApp:enterApp,renderGate:renderGate
+};
+})();
