@@ -194,7 +194,7 @@ function handleGoogleCredential(response){
 /* ---------------- interface de abertura ---------------- */
 var gate=null,view='home',mode='email',welcomeTimer=null;
 function luniaImg(){
-  var img=document.querySelector('#avatarInitial img');
+  var img=document.querySelector('#luniaOfficialImg')||document.querySelector('#avatarInitial img');
   return img?img.src:'';
 }
 function el(html){var d=document.createElement('div');d.innerHTML=html;return d.firstElementChild}
@@ -263,12 +263,55 @@ function modeToggle(onChange){
   wrap.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){mode=b.dataset.mode;paint();onChange()})});
   paint();return wrap;
 }
+
+var gateVideoUrl=null;
+function wireGateVideo(card){
+  var video=card.querySelector('.lx-gate-video');if(!video)return;
+  var progress=card.querySelector('.lx-gate-progress');
+  var mute=card.querySelector('.lx-gate-mute');
+  video.muted=true;video.defaultMuted=true;
+  function ui(){mute.textContent=video.muted?'🔇':'🔊';
+    mute.setAttribute('aria-pressed',String(video.muted));
+    var l=video.muted?'Ativar som do vídeo':'Silenciar vídeo';
+    mute.setAttribute('aria-label',l);mute.title=l;}
+  function play(){var pr=video.play();if(pr&&pr.catch)pr.catch(function(){});}
+  mute.addEventListener('click',function(ev){ev.stopPropagation();
+    video.muted=!video.muted;ui();if(!video.muted)play();});
+  card.addEventListener('pointerdown',function(ev){
+    if(ev.target===mute||ev.target===progress)return;
+    if(video.muted){video.muted=false;ui();play();}
+  });
+  video.addEventListener('click',function(){
+    if(video.paused)play();else video.pause();});
+  video.addEventListener('timeupdate',function(){
+    if(video.duration&&document.activeElement!==progress)
+      progress.value=String(Math.round(video.currentTime/video.duration*1000));});
+  progress.addEventListener('input',function(){
+    if(video.duration)video.currentTime=Number(progress.value)/1000*video.duration;});
+  ui();
+  if(window.LUNEXIA_PRESENTATION_VIDEO){video.src=window.LUNEXIA_PRESENTATION_VIDEO;play();return;}
+  if(gateVideoUrl){video.src=gateVideoUrl;play();return;}
+  if(!window.fetch||!window.Blob||!window.URL||!URL.createObjectURL)return;
+  if(navigator.connection&&navigator.connection.saveData)return;
+  fetch('presentation-video.b64').then(function(r){if(!r.ok)throw new Error('v');return r.text();})
+   .then(function(b64){var bin=atob(b64.replace(/\s+/g,''));
+     var bytes=new Uint8Array(bin.length);
+     for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+     gateVideoUrl=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
+     if(document.body.contains(video)){video.src=gateVideoUrl;play();}})
+   .catch(function(){});
+}
+
 function gateShell(inner,title){
   gate.innerHTML='';
   var card=el('<div class="lx-card" role="dialog" aria-modal="true" aria-label="'+esc(title||t().welcome)+'"></div>');
   var orbit=['doc','sheet','slides','video','photo','notes'].map(function(e,i){return '<span class="lx-orbit-icon" style="--i:'+i+'">'+(window.LunexiaIcons?window.LunexiaIcons.svg(e,'orbit'):'')+'</span>'}).join('');
   card.innerHTML='<div class="lx-hero"><div class="lx-moon-wrap">'+orbit+'<img class="lx-lunia" alt="Lunia" src="'+luniaImg()+'"><span class="lx-moon" aria-hidden="true">🌙</span></div>'+
-    '<h1>Lunexia<span>.</span></h1><p class="lx-orbit-text">'+esc(t().orbit)+'</p></div>';
+    '<div class="lx-hero-text"><h1>Lunexia<span>.</span></h1><p class="lx-orbit-text">'+esc(t().orbit)+'</p></div>'+
+    '<figure class="lx-gate-player"><video class="lx-gate-video" muted loop playsinline preload="none" aria-label="Vídeo de boas-vindas da Lunexia"></video>'+
+    '<figcaption class="lx-gate-controls"><input type="range" class="lx-gate-progress" min="0" max="1000" value="0" aria-label="Progresso do vídeo">'+
+    '<button type="button" class="lx-gate-mute" aria-pressed="true" aria-label="Ativar som do vídeo" title="Ativar som">🔇</button></figcaption></figure></div>';
+  wireGateVideo(card);
   var body=el('<div class="lx-body"></div>');body.appendChild(inner);card.appendChild(body);
   var langRow=el('<div class="lx-lang"><label class="sr-only" for="lxLang">Idioma</label><select id="lxLang" aria-label="Idioma"><option value="pt">🇧🇷 Português</option><option value="en">🇺🇸 English</option><option value="es">🇪🇸 Español</option></select></div>');
   langRow.querySelector('select').value=lang();
