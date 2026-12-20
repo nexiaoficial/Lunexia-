@@ -758,7 +758,82 @@ function init(){
   if(e.key==='Escape'){var m=document.querySelector('#lxCreateMenu');if(m)m.remove();}
  },true);
 }
-window.LunexiaHome={refresh:refresh,greeting:greeting};
+window.LunexiaHome={refresh:refresh,greeting:greeting,ask:askLunia,guide:guideAction,esc:esc};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
 else init();
+})();
+
+/* Opções dentro dos tópicos principais (Amanda, 2026-12-20):
+   Documentos, Planilhas, Slides etc. abrem subopções de criação. */
+(function(){
+ var SUB={
+  home:[['Abrir o Início','view:home'],['Pedir à Lunia','lunia'],['Para empresas','business:proposal']],
+  docs:[['Abrir Documentos','view:docs'],
+   ['Criar PDF','ask:Documento completo e bem formatado, pronto para exportar em PDF'],
+   ['Criar currículo','ask:Documento: currículo profissional completo com objetivo, experiência, formação e habilidades'],
+   ['Tipos de currículo','ask:Documento explicando os tipos de currículo (cronológico, funcional, combinado, acadêmico e criativo) com exemplo de cada um'],
+   ['Tipos de documentos','ask:Documento explicando os tipos de documentos (carta, relatório, contrato, ata, ofício, declaração e proposta) e quando usar cada um'],
+   ['Carta','ask:Documento: carta formal completa'],
+   ['Relatório','ask:Documento: relatório profissional completo com introdução, desenvolvimento e conclusão'],
+   ['Contrato','ask:Documento: modelo de contrato de prestação de serviços completo'],
+   ['Ata de reunião','ask:Documento: ata de reunião completa com pauta, decisões e responsáveis']],
+  sheets:[['Abrir Planilhas','view:sheets'],
+   ['Orçamento mensal','ask:Planilha de orçamento mensal com receitas, despesas e fórmulas de total e saldo'],
+   ['Fluxo de caixa','ask:Planilha de fluxo de caixa de empresa com entradas, saídas e saldo acumulado com fórmulas'],
+   ['Controle de gastos','ask:Planilha de controle de gastos pessoais por categoria com totais e fórmulas'],
+   ['Lista de clientes','ask:Planilha de cadastro de clientes com nome, telefone, e-mail, cidade e status'],
+   ['Controle de estoque','ask:Planilha de controle de estoque com produto, quantidade, entrada, saída e alerta de mínimo'],
+   ['Notas e médias','ask:Planilha de notas escolares com média automática por aluno e situação aprovado ou recuperação'],
+   ['Cronograma','ask:Planilha de cronograma de projeto com tarefas, responsáveis, início, fim e status']],
+  slides:[['Abrir Slides','view:slides'],
+   ['Apresentação de empresa','ask:Apresentação profissional de empresa com história, serviços, diferenciais e contato'],
+   ['Pitch de negócio','ask:Apresentação de pitch de startup com problema, solução, mercado e pedido'],
+   ['Aula ou trabalho escolar','ask:Apresentação para aula com introdução, conteúdo, exemplos e conclusão'],
+   ['TCC ou seminário','ask:Apresentação de TCC com tema, objetivos, metodologia, resultados e conclusão'],
+   ['Portfólio','ask:Apresentação de portfólio profissional com trabalhos e habilidades'],
+   ['Proposta comercial','ask:Apresentação de proposta comercial com serviços, valores e prazos']],
+  drafts:[['Ver rascunhos','view:drafts'],['Continuar de onde parei','view:home']],
+  projects:[['Ver projetos','view:projects'],['Novo projeto com a Lunia','lunia'],['Para empresas','business:proposal']],
+  settings:[['Abrir Configurações','view:settings'],['Minha conta','account'],['Sair / trocar de conta','account']]
+ };
+ function run(action){
+  var p=action.split(':');
+  if(p[0]==='view'&&window.showView){window.showView(p[1]);
+   document.querySelectorAll('#sidebar .nav > .nav-btn[data-view]').forEach(function(b){
+    var on=b.dataset.view===p[1];b.classList.toggle('active',on);
+    if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
+  else if(p[0]==='ask')window.LunexiaHome.ask(p.slice(1).join(':'));
+  else if(p[0]==='lunia')window.LunexiaHome.ask('');
+  else if(p[0]==='business')window.LunexiaHome.guide(action);
+  else if(p[0]==='account'){var av=document.querySelector('#avatarInitial');if(av)av.click();}
+  var sb=document.querySelector('#sidebar');
+  if(sb&&window.innerWidth<=900){sb.classList.remove('open');document.querySelector('#mobileBackdrop')?.classList.remove('show');}
+ }
+ function build(){
+  document.querySelectorAll('#sidebar .nav > .nav-btn[data-view]').forEach(function(b){
+   var view=b.dataset.view;
+   if(!SUB[view]||b.dataset.lxSub)return;
+   b.dataset.lxSub='1';
+   var panel=document.createElement('div');
+   panel.className='lx-nav-sub';panel.hidden=true;
+   panel.innerHTML=SUB[view].map(function(it){
+    return '<button type="button" class="lx-nav-sub-item" data-lx-sub-action="'+window.LunexiaHome.esc(it[1])+'">'+window.LunexiaHome.esc(it[0])+'</button>';
+   }).join('');
+   b.after(panel);
+   panel.querySelectorAll('[data-lx-sub-action]').forEach(function(it){
+    it.addEventListener('click',function(e){e.stopPropagation();run(it.dataset.lxSubAction);});
+   });
+   b.addEventListener('click',function(e){
+    e.preventDefault();e.stopPropagation();
+    var open=panel.hidden;
+    document.querySelectorAll('.lx-nav-sub').forEach(function(x){x.hidden=true;});
+    document.querySelectorAll('#sidebar .nav > .nav-btn').forEach(function(x){x.classList.remove('lx-sub-open');});
+    panel.hidden=!open;
+    b.classList.toggle('lx-sub-open',open);
+   },true);
+  });
+ }
+ var tries=0;
+ var iv=setInterval(function(){build();if(++tries>20)clearInterval(iv);},600);
+ document.addEventListener('DOMContentLoaded',build);
 })();
