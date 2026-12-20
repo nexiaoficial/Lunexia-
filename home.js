@@ -14,7 +14,7 @@ pt:{eyebrow:'Lunexia · Uma ideia, uma plataforma',morning:'Bom dia',afternoon:'
  empty:'Ainda não há projetos nesta conta. Peça para a Lunia montar um documento, uma planilha ou uma apresentação completa — ou escolha um módulo abaixo.',
  ask:'Pedir para a Lunia',luniaRole:'Lunia · sua IA integrada',
  sug:['Documento sobre Van Gogh e a Noite Estrelada, com fotos','Planilha de orçamento mensal com fórmulas','Apresentação sobre energia solar para a faculdade','Roteiro de estudos para a semana'],
- names:{doc:'Documentos',sheet:'Planilhas',slides:'Apresentações',notes:'Notas',tasks:'Tarefas',form:'Formulários',email:'E-mail',database:'Banco de dados',design:'Design',video:'Vídeos',photo:'Fotos'},
+ business:'Para empresas',bizProposal:'Proposta comercial',bizReport:'Relatório da empresa',bizFinance:'Planilha financeira',bizForm:'Formulário de clientes',bizEmail:'E-mail profissional',bizContact:'Falar com a Lunexia',names:{doc:'Documentos',sheet:'Planilhas',slides:'Apresentações',notes:'Notas',tasks:'Tarefas',form:'Formulários',email:'E-mail',database:'Banco de dados',design:'Design',video:'Vídeos',photo:'Fotos'},
  whatCreate:'O que você quer criar hoje?',askPh:'Peça para a Lunia ou busque…  (Ctrl+K)',search:'Buscar',create:'＋ Criar',pin:'Fixar',unpin:'Desfixar',pinned:'Fixado',goals:'Modelos por objetivo',goalsSub:'Comece pelo que você quer alcançar — o projeto nasce preenchido e editável.',goalSchool:'Escola e estudos',goalWork:'Trabalho',goalMoney:'Finanças',goalSocial:'Redes sociais',more:'Mais',minimize:'Minimizar',expand:'Expandir',guide:'Guía rápida',startHere:'Empieza aquí',suite:'Suite Lunexia',templates:'Plantillas listas',news:'Novedades en Lunexia',askShort:'Pedir a Lunia',language:'Idioma',account:'Cuenta',settings:'Configuración',logout:'Salir / cambiar de cuenta',myAccount:'Mi cuenta',hello:'¡Hola!',profile:'Perfil',guide:'Guia rápida',startHere:'Comece por aqui',suite:'Suíte Lunexia',templates:'Modelos prontos',news:'Novidades na Lunexia',askShort:'Pedir à Lunia',language:'Idioma',account:'Conta',settings:'Configurações',logout:'Sair / trocar de conta',myAccount:'Minha conta',hello:'Olá!',profile:'Perfil',creator:'Área da criadora · visitas',visitsDay:'Visitas por dia (neste aparelho)',foot:'Feito para criar em qualquer aparelho — celular, tablet, computador e TV.'},
 en:{eyebrow:'Lunexia · One idea, one platform',morning:'Good morning',afternoon:'Good afternoon',evening:'Good evening',
  guest:'creator',projects:'Projects',drafts:'Drafts',modules:'Modules',
@@ -24,7 +24,7 @@ en:{eyebrow:'Lunexia · One idea, one platform',morning:'Good morning',afternoon
  empty:'No projects in this account yet. Ask Lunia to build a complete document, spreadsheet or presentation — or pick a module below.',
  ask:'Ask Lunia',luniaRole:'Lunia · your built-in AI',
  sug:['Document about Van Gogh and The Starry Night, with photos','Monthly budget spreadsheet with formulas','Presentation about solar energy for college','Study plan for the week'],
- names:{doc:'Documents',sheet:'Spreadsheets',slides:'Presentations',notes:'Notes',tasks:'Tasks',form:'Forms',email:'Email',database:'Database',design:'Design',video:'Videos',photo:'Photos'},
+ business:'For business',bizProposal:'Business proposal',bizReport:'Company report',bizFinance:'Financial spreadsheet',bizForm:'Client form',bizEmail:'Professional email',bizContact:'Contact Lunexia',names:{doc:'Documents',sheet:'Spreadsheets',slides:'Presentations',notes:'Notes',tasks:'Tasks',form:'Forms',email:'Email',database:'Database',design:'Design',video:'Videos',photo:'Photos'},
  whatCreate:'What do you want to create today?',askPh:'Ask Lunia or search…  (Ctrl+K)',search:'Search',create:'＋ Create',pin:'Pin',unpin:'Unpin',pinned:'Pinned',goals:'Templates by goal',goalsSub:'Start from what you want to achieve — the project is created filled in and editable.',goalSchool:'School & study',goalWork:'Work',goalMoney:'Finances',goalSocial:'Social media',more:'More',minimize:'Minimize',expand:'Expand',guide:'Quick guide',startHere:'Start here',suite:'Lunexia Suite',templates:'Ready-made templates',news:"What's new in Lunexia",askShort:'Ask Lunia',language:'Language',account:'Account',settings:'Settings',logout:'Sign out / switch account',myAccount:'My account',hello:'Hello!',profile:'Profile',creator:'Creator area · visits',visitsDay:'Visits per day (this device)',foot:'Made to create on any device — phone, tablet, computer and TV.'},
 es:{eyebrow:'Lunexia · Una idea, una plataforma',morning:'Buenos días',afternoon:'Buenas tardes',evening:'Buenas noches',
  guest:'creadora',projects:'Proyectos',drafts:'Borradores',modules:'Módulos',
@@ -34,7 +34,7 @@ es:{eyebrow:'Lunexia · Una idea, una plataforma',morning:'Buenos días',afterno
  empty:'Aún no hay proyectos en esta cuenta. Pídele a Lunia un documento, una hoja o una presentación completa, o elige un módulo abajo.',
  ask:'Pedir a Lunia',luniaRole:'Lunia · tu IA integrada',
  sug:['Documento sobre Van Gogh y La noche estrellada, con fotos','Hoja de presupuesto mensual con fórmulas','Presentación sobre energía solar para la universidad','Plan de estudios para la semana'],
- names:{doc:'Documentos',sheet:'Hojas de cálculo',slides:'Presentaciones',notes:'Notas',tasks:'Tareas',form:'Formularios',email:'Correo',database:'Base de datos',design:'Diseño',video:'Videos',photo:'Fotos'},
+ business:'Para empresas',bizProposal:'Propuesta comercial',bizReport:'Informe de la empresa',bizFinance:'Hoja financiera',bizForm:'Formulario de clientes',bizEmail:'Correo profesional',bizContact:'Hablar con Lunexia',names:{doc:'Documentos',sheet:'Hojas de cálculo',slides:'Presentaciones',notes:'Notas',tasks:'Tareas',form:'Formularios',email:'Correo',database:'Base de datos',design:'Diseño',video:'Videos',photo:'Fotos'},
  whatCreate:'¿Qué quieres crear hoy?',askPh:'Pídele a Lunia o busca…  (Ctrl+K)',search:'Buscar',create:'＋ Crear',pin:'Fijar',unpin:'Desfijar',pinned:'Fijado',goals:'Plantillas por objetivo',goalsSub:'Empieza por lo que quieres lograr: el proyecto nace completo y editable.',goalSchool:'Escuela y estudios',goalWork:'Trabajo',goalMoney:'Finanzas',goalSocial:'Redes sociales',more:'Más',minimize:'Minimizar',expand:'Expandir',guide:'Guia rápida',startHere:'Comece por aqui',suite:'Suíte Lunexia',templates:'Modelos prontos',news:'Novidades na Lunexia',askShort:'Pedir à Lunia',language:'Idioma',account:'Conta',settings:'Configurações',logout:'Sair / trocar de conta',myAccount:'Minha conta',hello:'Olá!',profile:'Perfil',creator:'Área de la creadora · visitas',visitsDay:'Visitas por día (este aparato)',foot:'Hecho para crear en cualquier aparato: celular, tablet, computadora y TV.'}};
 function lang(){var l='';try{l=localStorage.getItem('lunexia.lang')||''}catch(e){}
  if(!T[l])l=(navigator.language||'pt').slice(0,2);return T[l]?l:'pt';}
@@ -543,6 +543,13 @@ function guideTopics(){
    ['doc','sheet','slides','notes','tasks','form','email','database','design','video','photo']
     .map(function(m){return{label:L.names[m],icon:m,action:'new:'+m};})
     .concat([{label:L.drafts,icon:'drafts',action:'drafts'}])},
+  {key:'business',title:L.business,icon:'projects',items:[
+   {label:L.bizProposal,icon:'doc',action:'business:proposal'},
+   {label:L.bizReport,icon:'doc',action:'business:report'},
+   {label:L.bizFinance,icon:'sheet',action:'business:finance'},
+   {label:L.bizForm,icon:'form',action:'business:form'},
+   {label:L.bizEmail,icon:'email',action:'business:email'},
+   {label:L.bizContact,icon:'lunia',action:'business:contact'}]},
   {key:'templates',title:L.templates,icon:'slides',items:uniqTpl},
   {key:'news',title:L.news,icon:'lunia',items:newsItems},
   {key:'language',title:L.language,icon:'search',items:[],custom:'language'},
@@ -557,6 +564,14 @@ function guideAction(action){
  if(parts[0]==='new')createModule(parts[1]);
  else if(parts[0]==='drafts'){if(window.showView)window.showView('drafts');}
  else if(parts[0]==='lunia')askLunia('');
+ else if(parts[0]==='business'){
+  var prompts={proposal:'Documento: proposta comercial profissional para uma empresa, com apresentação, serviços, valores, prazos e condições',
+   report:'Documento: relatório mensal de empresa com resultados, indicadores, metas e próximos passos',
+   finance:'Planilha financeira de empresa com receitas, despesas, fluxo de caixa mensal e fórmulas de total e saldo',
+   form:'Formulário de cadastro de clientes para empresa com nome, e-mail, telefone, empresa e mensagem',
+   email:'E-mail profissional de apresentação de empresa para um novo cliente'};
+  if(parts[1]==='contact'){window.location.href='mailto:lunexialunia@gmail.com?subject='+encodeURIComponent('Lunexia para empresas');}
+  else askLunia(prompts[parts[1]]||'');}
  else if(parts[0]==='platform'&&window.LunexiaPlatformPlus)
   window.LunexiaPlatformPlus.applyTemplate(parts[1]);
  else if(parts[0]==='extras'&&window.lunexiaTemplate)window.lunexiaTemplate(parts[1]);

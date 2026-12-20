@@ -1,7 +1,7 @@
 {
   "name": "Lunexia — Uma ideia, uma plataforma",
   "short_name": "Lunexia",
-  "description": "Documentos, planilhas, apresentações, notas, tarefas, formulários, e-mail, banco de dados, design, vídeos e fotos em um único ambiente, com a Lunia, assistente de IA integrada.",
+  "description": "Documentos, planilhas, apresentações, notas, tarefas, formulários, e-mail, banco de dados, design, vídeos e fotos em um único ambiente, para pessoas e empresas, com a Lunia, assistente de IA integrada.",
   "lang": "pt-BR",
   "dir": "ltr",
   "id": "./app.html",
@@ -17,6 +17,7 @@
   "theme_color": "#0b1020",
   "categories": [
     "productivity",
+    "business",
     "education",
     "utilities"
   ],
@@ -42,9 +43,9 @@
   ],
   "shortcuts": [
     {
-      "name": "Abrir a Lunexia",
-      "short_name": "Lunexia",
-      "url": "./app.html",
+      "name": "Documentos",
+      "short_name": "Documentos",
+      "url": "./app.html#docs",
       "icons": [
         {
           "src": "icon-moon.svg",
@@ -54,9 +55,21 @@
       ]
     },
     {
-      "name": "Editor de imagens",
-      "short_name": "Imagens",
-      "url": "./image-editor.html",
+      "name": "Planilhas",
+      "short_name": "Planilhas",
+      "url": "./app.html#sheets",
+      "icons": [
+        {
+          "src": "icon-moon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Pedir à Lunia",
+      "short_name": "Lunia",
+      "url": "./app.html#lunia",
       "icons": [
         {
           "src": "icon-moon.svg",
