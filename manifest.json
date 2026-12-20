@@ -22,7 +22,7 @@
   ],
   "icons": [
     {
-      "src": "favicon.svg",
+      "src": "icon-moon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
@@ -47,7 +47,7 @@
       "url": "./app.html",
       "icons": [
         {
-          "src": "favicon.svg",
+          "src": "icon-moon.svg",
           "sizes": "any",
           "type": "image/svg+xml"
         }
@@ -59,7 +59,7 @@
       "url": "./image-editor.html",
       "icons": [
         {
-          "src": "favicon.svg",
+          "src": "icon-moon.svg",
           "sizes": "any",
           "type": "image/svg+xml"
         }
