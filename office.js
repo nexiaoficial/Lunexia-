@@ -238,6 +238,7 @@ const colName0=c=>SE().colName(c+1);
 const parseRef0=s=>{const p=SE().parseRef(s);return p?{row:p.row-1,col:p.col-1}:null};
 const ref=(r,c)=>colName0(c)+(r+1);
 function buildSheet(){
+  if(window.LunexiaExcel){window.LunexiaExcel.build();return}
   const s=x(),sec=el('sheets');if(!sec)return;
   sec.innerHTML=`<div class="of-wrap">
   <div class="of-head"><div class="brand-mini sheet">S</div>
@@ -311,6 +312,7 @@ function displayVal(t,r,c){
 }
 function mergeAt(t,r,c){return t.merges.find(m=>r>=m.r1&&r<=m.r2&&c>=m.c1&&c<=m.c2)}
 function renderSheet2(){
+  if(window.LunexiaExcel){window.LunexiaExcel.render();return}
   if(!el('osGrid'))buildSheet();
   const p=sheetP(),w=wb(),t=tab();
   el('osTitle').value=p.title||'';

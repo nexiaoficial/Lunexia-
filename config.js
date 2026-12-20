@@ -5,7 +5,7 @@
    (ex.: https://nexiaoficial.github.io). Enquanto estiver vazio, o botão
    "Continuar com Google" avisa que falta configurar — sem simular login.
    O Client ID é público por natureza; nunca coloque aqui um "client secret". */
-window.LUNEXIA_GOOGLE_CLIENT_ID = "";
+window.LUNEXIA_GOOGLE_CLIENT_ID = '315629399259-74odhmgekirrp13sicgisa019ni1glbk.apps.googleusercontent.com';
 
 /* Contador de visitas (opcional, gratuito e sem dados pessoais).
    GoatCounter: crie a conta em https://www.goatcounter.com, escolha um

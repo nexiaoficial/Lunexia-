@@ -1,0 +1,102 @@
+/* Lunexia — languages.css · seletor de idiomas (todos os aparelhos) + RTL
+   Incluir no <head> após responsive-all.css. Alvos de toque ≥ 44px. */
+
+/* o #langSelect original fica no DOM (sincronizado), só visualmente oculto */
+.lx-lang-native-hidden {
+  position: absolute !important; width: 1px !important; height: 1px !important;
+  opacity: 0 !important; pointer-events: none !important; overflow: hidden !important;
+}
+.lx-lang-host { display: inline-flex; }
+.lx-lang { position: relative; display: inline-flex; font: inherit; }
+.lx-lang-btn {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+  padding: 10px 14px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--line, rgba(148,163,184,.35));
+  background: rgba(148,163,184,.08); color: var(--ink, inherit);
+  font: inherit; font-weight: 700; max-width: min(62vw, 320px);
+}
+.lx-lang-btn-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lx-lang-btn-code { opacity: .65; font-size: .82em; font-weight: 600; }
+.lx-lang-btn:focus-visible, .lx-lang-search:focus-visible {
+  outline: 3px solid var(--accent, #8b5cf6); outline-offset: 2px;
+}
+.lx-lang-panel {
+  position: absolute; top: calc(100% + 8px); inset-inline-end: 0; z-index: 1200;
+  width: min(92vw, 380px); max-height: min(78dvh, 560px);
+  display: flex; flex-direction: column; overflow: hidden;
+  border-radius: 16px; border: 1px solid var(--line, rgba(148,163,184,.35));
+  background: var(--panel, #171233); color: var(--ink, #f4f2ff);
+  box-shadow: 0 24px 60px rgba(0,0,0,.45);
+}
+.lx-lang-panel[hidden] { display: none; }
+.lx-lang-search {
+  min-height: 48px; margin: 10px; padding: 12px 14px; border-radius: 12px;
+  border: 1px solid var(--line, rgba(148,163,184,.35));
+  background: rgba(148,163,184,.10); color: inherit; font: inherit; font-size: 16px;
+}
+.lx-lang-list { overflow-y: auto; overscroll-behavior: contain; padding: 0 6px 6px;
+  -webkit-overflow-scrolling: touch; }
+.lx-lang-group {
+  padding: 10px 10px 4px; font-size: .78em; font-weight: 800;
+  letter-spacing: .08em; opacity: .55;
+}
+.lx-lang-opt {
+  display: flex; align-items: center; gap: 10px; min-height: 48px;
+  padding: 6px 10px; border-radius: 12px; cursor: pointer; text-align: start;
+}
+.lx-lang-opt:hover, .lx-lang-opt.is-active { background: rgba(139,92,246,.18); }
+.lx-lang-opt.is-current { background: rgba(139,92,246,.28); font-weight: 700; }
+.lx-lang-flag { font-size: 1.25em; line-height: 1; flex: 0 0 auto; }
+.lx-lang-names { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+.lx-lang-native { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lx-lang-sub { font-size: .8em; opacity: .65; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; }
+.lx-lang-cov { opacity: .7; flex: 0 0 auto; }
+.lx-lang-code { opacity: .6; font-size: .82em; font-weight: 700; flex: 0 0 auto; }
+.lx-lang-empty { padding: 18px; text-align: center; opacity: .6; }
+.lx-lang-note {
+  padding: 10px 14px; font-size: .8em; line-height: 1.45; opacity: .8;
+  border-top: 1px solid var(--line, rgba(148,163,184,.25));
+}
+@media (max-width: 640px) {
+  .lx-lang-panel {
+    position: fixed; top: auto; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    inset-inline: 10px; width: auto; max-height: 82dvh;
+  }
+  .lx-lang-btn { max-width: 52vw; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lx-lang-panel { animation: lx-lang-in .16s ease-out; }
+  @keyframes lx-lang-in { from { opacity: 0; transform: translateY(-4px); } }
+}
+
+/* ---------- RTL (ar, he, fa, ur, ps, sd, yi, dv, ckb, ug, ks…) ----------
+   Espelha a interface sem quebrar: flex/grid já seguem a direção;
+   aqui corrigimos alinhamentos físicos conhecidos e protegemos
+   conteúdo do usuário, código, números e editores. */
+html[dir="rtl"] body { direction: rtl; text-align: start; }
+/* barra lateral fixa à esquerda no app → espelha para a direita */
+html[dir="rtl"] .sidebar { inset: 0 0 0 auto; border-right: none;
+  border-left: 1px solid var(--line, rgba(196,181,253,.25)); }
+html[dir="rtl"] .main { margin-left: 0; margin-right: var(--sidebar-w, 260px); }
+html[dir="rtl"] .toast { right: auto; left: 22px; }
+html[dir="rtl"] .lunia-fab { right: auto; left: 12px; }
+html[dir="rtl"] .lunia-panel { right: auto; left: 12px; }
+html[dir="rtl"] .nav-btn, html[dir="rtl"] .quick-access-btn { text-align: start; }
+html[dir="rtl"] input, html[dir="rtl"] textarea, html[dir="rtl"] select {
+  text-align: start;
+}
+html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="tel"],
+html[dir="rtl"] input[type="url"], html[dir="rtl"] input[type="number"],
+html[dir="rtl"] code, html[dir="rtl"] pre, html[dir="rtl"] .lx-lang-code,
+html[dir="rtl"] .lx-lang-btn-code { direction: ltr; unicode-bidi: embed; }
+/* documentos/planilhas do usuário mantêm a própria direção de escrita */
+html[dir="rtl"] [contenteditable], html[dir="rtl"] .doc-editor,
+html[dir="rtl"] .sheet-grid, html[dir="rtl"] table { direction: inherit; }
+html[dir="rtl"] .lx-lang-panel { text-align: start; }
+@media (max-width: 1100px) {
+  /* menu lateral desliza do lado inicial (direita em RTL) */
+  html[dir="rtl"] .main { margin-right: 0; }
+  html[dir="rtl"] .sidebar { transform: translateX(110%); }
+  html[dir="rtl"] .sidebar.open { transform: translateX(0); }
+}

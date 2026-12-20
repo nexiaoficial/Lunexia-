@@ -1,0 +1,158 @@
+/* Lunexia Platform Plus — Home (busca, atalhos, modelos, novidades) +
+   correções seguras de acessibilidade/responsivo.
+   Identidade Lunexia: lua azul/roxo, vidro, glow discreto.
+   Carregar DEPOIS dos demais CSS. Não remove estilos existentes. */
+
+/* ---------- base segura: sem overflow horizontal em nenhum aparelho ---------- */
+html,body{overflow-x:clip;max-width:100%}
+img,video,canvas,svg,iframe{max-width:100%}
+.main{min-width:0}
+.cards-grid,.project-grid,.suite-grid,.news-grid,.template-gallery{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.table-wrap,.db-wrap{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+h1,h2,h3,p,.muted{overflow-wrap:anywhere}
+
+/* ---------- contraste (texto secundário mais legível no fundo escuro) ---------- */
+body .muted,body .muted-small{color:#b7c6de}
+::placeholder{color:#a9bcd6;opacity:1}
+
+/* ---------- foco visível forte (teclado) ---------- */
+:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px;border-radius:6px}
+button:focus-visible,a:focus-visible,input:focus-visible,
+select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
+  outline:3px solid #a5b4fc;outline-offset:2px;
+  box-shadow:0 0 0 5px rgba(124,108,255,.35)}
+
+/* ---------- alvos de toque ≥44px ---------- */
+.nav-btn,.pill-btn,.ghost-btn,.small-btn,.primary-btn,.chip,.icon-btn,
+.lang-select,.template-card{min-height:44px}
+.icon-btn{min-width:44px}
+input,select,textarea{min-height:44px}
+input[type="checkbox"],input[type="radio"]{min-width:24px;min-height:24px;accent-color:#7c6cff}
+@media(pointer:coarse){
+  button,a[role="button"]{min-height:44px}
+  .lp-result,.lp-shortcut,.lp-card,.lp-news-card{min-height:48px}
+}
+
+/* ---------- skip link ---------- */
+.lp-skip{position:fixed;left:12px;top:-80px;z-index:999;padding:12px 18px;
+  border-radius:12px;background:linear-gradient(135deg,#2563eb,#7c3aed);
+  color:#fff;font-weight:800;text-decoration:none;transition:top .18s ease;
+  box-shadow:0 12px 30px rgba(124,108,255,.45)}
+.lp-skip:focus{top:12px;color:#fff}
+.lp-sr{position:absolute;width:1px;height:1px;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Home Plus ---------- */
+.lp-plus{display:grid;gap:26px;margin:26px 0 8px;min-width:0}
+.lp-block{min-width:0}
+.lp-head{margin-bottom:14px}
+.lp-h2{margin:0;font-size:clamp(1.15rem,2.6vw,1.45rem);letter-spacing:-.02em}
+.lp-sub{margin:4px 0 0;color:#b7c6de;line-height:1.5}
+
+/* busca global */
+.lp-search{position:relative;display:flex;align-items:center;gap:10px;
+  padding:8px 14px;border-radius:18px;
+  background:linear-gradient(135deg,rgba(37,99,235,.16),rgba(124,58,237,.16)),
+             rgba(17,24,39,.82);
+  border:1px solid rgba(155,140,255,.45);
+  box-shadow:0 14px 34px rgba(2,6,23,.38),0 0 22px rgba(124,108,255,.16);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.lp-search:focus-within{border-color:#a5b4fc;
+  box-shadow:0 14px 34px rgba(2,6,23,.38),0 0 0 4px rgba(124,108,255,.30)}
+.lp-search-icon{font-size:1.15rem;flex:0 0 auto}
+.lp-search input{flex:1;min-width:0;min-height:48px;border:0;background:transparent;
+  color:var(--ink,#e5eefb);font-size:1rem;outline:none}
+.lp-search input:focus-visible{outline:none;box-shadow:none}
+.lp-results{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:60;
+  display:grid;gap:4px;padding:8px;border-radius:18px;
+  background:rgba(13,18,38,.97);border:1px solid rgba(155,140,255,.45);
+  box-shadow:0 24px 50px rgba(2,6,23,.55);max-height:min(60dvh,480px);overflow:auto}
+.lp-results[hidden]{display:none}
+.lp-result{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  padding:10px 12px;border-radius:12px;background:transparent;color:var(--ink,#e5eefb);
+  border:1px solid transparent;cursor:pointer}
+.lp-result:hover,.lp-result:focus-visible{background:rgba(124,108,255,.18);
+  border-color:rgba(155,140,255,.5)}
+.lp-result-icon{flex:0 0 auto;width:38px;height:38px;display:grid;place-items:center;
+  border-radius:12px;background:linear-gradient(145deg,#2563eb,#7c3aed);color:#fff;
+  box-shadow:0 8px 18px rgba(124,108,255,.35)}
+.lp-result-main{display:grid;min-width:0}
+.lp-result-title{font-weight:750;overflow-wrap:anywhere}
+.lp-result-sub{color:#b7c6de;font-size:.88rem;overflow-wrap:anywhere}
+.lp-empty{margin:6px;padding:10px;color:#b7c6de}
+
+/* atalhos rápidos */
+.lp-shortcuts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.lp-shortcut{display:inline-flex;align-items:center;gap:8px;min-height:44px;
+  padding:10px 16px;border-radius:999px;cursor:pointer;font-weight:700;
+  color:var(--ink,#e5eefb);background:rgba(17,24,39,.78);
+  border:1px solid rgba(155,140,255,.40);backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.lp-shortcut:hover{transform:translateY(-2px);border-color:#a5b4fc;
+  box-shadow:0 10px 24px rgba(124,108,255,.28)}
+
+/* modelos + novidades (vidro lunar) */
+.lp-grid,.lp-news{display:grid;gap:14px;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.lp-card,.lp-news-card{position:relative;display:grid;gap:6px;align-content:start;
+  text-align:left;padding:18px;border-radius:20px;cursor:pointer;overflow:hidden;
+  color:var(--ink,#e5eefb);
+  background:radial-gradient(circle at 92% -10%,rgba(124,108,255,.34),transparent 52%),
+             linear-gradient(150deg,rgba(37,99,235,.14),rgba(124,58,237,.14)),
+             rgba(17,24,39,.84);
+  border:1px solid rgba(155,140,255,.38);
+  box-shadow:0 16px 36px rgba(2,6,23,.36);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.lp-card::after,.lp-news-card::after{content:"";position:absolute;right:-42px;top:-30px;
+  width:120px;height:120px;border:1.5px solid rgba(196,181,253,.35);border-radius:50%;
+  transform:rotate(-18deg) scaleY(.52);pointer-events:none}
+.lp-card:hover,.lp-news-card:hover{transform:translateY(-3px);border-color:#a5b4fc;
+  box-shadow:0 20px 42px rgba(2,6,23,.42),0 0 24px rgba(124,108,255,.25)}
+.lp-card-icon,.lp-news-icon{width:46px;height:46px;display:grid;place-items:center;
+  font-size:1.3rem;border-radius:14px;color:#fff;
+  background:radial-gradient(circle at 35% 30%,#f5f3ff,#c4b5fd 45%,#7c6cff 100%);
+  box-shadow:0 10px 22px rgba(124,108,255,.40),inset -6px -6px 12px rgba(51,34,118,.35)}
+.lp-card-title{font-weight:850;font-size:1.02rem;overflow-wrap:anywhere}
+.lp-card-desc{color:#b7c6de;line-height:1.5;font-size:.93rem;overflow-wrap:anywhere}
+.lp-card-use{margin-top:4px;font-weight:800;color:#c4b5fd}
+
+/* entrada suave (uma vez, sem loop) */
+@keyframes lp-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.lp-plus{animation:lp-rise .45s ease both}
+
+/* ---------- responsivo: todos os aparelhos ---------- */
+@media(max-width:640px){
+  .lp-plus{gap:20px;margin-top:20px}
+  .lp-search{padding:6px 12px;border-radius:16px}
+  .lp-search input{font-size:16px} /* evita zoom automático no iOS */
+  .lp-shortcut{flex:1 1 calc(50% - 10px);justify-content:center;text-align:center}
+  .lp-card,.lp-news-card{padding:16px}
+}
+@media(max-width:380px){
+  .lp-shortcut{flex-basis:100%}
+  .lp-result-icon{width:34px;height:34px}
+}
+@media(min-width:1920px){ /* TV / tela grande */
+  .lp-h2{font-size:1.7rem}
+  .lp-card-desc,.lp-sub{font-size:1.05rem}
+}
+
+/* ---------- movimento reduzido ---------- */
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .lp-plus{animation:none}
+  .lp-card,.lp-news-card,.lp-shortcut,.lp-skip{transition:none}
+  .lp-card:hover,.lp-news-card:hover,.lp-shortcut:hover{transform:none}
+}
+
+/* ---------- cores forçadas (Windows HC) ---------- */
+@media(forced-colors:active){
+  .lp-card,.lp-news-card,.lp-shortcut,.lp-search,.lp-results{border:1px solid ButtonText}
+  .lp-card-use{color:LinkText}
+}
+
+/* ---------- impressão ---------- */
+@media print{.lp-plus,.lp-skip{display:none!important}}
