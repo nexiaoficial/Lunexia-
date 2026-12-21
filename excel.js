@@ -206,7 +206,7 @@ function build(){
      <button type="button" class="xl-btn xl-fx-btn" id="xlFxCancel" disabled title="${x().cancel} (Esc)" aria-label="${x().cancel}">✕</button>
      <button type="button" class="xl-btn xl-fx-btn" id="xlFxConfirm" disabled title="${x().apply} (Enter)" aria-label="${x().apply}">✓</button>
      <button type="button" class="xl-btn" data-cmd="insertFx" title="${t('insertFx')}">fx</button>
-     <input class="xl-in ${formulaExpanded?'xl-formula-expanded':''}" id="xlFormula" placeholder="=SOMA(B2:B9)" aria-label="${t('formulaBar')}" autocomplete="off">
+     <input class="xl-in ${formulaExpanded?'xl-formula-expanded':''}" id="xlFormula" placeholder="${L()==='en'?'Type a value or formula, e.g. =SUM(B2:B9)':L()==='es'?'Escribe un valor o fórmula, ej.: =SUMA(B2:B9)':'Digite um valor ou fórmula, ex.: =SOMA(B2:B9)'}" aria-label="${t('formulaBar')}" autocomplete="off">
      <button type="button" class="xl-btn" id="xlFxExpand" title="${L()==='en'?'Expand formula bar':'Expandir barra de fórmulas'}" aria-label="${L()==='en'?'Expand formula bar':'Expandir barra de fórmulas'}">${formulaExpanded?'⌃':'⌄'}</button>
    </div>
    <div class="xl-side" id="xlSide" role="region" aria-live="polite"></div>
@@ -302,6 +302,9 @@ function fracText(v){const sign=v<0?'-':'';v=Math.abs(v);const whole=Math.floor(
   return sign+(whole?whole+' ':'')+num+'/'+den}
 function render(){
   const grid=el('xlGrid');if(!grid){build();return}
+  const keepEdit=editing&&editing.td&&editing.td.isConnected?(()=>{const i=editing.td.querySelector('input');
+    return{r:editing.r,c:editing.c,value:i?i.value:'',pos:i?i.selectionStart:null,
+      focused:document.activeElement===i}})():null;
   render._hadFocus=grid.contains(document.activeElement);
   const p=proj(),w=wb(),tb=tab(),view=tb.view||{};
   if(el('xlTitle')&&document.activeElement!==el('xlTitle'))el('xlTitle').value=p.title||'';
@@ -355,6 +358,10 @@ function render(){
     html+='</tr>';
   }
   grid.innerHTML=html+'</tbody>';
+  if(keepEdit){editing=null;startEdit(keepEdit.r,keepEdit.c,keepEdit.value);
+    const i=editing&&editing.td.querySelector('input');
+    if(i&&keepEdit.pos!=null&&i.setSelectionRange)i.setSelectionRange(keepEdit.pos,keepEdit.pos);
+    if(i&&!keepEdit.focused){i.dataset.xlNoCommit='1';i.blur();}}
   applyFreeze();paintSel();renderSheetBar();renderStatus();renderObjects();
   const fb=el('xlFormulaBar');if(fb)fb.style.display=view.formulaBar===false?'none':'flex';
   if(render._hadFocus&&!editing){const td=grid.querySelector(`td[data-r="${anchor.r}"][data-c="${anchor.c}"]`);
@@ -386,7 +393,8 @@ function paintSel(){
   const nb=el('xlNameBox');if(nb&&document.activeElement!==nb)
     nb.value=sel.r1===sel.r2&&sel.c1===sel.c2?ref(anchor.r,anchor.c):rangeRef(sel);
   const fi=el('xlFormula');
-  if(fi&&document.activeElement!==fi)fi.value=tab().data[ref(anchor.r,anchor.c)]??'';
+  if(fi&&!fi.dataset.xlTyping)
+    fi.value=editing?(editing.td.querySelector('input')||{}).value??'':(tab().data[ref(anchor.r,anchor.c)]??'');
   renderStatus();
 }
 function selStats(){
@@ -601,6 +609,13 @@ function commitValue(r,c,val){
   return true;
 }
 function startEdit(r,c,initial){
+  if(editing&&editing.r===r&&editing.c===c&&editing.td.isConnected){
+    const i=editing.td.querySelector('input');
+    if(i){i.focus();if(initial!==undefined&&initial!==i.value){
+      i.value=initial;const fb=el('xlFormula');if(fb)fb.value=i.value;}
+      if(i.setSelectionRange)i.setSelectionRange(i.value.length,i.value.length);}
+    return;}
+  if(editing)commitEdit();
   const tb=tab(),st=tb.styles[ref(r,c)]||{};
   if(tb.protection.on&&!st.unlocked){toast('🔒 '+x().protected);return}
   const td=el('xlGrid').querySelector(`td[data-r="${r}"][data-c="${c}"]`);if(!td)return;
@@ -616,7 +631,7 @@ function startEdit(r,c,initial){
     else if(e.key==='Tab'){e.preventDefault();closeFxSuggest();if(commitEdit())focusCell(r,c+(e.shiftKey?-1:1))}
     else if(e.key==='Escape'){if(el('xlFxSuggest')){closeFxSuggest();return}
       editing=null;closeFxSuggest();render();focusCell(r,c)}});
-  input.addEventListener('blur',()=>setTimeout(()=>{if(editing&&editing.td===td)commitEdit()},80));
+  input.addEventListener('blur',()=>setTimeout(()=>{if(editing&&editing.td===td&&td.isConnected&&!input.dataset.xlNoCommit&&document.activeElement!==input&&document.activeElement!==el('xlFormula'))commitEdit()},120));
 }
 function commitEdit(){
   if(!editing)return true;
@@ -1561,14 +1576,18 @@ function wire(){
     else if(commitValue(anchor.r,anchor.c,el('xlFormula').value.trim())){render();focusCell(anchor.r+1,anchor.c)}
     syncFormulaButtons()};
   if(fxEx)fxEx.onclick=()=>{formulaExpanded=!formulaExpanded;build()};
-  el('xlFormula').addEventListener('input',e=>{fxSuggest(e.target,e.target);syncFormulaButtons();
+  el('xlFormula').addEventListener('input',e=>{e.target.dataset.xlTyping='1';fxSuggest(e.target,e.target);syncFormulaButtons();
     if(editing){const inp=editing.td.querySelector('input');if(inp)inp.value=e.target.value}});
-  el('xlFormula').addEventListener('focus',syncFormulaButtons);
-  el('xlFormula').addEventListener('blur',()=>setTimeout(syncFormulaButtons,120));
+  el('xlFormula').addEventListener('focus',e=>{delete e.target.dataset.xlTyping;
+    if(!editing)e.target.value=tab().data[ref(anchor.r,anchor.c)]??'';syncFormulaButtons()});
+  el('xlFormula').addEventListener('blur',e=>{delete e.target.dataset.xlTyping;
+    setTimeout(()=>{if(!editing)paintSel();syncFormulaButtons()},120)});
   el('xlFormula').addEventListener('keydown',e=>{
-    if(e.key==='Enter'){e.preventDefault();
-      if(commitValue(anchor.r,anchor.c,e.target.value.trim())){render();focusCell(anchor.r+1,anchor.c)}}
+    if(e.key==='Enter'){e.preventDefault();delete e.target.dataset.xlTyping;
+      if(editing){const r=editing.r,c=editing.c;if(commitEdit())focusCell(r+1,c)}
+      else if(commitValue(anchor.r,anchor.c,e.target.value.trim())){render();focusCell(anchor.r+1,anchor.c)}}
     if(e.key==='Escape'){if(el('xlFxSuggest')){closeFxSuggest();return}
+      delete e.target.dataset.xlTyping;
       e.target.value=tab().data[ref(anchor.r,anchor.c)]??'';closeFxSuggest();focusCell(anchor.r,anchor.c)}});
   el('xlNameBox').addEventListener('keydown',e=>{
     if(e.key==='Enter'){const v=e.target.value.trim();
@@ -1678,7 +1697,18 @@ function wire(){
   });
   grid.addEventListener('keydown',e=>{
     if(editing&&!editing.td.isConnected)editing=null;
-    if(editing)return;
+    if(editing){
+      const inp=editing.td.querySelector('input');
+      if(inp&&document.activeElement!==inp){
+        if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+          e.preventDefault();inp.focus();inp.value+=e.key;
+          inp.dispatchEvent(new Event('input',{bubbles:true}));}
+        else if(e.key==='Backspace'){e.preventDefault();inp.focus();
+          inp.value=inp.value.slice(0,-1);inp.dispatchEvent(new Event('input',{bubbles:true}));}
+        else if(e.key==='Enter'){e.preventDefault();const r=editing.r,c=editing.c;
+          if(commitEdit())focusCell(r+1,c);}
+      }
+      return;}
     const k=e.key,mod=e.ctrlKey||e.metaKey;
     if(mod&&k.toLowerCase()==='s'){e.preventDefault();exec('save');return}
     if(mod&&k.toLowerCase()==='z'){e.preventDefault();exec('undo');return}

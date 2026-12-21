@@ -318,7 +318,8 @@ document.addEventListener('click',function(e){
  var td=e.target.closest&&e.target.closest('#xlGrid td[data-r]');
  if(!td||td.querySelector('.cell-edit'))return;
  var key=td.dataset.r+':'+td.dataset.c,nowMs=Date.now();
- if(lastCellTap.key===key){
+ if(lastCellTap.key===key&&nowMs-lastCellTap.at<700&&
+    window.matchMedia&&window.matchMedia('(pointer:coarse)').matches){
   var cell=td;setTimeout(function(){cell.dispatchEvent(new MouseEvent('dblclick',{bubbles:true,cancelable:true}))},30);
   lastCellTap={key:'',at:0};
  }else lastCellTap={key:key,at:nowMs};
