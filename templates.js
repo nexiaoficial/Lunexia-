@@ -1,0 +1,106 @@
+/* Lunexia modelos prontos v93: categoria -> modelos -> editor preenchido */
+(function(){'use strict';
+var M={
+doc:{n:'Documentos',cats:[['Currículo',['Currículo moderno','Currículo primeiro emprego','Currículo executivo']],['Carta',['Carta formal','Carta de apresentação','Carta de agradecimento']],['Relatório',['Relatório de projeto','Relatório escolar','Ata de reunião']],['Redação',['Redação dissertativa','Texto de opinião','Resumo de livro']]]},
+sheet:{n:'Planilhas',cats:[['Orçamento',['Orçamento mensal','Orçamento de festa','Orçamento de obra']],['Vendas',['Controle de vendas','Fluxo de caixa','Estoque simples']],['Estudos',['Notas e médias','Cronograma de estudos','Controle de faltas']]]},
+slides:{n:'Apresentações',cats:[['Empresa',['Pitch de empresa','Apresentação comercial','Resultados do mês']],['Escola',['Trabalho escolar','Seminário','TCC']],['Evento',['Aniversário','Formatura','Lançamento']]]},
+notes:{n:'Notas',cats:[['Ideias',['Ideias de negócio','Ideias de conteúdo','Brainstorm']],['Estudo',['Resumo de aula','Revisão prova','Vocabulário']],['Pessoal',['Diário','Gratidão','Metas do ano']]]},
+tasks:{n:'Tarefas',cats:[['Dia a dia',['Rotina do dia','Semana organizada','Casa em ordem']],['Trabalho',['Projeto em etapas','Reunião: ações','Entregas da semana']],['Estudos',['Plano de estudos','Trabalho em grupo','Semana de provas']]]},
+form:{n:'Formulários',cats:[['Cadastro',['Cadastro de cliente','Inscrição evento','Pesquisa de satisfação']],['Pedidos',['Pedido de orçamento','Encomenda','Agendamento']],['Escola',['Matrícula','Autorização','Avaliação da aula']]]},
+email:{n:'E-mail',cats:[['Trabalho',['Proposta comercial','Follow-up','Pedido de reunião']],['Atendimento',['Boas-vindas','Resposta a dúvida','Agradecimento']],['Cobrança',['Lembrete gentil','Segunda via','Confirmação de pagamento']]]},
+database:{n:'Banco de dados',cats:[['Clientes',['Clientes','Fornecedores','Contatos']],['Estoque',['Produtos','Equipamentos','Livros']],['Registros',['Atendimentos','Reservas','Alunos']]]},
+design:{n:'Design',cats:[['Redes sociais',['Post promoção','Post frase','Capa de destaque']],['Empresa',['Cartão de visita','Panfleto','Certificado']],['Festa',['Convite aniversário','Convite casamento','Cardápio']]]},
+video:{n:'Vídeos',cats:[['Reels',['Reels apresentação','Reels dica rápida','Reels bastidores']],['Empresa',['Vídeo comercial','Depoimento','Lançamento']],['Evento',['Convite em vídeo','Retrospectiva','Parabéns']]]},
+photo:{n:'Fotos',cats:[['Retrato',['Retrato lunar','Foto perfil','Antes e depois']],['Produto',['Produto destaque','Promoção','Catálogo']],['Viagem',['Cartão viagem','Álbum capa','Recordação']]]}
+};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function uid2(){return 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function content(type,cat,title){
+ var lines=[title,'Categoria: '+cat,'Edite este exemplo do seu jeito 🌙'];
+ switch(type){
+  case 'doc':return{docHtml:'<h1>'+esc(title)+'</h1><p><strong>'+esc(cat)+'</strong> · modelo pronto Lunexia</p><h2>Introdução</h2><p>Comece aqui: conte em poucas linhas o objetivo deste documento.</p><h2>Desenvolvimento</h2><p>Escreva os pontos principais, com exemplos e detalhes importantes.</p><ul><li>Ponto principal 1</li><li>Ponto principal 2</li><li>Ponto principal 3</li></ul><h2>Conclusão</h2><p>Feche com a ideia final e o próximo passo.</p>'};
+  case 'sheet':return{sheet:{rows:10,cols:5,data:{A1:'Item',B1:'Categoria',C1:'Quantidade',D1:'Valor',E1:'Total',A2:title,B2:cat,C2:'2',D2:'50',E2:'=C2*D2',A3:'Exemplo 2',B3:cat,C3:'1',D3:'30',E3:'=C3*D3',A4:'Exemplo 3',B4:cat,C4:'3',D4:'20',E4:'=C4*D4',A5:'Total geral',E5:'=SOMA(E2:E4)'}}};
+  case 'slides':return{slides:['<h1>'+esc(title)+'</h1><p>'+esc(cat)+' · Uma ideia, uma plataforma 🌙</p>','<h1>O problema</h1><p>Conte aqui a situação que você quer resolver.</p>','<h1>A solução</h1><ul><li>Benefício 1</li><li>Benefício 2</li><li>Benefício 3</li></ul>','<h1>Próximos passos</h1><p>Chame para ação e agradeça 💙💜</p>'],slideIndex:0};
+  case 'notes':return{data:{body:lines.join('\n')+'\n\n• Primeira ideia\n• Segunda ideia\n• Próximo passo',tags:cat,color:'#7c6cff',pinned:true}};
+  case 'tasks':return{data:{items:['Planejar: '+title,'Fazer a primeira etapa','Revisar e concluir'].map(function(t,i){return{id:uid2(),text:t,done:i===0,priority:i===0?'high':'normal',due:''}})}};
+  case 'form':return{data:{description:title+' — preencha e envie 🌙',fields:[{id:uid2(),label:'Nome completo',type:'text',required:true,options:''},{id:uid2(),label:'E-mail',type:'email',required:true,options:''},{id:uid2(),label:'Telefone / WhatsApp',type:'text',required:false,options:''},{id:uid2(),label:'Mensagem',type:'long',required:false,options:''}],responses:[]}};
+  case 'email':return{data:{to:'',subject:title,body:'Olá!\n\nEscreva aqui sua mensagem sobre '+title.toLowerCase()+'. Seja claro, gentil e direto.\n\nFico à disposição.\n\nAtenciosamente,\nSeu nome 🌙',template:'blank'}};
+  case 'database':return{data:{columns:['Nome','Categoria','Status','Observação'],rows:[[title,cat,'Ativo','Exemplo pronto para editar'],['Exemplo 2',cat,'Pendente','Edite esta linha'],['Exemplo 3',cat,'Concluído','']],query:''}};
+  case 'design':case 'photo':return{data:{format:type==='photo'?'square':'portrait',bg:'#17113d',bg2:'#7c3aed',image:'',rotation:0,filter:'none',adjust:{brightness:100,contrast:100,saturation:100,blur:0,grayscale:0},elements:[{id:uid2(),kind:'text',text:title,x:8,y:14,w:84,h:24,color:'#ffffff',size:54,opacity:1},{id:uid2(),kind:'text',text:cat+' 🌙',x:12,y:46,w:76,h:16,color:'#fde68a',size:32,opacity:1},{id:uid2(),kind:'shape',text:'🌙',x:40,y:66,w:20,h:18,color:'#f5c451',size:48,opacity:.95}]}};
+  case 'video':return{data:{scenes:[{id:uid2(),headline:title,text:cat+' · modelo pronto',bg:'#17113d',bg2:'#7c3aed',duration:3},{id:uid2(),headline:'Mostre o melhor',text:'Edite esta cena do seu jeito',bg:'#312e81',bg2:'#db2777',duration:3},{id:uid2(),headline:'Lunexia 🌙',text:'Uma ideia, uma plataforma',bg:'#0f172a',bg2:'#2563eb',duration:2}]}};
+ }
+ return{};
+}
+var overlay,sheetEl,curType='doc';
+function ensure(){
+ if(overlay)return;
+ overlay=document.createElement('div');overlay.className='lx-tpl-overlay';overlay.hidden=true;
+ overlay.innerHTML='<div class="lx-tpl-sheet" role="dialog" aria-modal="true"></div>';
+ overlay.addEventListener('click',function(e){if(e.target===overlay)close()});
+ document.body.appendChild(overlay);sheetEl=overlay.firstChild;
+}
+function close(){if(overlay)overlay.hidden=true}
+function preview(type,cat,title){
+ var body=type==='sheet'?'Item · Valor · Total\nExemplo · 50 · =C2*D2':type==='slides'?'Capa\nProblema · Solução\nPróximos passos':type==='tasks'?'☑ Planejar\n☐ Primeira etapa\n☐ Revisar':cat+'\nExemplo pronto\nToque para editar 🌙';
+ return '<span class="lx-tpl-preview"><b>'+esc(title)+'</b><span>'+esc(body)+'</span></span>';
+}
+function head(title,sub){return '<div class="lx-tpl-head"><h2>🌙 '+esc(title)+'</h2><button class="lx-tpl-close" data-close aria-label="Fechar">✕</button></div><p class="lx-tpl-sub">'+esc(sub)+'</p>'}
+function openCats(type){
+ ensure();curType=type;var m=M[type]||M.doc;
+ sheetEl.innerHTML=head('Modelos de '+m.n,'Escolha uma categoria — cada uma tem vários modelos prontos.')+
+  '<div class="lx-tpl-grid">'+m.cats.map(function(c,i){
+   return '<button type="button" class="lx-tpl-card" data-cat="'+i+'">'+preview(type,c[0],c[1][0])+'<strong>'+esc(c[0])+'</strong><small>'+c[1].length+' modelos prontos ›</small></button>'}).join('')+'</div>';
+ overlay.hidden=false;bind();
+}
+function openModels(type,ci){
+ var m=M[type],c=m.cats[ci];
+ sheetEl.innerHTML=head(c[0],'Toque num modelo: ele abre preenchido, pronto para editar.')+
+  '<button type="button" class="lx-tpl-back" data-back>← Categorias</button>'+
+  '<div class="lx-tpl-grid">'+c[1].map(function(t){
+   return '<button type="button" class="lx-tpl-card" data-model="'+esc(t)+'" data-catname="'+esc(c[0])+'">'+preview(type,c[0],t)+'<strong>'+esc(t)+'</strong><small>Abrir preenchido ›</small></button>'}).join('')+'</div>';
+ bind();
+}
+function bind(){
+ sheetEl.querySelector('[data-close]').onclick=close;
+ var back=sheetEl.querySelector('[data-back]');if(back)back.onclick=function(){openCats(curType)};
+ sheetEl.querySelectorAll('[data-cat]').forEach(function(b){b.onclick=function(){openModels(curType,+b.dataset.cat)}});
+ sheetEl.querySelectorAll('[data-model]').forEach(function(b){b.onclick=function(){use(curType,b.dataset.catname,b.dataset.model)}});
+}
+function use(type,cat,title){
+ close();
+ var bs=document.getElementById('wordBackstage');if(bs)bs.hidden=true;
+ try{
+  var p=(window.LunexiaSuite&&window.LunexiaSuite.createProject)?window.LunexiaSuite.createProject(type,title,content(type,cat,title)):createProject(type,title,content(type,cat,title));
+  if(typeof showView==='function')showView(type==='doc'?'docs':type==='sheet'?'sheets':type==='slides'?'slides':'studio');
+  if(typeof renderAll==='function')renderAll();
+  window.scrollTo(0,0);
+  if(typeof showToast==='function')showToast('🌙 Modelo “'+title+'” aberto preenchido — edite do seu jeito');
+ }catch(e){if(typeof showToast==='function')showToast('Não consegui abrir o modelo agora.')}
+}
+window.LunexiaTemplates={open:openCats,use:use,data:M};
+/* Botão Modelos prontos nos editores + intercepta cartões do Arquivo (Word) */
+function addBtn(host,type){
+ if(!host||host.querySelector('.lx-tpl-btn'))return;
+ var b=document.createElement('button');b.type='button';b.className='lx-tpl-btn';b.textContent='🌙 Modelos prontos';
+ b.onclick=function(){openCats(type)};host.appendChild(b);
+}
+function scan(){
+ addBtn(document.querySelector('#docs .toolbar'),'doc');
+ addBtn(document.querySelector('#sheets .toolbar'),'sheet');
+ addBtn(document.querySelector('#slides .toolbar'),'slides');
+ var studio=document.querySelector('#studio');
+ if(studio&&studio.classList.contains('active')){
+  var p=null;try{p=window.LunexiaDrafts&&window.LunexiaDrafts.ephemeral()}catch(e){}
+  var type=(p&&M[p.type])?p.type:'notes';
+  var host=studio.querySelector('.toolbar,.suite-toolbar,.studio-head')||studio;
+  var old=host.querySelector('.lx-tpl-btn');
+  if(old&&old.dataset.type!==type)old.remove();
+  addBtn(host,type);var nb=host.querySelector('.lx-tpl-btn');if(nb)nb.dataset.type=type;
+ }
+}
+document.addEventListener('click',function(e){
+ var card=e.target.closest&&e.target.closest('.word-template[data-word-cmd^="template-"]');
+ if(card){e.preventDefault();e.stopPropagation();openCats('doc')}
+},true);
+setInterval(scan,1200);document.addEventListener('DOMContentLoaded',scan);
+})();
