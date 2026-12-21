@@ -385,3 +385,34 @@ html[data-lx-theme="light"] #home .hero .lx-tip,html[data-lx-theme="light"] #hom
 html[data-lx-theme="light"] #home .hero [class*="status"]{color:#17203a!important}
 html[data-lx-theme="light"] #home .hero h2{background:linear-gradient(92deg,#17203a,#5a3df0 60%,#a86e0a)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
 html[data-lx-theme="light"] .lx-home-ai-status,html[data-lx-theme="light"] .lx-home-ai-status *{color:#35235f!important}
+
+/* Amanda 2026-12-20: Home Claro legível + proporções Word/Excel/PowerPoint */
+/* "O que você quer criar hoje?" sólido escuro no Claro (sem gradiente transparente) */
+html[data-lx-theme="light"] #home .hero h2,
+html[data-lx-theme="light"] #home h2[data-i18n="whatCreate"],
+html[data-lx-theme="light"] .lx-what-create{
+ background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;
+ color:#241a4d!important;-webkit-text-fill-color:#241a4d!important}
+/* Dica/status da Lunia na home: texto escuro sobre lilás claro */
+html[data-lx-theme="light"] .lx-home-ai-status{
+ background:rgba(237,233,255,.92)!important;border:1px solid rgba(124,108,255,.35)!important;
+ color:#35235f!important}
+html[data-lx-theme="light"] .lx-home-ai-status *,
+html[data-lx-theme="light"] #home .hero p,
+html[data-lx-theme="light"] #home .hero .lx-tip{color:#35235f!important;-webkit-text-fill-color:#35235f!important}
+html[data-lx-theme="light"] .lx-home-ai-status .lunia-quick-btn{
+ background:#fff!important;color:#35235f!important;border-color:rgba(124,108,255,.4)!important}
+/* Vitrine Lunexia: fundo escuro nos dois temas, texto claro/dourado sempre */
+.lx-showcase .lx-show-text strong{
+ background:linear-gradient(90deg,#93c5fd,#c4b5fd,#fcd34d)!important;
+ -webkit-background-clip:text!important;background-clip:text!important;
+ color:transparent!important;-webkit-text-fill-color:transparent!important}
+.lx-showcase .lx-show-text span{color:#e0e7ff!important;-webkit-text-fill-color:#e0e7ff!important}
+/* Slides 16:9 em qualquer largura (PowerPoint widescreen) */
+.slide-canvas{aspect-ratio:16/9!important;width:min(100%,980px);height:auto}
+/* Planilhas tipo Excel: Calibri 11, grade ampla */
+.xl-grid{font-family:Calibri,"Segoe UI",Arial,sans-serif!important}
+.xl-grid td,.xl-grid th{font-family:Calibri,"Segoe UI",Arial,sans-serif}
+/* Letras proporcionais: nada minúsculo nem gigante */
+#home h2{line-height:1.25}
+body{font-size:16px;line-height:1.55}
