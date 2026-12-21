@@ -221,6 +221,8 @@ setInterval(function(){
  }
  updateBar();
 },700);
+try{new MutationObserver(function(){updateBar()})
+ .observe(document.body,{attributes:true,subtree:true,attributeFilter:['class']});}catch(e){}
 
 /* ---------- sair com pendência pergunta ---------- */
 var modal=null,pendingNav=null;

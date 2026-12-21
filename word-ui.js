@@ -65,7 +65,7 @@
     'dialog-close':['Fechar diálogo','Close dialog','Cerrar diálogo'],
     'account-profile':['Meu perfil','My profile','Mi perfil'],'account-sign-out':['Sair','Sign out','Cerrar sesión'],
     'settings-language':['Idioma da interface','Interface language','Idioma de la interfaz'],
-    'settings-theme':['Tema','Theme','Tema'],'settings-autosave':['Salvar automaticamente','Autosave','Guardado automático'],
+    'settings-theme':['Tema','Theme','Tema'],'settings-autosave':['Rascunhos: salvar no clique','Drafts: save on tap','Borradores: guardar al tocar'],
     /* Arquivo / backstage */
     'backstage-back':['Voltar','Back','Volver'],'file-new-blank':['Documento em branco','Blank document','Documento en blanco'],
     'template-letter':['Carta','Letter','Carta'],'template-resume':['Currículo','Resume','Currículum'],

@@ -25,8 +25,15 @@
   }
   function project() {
     var p = null;
-    try { if (typeof ensureActive === 'function') p = ensureActive('doc'); } catch (e) {}
-    if (!p) { try { if (typeof active === 'function') p = active(); } catch (e) {} }
+    try {
+      var cur = (typeof active === 'function') ? active() : null;
+      var docsEl = $('docs');
+      if (cur && cur.type === 'doc') p = cur;
+      else if (docsEl && docsEl.classList.contains('active') &&
+               typeof ensureActive === 'function') p = ensureActive('doc');
+      else if (typeof state !== 'undefined' && state && Array.isArray(state.projects))
+        p = state.projects.find(function (x) { return x.type === 'doc'; }) || null;
+    } catch (e) {}
     return p;
   }
   function F() {
@@ -1121,7 +1128,7 @@
       news: L3('Novidades', 'What is new', 'Novedades')
     };
     var bodies = {
-      support: L3('A Lunexia funciona 100% neste aparelho, sem servidor. Seus documentos ficam salvos automaticamente no navegador. Para falar com a equipe, use o Instagram @lunexia_lunia.',
+      support: L3('A Lunexia funciona 100% neste aparelho, sem servidor. Seus documentos salvam ao tocar em Salvar rascunho. Para falar com a equipe, use o Instagram @lunexia_lunia.',
         'Lunexia runs 100% on this device, with no server. Your documents save automatically in the browser. To reach the team, use Instagram @lunexia_lunia.',
         'Lunexia funciona 100% en este aparato, sin servidor. Tus documentos se guardan automáticamente en el navegador. Para hablar con el equipo, usa Instagram @lunexia_lunia.'),
       comments: L3('Conte para a Lunia o que você achou. Seu comentário fica guardado neste aparelho e pode ser enviado pelo Instagram @lunexia_lunia.',
@@ -2352,10 +2359,14 @@
     });
     document.addEventListener('contextmenu', contextMenu);
     document.addEventListener('selectionchange', function () {
+      var docsEl = $('docs');
+      if (!docsEl || !docsEl.classList.contains('active')) return;
       refreshContextual();
       refreshFloatComment();
     });
     document.addEventListener('keyup', function (e) {
+      var docsEl = $('docs');
+      if (!docsEl || !docsEl.classList.contains('active')) return;
       if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'a') refreshFloatComment();
     });
     var b = body();

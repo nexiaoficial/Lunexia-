@@ -156,3 +156,5 @@ input[type="checkbox"],input[type="radio"]{min-width:24px;min-height:24px;accent
 
 /* ---------- impressão ---------- */
 @media print{.lp-plus,.lp-skip{display:none!important}}
+
+.lp-flash{outline:3px solid #f6c453;outline-offset:6px;border-radius:18px;transition:outline-color .4s}

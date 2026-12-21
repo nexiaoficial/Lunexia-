@@ -55,7 +55,7 @@ var ARTICLES=[
  title:['Como criar um documento','How to create a document','Cómo crear un documento'],
  body:{pt:['Toque em Documentos e depois em Novo documento, ou peça para a Lunia: por exemplo, “crie um relatório sobre energia solar”.',
   'O editor funciona como um processador de texto completo: faixa de ferramentas, fontes, alinhamento, listas, tabelas, imagens e atalhos de teclado como Ctrl+C, Ctrl+V e Ctrl+Z.',
-  'O documento salva automaticamente neste aparelho enquanto você digita.'],
+  'O documento só salva quando você toca em Salvar rascunho. Digitar não salva sozinho; ao sair com alterações, a Lunexia pergunta se quer salvar.'],
  en:['Tap Documents and then New document, or ask Lunia, for example: “create a report about solar energy”.',
   'The editor works like a full word processor, with keyboard shortcuts such as Ctrl+C, Ctrl+V and Ctrl+Z, and saves automatically on this device.'],
  es:['Toca Documentos y luego Nuevo documento, o pídeselo a Lunia: por ejemplo, “crea un informe sobre energía solar”.',

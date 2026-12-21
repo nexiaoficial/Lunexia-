@@ -385,7 +385,18 @@
   var fallbackProject = null;
   function project() {
     var p = null;
-    try { if (typeof ensureActive === 'function') p = ensureActive('doc'); } catch (e) { p = null; }
+    /* Nunca trocar o projeto ativo fora de Documentos: selectionchange
+       global chamava ensureActive('doc') e roubava o contexto de quem
+       estava digitando em Notas/Planilhas/Slides (escrever/apagar e
+       salvar iam para o projeto errado). */
+    var docsEl = $('docs'), docsActive = docsEl && docsEl.classList.contains('active');
+    try {
+      var cur = (typeof active === 'function') ? active() : null;
+      if (cur && cur.type === 'doc') p = cur;
+      else if (docsActive && typeof ensureActive === 'function') p = ensureActive('doc');
+      else if (typeof state !== 'undefined' && state && Array.isArray(state.projects))
+        p = state.projects.find(function (x) { return x.type === 'doc'; }) || null;
+    } catch (e) { p = null; }
     if (!p) { try { if (typeof active === 'function') p = active(); } catch (e) { p = null; } }
     if (!p || p.type !== 'doc') {
       if (!fallbackProject) {
@@ -446,6 +457,7 @@
 
   /* ============================ DOM / seleção ============================ */
   function bodyEl() { return $('odBody'); }
+  function docsActive() { var d = $('docs'); return !!(d && d.classList.contains('active')); }
   function pageEl() { return $('odPage'); }
   function stageEl() { return $('odStage'); }
   var savedRange = null, selectedObject = null, currentPage = 1, totalPages = 1;
@@ -460,6 +472,9 @@
     } catch (e) { /* sem seleção */ }
   }
   function restoreSelection() {
+    /* Fora de Documentos, nunca roubar foco/seleção de outro módulo:
+       era isso que fazia escrever/apagar parar em Notas/Slides/Planilhas. */
+    if (!docsActive()) return false;
     var b = bodyEl(); if (!b) return false;
     try {
       var sel = window.getSelection();
@@ -477,6 +492,7 @@
     } catch (e) { return false; }
   }
   function selRange() {
+    if (!docsActive()) return null;
     restoreSelection();
     var sel = window.getSelection();
     return (sel && sel.rangeCount) ? sel.getRangeAt(0) : null;
@@ -1069,9 +1085,14 @@
       return totalPages;
     } finally { paginating = false; }
   }
+  var composing = false, lastInputAt = 0;
   function schedulePaginate() {
     clearTimeout(paginateTimer);
-    paginateTimer = setTimeout(function () { paginate(); sync(); }, 260);
+    var wait = composing ? 1200 : 700;
+    paginateTimer = setTimeout(function () {
+      if (composing || Date.now() - lastInputAt < 650) { schedulePaginate(); return; }
+      paginate(); sync();
+    }, wait);
   }
   function sheetIndexOf(node) {
     var b = bodyEl(); if (!b || !node) return 0;
@@ -1407,7 +1428,10 @@
   function bindEvents(b) {
     if (boundBody === b) return;
     boundBody = b;
+    b.addEventListener('compositionstart', function () { composing = true; });
+    b.addEventListener('compositionend', function () { composing = false; lastInputAt = Date.now(); schedulePaginate(); });
     b.addEventListener('input', function () {
+      lastInputAt = Date.now();
       if (applyingHistory || paginating) return;
       var now = Date.now();
       if (lastHtml !== null && now - lastPushAt > 800) {
@@ -1438,9 +1462,13 @@
     if (!document.documentElement.dataset.wordSelBound) {
       document.documentElement.dataset.wordSelBound = '1';
       document.addEventListener('selectionchange', function () {
+        if (!docsActive()) return;
         saveSelection();
         clearTimeout(bindEvents._t);
-        bindEvents._t = setTimeout(function () { updateCurrentPageFromCaret(); notifyUi(); }, 180);
+        bindEvents._t = setTimeout(function () {
+          if (!docsActive()) return;
+          updateCurrentPageFromCaret(); notifyUi();
+        }, 180);
       });
       window.addEventListener('scroll', function () {
         clearTimeout(bindEvents._st);
@@ -1929,7 +1957,7 @@
   H['file.openDevice'] = function () {
     return pickFile('.txt,.md,.html,.htm,.doc').then(importFile);
   };
-  H['file.save'] = function () { sync(); toast(t('saved')); return true; };
+  H['file.save'] = function () { sync(); if (window.LunexiaDraftGuard) return LunexiaDraftGuard.saveDraft(); toast(t('saved')); return true; };
   function shareLink() {
     var base = '';
     try { base = location.href.split('#')[0]; } catch (e) { base = ''; }
@@ -5288,7 +5316,7 @@
       '<p>' + L3('Escreva na folha: ao encher a página, o texto continua automaticamente numa nova folha abaixo (páginas 1, 2, 3…). Quebra de página, folha de rosto e página em branco inserem folhas sem apagar nada.',
         'Type on the sheet: when the page fills, text continues automatically on a new sheet below (pages 1, 2, 3…). Page break, cover page and blank page insert sheets without deleting anything.',
         'Escribe en la hoja: al llenarse la página, el texto continúa automáticamente en una hoja nueva abajo (páginas 1, 2, 3…). Salto de página, portada y página en blanco insertan hojas sin borrar nada.') + '</p>' +
-      '<p>' + L3('Tudo é salvo automaticamente neste aparelho. Use Arquivo → Exportar para baixar .doc/PDF/HTML/txt/Markdown.',
+      '<p>' + L3('Toque em Salvar rascunho para guardar neste aparelho — digitar não salva sozinho. Use Arquivo → Exportar para baixar .doc/PDF/HTML/txt/Markdown.',
         'Everything saves automatically on this device. Use File → Export to download .doc/PDF/HTML/txt/Markdown.',
         'Todo se guarda automáticamente en este aparato. Usa Archivo → Exportar para descargar .doc/PDF/HTML/txt/Markdown.') + '</p>' +
       '<p>' + escHtml(t('localOnly')) + '</p>');

@@ -97,8 +97,8 @@ function docExec(cmd,val){el('odBody').focus();document.execCommand(cmd,false,va
 function docChanged(){
   const p=docP(),st=docSettings(p);
   p.docHtml=el('odBody').innerHTML;st.header=el('odHeader').innerHTML;st.footer=el('odFooter').innerHTML;
-  el('odStatus').textContent=x().saving;updateDocStats();renderOutline();
-  clearTimeout(docSaveT);docSaveT=setTimeout(()=>{save(p);el('odStatus').textContent=x().saved},350);
+  el('odStatus').textContent=(window.LunexiaDraftGuard&&window.LunexiaDraftGuard.isDirty())?'Alterações não salvas':x().saving;updateDocStats();renderOutline();
+  clearTimeout(docSaveT);docSaveT=setTimeout(()=>{save(p);el('odStatus').textContent=(window.LunexiaDraftGuard&&window.LunexiaDraftGuard.isDirty())?'Alterações não salvas':x().saved},350);
 }
 function updateDocStats(){
   const b=el('odBody');if(!b)return;
@@ -160,7 +160,7 @@ function wireDoc(){
   el('odHi').oninput=e=>{body.focus();if(!document.execCommand('hiliteColor',false,e.target.value))document.execCommand('backColor',false,e.target.value);docChanged()};
   el('odSpacing').onchange=e=>{body.style.lineHeight=e.target.value;docChanged()};
   el('odNew').onclick=()=>{createProject('doc');showView('docs');renderAll();el('odBody').focus()};
-  el('odSave').onclick=()=>{docChanged();save(docP());toast(x().saved)};
+  el('odSave').onclick=()=>{if(window.LunexiaDraftGuard)LunexiaDraftGuard.saveDraft();else{docChanged();save(docP());toast(x().saved)}};
   el('odFindBtn').onclick=()=>{el('odFindBar').classList.toggle('show');el('odFind').focus()};
   el('odFindClose').onclick=()=>el('odFindBar').classList.remove('show');
   el('odReplaceAll').onclick=()=>{
@@ -302,8 +302,8 @@ function buildSheet(){
 }
 let undoStack=[],redoStack=[];
 function snapshot(){undoStack.push(JSON.stringify(wb()));if(undoStack.length>60)undoStack.shift();redoStack=[]}
-function sheetChanged(){const p=sheetP();el('osStatus').textContent=x().saving;
-  clearTimeout(sheetSaveT);sheetSaveT=setTimeout(()=>{p.sheet={rows:ROWS,cols:COLS,data:Object.assign({},tab().data)};save(p);el('osStatus').textContent=x().saved},300)}
+function sheetChanged(){const p=sheetP();el('osStatus').textContent=(window.LunexiaDraftGuard&&window.LunexiaDraftGuard.isDirty())?'Alterações não salvas':x().saving;
+  clearTimeout(sheetSaveT);sheetSaveT=setTimeout(()=>{p.sheet={rows:ROWS,cols:COLS,data:Object.assign({},tab().data)};save(p);el('osStatus').textContent=(window.LunexiaDraftGuard&&window.LunexiaDraftGuard.isDirty())?'Alterações não salvas':x().saved},300)}
 function cellStyle(t,r,c){return t.styles[ref(r,c)]||{}}
 function displayVal(t,r,c){
   const v=SE().evaluateCell(wb(),wb().active,ref(r,c));
@@ -509,7 +509,7 @@ function loadXlsxLib(){
 function wireSheet(){
   el('osTitle').addEventListener('input',e=>{sheetP().title=e.target.value;sheetChanged()});
   el('osNew').onclick=()=>{createProject('sheet');showView('sheets');undoStack=[];redoStack=[];renderAll()};
-  el('osSave').onclick=()=>{sheetChanged();save(sheetP());toast(x().saved)};
+  el('osSave').onclick=()=>{if(window.LunexiaDraftGuard)LunexiaDraftGuard.saveDraft();else{sheetChanged();save(sheetP());toast(x().saved)}};
   el('osUndo').onclick=()=>{if(!undoStack.length)return;redoStack.push(JSON.stringify(wb()));sheetP().workbook=JSON.parse(undoStack.pop());sheetChanged();renderSheet2()};
   el('osRedo').onclick=()=>{if(!redoStack.length)return;undoStack.push(JSON.stringify(wb()));sheetP().workbook=JSON.parse(redoStack.pop());sheetChanged();renderSheet2()};
   el('osBold').onclick=()=>styleSel({bold:!cellStyle(tab(),anchor.r,anchor.c).bold});

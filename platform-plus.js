@@ -429,7 +429,7 @@ function bindHome(sec,last){
       if(a==='new-doc'){var f=gFn('newDoc');if(f)f();else if(window.suiteNew)window.suiteNew('doc');}
       else if(a==='new-sheet'){var f2=gFn('newSheet');if(f2)f2();else if(window.suiteNew)window.suiteNew('sheet');}
       else if(a==='new-slides'){var f3=gFn('newSlide');if(f3)f3();else if(window.suiteNew)window.suiteNew('slides');}
-      else if(a==='drafts')goView('drafts');
+      else if(a==='drafts'){goView('drafts');toast('🌙 Rascunhos: só salvam ao tocar em Salvar rascunho');}
       else if(a==='projects')goView('projects');
       else if(a==='lunia'){var tg=gFn('toggleLunia');if(tg)tg(true);}
       else if(a==='continue'&&last)openProjectById(last.id);
@@ -439,9 +439,12 @@ function bindHome(sec,last){
   sec.querySelectorAll('[data-lp-news]').forEach(function(b){
     b.addEventListener('click',function(){
       var a=b.dataset.lpNews;
-      if(a==='search'){input.focus();input.scrollIntoView({block:'center'});}
+      if(a==='search'){input.scrollIntoView({block:'center'});input.focus();
+        if(input.select)input.select();
+        input.classList.add('lp-flash');setTimeout(function(){input.classList.remove('lp-flash');},1600);}
       else if(a==='templates'){var el=sec.querySelector('#lpTemplates');
-        if(el)el.scrollIntoView({block:'start'});}
+        if(el){el.scrollIntoView({block:'start'});
+          el.classList.add('lp-flash');setTimeout(function(){el.classList.remove('lp-flash');},1600);}}
       else if(a==='drafts')goView('drafts');
     });
   });
