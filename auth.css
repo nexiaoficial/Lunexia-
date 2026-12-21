@@ -178,3 +178,5 @@ html[data-lx-theme] .lx-gate input.lx-gate-progress{background:transparent!impor
 .lx-card .lx-hero-text h1{color:#fff!important}
 .lx-card .lx-hero-text h1 span{color:#f7c873!important}
 .lx-card .lx-orbit-text{color:#d8ccff!important}
+html[data-lx-theme] .lx-gate .lx-hero-text h1,html[data-lx-theme] .lx-card .lx-hero h1{color:#fff!important}
+html[data-lx-theme] .lx-gate .lx-orbit-text{color:#d8ccff!important}
