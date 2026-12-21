@@ -1,7 +1,7 @@
-/* Lunexia modelos prontos v93: categoria -> modelos -> editor preenchido */
+/* Lunexia modelos prontos v97 — só o tópico clicado: categoria -> modelos -> editor preenchido */
 (function(){'use strict';
 var M={
-doc:{n:'Documentos',cats:[['Currículo',['Currículo moderno','Currículo primeiro emprego','Currículo executivo']],['Carta',['Carta formal','Carta de apresentação','Carta de agradecimento']],['Relatório',['Relatório de projeto','Relatório escolar','Ata de reunião']],['Redação',['Redação dissertativa','Texto de opinião','Resumo de livro']]]},
+doc:{n:'Documentos',cats:[['Currículo',['Currículo moderno','Currículo primeiro emprego','Currículo executivo']],['Carta',['Carta formal','Carta de apresentação','Carta de agradecimento']],['Relatório',['Relatório de projeto','Relatório escolar','Relatório financeiro']],['Redação',['Redação dissertativa','Texto de opinião','Resumo de livro']],['Boletim',['Boletim de notas','Boletim informativo','Boletim da turma']],['Ata de reunião',['Ata de reunião','Ata de assembleia','Ata de condomínio']]]},
 sheet:{n:'Planilhas',cats:[['Orçamento',['Orçamento mensal','Orçamento de festa','Orçamento de obra']],['Vendas',['Controle de vendas','Fluxo de caixa','Estoque simples']],['Estudos',['Notas e médias','Cronograma de estudos','Controle de faltas']]]},
 slides:{n:'Apresentações',cats:[['Empresa',['Pitch de empresa','Apresentação comercial','Resultados do mês']],['Escola',['Trabalho escolar','Seminário','TCC']],['Evento',['Aniversário','Formatura','Lançamento']]]},
 notes:{n:'Notas',cats:[['Ideias',['Ideias de negócio','Ideias de conteúdo','Brainstorm']],['Estudo',['Resumo de aula','Revisão prova','Vocabulário']],['Pessoal',['Diário','Gratidão','Metas do ano']]]},
@@ -31,7 +31,7 @@ function content(type,cat,title){
  }
  return{};
 }
-var overlay,sheetEl,curType='doc';
+var overlay,sheetEl,curType='doc',fromCats=false;
 function ensure(){
  if(overlay)return;
  overlay=document.createElement('div');overlay.className='lx-tpl-overlay';overlay.hidden=true;
@@ -61,7 +61,7 @@ function preview(type,cat,title){
 }
 function head(title,sub){return '<div class="lx-tpl-head"><h2>🌙 '+esc(title)+'</h2><button class="lx-tpl-close" data-close aria-label="Fechar">✕</button></div><p class="lx-tpl-sub">'+esc(sub)+'</p>'}
 function openCats(type){
- ensure();curType=type;var m=M[type]||M.doc;
+ ensure();curType=type;fromCats=true;var m=M[type]||M.doc;
  sheetEl.innerHTML=head('Modelos de '+m.n,'Escolha uma categoria — cada uma tem vários modelos prontos.')+
   '<div class="lx-tpl-grid">'+m.cats.map(function(c,i){
    return '<button type="button" class="lx-tpl-card" data-cat="'+i+'">'+preview(type,c[0],c[1][0])+'<strong>'+esc(c[0])+'</strong><small>'+c[1].length+' modelos prontos ›</small></button>'}).join('')+'</div>';
@@ -69,15 +69,15 @@ function openCats(type){
 }
 function openModels(type,ci){
  var m=M[type],c=m.cats[ci];
- sheetEl.innerHTML=head(c[0],'Toque num modelo: ele abre preenchido, pronto para editar.')+
-  '<button type="button" class="lx-tpl-back" data-back>← Categorias</button>'+
+ sheetEl.innerHTML=head('Modelos de '+c[0],'Só modelos de '+c[0]+' — toque num modelo: ele abre preenchido, pronto para editar.')+
+  '<button type="button" class="lx-tpl-back" data-back>← Voltar</button>'+
   '<div class="lx-tpl-grid">'+c[1].map(function(t){
    return '<button type="button" class="lx-tpl-card" data-model="'+esc(t)+'" data-catname="'+esc(c[0])+'">'+preview(type,c[0],t)+'<strong>'+esc(t)+'</strong><small>Abrir preenchido ›</small></button>'}).join('')+'</div>';
  bind();
 }
 function bind(){
  sheetEl.querySelector('[data-close]').onclick=close;
- var back=sheetEl.querySelector('[data-back]');if(back)back.onclick=function(){openCats(curType)};
+ var back=sheetEl.querySelector('[data-back]');if(back)back.onclick=function(){if(fromCats)openCats(curType);else close()};
  sheetEl.querySelectorAll('[data-cat]').forEach(function(b){b.onclick=function(){openModels(curType,+b.dataset.cat)}});
  sheetEl.querySelectorAll('[data-model]').forEach(function(b){b.onclick=function(){use(curType,b.dataset.catname,b.dataset.model)}});
 }
@@ -92,7 +92,7 @@ function use(type,cat,title){
   if(typeof showToast==='function')showToast('🌙 Modelo “'+title+'” aberto preenchido — edite do seu jeito');
  }catch(e){if(typeof showToast==='function')showToast('Não consegui abrir o modelo agora.')}
 }
-window.LunexiaTemplates={open:openCats,openModels:function(type,ci){ensure();curType=type;overlay.hidden=false;openModels(type,ci)},use:use,data:M,preview:preview};
+window.LunexiaTemplates={open:openCats,openModels:function(type,ci){ensure();curType=type;fromCats=false;overlay.hidden=false;openModels(type,ci)},use:use,data:M,preview:preview};
 /* Botão Modelos prontos nos editores + intercepta cartões do Arquivo (Word) */
 function addBtn(host,type){
  if(!host||host.querySelector('.lx-tpl-btn'))return;
@@ -119,8 +119,8 @@ var WORD_CARDS={
  'template-resume':['Currículo','Currículo',null,0],
  'template-report':['Relatório','Relatório',null,2],
  'template-essay':['Redação','Redação',null,3],
- 'template-newsletter':['Boletim','Boletim',null,2],
- 'template-meeting':['Ata de reunião','Ata de reunião',null,2]
+ 'template-newsletter':['Boletim','Boletim',null,4],
+ 'template-meeting':['Ata de reunião','Ata de reunião',null,5]
 };
 function decorateWordCards(){
  document.querySelectorAll('.word-template[data-word-cmd]').forEach(function(card){
@@ -134,7 +134,7 @@ function decorateWordCards(){
 document.addEventListener('click',function(e){
  var card=e.target.closest&&e.target.closest('.word-template[data-word-cmd^="template-"]');
  if(card){e.preventDefault();e.stopPropagation();var info=WORD_CARDS[card.dataset.wordCmd];
-  if(info&&typeof info[3]==='number'){ensure();curType='doc';overlay.hidden=false;openModels('doc',info[3])}
+  if(info&&typeof info[3]==='number'){ensure();curType='doc';fromCats=false;overlay.hidden=false;openModels('doc',info[3])}
   else openCats('doc')}
 },true);
 setInterval(function(){scan();decorateWordCards()},700);document.addEventListener('DOMContentLoaded',function(){scan();decorateWordCards()});
