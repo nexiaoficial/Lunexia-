@@ -303,7 +303,7 @@ function fracText(v){const sign=v<0?'-':'';v=Math.abs(v);const whole=Math.floor(
 function render(){
   const grid=el('xlGrid');if(!grid){build();return}
   const keepEdit=editing&&editing.td&&editing.td.isConnected?(()=>{const i=editing.td.querySelector('input');
-    return{r:editing.r,c:editing.c,value:i?i.value:'',pos:i?i.selectionStart:null,
+    return{r:editing.r,c:editing.c,value:i&&i.isConnected?i.value:(editing.value??''),pos:i?i.selectionStart:null,
       focused:document.activeElement===i}})():null;
   render._hadFocus=grid.contains(document.activeElement);
   const p=proj(),w=wb(),tb=tab(),view=tb.view||{};
@@ -583,7 +583,8 @@ function chartPanel(o,i){
 }
 /* ---------- edição / área de transferência ---------- */
 function focusCell(r,c,keepSel){
-  if(editing&&!editing.td.isConnected)editing=null;
+  if(!editing){const fb=el('xlFormula');if(fb)delete fb.dataset.xlTyping}
+  if(editing&&!editing.td.isConnected&&editing.value==null)editing=null;
   anchor={r:Math.max(0,Math.min(ROWS-1,r)),c:Math.max(0,Math.min(COLS-1,c))};
   if(!keepSel)sel={r1:anchor.r,c1:anchor.c,r2:anchor.r,c2:anchor.c};
   paintSel();
@@ -612,31 +613,41 @@ function startEdit(r,c,initial){
   if(editing&&editing.r===r&&editing.c===c&&editing.td.isConnected){
     const i=editing.td.querySelector('input');
     if(i){i.focus();if(initial!==undefined&&initial!==i.value){
-      i.value=initial;const fb=el('xlFormula');if(fb)fb.value=i.value;}
+      /* tecla repetida com foco perdido não pode apagar o que já foi digitado */
+      i.value=(initial.length===1&&i.value&&!String(initial).startsWith('='))?i.value+initial:initial;
+      editing.value=i.value;const fb=el('xlFormula');if(fb)fb.value=i.value;}
       if(i.setSelectionRange)i.setSelectionRange(i.value.length,i.value.length);}
     return;}
   if(editing)commitEdit();
   const tb=tab(),st=tb.styles[ref(r,c)]||{};
   if(tb.protection.on&&!st.unlocked){toast('🔒 '+x().protected);return}
   const td=el('xlGrid').querySelector(`td[data-r="${r}"][data-c="${c}"]`);if(!td)return;
-  editing={td,r,c};td.classList.add('editing');
   const cur=initial!==undefined?initial:(tb.data[ref(r,c)]??'');
+  editing={td,r,c,value:String(cur)};td.classList.add('editing');
   td.innerHTML=`<input class="cell-edit" value="${esc(cur)}" aria-label="${ref(r,c)}">`;
   const input=td.querySelector('input');input.focus();
   if(input.setSelectionRange)input.setSelectionRange(input.value.length,input.value.length);
   const fb0=el('xlFormula');if(fb0)fb0.value=input.value;syncFormulaButtons();
-  input.addEventListener('input',()=>{const fb=el('xlFormula');if(fb)fb.value=input.value;fxSuggest(input,td);syncFormulaButtons()});
+  input.addEventListener('input',()=>{editing.value=input.value;const fb=el('xlFormula');if(fb)fb.value=input.value;fxSuggest(input,td);syncFormulaButtons()});
   input.addEventListener('keydown',e=>{e.stopPropagation();
     if(e.key==='Enter'){e.preventDefault();closeFxSuggest();if(commitEdit())focusCell(r+1,c)}
     else if(e.key==='Tab'){e.preventDefault();closeFxSuggest();if(commitEdit())focusCell(r,c+(e.shiftKey?-1:1))}
     else if(e.key==='Escape'){if(el('xlFxSuggest')){closeFxSuggest();return}
       editing=null;closeFxSuggest();render();focusCell(r,c)}});
-  input.addEventListener('blur',()=>setTimeout(()=>{if(editing&&editing.td===td&&td.isConnected&&!input.dataset.xlNoCommit&&document.activeElement!==input&&document.activeElement!==el('xlFormula'))commitEdit()},120));
+  input.addEventListener('focus',()=>{delete input.dataset.xlBlur});
+  input.addEventListener('blur',()=>{input.dataset.xlBlur='1';setTimeout(()=>{
+    if(!input.dataset.xlBlur)return;
+    if(editing&&editing.td===td&&td.isConnected&&!input.dataset.xlNoCommit){
+      const ae=document.activeElement;
+      if(ae===input||ae===el('xlFormula'))return;
+      if(ae===td){input.focus();return} /* foco caiu p/ a própria célula: continua editando */
+      commitEdit()}},120)});
 }
 function commitEdit(){
   if(!editing)return true;
   const{td,r,c}=editing,input=td.querySelector('input');
-  const val=input?input.value:'';editing=null;
+  const fb=el('xlFormula');
+  const val=input&&input.isConnected?input.value:(editing.value??(fb?fb.value:''));editing=null;
   closeFxSuggest();const ok=commitValue(r,c,val);render();focusCell(r,c);syncFormulaButtons();return ok;
 }
 function copySel(cut){
@@ -1577,11 +1588,11 @@ function wire(){
     syncFormulaButtons()};
   if(fxEx)fxEx.onclick=()=>{formulaExpanded=!formulaExpanded;build()};
   el('xlFormula').addEventListener('input',e=>{e.target.dataset.xlTyping='1';fxSuggest(e.target,e.target);syncFormulaButtons();
-    if(editing){const inp=editing.td.querySelector('input');if(inp)inp.value=e.target.value}});
-  el('xlFormula').addEventListener('focus',e=>{delete e.target.dataset.xlTyping;
-    if(!editing)e.target.value=tab().data[ref(anchor.r,anchor.c)]??'';syncFormulaButtons()});
-  el('xlFormula').addEventListener('blur',e=>{delete e.target.dataset.xlTyping;
-    setTimeout(()=>{if(!editing)paintSel();syncFormulaButtons()},120)});
+    if(editing){editing.value=e.target.value;const inp=editing.td.querySelector('input');if(inp)inp.value=e.target.value}});
+  el('xlFormula').addEventListener('focus',e=>{
+    if(!editing&&!e.target.dataset.xlTyping)e.target.value=tab().data[ref(anchor.r,anchor.c)]??'';syncFormulaButtons()});
+  el('xlFormula').addEventListener('blur',e=>{
+    setTimeout(()=>{if(!editing&&!e.target.dataset.xlTyping)paintSel();syncFormulaButtons()},120)});
   el('xlFormula').addEventListener('keydown',e=>{
     if(e.key==='Enter'){e.preventDefault();delete e.target.dataset.xlTyping;
       if(editing){const r=editing.r,c=editing.c;if(commitEdit())focusCell(r+1,c)}
@@ -1603,7 +1614,9 @@ function wire(){
   const grid=el('xlGrid');let dragging=false;
   grid.addEventListener('mousedown',e=>{
     const td=e.target.closest('td'),th=e.target.closest('th');
+    if(td&&editing&&editing.td===td){e.preventDefault();const inp=td.querySelector('input');if(inp)inp.focus();return}
     if(td){const r=+td.dataset.r,c=+td.dataset.c;
+      if(!editing){const fb=el('xlFormula');if(fb)delete fb.dataset.xlTyping}
       if(painter){snapshot();tab().styles[ref(r,c)]=Object.assign({},painter);painter=null;changed();render();return}
       if(e.shiftKey)sel={r1:Math.min(anchor.r,r),c1:Math.min(anchor.c,c),r2:Math.max(anchor.r,r),c2:Math.max(anchor.c,c)};
       else{anchor={r,c};sel={r1:r,c1:c,r2:r,c2:c};dragging=true}
@@ -1745,6 +1758,26 @@ function wire(){
       else focusCell(r,c);return}
     if(k.length===1&&!mod&&!e.altKey){e.preventDefault();startEdit(anchor.r,anchor.c,k)}
   });
+}
+/* durante a edição, tecla vale mesmo se o foco caiu para a célula/body */
+if(!window.__xlEditKeys){window.__xlEditKeys=true;
+  document.addEventListener('keydown',e=>{
+    const sec=el('sheets');if(!sec||!sec.classList.contains('active')||!editing)return;
+    const t=e.target;
+    if(t&&t.classList&&(t.classList.contains('cell-edit')))return;
+    if(t&&t.id==='xlFormula')return;
+    if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName||''))return;
+    const inp=editing.td&&editing.td.querySelector('input');
+    const cur=inp&&inp.isConnected?inp.value:(editing.value??'');
+    if(e.key==='Enter'){e.preventDefault();e.stopPropagation();const r=editing.r,c=editing.c;if(commitEdit())focusCell(r+1,c)}
+    else if(e.key==='Tab'){e.preventDefault();e.stopPropagation();const r=editing.r,c=editing.c;if(commitEdit())focusCell(r,c+(e.shiftKey?-1:1))}
+    else if(e.key==='Backspace'){e.preventDefault();e.stopPropagation();editing.value=cur.slice(0,-1);
+      if(inp){inp.value=editing.value;inp.focus()}const fb=el('xlFormula');if(fb)fb.value=editing.value}
+    else if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();e.stopPropagation();
+      editing.value=cur+e.key;if(inp){inp.value=editing.value;inp.focus();
+        if(inp.setSelectionRange)inp.setSelectionRange(inp.value.length,inp.value.length)}
+      const fb=el('xlFormula');if(fb)fb.value=editing.value}
+  },true);
 }
 /* atalhos globais quando a grade perde o foco após renderizar */
 if(!window.__xlGlobalKeys){window.__xlGlobalKeys=true;
