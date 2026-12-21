@@ -149,3 +149,29 @@ html[data-lx-theme] .lx-gate input.lx-gate-progress{background:transparent!impor
 
 .lx-install-choice .install-app-btn,.lx-install-choice .lx-site-btn{white-space:normal;text-align:center;line-height:1.25;font-size:.95rem}
 .lx-gate-mute svg{display:block;margin:auto}
+
+/* v77: vídeo bonitinho como antes — fundinho da marca na logo + vídeo grande,
+   mantendo v76 (mute persiste, barra só linha, mute só ícone, instalar/site) */
+.lx-card .lx-hero{position:relative;overflow:hidden;border-radius:22px;padding:22px 20px 18px;
+ background:
+  radial-gradient(2px 2px at 14% 18%,rgba(255,255,255,.9),transparent 60%),
+  radial-gradient(1.6px 1.6px at 84% 12%,rgba(255,255,255,.75),transparent 60%),
+  radial-gradient(1.8px 1.8px at 70% 82%,rgba(247,200,115,.8),transparent 60%),
+  radial-gradient(520px 300px at 88% -20%,rgba(168,85,247,.55),transparent 62%),
+  radial-gradient(460px 280px at -10% 115%,rgba(196,181,253,.35),transparent 60%),
+  linear-gradient(155deg,#070d24 0%,#171038 48%,#3b1d6e 78%,#5b3a9e 100%);
+ border:1px solid rgba(247,200,115,.45);
+ box-shadow:0 20px 48px rgba(2,6,23,.45),inset 0 1px 0 rgba(255,255,255,.14)}
+.lx-card .lx-hero-text h1{color:#fff}
+.lx-card .lx-hero-text h1 span{color:#f7c873}
+.lx-card .lx-orbit-text{color:#d8ccff}
+.lx-gate-player{border:1px solid rgba(247,200,115,.55);border-radius:18px;background:#070d24;
+ box-shadow:0 18px 42px rgba(2,6,23,.55)}
+/* Celular de verdade (inclusive viewport ~980 em retrato): logo em cima, vídeo grande embaixo */
+@media(max-width:760px),(pointer:coarse) and (orientation:portrait) and (max-width:1100px){
+ .lx-card .lx-hero{grid-template-columns:1fr;grid-template-areas:'moon' 'text' 'video';
+  justify-items:center;text-align:center;gap:8px;padding:20px 16px 16px}
+ .lx-moon-wrap{grid-area:moon;margin:0 auto}
+ .lx-hero-text{grid-area:text}
+ .lx-gate-player{grid-area:video;width:100%;margin-top:10px}
+}
