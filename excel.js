@@ -35,6 +35,7 @@ const t=k=>{const v=LB[k];if(!v)return k;return v[L()==='en'?1:L()==='es'?2:0]};
 /* ---------- modelo ---------- */
 let sel={r1:0,c1:0,r2:0,c2:0},anchor={r:0,c:0},editing=null,clip=null,painter=null,saveT=null,activeTab='home',lastCmd=null;
 let undoStack=[],redoStack=[],macroRec=null,renderRows=35,renderCols=16;
+let ribbonMode=localStorage.getItem('lunexia.xlRibbon')||'classic',formulaExpanded=false,sheetSel={},statusOpts=JSON.parse(localStorage.getItem('lunexia.xlStatus')||'{"sum":1,"avg":1,"count":1,"min":1,"max":1}');
 function blankTab(name){return{name:name||'Planilha1',data:{},styles:{},colWidths:{},rowHeights:{},merges:[],freeze:{r:0,c:0},hiddenRows:[],hiddenCols:[],charts:[],objects:[],comments:{},validations:[],condFmt:[],tables:[],filter:null,protection:{on:false,pass:''},tabColor:'',hidden:false,print:{margins:'normal',orientation:'portrait',size:'A4',area:'',titles:'',header:'',footer:'',fit:false,grid:false,headings:false,bg:''},view:{zoom:1,gridlines:true,headings:true,formulas:false,mode:'normal'}}}
 function migrate(p){
   if(!p.workbook||!Array.isArray(p.workbook.sheets)||!p.workbook.sheets.length){
@@ -166,7 +167,10 @@ function numFmtHtml(){
 function ribbonHtml(){
   const tabs=Object.keys(RIBBON);
   let h=`<div class="xl-tabs" role="tablist" aria-label="${x().sheet}">`+
-    tabs.map(k=>`<button type="button" class="xl-tab ${k===activeTab?'on':''}" data-xtab="${k}" role="tab" aria-selected="${k===activeTab}">${x()[k]}</button>`).join('')+`</div>`;
+    tabs.map(k=>`<button type="button" class="xl-tab ${k===activeTab?'on':''}" data-xtab="${k}" role="tab" aria-selected="${k===activeTab}">${x()[k]}</button>`).join('')+
+    `<span class="xl-tabs-spacer"></span>
+     <button type="button" class="xl-tab xl-mode" data-menu="xlMode" aria-haspopup="menu" title="Modo de edição">✎ ${L()==='en'?'Editing':L()==='es'?'Edición':'Edição'} ▾</button>
+     <button type="button" class="xl-tab xl-ribbon-toggle" data-menu="ribbonMode" aria-haspopup="menu" title="${L()==='en'?'Ribbon display options':'Opções de exibição da faixa'}" aria-label="${L()==='en'?'Ribbon display options':'Opções de exibição da faixa'}">${ribbonMode==='hidden'?'⌄':'⌃'}</button></div>`;
   tabs.forEach(k=>{
     h+=`<div class="xl-panel ${k===activeTab?'on':''}" data-xpanel="${k}" role="toolbar" aria-label="${x()[k]}">`;
     RIBBON[k].forEach(g=>{
@@ -186,7 +190,7 @@ function ribbonHtml(){
 function build(){
   const sec=el('sheets');if(!sec)return;
   const p=proj();
-  sec.innerHTML=`<div class="xl-wrap" id="xlWrap">
+  sec.innerHTML=`<div class="xl-wrap xl-ribbon-${ribbonMode}" id="xlWrap">
    <div class="xl-head"><div class="brand-mini sheet">S</div>
      <input class="title-input" id="xlTitle" value="${esc(p.title||'')}" aria-label="${x().sheet}">
      <span class="xl-status" id="xlStatus">${x().saved}</span>
@@ -197,10 +201,13 @@ function build(){
      <button type="button" class="xl-btn xl-danger" id="xlDeleteFile">🗑️ ${L()==='en'?'Delete file':L()==='es'?'Eliminar archivo':'Excluir arquivo'}</button></div>
    <div class="xl-ribbon" id="xlRibbon">${ribbonHtml()}</div>
    <div class="xl-formula" id="xlFormulaBar">
-     <input class="xl-in xl-namebox" id="xlNameBox" value="A1" aria-label="Name Box">
-     <span class="xl-fx">fx</span>
+     <input class="xl-in xl-namebox" id="xlNameBox" value="A1" aria-label="Name Box" list="xlNames">
+     <datalist id="xlNames">${Object.keys(p.workbook.names||{}).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+     <button type="button" class="xl-btn xl-fx-btn" id="xlFxCancel" disabled title="${x().cancel} (Esc)" aria-label="${x().cancel}">✕</button>
+     <button type="button" class="xl-btn xl-fx-btn" id="xlFxConfirm" disabled title="${x().apply} (Enter)" aria-label="${x().apply}">✓</button>
      <button type="button" class="xl-btn" data-cmd="insertFx" title="${t('insertFx')}">fx</button>
-     <input class="xl-in" id="xlFormula" placeholder="=SOMA(B2:B9)" aria-label="${t('formulaBar')}">
+     <input class="xl-in ${formulaExpanded?'xl-formula-expanded':''}" id="xlFormula" placeholder="=SOMA(B2:B9)" aria-label="${t('formulaBar')}" autocomplete="off">
+     <button type="button" class="xl-btn" id="xlFxExpand" title="${L()==='en'?'Expand formula bar':'Expandir barra de fórmulas'}" aria-label="${L()==='en'?'Expand formula bar':'Expandir barra de fórmulas'}">${formulaExpanded?'⌃':'⌄'}</button>
    </div>
    <div class="xl-side" id="xlSide" role="region" aria-live="polite"></div>
    <div class="xl-scroll" id="xlScroll"><div class="xl-gridwrap" id="xlGridWrap">
@@ -371,6 +378,11 @@ function paintSel(){
     td.classList.toggle('active',r===anchor.r&&c===anchor.c)});
   grid.querySelectorAll('th[data-col]').forEach(th=>th.classList.toggle('hl',+th.dataset.col>=sel.c1&&+th.dataset.col<=sel.c2));
   grid.querySelectorAll('th[data-row]').forEach(th=>th.classList.toggle('hl',+th.dataset.row>=sel.r1&&+th.dataset.row<=sel.r2));
+  grid.querySelectorAll('.xl-fill-handle').forEach(h=>h.remove());
+  const atd=grid.querySelector(`td[data-r="${sel.r2}"][data-c="${sel.c2}"]`);
+  if(atd&&!editing){const h=document.createElement('span');h.className='xl-fill-handle';
+    h.title=L()==='en'?'Fill handle — drag to copy/series':'Alça de preenchimento — arraste para copiar/série';
+    h.setAttribute('aria-label',h.title);atd.appendChild(h)}
   const nb=el('xlNameBox');if(nb&&document.activeElement!==nb)
     nb.value=sel.r1===sel.r2&&sel.c1===sel.c2?ref(anchor.r,anchor.c):rangeRef(sel);
   const fi=el('xlFormula');
@@ -386,24 +398,42 @@ function selStats(){
 function renderStatus(){
   const bar=el('xlStatusBar');if(!bar)return;
   const s=selStats(),tb=tab();
+  const fmt=v=>esc(SE().formatValue(v,'number',L()));
   bar.innerHTML=`<span>${tb.protection.on?'🔒 ':''}${x().ready}</span>`+
-    (s.n?`<span>${x().sum}: <b>${esc(SE().formatValue(s.sum,'number',L()))}</b></span><span>${x().avg}: ${esc(SE().formatValue(s.avg,'number',L()))}</span><span>${x().count}: ${s.cnt}</span>`:'')+
+    (s.n&&statusOpts.sum?`<span>${x().sum}: <b>${fmt(s.sum)}</b></span>`:'')+
+    (s.n&&statusOpts.avg?`<span>${x().avg}: ${fmt(s.avg)}</span>`:'')+
+    (statusOpts.count?`<span>${x().count}: ${s.cnt}</span>`:'')+
+    (s.n&&statusOpts.min?`<span>${x().min}: ${fmt(s.mn)}</span>`:'')+
+    (s.n&&statusOpts.max?`<span>${x().max}: ${fmt(s.mx)}</span>`:'')+
+    `<button type="button" id="xlStatusCfg" title="${L()==='en'?'Customize status bar':'Personalizar barra de status'}" aria-label="${L()==='en'?'Customize status bar':'Personalizar barra de status'}">⚙</button>`+
     `<span class="xl-zoom"><button type="button" data-cmd="zoomOut" aria-label="Zoom −">−</button>
-     <button type="button" data-cmd="zoom" aria-label="${t('zoom')}">${Math.round((tb.view.zoom||1)*100)}%</button>
-     <button type="button" data-cmd="zoomIn" aria-label="Zoom +">＋</button></span>`;
+     <button type="button" id="xlZoomPct" data-menu="zoom" aria-haspopup="menu" aria-label="${t('zoom')}">${Math.round((tb.view.zoom||1)*100)}% ▾</button>
+     <button type="button" data-cmd="zoomIn" aria-label="Zoom +">＋</button>
+     <button type="button" id="xlFullscreen" title="Tela inteira" aria-label="Tela inteira">⛶</button></span>`;
   bar.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>exec(b.dataset.cmd));
+  const zp=el('xlZoomPct');if(zp)zp.onclick=e=>openMenu('zoom',e.currentTarget);
+  const sc=el('xlStatusCfg');if(sc)sc.onclick=e=>openMenu('statusCustomize',e.currentTarget);
+  const fs=el('xlFullscreen');if(fs)fs.onclick=()=>{const w2=el('xlWrap');
+    if(document.fullscreenElement)document.exitFullscreen();else if(w2.requestFullscreen)w2.requestFullscreen()};
 }
 function renderSheetBar(){
   const w=wb(),bar=el('xlSheetBar');if(!bar)return;
-  bar.innerHTML=`<button type="button" class="xl-sheet-tab xl-add-sheet" id="xlAddSheet" title="${t('new')}" aria-label="${L()==='en'?'New sheet page':L()==='es'?'Nueva página de hoja':'Nova página de planilha'}">＋ ${L()==='en'?'New page':L()==='es'?'Nueva página':'Nova página'}</button>`+
+  bar.innerHTML=`<button type="button" class="xl-sheet-tab xl-sheet-nav" id="xlSheetPrev" aria-label="Planilha anterior">‹</button>
+    <button type="button" class="xl-sheet-tab xl-sheet-nav" id="xlSheetNext" aria-label="Próxima planilha">›</button>
+    <button type="button" class="xl-sheet-tab xl-add-sheet" id="xlAddSheet" title="${t('new')}" aria-label="${L()==='en'?'New sheet page':L()==='es'?'Nueva página de hoja':'Nova página de planilha'}">＋ ${L()==='en'?'New page':L()==='es'?'Nueva página':'Nova página'}</button>`+
     w.sheets.map((s,i)=>s.hidden&&i!==w.active?'':`<button type="button" class="xl-sheet-tab ${i===w.active?'on':''}" data-sheet="${i}" style="${s.tabColor?`border-bottom-color:${s.tabColor}`:''}">${esc(s.name)}${s.protection&&s.protection.on?' 🔒':''}</button>`).join('')+
     `<button type="button" class="xl-sheet-tab" id="xlSheetList" aria-label="Planilhas">☰</button>`;
   bar.querySelectorAll('[data-sheet]').forEach(b=>{
-    b.onclick=()=>{w.active=+b.dataset.sheet;anchor={r:0,c:0};sel={r1:0,c1:0,r2:0,c2:0};changed();render()};
+    b.onclick=()=>{sheetSel[w.active]={anchor:{...anchor},sel:{...sel}};w.active=+b.dataset.sheet;
+      const sv=sheetSel[w.active];anchor=sv?{...sv.anchor}:{r:0,c:0};sel=sv?{...sv.sel}:{r1:0,c1:0,r2:0,c2:0};changed();render()};
     b.ondblclick=()=>sheetMenu(+b.dataset.sheet,b);
     b.oncontextmenu=e=>{e.preventDefault();sheetMenu(+b.dataset.sheet,b)};
   });
   el('xlAddSheet').onclick=()=>exec('addSheet');
+  const goSheet=d=>{sheetSel[w.active]={anchor:{...anchor},sel:{...sel}};
+    let i=w.active;for(let n=0;n<w.sheets.length;n++){i=(i+d+w.sheets.length)%w.sheets.length;if(!w.sheets[i].hidden)break}
+    w.active=i;const sv=sheetSel[i];anchor=sv?{...sv.anchor}:{r:0,c:0};sel=sv?{...sv.sel}:{r1:0,c1:0,r2:0,c2:0};changed();render()};
+  el('xlSheetPrev').onclick=()=>goSheet(-1);el('xlSheetNext').onclick=()=>goSheet(1);
   el('xlSheetList').onclick=e=>openMenu('sheetList',e.currentTarget);
 }
 function sheetMenu(i,btn){
@@ -579,17 +609,20 @@ function startEdit(r,c,initial){
   td.innerHTML=`<input class="cell-edit" value="${esc(cur)}" aria-label="${ref(r,c)}">`;
   const input=td.querySelector('input');input.focus();
   if(input.setSelectionRange)input.setSelectionRange(input.value.length,input.value.length);
+  const fb0=el('xlFormula');if(fb0)fb0.value=input.value;syncFormulaButtons();
+  input.addEventListener('input',()=>{const fb=el('xlFormula');if(fb)fb.value=input.value;fxSuggest(input,td);syncFormulaButtons()});
   input.addEventListener('keydown',e=>{e.stopPropagation();
-    if(e.key==='Enter'){e.preventDefault();if(commitEdit())focusCell(r+1,c)}
-    else if(e.key==='Tab'){e.preventDefault();if(commitEdit())focusCell(r,c+(e.shiftKey?-1:1))}
-    else if(e.key==='Escape'){editing=null;render();focusCell(r,c)}});
+    if(e.key==='Enter'){e.preventDefault();closeFxSuggest();if(commitEdit())focusCell(r+1,c)}
+    else if(e.key==='Tab'){e.preventDefault();closeFxSuggest();if(commitEdit())focusCell(r,c+(e.shiftKey?-1:1))}
+    else if(e.key==='Escape'){if(el('xlFxSuggest')){closeFxSuggest();return}
+      editing=null;closeFxSuggest();render();focusCell(r,c)}});
   input.addEventListener('blur',()=>setTimeout(()=>{if(editing&&editing.td===td)commitEdit()},80));
 }
 function commitEdit(){
   if(!editing)return true;
   const{td,r,c}=editing,input=td.querySelector('input');
   const val=input?input.value:'';editing=null;
-  const ok=commitValue(r,c,val);render();focusCell(r,c);return ok;
+  closeFxSuggest();const ok=commitValue(r,c,val);render();focusCell(r,c);syncFormulaButtons();return ok;
 }
 function copySel(cut){
   const rows=[],styles=[];
@@ -1427,6 +1460,22 @@ freeze:()=>[['Congelar painéis','freeze'],['Congelar linha superior','freezeTop
 macros:()=>[['Exibir macros','macros'],['Gravar macro','recordMacro']],
 sheetList:()=>wb().sheets.map((s,i)=>[(i===wb().active?'✓ ':'')+s.name+(s.hidden?' 🙈':''),()=>{
   snapshot();wb().sheets[i].hidden=false;wb().active=i;changed();render()}]),
+ribbonMode:()=>[['✓ '+(L()==='en'?'Classic ribbon':'Faixa clássica'),()=>setRibbonMode('classic'),ribbonMode==='classic'],
+  [L()==='en'?'Compact ribbon (single line)':'Faixa compacta (linha única)',()=>setRibbonMode('compact'),ribbonMode==='compact'],
+  [L()==='en'?'Hide ribbon':'Ocultar faixa',()=>setRibbonMode('hidden'),ribbonMode==='hidden']],
+xlMode:()=>[['✎ '+(L()==='en'?'Editing — make changes directly':'Edição — fazer alterações diretamente'),()=>toast('✎ '+(L()==='en'?'Editing':'Edição')),true],
+  ['💬 '+(L()==='en'?'Reviewing — comments':'Revisão — comentários'),()=>exec('showComments')],
+  ['👁 '+(L()==='en'?'Viewing — no changes':'Exibição — sem alterações'),()=>{tab().view.mode='view';changed();render();toast('👁')}]],
+contextCol:()=>[['✂ '+t('cut'),'cut'],['⧉ '+t('copy'),'copy'],['📋 '+t('paste'),'paste'],['-',null],
+  ['Inserir coluna','insCol'],['Excluir coluna','delCol'],['Limpar conteúdo','clearContents'],['-',null],
+  ['Ocultar coluna','hideCols'],['Reexibir colunas','showCols'],['Largura da coluna…','colWidth'],
+  ['Ajuste automático','autofitCol'],['Formatar células…','formatCells']],
+contextRow:()=>[['✂ '+t('cut'),'cut'],['⧉ '+t('copy'),'copy'],['📋 '+t('paste'),'paste'],['-',null],
+  ['Inserir linha','insRow'],['Excluir linha','delRow'],['Limpar conteúdo','clearContents'],['-',null],
+  ['Ocultar linha','hideRows'],['Reexibir linhas','showRows'],['Altura da linha…','rowHeight'],
+  ['Formatar células…','formatCells']],
+statusCustomize:()=>['sum','avg','count','min','max'].map(k=>[(statusOpts[k]?'✓ ':'')+x()[k],()=>{
+  statusOpts[k]=statusOpts[k]?0:1;localStorage.setItem('lunexia.xlStatus',JSON.stringify(statusOpts));renderStatus()}]),
 contextCell:()=>[['✂ '+t('cut'),'cut'],['⧉ '+t('copy'),'copy'],['📋 '+t('paste'),'paste'],
   ['Colar valores','pasteValues'],['-',null],['Inserir linhas','insRow'],['Inserir colunas','insCol'],
   ['Excluir linhas','delRow'],['Excluir colunas','delCol'],['Limpar conteúdo','clearContents'],
@@ -1447,6 +1496,28 @@ function applyTheme(a,b){
   Object.keys(tb.data).forEach(k=>{const p=parseRef0(k);
     if(p&&p.row===0)tb.styles[k]=Object.assign({},tb.styles[k],{bg:a,color:'#ffffff',bold:true})});
   tb.tabColor=a;changed();render();toast('🎨');
+}
+function setRibbonMode(m){ribbonMode=m;localStorage.setItem('lunexia.xlRibbon',m);build()}
+function fxSuggest(input,anchorEl){
+  closeFxSuggest();
+  const v=input.value;if(!v.startsWith('='))return;
+  const m=v.match(/([A-Za-zÀ-Ú][A-Za-zÀ-Ú0-9.]*)$/);if(!m||m[1].length<1)return;
+  const q=m[1].toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const names=(SE().functionNames||[]).filter(n=>n.replace(/[^A-Z0-9]/g,'').startsWith(q.replace(/[^A-Z0-9]/g,''))).slice(0,9);
+  if(!names.length)return;
+  const box=document.createElement('div');box.className='xl-fx-suggest';box.id='xlFxSuggest';box.setAttribute('role','listbox');
+  box.innerHTML=names.map(n=>`<button type="button" role="option" data-fx="${esc(n)}"><b>${esc(n)}</b><span>${L()==='en'?'function':'função'}</span></button>`).join('');
+  document.body.appendChild(box);
+  const r=(anchorEl||input).getBoundingClientRect();
+  box.style.left=Math.max(6,Math.min(r.left,innerWidth-280))+'px';
+  box.style.top=Math.min(r.bottom+4,innerHeight-box.offsetHeight-8)+'px';
+  box.querySelectorAll('[data-fx]').forEach(b=>b.onmousedown=e=>{e.preventDefault();
+    input.value=v.slice(0,v.length-m[1].length)+b.dataset.fx+'(';closeFxSuggest();input.focus()});
+}
+function closeFxSuggest(){const b=el('xlFxSuggest');if(b)b.remove()}
+function syncFormulaButtons(){
+  const on=!!editing||document.activeElement===el('xlFormula');
+  ['xlFxCancel','xlFxConfirm'].forEach(id=>{const b=el(id);if(b)b.disabled=!on});
 }
 /* ---------- ligação de eventos ---------- */
 function wire(){
@@ -1482,10 +1553,23 @@ function wire(){
   const fill=el('xlFill'),fc=el('xlFontColor');
   if(fill)fill.oninput=e=>styleSel({bg:e.target.value});
   if(fc)fc.oninput=e=>styleSel({color:e.target.value});
+  const fxC=el('xlFxCancel'),fxOk=el('xlFxConfirm'),fxEx=el('xlFxExpand');
+  if(fxC)fxC.onclick=()=>{closeFxSuggest();if(editing){editing=null;render();focusCell(anchor.r,anchor.c)}
+    else{el('xlFormula').value=tab().data[ref(anchor.r,anchor.c)]??'';focusCell(anchor.r,anchor.c)}syncFormulaButtons()};
+  if(fxOk)fxOk.onclick=()=>{closeFxSuggest();
+    if(editing){const r=editing.r,c=editing.c;if(commitEdit())focusCell(r+1,c)}
+    else if(commitValue(anchor.r,anchor.c,el('xlFormula').value.trim())){render();focusCell(anchor.r+1,anchor.c)}
+    syncFormulaButtons()};
+  if(fxEx)fxEx.onclick=()=>{formulaExpanded=!formulaExpanded;build()};
+  el('xlFormula').addEventListener('input',e=>{fxSuggest(e.target,e.target);syncFormulaButtons();
+    if(editing){const inp=editing.td.querySelector('input');if(inp)inp.value=e.target.value}});
+  el('xlFormula').addEventListener('focus',syncFormulaButtons);
+  el('xlFormula').addEventListener('blur',()=>setTimeout(syncFormulaButtons,120));
   el('xlFormula').addEventListener('keydown',e=>{
     if(e.key==='Enter'){e.preventDefault();
       if(commitValue(anchor.r,anchor.c,e.target.value.trim())){render();focusCell(anchor.r+1,anchor.c)}}
-    if(e.key==='Escape'){e.target.value=tab().data[ref(anchor.r,anchor.c)]??'';focusCell(anchor.r,anchor.c)}});
+    if(e.key==='Escape'){if(el('xlFxSuggest')){closeFxSuggest();return}
+      e.target.value=tab().data[ref(anchor.r,anchor.c)]??'';closeFxSuggest();focusCell(anchor.r,anchor.c)}});
   el('xlNameBox').addEventListener('keydown',e=>{
     if(e.key==='Enter'){const v=e.target.value.trim();
       const named=wb().names[v];
@@ -1531,11 +1615,66 @@ function wire(){
       if(v){snapshot();tab().rowHeights[+rh.dataset.row]=Math.max(18,Math.min(240,+v||32));changed();render()}}
   });
   grid.addEventListener('contextmenu',e=>{
-    const td=e.target.closest('td');if(!td)return;
+    const td=e.target.closest('td'),th=e.target.closest('th');
+    if(th&&th.dataset.col!==undefined){e.preventDefault();const c=+th.dataset.col;
+      anchor={r:0,c};sel={r1:0,c1:c,r2:ROWS-1,c2:c};paintSel();openMenu('contextCol',th);return}
+    if(th&&th.dataset.row!==undefined){e.preventDefault();const r=+th.dataset.row;
+      anchor={r,c:0};sel={r1:r,c1:0,r2:r,c2:COLS-1};paintSel();openMenu('contextRow',th);return}
+    if(!td)return;
     e.preventDefault();anchor={r:+td.dataset.r,c:+td.dataset.c};
     if(!(anchor.r>=sel.r1&&anchor.r<=sel.r2&&anchor.c>=sel.c1&&anchor.c<=sel.c2))
       sel={r1:anchor.r,c1:anchor.c,r2:anchor.r,c2:anchor.c};
-    paintSel();openMenu('contextCell',td);
+    paintSel();const m=openMenu('contextCell',td);
+    const mini=document.createElement('div');mini.className='xl-mini-toolbar';
+    mini.innerHTML=['bold','italic','underline'].map(cmd=>`<button type="button" data-mini="${cmd}" title="${t(cmd)}">${cmd==='bold'?'<b>B</b>':cmd==='italic'?'<i>I</i>':'<u>U</u>'}</button>`).join('')+
+      `<button type="button" data-mini="alignL" title="${t('alignL')}">⬅</button>
+       <button type="button" data-mini="alignC" title="${t('alignC')}">⬌</button>
+       <button type="button" data-mini="borders" title="${t('borders')}">▦</button>
+       <button type="button" data-mini="merge" title="${t('merge')}">⬌▾</button>`;
+    m.prepend(mini);
+    mini.querySelectorAll('[data-mini]').forEach(b=>b.onclick=()=>{closeMenus();exec(b.dataset.mini)});
+  });
+  /* alça de preenchimento: arrastar copia/série com etiqueta inteligente */
+  grid.addEventListener('pointerdown',e=>{
+    const h=e.target.closest('.xl-fill-handle');if(!h)return;
+    e.preventDefault();e.stopPropagation();
+    const src={...sel};let target={r:sel.r2,c:sel.c2};
+    const move=ev=>{const td=document.elementFromPoint(ev.clientX,ev.clientY);
+      const cell=td&&td.closest?td.closest('td'):null;if(!cell)return;
+      target={r:+cell.dataset.r,c:+cell.dataset.c};
+      sel={r1:Math.min(src.r1,target.r),c1:Math.min(src.c1,target.c),
+           r2:Math.max(src.r2,target.r),c2:Math.max(src.c2,target.c)};paintSel()};
+    const up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);
+      if(target.r===src.r2&&target.c===src.c2){sel=src;paintSel();return}
+      const vertical=Math.abs(target.r-src.r2)>=Math.abs(target.c-src.c2);
+      const dest=vertical?{r1:src.r1,c1:src.c1,r2:Math.max(src.r2,target.r),c2:src.c2}
+                         :{r1:src.r1,c1:src.c1,r2:src.r2,c2:Math.max(src.c2,target.c)};
+      const apply=mode=>{snapshot();const tb=tab();
+        for(let r=dest.r1;r<=dest.r2;r++)for(let c=dest.c1;c<=dest.c2;c++){
+          if(r>=src.r1&&r<=src.r2&&c>=src.c1&&c<=src.c2)continue;
+          const sr=src.r1+((r-src.r1)%(src.r2-src.r1+1)),sc=src.c1+((c-src.c1)%(src.c2-src.c1+1));
+          if(mode==='formats'){tb.styles[ref(r,c)]=JSON.parse(JSON.stringify(tb.styles[ref(sr,sc)]||{}));continue}
+          let v=tb.data[ref(sr,sc)]??'';
+          if(mode==='series'){const base=parseFloat(tb.data[ref(src.r1,src.c1)]);
+            if(!isNaN(base))v=String(base+(vertical?r-src.r1:c-src.c1))}
+          else if(String(v).startsWith('='))v=SE().shiftFormula(v,c-sc,r-sr);
+          setCell(r,c,v,true);
+          if(mode!=='noFormat')tb.styles[ref(r,c)]=JSON.parse(JSON.stringify(tb.styles[ref(sr,sc)]||{}))}
+        sel=dest;changed();render()};
+      apply('copy');
+      const tag=document.createElement('div');tag.className='xl-menu xl-autofill-tag';
+      tag.innerHTML=`<button type="button" data-af="copy">✓ ${L()==='en'?'Copy cells':'Copiar células'}</button>
+        <button type="button" data-af="series">${L()==='en'?'Fill series':'Preencher série'}</button>
+        <button type="button" data-af="formats">${L()==='en'?'Formatting only':'Somente formatação'}</button>
+        <button type="button" data-af="noFormat">${L()==='en'?'Without formatting':'Sem formatação'}</button>`;
+      document.body.appendChild(tag);
+      const td2=grid.querySelector(`td[data-r="${dest.r2}"][data-c="${dest.c2}"]`);
+      const rr=td2?td2.getBoundingClientRect():{left:40,bottom:120};
+      tag.style.left=Math.max(6,Math.min(rr.left,innerWidth-280))+'px';
+      tag.style.top=Math.min(rr.bottom+6,innerHeight-240)+'px';
+      tag.querySelectorAll('[data-af]').forEach(b=>b.onclick=()=>{closeMenus();apply(b.dataset.af)});
+      setTimeout(()=>document.addEventListener('click',e2=>{if(!tag.contains(e2.target))tag.remove()},{once:true}),10)};
+    addEventListener('pointermove',move);addEventListener('pointerup',up);
   });
   grid.addEventListener('keydown',e=>{
     if(editing&&!editing.td.isConnected)editing=null;
@@ -1600,6 +1739,6 @@ window.LunexiaExcel={build,render,exec,openMenu,
   _test:{bulk:(obj)=>{const tb=tab();Object.assign(tb.data,obj);changed();render()},
     setCell:(r,c,v)=>{snapshot();setCell(r,c,v,true);changed();render()},
     select:(r1,c1,r2,c2)=>{anchor={r:r1,c:c1};sel={r1,c1,r2,c2};paintSel()},
-    value:(r,c)=>cellVal(r,c),raw:(r,c)=>tab().data[ref(r,c)]}};
+    value:(r,c)=>cellVal(r,c),raw:(r,c)=>tab().data[ref(r,c)],setRibbonMode,ribbonMode:()=>ribbonMode}};
 if(el('sheets'))build();
 })();

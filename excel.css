@@ -96,3 +96,25 @@ table.xl-grid.no-head th{display:none}
 
 .xl-add-sheet{background:linear-gradient(120deg,#7c3aed,#db2777)!important;color:#fff!important;font-weight:800}
 .xl-danger{color:#fda4af!important;border-color:rgba(244,114,182,.5)!important}
+
+/* Faixa clássica/compacta/oculta + barra de fórmulas completa (sistema Excel, identidade Lunexia) */
+.xl-tabs-spacer{flex:1}
+.xl-ribbon-compact .xl-panel{padding:4px 8px}
+.xl-ribbon-compact .xl-glabel{display:none}
+.xl-ribbon-compact .xl-btn{min-height:36px;padding:4px 7px;font-size:.82rem}
+.xl-ribbon-compact .xl-arrow{min-height:36px}
+.xl-ribbon-compact .xl-group{gap:0}
+.xl-ribbon-hidden .xl-panel{display:none!important}
+.xl-fx-btn{font-weight:800}
+.xl-fx-btn:disabled{opacity:.35}
+#xlFxConfirm:not(:disabled){color:#8df0b3}
+#xlFxCancel:not(:disabled){color:#fda4af}
+.xl-formula-expanded{min-height:76px!important;align-self:stretch}
+.xl-fx-suggest{position:fixed;z-index:9999;width:270px;max-height:300px;overflow:auto;background:#1a2154;color:#fff;border:1px solid rgba(177,140,255,.55);border-radius:12px;padding:5px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.xl-fx-suggest button{display:flex;justify-content:space-between;width:100%;min-height:44px;align-items:center;background:transparent;border:0;border-radius:8px;color:#fff;font:inherit;padding:7px 10px;cursor:pointer;text-align:left}
+.xl-fx-suggest button:hover{background:rgba(177,140,255,.3)}
+.xl-fx-suggest span{opacity:.65;font-size:.8rem}
+.xl-fill-handle{position:absolute;right:-5px;bottom:-5px;width:12px;height:12px;background:#f7c873;border:2px solid #101736;border-radius:3px;cursor:crosshair;z-index:10;touch-action:none}
+.xl-mini-toolbar{display:flex;gap:3px;padding:3px 3px 7px;border-bottom:1px solid rgba(177,140,255,.35);margin-bottom:5px}
+.xl-mini-toolbar button{width:auto!important;min-height:40px!important;min-width:40px;justify-content:center;background:rgba(255,255,255,.08)!important}
+.xl-sheet-nav{min-width:44px;padding:8px 10px!important}

@@ -1002,7 +1002,7 @@ function init(){
       e.preventDefault();
       var input=clone.querySelector('#luniaInput')||document.querySelector('#luniaInput');
       var q=input?input.value.trim():'';
-      if(!q)return;
+      if(!q){say(S(currentLang()).need);if(input)input.focus();return}
       say(q,'user');if(input)input.value='';
       handlePrompt(q);
     });

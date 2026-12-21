@@ -636,7 +636,9 @@ function renderQuickGuide(){
  var guide=document.createElement('nav');
  guide.id='lxQuickGuide';guide.className='lx-guide';
  guide.setAttribute('aria-label',L.guide);
- guide.innerHTML='<h2 class="lx-guide-title">'+officialLunia('lx-lunia-official small')+' '+esc(L.guide)+'</h2>'+
+ var guideOpen=st['guide-root']===false; /* Guia Rápido minimizado: só abre na setinha */
+ guide.classList.toggle('is-open',guideOpen);
+ guide.innerHTML='<button type="button" class="lx-guide-title lx-guide-root-head" data-guide-root aria-expanded="'+guideOpen+'">'+officialLunia('lx-lunia-official small')+'<span>'+esc(L.guide)+'</span><span class="lx-guide-chev" aria-hidden="true">▾</span></button><div class="lx-guide-body">'+
   guideTopics().map(function(topic){
    var open=st['guide-'+topic.key]!==undefined?!st['guide-'+topic.key]:false; /* minimalista: guia recolhida por padrão */
    return '<div class="lx-guide-topic'+(open?' is-open':'')+'">'+
@@ -649,13 +651,20 @@ function renderQuickGuide(){
       return '<button type="button" class="lx-guide-item" data-guide-action="'+esc(it.action)+'">'+
        icon(it.icon,'small')+'<span>'+esc(it.label)+'</span></button>';}).join('')+
     '</div></div></div>';
-  }).join('');
+  }).join('')+'</div>';
  /* Guia Rápida logo abaixo dos tópicos principais, sem a lista
     duplicada da Suíte empurrando ela para baixo. */
  var mainNav=sidebar.querySelector('.nav');
  if(mainNav&&mainNav.parentElement===sidebar)
   sidebar.insertBefore(guide,mainNav.nextSibling);
  else sidebar.appendChild(guide);
+ var rootHead=guide.querySelector('[data-guide-root]');
+ if(rootHead)rootHead.addEventListener('click',function(){
+  var open=!guide.classList.contains('is-open');
+  guide.classList.toggle('is-open',open);
+  rootHead.setAttribute('aria-expanded',String(open));
+  setCollapsed('guide-root',!open);
+ });
  guide.querySelectorAll('[data-guide-topic]').forEach(function(head){
   head.addEventListener('click',function(){
    var topic=head.closest('.lx-guide-topic');

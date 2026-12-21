@@ -671,3 +671,10 @@ html[dir="rtl"] #sidebar .nav>.nav-btn.lx-nav-topic:not(.active) .lx-nav-chev{tr
  border:1px solid rgba(167,139,250,.65);background:rgba(124,108,255,.16);color:inherit;
  font:inherit;cursor:pointer;touch-action:manipulation}
 @media(max-width:760px){.lx-home-ai-status{margin-top:10px;padding:11px 13px}}
+
+/* Guia Rápido minimizado por padrão: abre só na setinha */
+.lx-guide-body{display:none}
+.lx-guide.is-open .lx-guide-body{display:block}
+.lx-guide-root-head{width:100%;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer;text-align:left;min-height:48px}
+.lx-guide-root-head>span:nth-child(2){flex:1}
+.lx-guide:not(.is-open) .lx-guide-root-head .lx-guide-chev{transform:rotate(-90deg)}

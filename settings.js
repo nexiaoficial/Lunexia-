@@ -169,7 +169,7 @@ function panelHTML(key){
   L('Seus projetos e contas ficam neste aparelho/navegador, sem backend. O contador de visitas só aparece para a criadora.',
     'Your projects and accounts stay on this device/browser, with no backend. The visit counter only appears to the creator.',
     'Tus proyectos y cuentas quedan en este aparato/navegador, sin backend. El contador de visitas solo aparece para la creadora.')+'</p>'+
-  row(L('Salvamento automático','Autosave','Guardado automático'),L('Salvar ao digitar ou fazer algo.','Save when you type or do something.','Guardar al escribir o hacer algo.'),switchPref('autosave',L('Salvamento automático','Autosave','Guardado automático')))+
+  row(L('Rascunhos','Drafts','Borradores'),L('Só salvam quando você clica em “Salvar rascunho” no editor. Digitar não salva sozinho.','They only save when you tap “Save draft” in the editor. Typing never saves by itself.','Solo se guardan al tocar “Guardar borrador” en el editor. Escribir no guarda solo.'),'<span class="lx-set-value">🌙</span>')+
   row(L('Contagem de visitas neste aparelho','Visit counting on this device','Conteo de visitas en este aparato'),
    L('Sem cookies e sem dados pessoais; números só para a criadora.','No cookies and no personal data; numbers only for the creator.','Sin cookies ni datos personales; números solo para la creadora.'),
    switchPref('visitCount',L('Contagem de visitas','Visit counting','Conteo de visitas')))+
@@ -375,6 +375,9 @@ function render(keepKey,force){
     panelHTML(s.key)+'</section>';}).join('')+
   '</div></div>';
  settings.insertBefore(hub,settings.firstChild);
+ /* Configurações: só funções de configuração ao clicar —
+    caixas duplicadas de perfil/suporte fora da tela. */
+ settings.querySelectorAll(':scope > .settings-box:not(.lx-settings-hub)').forEach(function(b){b.hidden=true;b.style.display='none';});
  moveExisting(hub);
  hub.querySelectorAll('[data-lx-settings-panel]').forEach(function(panel){
   bindPanel(panel,panel.dataset.lxSettingsPanel);});
