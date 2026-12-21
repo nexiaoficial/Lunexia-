@@ -1,0 +1,110 @@
+/* v86 — correção geral (Amanda 21/12: "Corrige todo o site").
+   Carregada por último: proporcional no celular, legível nos temas
+   Claro/Aurora/Lunar, nada cortado. Papel do documento e palco do
+   slide continuam papel branco. */
+
+/* ---------- legibilidade global ---------- */
+.lx-draft-save{background:linear-gradient(135deg,#fde68a,#f5b942)!important;
+ color:#241b4d!important;font-weight:800!important}
+.lx-draft-save *{color:#241b4d!important}
+html[data-lx-theme="light"] .xl-sheet-tab,
+html[data-lx-theme="light"] .xl-sheet-tab.on,
+html[data-lx-theme="light"] .xl-add-sheet{color:#241b4d!important}
+html[data-lx-theme="light"] .lx-bottom-nav .lx-nav-lunia span,
+html[data-lx-theme="light"] .lx-bottom-nav button span{color:#241b4d!important}
+html[data-lx-theme="aurora"] .lx-bottom-nav button span{color:#e9e4ff!important}
+/* modais: letra sempre legível no tema */
+html[data-lx-theme="light"] .of-modal,html[data-lx-theme="light"] .lx-draft-modal{
+ background:#fff!important;color:#241b4d!important}
+html[data-lx-theme="light"] .of-modal :is(h1,h2,h3,label,p,span,li),
+html[data-lx-theme="light"] .lx-draft-modal :is(h1,h2,h3,label,p,span,li){color:#241b4d!important}
+html[data-lx-theme="light"] .of-modal :is(input,select,textarea),
+html[data-lx-theme="light"] .lx-draft-modal :is(input,select,textarea){
+ background:#f7f4ff!important;color:#241b4d!important;border-color:#c4b5fd!important}
+html[data-lx-theme="aurora"] .of-modal,html[data-lx-theme="aurora"] .lx-draft-modal{
+ background:linear-gradient(160deg,#0d2440,#1b1440)!important;color:#f4f1ff!important}
+html[data-lx-theme="aurora"] .of-modal :is(h1,h2,h3,label,p,span,li),
+html[data-lx-theme="aurora"] .lx-draft-modal :is(h1,h2,h3,label,p,span,li){color:#f4f1ff!important}
+html[data-lx-theme="aurora"] .of-modal :is(input,select,textarea),
+html[data-lx-theme="aurora"] .lx-draft-modal :is(input,select,textarea){
+ background:rgba(7,26,44,.92)!important;color:#f4f1ff!important;border-color:rgba(196,181,253,.5)!important}
+.of-modal,.lx-draft-modal{max-width:min(94vw,560px)!important;max-height:92dvh;overflow:auto;box-sizing:border-box}
+
+/* ---------- celular (incl. Redmi ~980 em retrato) ---------- */
+@media (max-width:820px),(pointer:coarse) and (max-width:1100px) and (max-aspect-ratio:13/20){
+ /* topo: instalar não espreme os editores */
+ body:has(#docs.active) .install-app-btn,body:has(#sheets.active) .install-app-btn,
+ body:has(#slides.active) .install-app-btn,body:has(#studio.active) .install-app-btn{display:none!important}
+ /* Home: comando quebra, botão inteiro; sem arcos soltos */
+ .orbit{display:none!important}
+ #home .lx-hero-actions,#home form{display:flex;flex-wrap:wrap;gap:2vw}
+ #home .primary-btn{flex:1 1 100%;white-space:normal;text-align:center}
+ /* Documentos: ações proporcionais, nada cortado */
+ #docs .word-head-actions{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.4vw}
+ #docs .word-head-btn,#docs .word-mode-select{width:100%!important;min-width:0!important;
+  height:9.5vw!important;min-height:9.5vw!important;font-size:3vw!important;padding:0 1vw!important}
+ #docs .word-head-btn .word-btn-label{display:none!important}
+ #docs .word-head-btn.word-share .word-btn-label{display:inline!important;font-size:2.8vw!important}
+ #docs .word-tabs{flex-wrap:wrap!important;overflow-x:visible!important}
+ #docs .word-tab{flex:1 1 auto!important;min-height:8.5vw;font-size:3.2vw!important;padding:1.4vw 2vw!important;text-align:center}
+ #docs .word-pane.is-open{flex-wrap:wrap!important;overflow-x:visible!important}
+ #docs .word-group{flex:1 1 100%!important;padding:0!important}
+ #docs .word-group-body,#docs .word-group-row{flex-wrap:wrap!important}
+ #docs .word-btn{min-width:12vw;min-height:11vw;font-size:2.8vw!important}
+ #docs .word-select{max-width:44vw}
+ /* Planilhas: cabeçalho numa linha só, fórmula numa linha só */
+ #sheets .xl-head{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:1.4vw;padding:2vw!important}
+ #sheets .xl-head .brand-mini{display:none!important}
+ #sheets .xl-head .title-input{flex:1 1 auto;min-width:0;font-size:3.8vw!important;min-height:10vw}
+ #sheets .xl-head .xl-status{display:none!important}
+ #sheets .xl-head .xl-btn{flex:0 0 auto;min-width:10vw;min-height:10vw;padding:1vw!important}
+ #sheets .xl-head-label{display:none!important}
+ #sheets .xl-draft-row{display:flex;justify-content:flex-end;padding:0 2vw 1.6vw}
+ #sheets .xl-tabs{flex-wrap:wrap!important;overflow-x:visible!important}
+ #sheets .xl-tab{flex:1 1 auto;min-height:8.5vw;font-size:3.2vw!important;padding:1.4vw 2vw!important;text-align:center}
+ #sheets .xl-panel.on{flex-wrap:wrap!important;overflow-x:visible!important;max-height:none!important}
+ #sheets .xl-group{flex:1 1 100%!important;padding:0!important}
+ #sheets .xl-group>.xl-btns{flex-wrap:wrap!important}
+ #sheets .xl-btn{min-height:9.5vw;font-size:3.1vw!important}
+ #sheets .xl-formula{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:1.2vw;padding:1.6vw 2vw!important}
+ #sheets .xl-formula .xl-namebox{flex:0 0 16vw;min-width:0;text-align:center}
+ #sheets .xl-formula #xlFormula{flex:1 1 auto;min-width:0}
+ #sheets .xl-formula .xl-btn{flex:0 0 auto;min-width:9vw;min-height:9.5vw;padding:1vw!important}
+ table.xl-grid thead th[data-col]{width:20vw!important;min-width:20vw!important;max-width:20vw!important}
+ table.xl-grid td{max-width:20vw!important;height:10vw!important}
+ /* Slides: ações em grade inteira, sem corte */
+ #slides .toolbar{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:1.6vw;padding:2.2vw!important;overflow:visible!important}
+ #slides .toolbar button{width:100%!important;min-height:10.5vw;font-size:3.2vw!important;
+  padding:1.4vw 1vw!important;white-space:normal;line-height:1.2}
+ #slides .officebar .muted{display:none!important}
+ #slides .thumb-list{display:flex!important;flex-direction:row!important;overflow-x:auto!important}
+ #slides .thumb{flex:0 0 46%!important}
+ /* estúdio e demais módulos: ações quebram em linhas */
+ .studio-actions{flex-wrap:wrap!important}
+ .studio-actions button{flex:1 1 42%;min-height:10vw;font-size:3.2vw!important}
+ .toolbar{flex-wrap:wrap!important;overflow-x:visible!important}
+ img,video{max-width:100%}
+}
+@media (max-width:820px),(pointer:coarse) and (max-width:1100px) and (max-aspect-ratio:13/20){
+ .lx-draft-bar.lx-draft-top{max-width:calc(100vw - 24px)!important;box-sizing:border-box;margin-right:12px!important}
+ #docs .word-styles,#docs .word-style-row{display:flex!important;flex-wrap:wrap!important}
+ #docs .word-style-card{flex:1 1 28%!important;min-width:0!important;max-width:32%!important;box-sizing:border-box}
+ #docs .word-style-name{white-space:normal!important;word-break:break-word}
+}
+@media (max-width:820px),(pointer:coarse) and (max-width:1100px) and (max-aspect-ratio:13/20){
+ #sheets .xl-head{flex-wrap:wrap!important}
+ #sheets .xl-head .title-input{flex:1 1 34vw!important;min-width:30vw!important}
+ #sheets .xl-head .lx-draft-bar{flex:0 1 auto!important;margin-left:auto!important}
+ #sheets .xl-head .lx-draft-save{font-size:3vw!important;padding:0 3vw!important;white-space:nowrap}
+ #sheets .xl-panel.on{max-height:40vw!important;overflow-y:auto!important}
+ #docs .word-pane.is-open{max-height:40vw!important;overflow-y:auto!important}
+ #docs .word-head-btn{overflow:hidden}
+ #docs .word-head-btn.word-share .word-btn-label{font-size:2.3vw!important}
+}
+@media (max-width:820px),(pointer:coarse) and (max-width:1100px) and (max-aspect-ratio:13/20){
+ #home form input,#home .lx-hero-actions input{flex:1 1 52%!important;min-width:0!important}
+ #home .primary-btn{flex:1 1 42%!important}
+ #sheets .xl-head .title-input{flex:1 1 38vw!important;font-size:3.4vw!important}
+ #sheets .xl-head .xl-btn{min-width:9vw!important}
+}
