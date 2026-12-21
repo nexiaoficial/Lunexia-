@@ -72,3 +72,54 @@
 .lx-real-preview .lx-pv-dots{display:flex!important}
 .lx-real-preview .lx-pv-progress{display:block!important}
 .lx-real-preview .lx-pv-bars i:nth-child(1){height:38%!important}.lx-real-preview .lx-pv-bars i:nth-child(2){height:62%!important}.lx-real-preview .lx-pv-bars i:nth-child(3){height:88%!important}.lx-real-preview .lx-pv-bars i:nth-child(4){height:74%!important}
+/* v99 prévias legíveis: texto escuro forte sobre papel claro, sem apagar */
+.lx-real-preview{background:linear-gradient(160deg,#ffffff,#f1ebff)!important;color:#1d1445!important;opacity:1!important;padding:12px;border-radius:12px}
+.lx-real-preview *{opacity:1!important}
+.lx-real-preview b{color:#1d1445!important;font-size:15px!important;font-weight:900!important}
+.lx-real-preview small{color:#33265f!important;font-size:12.5px!important;font-weight:600!important;line-height:1.45!important}
+.lx-real-preview .lx-pv-sec{color:#5b21b6!important;font-size:11.5px!important}
+.lx-real-preview .lx-pv-sign em{color:#312e81!important;font-weight:700}
+.lx-real-preview .lx-pv-kpis i{background:#e4dcff!important}
+.lx-real-preview .lx-pv-kpis strong{color:#3b1470!important;font-size:16px!important}
+.lx-real-preview .lx-pv-kpis small{color:#33265f!important}
+.lx-real-preview .lx-pv-kicker{color:#92400e!important}
+.lx-real-preview .lx-pv-quote{color:#4a3808!important;font-weight:700}
+.lx-real-preview .lx-pv-table i{color:#2b1d5c!important;font-weight:700;font-size:12.5px}
+.lx-real-preview .lx-pv-table strong{color:#1d1445!important}
+.lx-real-preview .lx-pv-checks{color:#2b1d5c!important;font-weight:700;font-size:12.5px}
+.lx-real-preview label{color:#33265f!important}
+.lx-real-preview .lx-pv-skills i{background:#ddd0ff!important;color:#3b1470!important}
+.lx-real-preview .lx-pv-blank{color:#5b21b6!important;font-weight:800}
+.lx-real-preview .lx-pv-slide b,.lx-real-preview .lx-pv-art b{color:#fff!important}
+.lx-real-preview .lx-pv-slide small,.lx-real-preview .lx-pv-art small{color:#fde68a!important}
+.lx-real-preview .lx-pv-slide i,.lx-real-preview .lx-pv-art i{color:#f3e8ff!important;font-weight:600}
+/* v99 especificidade máxima: legível Claro/Aurora/Lunar automático */
+html[data-lx-theme] body .lx-real-preview,html body .lx-real-preview{background:linear-gradient(160deg,#ffffff,#f1ebff)!important;color:#1d1445!important}
+html[data-lx-theme] body .lx-real-preview b,html body .lx-real-preview b{color:#1d1445!important}
+html[data-lx-theme] body .lx-real-preview small,html body .lx-real-preview small{color:#2b1d5c!important}
+html[data-lx-theme] body .lx-real-preview .lx-pv-slide b,html[data-lx-theme] body .lx-real-preview .lx-pv-art b{color:#fff!important}
+html[data-lx-theme] body .lx-real-preview .lx-pv-slide small,html[data-lx-theme] body .lx-real-preview .lx-pv-art small{color:#fde68a!important}
+/* v99 vence a regra de modal do tema: prévia é papel claro sempre */
+html[data-lx-theme] body .word-backstage-main .lx-real-preview small,
+html[data-lx-theme] body .lx-tpl-sheet .lx-real-preview small,
+html[data-lx-theme] body .word-backstage-main .lx-real-preview p,
+html[data-lx-theme] body .lx-tpl-sheet .lx-real-preview p{color:#2b1d5c!important;-webkit-text-fill-color:#2b1d5c!important}
+html[data-lx-theme] body .word-backstage-main .lx-real-preview b,
+html[data-lx-theme] body .lx-tpl-sheet .lx-real-preview b,
+html[data-lx-theme] body .word-backstage-main .lx-real-preview strong,
+html[data-lx-theme] body .lx-tpl-sheet .lx-real-preview strong{color:#1d1445!important;-webkit-text-fill-color:#1d1445!important}
+html[data-lx-theme] body .word-backstage-main .lx-real-preview .lx-pv-slide b,
+html[data-lx-theme] body .lx-tpl-sheet .lx-real-preview .lx-pv-slide b{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html[data-lx-theme] body .word-backstage-main .lx-real-preview .lx-pv-slide small,
+html[data-lx-theme] body .lx-tpl-sheet .lx-real-preview .lx-pv-slide small{color:#fde68a!important;-webkit-text-fill-color:#fde68a!important}
+html[data-lx-theme] body div.word-backstage-main button.word-template span.lx-real-preview small,
+html[data-lx-theme] body div.lx-tpl-sheet button.lx-tpl-card span.lx-real-preview small{color:#2b1d5c!important;-webkit-text-fill-color:#2b1d5c!important}
+html[data-lx-theme] body div.word-backstage-main button.word-template span.lx-real-preview b,
+html[data-lx-theme] body div.lx-tpl-sheet button.lx-tpl-card span.lx-real-preview b{color:#1d1445!important;-webkit-text-fill-color:#1d1445!important}
+html[data-lx-theme] body div.word-backstage-main button.word-template span.lx-real-preview *:not(.lx-pv-avatar):not(.lx-pv-button),
+html[data-lx-theme] body div.lx-tpl-sheet button.lx-tpl-card span.lx-real-preview *:not(.lx-pv-avatar):not(.lx-pv-button){-webkit-text-fill-color:#2b1d5c!important}
+html[data-lx-theme] body div.word-backstage-main button.word-template span.lx-real-preview .lx-pv-sec{color:#5b21b6!important;-webkit-text-fill-color:#5b21b6!important}
+html[data-lx-theme] body div.word-backstage-main button.word-template span.lx-real-preview .lx-pv-skills i{background:#ddd0ff!important;color:#3b1470!important;-webkit-text-fill-color:#3b1470!important}
+html[data-lx-theme] body div.word-backstage-main button.word-template span.lx-real-preview .lx-pv-quote{color:#4a3808!important;-webkit-text-fill-color:#4a3808!important}
+html[data-lx-theme] body div.word-backstage-main button.word-template span.lx-real-preview .lx-pv-slide *,
+html[data-lx-theme] body div.word-backstage-main button.word-template span.lx-real-preview .lx-pv-art *{-webkit-text-fill-color:#f3e8ff!important}
