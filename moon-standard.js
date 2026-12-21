@@ -44,6 +44,11 @@ function convertIcons(root){
   svg.setAttribute('data-lx-moon-std','1');
   var type=svg.getAttribute('data-lx-type')||'';
   if(type==='lunia'){
+   var a=document.querySelector('.lunia-fab img')||document.querySelector('#luniaOfficialImg');
+   var src=a?a.getAttribute('src'):'';
+   if(src){var im=document.createElement('img');im.src=src;im.alt='Lunia';
+    im.className=(svg.getAttribute('class')||'lx-icon')+' lx-lunia-doll-icon';
+    svg.replaceWith(im);return;}
    var g=svg.querySelector('g');if(g)g.remove();
    svg.appendChild(svgMoon(svg,7,5,50,52));return;
   }

@@ -7,3 +7,6 @@
  filter:drop-shadow(0 0 10px rgba(247,200,115,.7))}
 .lx-show-moon::after{content:none!important}
 .sg-moon{transform:none!important;width:38px;height:38px}
+
+.lx-lunia-doll-icon{border-radius:50%;object-fit:cover;border:2px solid rgba(247,200,115,.85);box-shadow:0 8px 20px rgba(76,29,149,.5)}
+.bottom-nav .bn-lunia .lx-lunia-doll-icon{width:34px;height:34px}

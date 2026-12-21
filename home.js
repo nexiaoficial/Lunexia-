@@ -404,7 +404,7 @@ function renderShowcase(){
   '<div class="lx-show-text"><strong>Lunexia</strong>'+
   '<span>Uma ideia, uma plataforma — documentos, planilhas, apresentações e muito mais, com a Lunia ao seu lado.</span></div>'+
   '<figure class="lx-show-player">'+
-   '<video class="lx-show-video" poster="'+LX_POSTER+'" muted loop playsinline preload="none" '+
+   '<video class="lx-show-video" poster="'+LX_POSTER+'" autoplay muted loop playsinline webkit-playsinline preload="auto" '+
    'aria-label="Vídeo de boas-vindas da Lunexia"></video>'+
    '<figcaption class="lx-show-controls">'+
     '<input type="range" class="lx-show-progress" min="0" max="1000" value="0" step="1" aria-label="Progresso do vídeo">'+
@@ -418,7 +418,7 @@ function renderShowcase(){
  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  var saveData=!!(navigator.connection&&navigator.connection.saveData);
  var userPaused=false,visible=true,soundWanted=false;
- video.muted=true;video.defaultMuted=true;
+ video.muted=true;video.defaultMuted=true;video.autoplay=true;video.setAttribute('autoplay','');video.setAttribute('webkit-playsinline','');
  function setMuteUI(){
   var spk='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+
    '<path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/>';
@@ -430,8 +430,8 @@ function renderShowcase(){
   muteBtn.setAttribute('aria-label',label);muteBtn.title=label;
  }
  function tryPlay(){
-  if(reduced||userPaused||!visible||!video.src)return;
-  var pr=video.play();if(pr&&pr.catch)pr.catch(function(){});
+  if(userPaused||!visible||!video.src||document.hidden)return;
+  var pr=video.play();if(pr&&pr.catch)pr.catch(function(){setTimeout(tryPlay,600);});
  }
  function enableSound(){
   soundWanted=true;video.muted=false;setMuteUI();tryPlay();
@@ -460,15 +460,16 @@ function renderShowcase(){
    if(visible)tryPlay();else video.pause();
   },{threshold:0.2}).observe(sec);
  }
+ ['loadedmetadata','loadeddata','canplay','canplaythrough'].forEach(function(ev){video.addEventListener(ev,tryPlay);});
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)tryPlay();});
  sec.dataset.lxVideoReady='1';
  setMuteUI();
- if(!saveData){
+ {
   var start=function(){lxLoadPresentationVideo().then(function(srcVideo){
    if(!srcVideo||!document.body.contains(sec))return;
    video.src=srcVideo;video.load();tryPlay();
   });};
-  if('requestIdleCallback' in window)requestIdleCallback(start,{timeout:1200});
-  else setTimeout(start,350);
+  start();
  }
 }
 function orderHome(){

@@ -269,19 +269,21 @@ function wireGateVideo(card){
   var video=card.querySelector('.lx-gate-video');if(!video)return;
   var progress=card.querySelector('.lx-gate-progress');
   var mute=card.querySelector('.lx-gate-mute');
-  video.muted=true;video.defaultMuted=true;
+  video.muted=true;video.defaultMuted=true;video.autoplay=true;video.setAttribute('autoplay','');video.setAttribute('webkit-playsinline','');var userPaused=false;
   function ui(){mute.innerHTML=video.muted
     ?'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="#fff" stroke="none"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg>'
     :'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="#fff" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
     mute.setAttribute('aria-pressed',String(video.muted));
     var l=video.muted?'Ativar som do vídeo':'Silenciar vídeo';
     mute.setAttribute('aria-label',l);mute.title=l;}
-  function play(){var pr=video.play();if(pr&&pr.catch)pr.catch(function(){});}
+  function play(){if(userPaused||document.hidden)return;video.muted=video.muted;var pr=video.play();if(pr&&pr.catch)pr.catch(function(){setTimeout(play,600);});}
+  ['loadedmetadata','loadeddata','canplay','canplaythrough'].forEach(function(ev){video.addEventListener(ev,play);});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)play();});
   mute.addEventListener('click',function(ev){ev.stopPropagation();
-    video.muted=!video.muted;ui();if(!video.muted)play();});
+    video.muted=!video.muted;ui();userPaused=false;play();});
   /* Som só muda no botão de mutar: tocar/rolar na tela nunca desmuta. */
   video.addEventListener('click',function(){
-    if(video.paused)play();else video.pause();});
+    if(video.paused){userPaused=false;play();}else{userPaused=true;video.pause();}});
   video.addEventListener('timeupdate',function(){
     if(video.duration&&document.activeElement!==progress)
       progress.value=String(Math.round(video.currentTime/video.duration*1000));});
@@ -292,7 +294,6 @@ function wireGateVideo(card){
   if(window.LUNEXIA_PRESENTATION_VIDEO){video.src=window.LUNEXIA_PRESENTATION_VIDEO;play();return;}
   if(gateVideoUrl){video.src=gateVideoUrl;play();return;}
   if(!window.fetch||!window.Blob||!window.URL||!URL.createObjectURL)return;
-  if(navigator.connection&&navigator.connection.saveData)return;
   fetch('presentation-video.b64').then(function(r){if(!r.ok)throw new Error('v');return r.text();})
    .then(function(b64){var bin=atob(b64.replace(/\s+/g,''));
      var bytes=new Uint8Array(bin.length);
@@ -308,7 +309,7 @@ function gateShell(inner,title){
   var orbit=['doc','sheet','slides','video','photo','notes'].map(function(e,i){return '<span class="lx-orbit-icon" style="--i:'+i+'">'+(window.LunexiaIcons?window.LunexiaIcons.svg(e,'orbit'):'')+'</span>'}).join('');
   card.innerHTML='<div class="lx-hero"><div class="lx-moon-wrap">'+orbit+'<img class="lx-lunia" alt="Lunia" src="'+luniaImg()+'"></div>'+
     '<div class="lx-hero-text"><h1>Lunexia<span>.</span></h1><p class="lx-orbit-text">'+esc(t().orbit)+'</p></div>'+
-    '<figure class="lx-gate-player"><video class="lx-gate-video" muted loop playsinline preload="auto" poster="lunexia-apresentacao-poster.jpg" src="lunexia-apresentacao.mp4" aria-label="Vídeo de boas-vindas da Lunexia"></video>'+
+    '<figure class="lx-gate-player"><video class="lx-gate-video" autoplay muted loop playsinline webkit-playsinline preload="auto" aria-label="Vídeo de boas-vindas da Lunexia"></video>'+
     '<figcaption class="lx-gate-controls"><input type="range" class="lx-gate-progress" min="0" max="1000" value="0" aria-label="Progresso do vídeo">'+
     '<button type="button" class="lx-gate-mute" aria-pressed="true" aria-label="Ativar som do vídeo" title="Ativar som"></button></figcaption></figure></div>';
   wireGateVideo(card);
