@@ -332,14 +332,15 @@ function upgradeBottomNav(){
  var L=t();
  var items=[
   {view:'home',icon:'home',label:L.names.doc&&lang()==='pt'?'Início':(lang()==='es'?'Inicio':'Home')},
-  {view:'create',icon:'lunia',label:L.create.replace('＋ ','')},
+  {view:'create',icon:'create',label:L.create.replace('＋ ','')},
   {view:'lunia',icon:'lunia',label:'Lunia'},
   {view:'projects',icon:'projects',label:L.projects},
-  {view:'menu',icon:'settings',label:L.more}];
+  {view:'menu',icon:'more',label:L.more}];
  nav.innerHTML='';
  items.forEach(function(it){
   var b=document.createElement('button');b.type='button';b.dataset.view=it.view;
   if(it.view==='lunia')b.className='bn-lunia';
+  if(it.view==='home')b.className='active';
   b.innerHTML='<span class="bn-icon" aria-hidden="true">'+icon(it.icon,'small')+'</span>'+
    '<span class="bn-label">'+esc(it.label)+'</span>';
   b.addEventListener('click',function(){
@@ -856,12 +857,10 @@ else init();
 /* Exemplos prontos no início: um toque e a Lunia cria preenchido. */
 (function(){
  var EXAMPLES=[
-  ['📄','Currículo profissional','Documento: currículo profissional completo com objetivo, experiência, formação e habilidades'],
-  ['📊','Orçamento do mês','Planilha de orçamento mensal com receitas, despesas e fórmulas de total e saldo'],
-  ['🖥️','Apresentação da empresa','Apresentação profissional de empresa com história, serviços, diferenciais e contato'],
-  ['🏢','Proposta comercial','Documento: proposta comercial profissional com serviços, valores, prazos e condições'],
-  ['🎓','Trabalho da faculdade','Documento acadêmico completo com introdução, desenvolvimento, conclusão e referências'],
-  ['🎨','Post para redes sociais','Design de post para Instagram com título chamativo e identidade Lunexia']];
+  ['doc','Currículo','Documento: currículo profissional completo com objetivo, experiência, formação e habilidades'],
+  ['sheet','Orçamento','Planilha de orçamento mensal com receitas, despesas e fórmulas de total e saldo'],
+  ['slides','Apresentação','Apresentação profissional de empresa com história, serviços, diferenciais e contato'],
+  ['design','Post','Design de post para Instagram com título chamativo e identidade Lunexia']];
  function build(){
   var home=document.querySelector('#home');
   if(!home||document.querySelector('#lxExamples'))return;
@@ -869,9 +868,9 @@ else init();
   if(!suite)return;
   var sec=document.createElement('section');
   sec.id='lxExamples';sec.className='lx-examples';
-  sec.innerHTML='<h2>Exemplos para começar ✨</h2><p>Toque em um exemplo e a Lunia cria preenchido pra você editar.</p><div class="lx-examples-grid">'+
+  sec.innerHTML='<h2>Para começar</h2><div class="lx-examples-grid">'+
    EXAMPLES.map(function(e,i){
-    return '<button type="button" class="lx-example" data-lx-example="'+i+'"><span>'+e[0]+'</span><strong>'+e[1]+'</strong></button>';
+    return '<button type="button" class="lx-example" data-lx-example="'+i+'"><span>'+(window.LunexiaIcons?window.LunexiaIcons.svg(e[0],'small'):'')+'</span><strong>'+e[1]+'</strong></button>';
    }).join('')+'</div>';
   suite.after(sec);
   sec.querySelectorAll('[data-lx-example]').forEach(function(b){

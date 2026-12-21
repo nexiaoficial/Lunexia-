@@ -678,3 +678,18 @@ html[dir="rtl"] #sidebar .nav>.nav-btn.lx-nav-topic:not(.active) .lx-nav-chev{tr
 .lx-guide-root-head{width:100%;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer;text-align:left;min-height:48px}
 .lx-guide-root-head>span:nth-child(2){flex:1}
 .lx-guide:not(.is-open) .lx-guide-root-head .lx-guide-chev{transform:rotate(-90deg)}
+
+/* v72 exemplos minimalistas (Amanda): só 4, sem texto extra */
+.lx-examples{margin-top:22px}
+.lx-examples h2{font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:#93a5c9;margin:0 0 10px;font-weight:750}
+.lx-examples-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.lx-example{display:flex;align-items:center;gap:8px;min-height:48px;padding:7px 10px;border-radius:999px;
+ background:rgba(255,255,255,.04);border:1px solid rgba(196,181,253,.22);color:inherit;font:inherit;cursor:pointer;text-align:left}
+.lx-example:hover,.lx-example:focus-visible{border-color:rgba(247,200,115,.7);background:rgba(124,108,255,.12)}
+.lx-example .lx-icon{width:26px;height:26px;flex:0 0 auto}
+.lx-example strong{font-size:.86rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:760px){.lx-examples-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+html[data-lx-theme="light"] .lx-examples h2{color:#6d6396}
+html[data-lx-theme="light"] .lx-example{background:rgba(255,255,255,.65);border-color:rgba(124,108,255,.28);color:#312e81}
+.lx-example{flex-direction:row!important;justify-content:flex-start;min-height:50px!important;height:50px;padding:6px 12px!important}
+.lx-example>span{display:flex;align-items:center}
