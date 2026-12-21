@@ -29,3 +29,46 @@
 .lx-tpl-sheet h2,.lx-tpl-card strong{color:#fff!important}
 .lx-tpl-preview{display:block;width:100%;box-sizing:border-box}
 @media (orientation:portrait){.word-template-page{width:100%!important;height:92px!important}}
+/* v95 prévias reais distintas por modelo */
+.lx-real-preview{display:flex!important;flex-direction:column;gap:6px;text-align:left;font-style:normal}
+.lx-real-preview b{font-size:14px;line-height:1.2;color:#241b4d}
+.lx-real-preview small{font-size:11.5px;line-height:1.35;color:#554a86}
+.lx-pv-cv{display:flex;gap:8px;align-items:center}.lx-pv-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#312e81,#a855f7);color:#fde68a;display:grid;place-items:center;font-weight:900;font-style:normal;flex:0 0 auto}
+.lx-pv-cv b{display:block}.lx-pv-sec{font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#7c3aed}
+.lx-pv-skills{display:flex;gap:5px;flex-wrap:wrap}.lx-pv-skills i{font-style:normal;font-size:10.5px;font-weight:800;background:#ede9fe;color:#5b21b6;border-radius:999px;padding:3px 8px}
+.lx-pv-date{text-align:right}.lx-pv-sign{margin-top:auto}.lx-pv-sign em{font-family:cursive;font-size:15px;color:#312e81}
+.lx-pv-kpis{display:grid;grid-template-columns:1fr 1fr;gap:6px}.lx-pv-kpis i{font-style:normal;background:#ede9fe;border-radius:9px;padding:6px}.lx-pv-kpis strong{display:block;color:#5b21b6}.lx-pv-kpis small{font-size:10px}
+.lx-pv-bars{display:flex;align-items:flex-end;gap:8px;height:38px;border-bottom:2px solid #c4b5fd;padding:0 8px}.lx-pv-bars i{flex:1;background:linear-gradient(180deg,#f5c451,#7c3aed);border-radius:5px 5px 0 0}
+.lx-pv-kicker{letter-spacing:.14em;font-weight:900;color:#b45309}.lx-pv-quote{background:#fff7d6;border-left:4px solid #f5c451;border-radius:6px;padding:7px 9px;font-size:11.5px;color:#5b4a1f}
+.lx-pv-table{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:11.5px}.lx-pv-table i{font-style:normal;color:#554a86;border-bottom:1px solid #e5e0ff;padding-bottom:3px}.lx-pv-table strong{color:#312e81;border-bottom:1px solid #e5e0ff;padding-bottom:3px}
+.lx-pv-total{margin-top:auto}.lx-pv-checks{display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:#43356f}.lx-pv-checks i{font-style:normal}
+.lx-pv-slide,.lx-pv-art{background:linear-gradient(145deg,#17113d,#6d28d9 65%,#db2777);color:#fff;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:5px;min-height:76px}.lx-pv-slide b,.lx-pv-art b{color:#fff!important}.lx-pv-slide small,.lx-pv-art small{color:#fde68a;letter-spacing:.1em;font-weight:800}.lx-pv-slide i,.lx-pv-art i{font-style:normal;font-size:11px;color:#e9d5ff}
+.lx-pv-dots{display:flex;gap:5px;justify-content:center}.lx-pv-dots i{width:7px;height:7px;border-radius:50%;background:#c4b5fd}.lx-pv-dots i:first-child{background:#f5c451}
+.lx-pv-progress{height:8px;background:#e5e0ff;border-radius:99px;overflow:hidden}.lx-pv-progress i{display:block;width:38%;height:100%;background:linear-gradient(90deg,#7c3aed,#f5c451)}
+.lx-real-preview label{font-size:11px;font-weight:700;color:#554a86}.lx-real-preview label span{display:block;height:20px;background:#fff;border:1px solid #c4b5fd;border-radius:7px;margin-top:3px}
+.lx-pv-button{align-self:flex-start;font-style:normal;background:linear-gradient(135deg,#312e81,#9333ea);color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:6px 14px}
+.lx-pv-blank{height:100%;border:2px dashed #c4b5fd;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#7c3aed;text-align:center}.lx-pv-blank strong{font-size:28px;color:#7c3aed}
+.word-template-page.lx-word-real{height:auto!important;min-height:118px;padding:0!important;background:transparent!important;border:0!important;display:block!important}
+.word-template-page.lx-word-real .lx-real-preview{min-height:118px;height:100%}
+.lx-tpl-card .lx-real-preview{min-height:118px}
+/* neutraliza as barrinhas genéricas antigas dentro das prévias reais */
+.word-template-page .lx-real-preview i,.lx-tpl-card .lx-real-preview i{height:auto!important;width:auto;background:none;border-radius:0}
+.word-template-page .lx-real-preview .lx-pv-avatar{width:34px!important;height:34px!important;background:linear-gradient(135deg,#312e81,#a855f7)!important;border-radius:50%!important}
+.word-template-page .lx-real-preview .lx-pv-skills i,.lx-tpl-card .lx-real-preview .lx-pv-skills i{background:#ede9fe!important;border-radius:999px!important}
+.word-template-page .lx-real-preview .lx-pv-kpis i{background:#ede9fe!important;border-radius:9px!important}
+.word-template-page .lx-real-preview .lx-pv-bars i{flex:1;background:linear-gradient(180deg,#f5c451,#7c3aed)!important;border-radius:5px 5px 0 0!important}
+.word-template-page .lx-real-preview .lx-pv-dots i{width:7px!important;height:7px!important;background:#c4b5fd!important;border-radius:50%!important}
+.word-template-page .lx-real-preview .lx-pv-button{background:linear-gradient(135deg,#312e81,#9333ea)!important;border-radius:999px!important}
+.lx-real-preview .lx-pv-cv{display:flex!important}
+.lx-real-preview .lx-pv-avatar{display:grid!important;place-items:center;color:#fde68a}
+.lx-real-preview .lx-pv-skills{display:flex!important}
+.lx-real-preview .lx-pv-skills i{display:inline-block!important}
+.lx-real-preview .lx-pv-kpis{display:grid!important;grid-template-columns:1fr 1fr!important}
+.lx-real-preview .lx-pv-bars{display:flex!important;height:38px!important}
+.lx-real-preview .lx-pv-bars i{display:block!important}
+.lx-real-preview .lx-pv-table{display:grid!important;grid-template-columns:1fr auto!important}
+.lx-real-preview .lx-pv-checks{display:flex!important}
+.lx-real-preview .lx-pv-slide,.lx-real-preview .lx-pv-art{display:flex!important}
+.lx-real-preview .lx-pv-dots{display:flex!important}
+.lx-real-preview .lx-pv-progress{display:block!important}
+.lx-real-preview .lx-pv-bars i:nth-child(1){height:38%!important}.lx-real-preview .lx-pv-bars i:nth-child(2){height:62%!important}.lx-real-preview .lx-pv-bars i:nth-child(3){height:88%!important}.lx-real-preview .lx-pv-bars i:nth-child(4){height:74%!important}

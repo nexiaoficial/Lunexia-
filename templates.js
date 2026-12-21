@@ -41,8 +41,23 @@ function ensure(){
 }
 function close(){if(overlay)overlay.hidden=true}
 function preview(type,cat,title){
- var body=type==='sheet'?'Item · Valor · Total\nExemplo · 50 · =C2*D2':type==='slides'?'Capa\nProblema · Solução\nPróximos passos':type==='tasks'?'☑ Planejar\n☐ Primeira etapa\n☐ Revisar':cat+'\nExemplo pronto\nToque para editar 🌙';
- return '<span class="lx-tpl-preview"><b>'+esc(title)+'</b><span>'+esc(body)+'</span></span>';
+ var k=(cat+' '+title).toLowerCase(),inner='';
+ if(/currículo|curriculo/.test(k))inner='<span class="lx-pv-cv"><i class="lx-pv-avatar">A</i><span><b>Ana Silva</b><small>Analista · Belo Horizonte</small></span></span><span class="lx-pv-sec">Experiência</span><small>Atendimento e organização · 2023—hoje</small><span class="lx-pv-skills"><i>Excel</i><i>Comunicação</i><i>Equipe</i></span>';
+ else if(/carta/.test(k))inner='<small class="lx-pv-date">Belo Horizonte, 21 de dezembro</small><b>Prezada equipe,</b><small>Agradeço a oportunidade e apresento minha experiência com alegria.</small><small class="lx-pv-sign">Atenciosamente,<br><em>Ana Silva</em></small>';
+ else if(/relatório|relatorio|resultados/.test(k))inner='<b>'+esc(title)+'</b><span class="lx-pv-kpis"><i><strong>92%</strong><small>meta</small></i><i><strong>+18%</strong><small>vendas</small></i></span><span class="lx-pv-bars"><i style="height:38%"></i><i style="height:62%"></i><i style="height:88%"></i><i style="height:74%"></i></span>';
+ else if(/redação|redacao|opinião|resumo de livro|tcc|seminário|trabalho escolar/.test(k))inner='<small class="lx-pv-kicker">TEMA</small><b>A importância da leitura</b><small>Introdução · argumentos · conclusão</small><span class="lx-pv-quote">“Ler amplia o mundo de quem aprende.”</span>';
+ else if(/boletim|newsletter|notas|médias/.test(k))inner='<b>Boletim de notas</b><span class="lx-pv-table"><i>Português</i><strong>9,0</strong><i>Matemática</i><strong>8,5</strong><i>História</i><strong>9,5</strong></span><small class="lx-pv-total">Média geral <strong>9,0</strong></small>';
+ else if(/ata|reunião|reuniao/.test(k))inner='<b>Ata de reunião</b><small>21/12 · 14h · Equipe Lunexia</small><span class="lx-pv-checks"><i>☑ Pauta aprovada</i><i>☑ Responsáveis definidos</i><i>☐ Próximo encontro</i></span>';
+ else if(type==='sheet'||/orçamento|vendas|estoque|fluxo|controle|cronograma/.test(k))inner='<b>'+esc(title)+'</b><span class="lx-pv-table"><i>Item</i><strong>Valor</strong><i>Exemplo</i><strong>R$ 100</strong><i>Total</i><strong>R$ 250</strong></span><small class="lx-pv-total">Fórmulas prontas ✓</small>';
+ else if(type==='slides'||/pitch|apresentação|lançamento|formatura|aniversário/.test(k))inner='<span class="lx-pv-slide"><small>'+esc(cat).toUpperCase()+'</small><b>'+esc(title)+'</b><i>Uma ideia, uma plataforma 🌙</i></span><span class="lx-pv-dots"><i></i><i></i><i></i><i></i></span>';
+ else if(type==='tasks'||/rotina|semana|projeto|entregas|plano/.test(k))inner='<b>'+esc(title)+'</b><span class="lx-pv-checks"><i>☑ Planejar</i><i>☐ Fazer a primeira etapa</i><i>☐ Revisar e concluir</i></span><span class="lx-pv-progress"><i></i></span>';
+ else if(type==='form'||/cadastro|inscrição|pesquisa|pedido|matrícula|agendamento/.test(k))inner='<b>'+esc(title)+'</b><label>Nome completo<span></span></label><label>E-mail<span></span></label><i class="lx-pv-button">Enviar</i>';
+ else if(type==='email'||/proposta|follow|boas-vindas|lembrete|pagamento/.test(k))inner='<small>Para: cliente@empresa.com</small><b>'+esc(title)+'</b><small>Olá! Segue nossa proposta com todos os detalhes.</small><i class="lx-pv-button">Responder</i>';
+ else if(type==='database'||/clientes|fornecedores|produtos|alunos|reservas/.test(k))inner='<b>'+esc(title)+'</b><span class="lx-pv-table"><i>Ana Silva</i><strong>Ativo</strong><i>João Lima</i><strong>Pendente</strong><i>Maria Luz</i><strong>Ativo</strong></span>';
+ else if(type==='design'||type==='photo'||type==='video'||/post|convite|cartão|panfleto|reels|vídeo|retrato|produto/.test(k))inner='<span class="lx-pv-art"><small>'+esc(cat).toUpperCase()+'</small><b>'+esc(title)+'</b><i>🌙 Lunexia</i></span>';
+ else if(type==='notes'||/ideias|diário|metas|gratidão|vocabulário/.test(k))inner='<b>'+esc(title)+'</b><span class="lx-pv-checks"><i>• Primeira ideia</i><i>• Segunda ideia</i><i>• Próximo passo</i></span><span class="lx-pv-skills"><i>'+esc(cat)+'</i></span>';
+ else inner='<b>'+esc(title)+'</b><small>'+esc(cat)+' · exemplo pronto para editar</small><span class="lx-pv-quote">Comece pelo exemplo e deixe do seu jeito 🌙</span>';
+ return '<span class="lx-tpl-preview lx-real-preview">'+inner+'</span>';
 }
 function head(title,sub){return '<div class="lx-tpl-head"><h2>🌙 '+esc(title)+'</h2><button class="lx-tpl-close" data-close aria-label="Fechar">✕</button></div><p class="lx-tpl-sub">'+esc(sub)+'</p>'}
 function openCats(type){
@@ -77,7 +92,7 @@ function use(type,cat,title){
   if(typeof showToast==='function')showToast('🌙 Modelo “'+title+'” aberto preenchido — edite do seu jeito');
  }catch(e){if(typeof showToast==='function')showToast('Não consegui abrir o modelo agora.')}
 }
-window.LunexiaTemplates={open:openCats,use:use,data:M};
+window.LunexiaTemplates={open:openCats,openModels:function(type,ci){ensure();curType=type;overlay.hidden=false;openModels(type,ci)},use:use,data:M,preview:preview};
 /* Botão Modelos prontos nos editores + intercepta cartões do Arquivo (Word) */
 function addBtn(host,type){
  if(!host||host.querySelector('.lx-tpl-btn'))return;
@@ -98,9 +113,29 @@ function scan(){
   addBtn(host,type);var nb=host.querySelector('.lx-tpl-btn');if(nb)nb.dataset.type=type;
  }
 }
+var WORD_CARDS={
+ 'file-new-blank':['Documento em branco','Em branco','<span class="lx-pv-blank"><strong>＋</strong><small>Página limpa<br>para começar</small></span>'],
+ 'template-letter':['Carta','Carta',null,1],
+ 'template-resume':['Currículo','Currículo',null,0],
+ 'template-report':['Relatório','Relatório',null,2],
+ 'template-essay':['Redação','Redação',null,3],
+ 'template-newsletter':['Boletim','Boletim',null,2],
+ 'template-meeting':['Ata de reunião','Ata de reunião',null,2]
+};
+function decorateWordCards(){
+ document.querySelectorAll('.word-template[data-word-cmd]').forEach(function(card){
+  var info=WORD_CARDS[card.dataset.wordCmd];if(!info||card.dataset.lxPreview)return;
+  var pg=card.querySelector('.word-template-page');if(!pg)return;
+  pg.innerHTML=info[2]||preview('doc',info[1],info[0]);
+  pg.classList.add('lx-word-real');card.dataset.lxPreview='1';
+  card.setAttribute('aria-label',info[0]+' — ver modelos prontos');
+ });
+}
 document.addEventListener('click',function(e){
  var card=e.target.closest&&e.target.closest('.word-template[data-word-cmd^="template-"]');
- if(card){e.preventDefault();e.stopPropagation();openCats('doc')}
+ if(card){e.preventDefault();e.stopPropagation();var info=WORD_CARDS[card.dataset.wordCmd];
+  if(info&&typeof info[3]==='number'){ensure();curType='doc';overlay.hidden=false;openModels('doc',info[3])}
+  else openCats('doc')}
 },true);
-setInterval(scan,1200);document.addEventListener('DOMContentLoaded',scan);
+setInterval(function(){scan();decorateWordCards()},700);document.addEventListener('DOMContentLoaded',function(){scan();decorateWordCards()});
 })();
