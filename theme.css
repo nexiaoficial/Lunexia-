@@ -416,3 +416,19 @@ html[data-lx-theme="light"] .lx-home-ai-status .lunia-quick-btn{
 /* Letras proporcionais: nada minúsculo nem gigante */
 #home h2{line-height:1.25}
 body{font-size:16px;line-height:1.55}
+
+/* v66 check-up: tour legível nos dois temas (caixa escura, texto claro sempre) */
+.tour-box{background:linear-gradient(160deg,#171038,#2b1a5e)!important;color:#f4f1ff!important}
+.tour-box h2,.tour-box h3{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important}
+.tour-box p{color:#ddd6fe!important;-webkit-text-fill-color:#ddd6fe!important}
+.tour-actions button{min-height:48px}
+:focus-visible{outline:3px solid #f7c873;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* v66: editor sem cabeçalho de home ocupando a tela */
+body[data-lx-view="docs"] .title-wrap,body[data-lx-view="sheets"] .title-wrap,body[data-lx-view="slides"] .title-wrap{display:none}
+body[data-lx-view="docs"] .topbar,body[data-lx-view="sheets"] .topbar,body[data-lx-view="slides"] .topbar{min-height:0;padding-top:6px;padding-bottom:6px}
+.word-logo,.brand-mini.word{font-size:1rem!important}
+html[data-lx-theme="light"] .word-ribbon .tab.active,html[data-lx-theme="light"] [class*="ribbon"] button.active{color:#241a4d!important}
+
+.xl-head{padding-left:4px}.brand-mini{flex:0 0 auto}

@@ -11,6 +11,8 @@
 <meta name="msapplication-TileColor" content="#0b1020">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://accounts.google.com" crossorigin>
+<link rel="dns-prefetch" href="https://pt.wikipedia.org">
 <meta name="theme-color" content="#0b1020">
 <script>/* Aparência antes da pintura: Lunar segue o claro/escuro do aparelho. */
 (function(){try{var choice='lunar';
@@ -1032,7 +1034,7 @@
   <link rel="stylesheet" href="suite.css">
 <link rel="stylesheet" href="responsive.css">
 <link rel="stylesheet" href="office.css">
-<link rel="stylesheet" href="auth.css?v=21">
+<link rel="stylesheet" href="auth.css?v=66">
 <link rel="stylesheet" href="motion.css">
 <link rel="stylesheet" href="lunia-ai.css">
 <link rel="stylesheet" href="word.css?v=64">
@@ -1051,10 +1053,10 @@
 <link rel="stylesheet" href="mobile-phone.css?v=40">
 <link rel="stylesheet" href="studio-gallery.css?v=40">
 <link rel="stylesheet" href="pdf-tools.css?v=40">
-  <link rel="stylesheet" href="draft-guard.css?v=46">
+  <link rel="stylesheet" href="draft-guard.css?v=66">
 <link rel="stylesheet" href="delete-files.css?v=46">
 <link rel="stylesheet" href="lunia-support.css?v=56">
-<link rel="stylesheet" href="theme.css?v=65">
+<link rel="stylesheet" href="theme.css?v=66">
 </head>
 <body>
   <div class="mobile-backdrop" id="mobileBackdrop"></div>
@@ -1352,7 +1354,7 @@ function ensureActive(type){
 /* ---------- navegação ---------- */
 function showView(name){
   $$('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
-  $$('.view').forEach(v=>v.classList.toggle('active',v.id===name));
+  $$('.view').forEach(v=>v.classList.toggle('active',v.id===name));document.body.dataset.lxView=name;
   $('#sidebar').classList.remove('open');$('#mobileBackdrop').classList.remove('show');
   if(name==='projects')renderProjects();
 }
@@ -1549,11 +1551,11 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
   <script src="suite.js?v=50"></script>
 <script src="sheet-engine.js"></script>
 <script src="doc-tools.js?v=64"></script>
-<script src="word-ui.js?v=49"></script>
+<script src="word-ui.js?v=66"></script>
 <script src="word-commands.js?v=64"></script>
 <script src="word-adapter.js"></script>
-<script src="office.js?v=64"></script>
-<script src="excel.js?v=50"></script>
+<script src="office.js?v=66"></script>
+<script src="excel.js?v=66"></script>
 <script src="platform-plus.js?v=49" defer></script>
 <script src="languages.js" defer></script>
 <script src="word-fidelity.js?v=49" defer></script>
@@ -1562,14 +1564,14 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 <script src="pwa.js" defer></script>
 <script src="motion.js" defer></script>
 <script src="lunia-ai.js?v=55" defer></script>
-<script src="home.js?v=46" defer></script>
+<script src="home.js?v=66" defer></script>
 <script src="support.js?v=40" defer></script>
 <script src="help.js?v=49" defer></script>
 <script src="settings.js?v=42" defer></script>
 <script src="studio-gallery.js?v=47" defer></script>
 <script src="pdf-tools.js?v=40" defer></script>
 <script src="character.js?v=20" defer></script>
-<script src="draft-guard.js?v=49" defer></script>
+<script src="draft-guard.js?v=66" defer></script>
 <script src="delete-files.js?v=46" defer></script>
 <script src="lunia-support.js?v=56" defer></script>
 </body>

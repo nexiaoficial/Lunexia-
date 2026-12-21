@@ -19,7 +19,7 @@ function docSettings(p){p.docSettings=p.docSettings||{zoom:1,margins:'normal',he
 function buildDoc(){
   const s=x(),sec=el('docs');if(!sec)return;
   sec.innerHTML=`<div class="of-wrap">
-  <div class="of-head"><div class="brand-mini word">W</div>
+  <div class="of-head"><div class="brand-mini word">🌙</div>
     <input class="title-input" id="odTitle" aria-label="${s.doc}">
     <span class="of-status" id="odStatus">${s.saved}</span></div>
   <div class="of-ribbon" role="toolbar" aria-label="${s.doc}">

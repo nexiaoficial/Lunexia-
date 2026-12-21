@@ -289,6 +289,7 @@ function caretToEnd(el){
   if(!blocks[i].closest('.word-sheet-header,.word-sheet-footer')&&
      !blocks[i].querySelector('p,h1,h2,h3,li')){target=blocks[i];break}
  }
+ if(target&&!target.textContent.trim()&&!target.querySelector('br,img,table'))target.innerHTML='<br>';
  try{
   var sel=window.getSelection(),r=document.createRange();
   r.selectNodeContents(target);r.collapse(false);
@@ -329,6 +330,8 @@ document.addEventListener('click',function(e){
 
 /* ---------- garantia de digitação (Amanda: não dava pra digitar) ---------- */
 function ensureEditable(){
+ document.querySelectorAll('#odBody .word-sheet-content > p, #odBody .word-sheet-content > h1, #odBody .word-sheet-content > h2').forEach(function(b){
+  if(!b.textContent.trim()&&!b.querySelector('br,img,table'))b.innerHTML='<br>';});
  ['#odBody','#docEditor','#slideCanvas'].forEach(function(sel){
   var el=document.querySelector(sel);
   if(el&&el.getAttribute('contenteditable')!=='true')el.setAttribute('contenteditable','true');

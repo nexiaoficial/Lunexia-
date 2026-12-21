@@ -122,3 +122,15 @@ html.lx-gated .app,html.lx-gated .lunia-fab,html.lx-gated .lunia-panel,html.lx-g
  background:rgba(15,23,42,.68);color:#fff;font-size:1.05rem;cursor:pointer}
 @media(max-width:760px){.lx-card .lx-hero{grid-template-columns:1fr;text-align:center;justify-items:center}
  .lx-gate-player{width:100%}}
+
+/* v66: órbita não invade o texto; progresso do vídeo fino e transparente */
+.lx-card .lx-hero{gap:30px}
+.lx-moon-wrap{flex:0 0 132px}
+.lx-orbit-icon{margin:-14px 0 0 -14px}
+@keyframes lxOrbit{from{transform:rotate(0) translateX(66px) rotate(0)}to{transform:rotate(360deg) translateX(66px) rotate(-360deg)}}
+.lx-hero-text{padding:0 4px}
+.lx-orbit-text{line-height:1.5}
+.lx-gate-progress{background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;min-height:22px!important}
+@media(max-width:900px){.lx-card .lx-hero{grid-template-columns:132px minmax(150px,1fr);grid-template-areas:'moon text' 'video video'}
+ .lx-moon-wrap{grid-area:moon}.lx-hero-text{grid-area:text}.lx-gate-player{grid-area:video}}
+@media(max-width:760px){.lx-card .lx-hero{grid-template-columns:1fr;grid-template-areas:'moon' 'text' 'video'}}

@@ -866,7 +866,7 @@
   }
   function buildHeader(titleEl, statusEl) {
     var head = h('div', 'word-header');
-    var logo = h('div', 'word-logo', 'W'); logo.setAttribute('aria-hidden', 'true');
+    var logo = h('div', 'word-logo', '🌙'); logo.setAttribute('aria-hidden', 'true');
     head.appendChild(logo);
     var tb = h('div', 'word-titlebox');
     tb.appendChild(titleEl); tb.appendChild(statusEl);
@@ -1017,7 +1017,7 @@
     var bs = h('div', 'word-backstage'); bs.id = 'wordBackstage'; bs.hidden = true;
     bs.setAttribute('role', 'dialog'); bs.setAttribute('aria-modal', 'true'); bs.setAttribute('aria-label', t('tab-file'));
     var nav = h('nav', 'word-backstage-nav');
-    nav.appendChild(h('div', 'word-logo', 'W'));
+    nav.appendChild(h('div', 'word-logo', '🌙'));
     curGroup = 'g-open'; register('backstage-back', 'button');
     var back = h('button', 'word-bs-nav-btn');
     back.type = 'button'; back.setAttribute('data-word-cmd', 'backstage-back');
@@ -1139,7 +1139,7 @@
       b.setAttribute('data-index', idx);
       if (r && r.id != null) b.setAttribute('data-id', r.id);
       b.title = title; b.setAttribute('aria-label', title);
-      var i = h('span', 'word-ico', 'W'); i.setAttribute('aria-hidden', 'true'); b.appendChild(i);
+      var i = h('span', 'word-ico', '🌙'); i.setAttribute('aria-hidden', 'true'); b.appendChild(i);
       var tx = h('span', '', title);
       if (r && (r.updatedAt || r.date)) tx.appendChild(h('small', '', String(r.updatedAt || r.date)));
       b.appendChild(tx); b.appendChild(h('span', 'word-bs-chev', '›'));

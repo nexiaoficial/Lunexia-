@@ -851,11 +851,20 @@ else init();
    });
    b.addEventListener('click',function(e){
     e.preventDefault();e.stopPropagation();
-    var open=panel.hidden;
+    var onlyArrow=e.target.closest&&e.target.closest('.lx-nav-chev');
+    var open=onlyArrow?panel.hidden:true;
     document.querySelectorAll('.lx-nav-sub').forEach(function(x){x.hidden=true;});
     document.querySelectorAll('#sidebar .nav > .nav-btn').forEach(function(x){x.classList.remove('lx-sub-open');});
     panel.hidden=!open;
     b.classList.toggle('lx-sub-open',open);
+    b.setAttribute('aria-expanded',String(open));
+    if(!onlyArrow&&window.showView){window.showView(view);
+     document.querySelectorAll('#sidebar .nav > .nav-btn[data-view]').forEach(function(x){
+      var on=x.dataset.view===view;x.classList.toggle('active',on);
+      if(on)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});
+     var sb=document.querySelector('#sidebar');
+     if(sb&&window.innerWidth<=900){sb.classList.remove('open','show');
+      document.querySelector('#mobileBackdrop')?.classList.remove('show');}}
    },true);
   });
  }

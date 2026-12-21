@@ -1,9 +1,9 @@
 /* Lunexia — barra Salvar rascunho (regra: só salva no clique) */
-.lx-draft-bar{position:fixed;left:50%;transform:translate(-50%,140%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:900;
+.lx-draft-bar{position:fixed;left:50%;transform:translate(-50%,220%);visibility:hidden;opacity:0;pointer-events:none;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:900;
  display:flex;align-items:center;gap:12px;max-width:min(94vw,560px);padding:9px 10px 9px 16px;border-radius:999px;
  background:linear-gradient(135deg,rgba(23,18,67,.96),rgba(49,46,129,.96));border:1px solid rgba(196,181,253,.55);
  box-shadow:0 16px 42px rgba(2,6,23,.55);transition:transform .25s ease;color:#ede9fe}
-.lx-draft-bar.show{transform:translate(-50%,0)}
+.lx-draft-bar.show{transform:translate(-50%,0);visibility:visible;opacity:1;pointer-events:auto}
 .lx-draft-status{font-size:14px;font-weight:650;white-space:nowrap;color:#c4b5fd}
 .lx-draft-status.dirty{color:#fde68a}
 .lx-draft-save{min-height:48px;padding:11px 18px;border:0;border-radius:999px;cursor:pointer;font:inherit;font-weight:850;

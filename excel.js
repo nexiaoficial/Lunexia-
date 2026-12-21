@@ -191,7 +191,7 @@ function build(){
   const sec=el('sheets');if(!sec)return;
   const p=proj();
   sec.innerHTML=`<div class="xl-wrap xl-ribbon-${ribbonMode}" id="xlWrap">
-   <div class="xl-head"><div class="brand-mini sheet">S</div>
+   <div class="xl-head"><div class="brand-mini sheet">🌙</div>
      <input class="title-input" id="xlTitle" value="${esc(p.title||'')}" aria-label="${x().sheet}">
      <span class="xl-status" id="xlStatus">${x().saved}</span>
      <button type="button" class="xl-btn" data-cmd="undo" title="${t('undo')} (Ctrl+Z)">↶</button>
