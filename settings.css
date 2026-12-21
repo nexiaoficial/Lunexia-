@@ -94,3 +94,62 @@ html.lx-big-targets button,html.lx-big-targets input,html.lx-big-targets select{
 .lx-set-wide.danger{background:transparent;color:#fecdd3;border-color:rgba(253,164,175,.55)}
 .lx-settings-back{display:none}
 html[data-lx-theme="light"] .lx-set-value{color:#475569}
+/* Correção do teste de aparência (Amanda): no Claro nenhum texto branco
+   sobre fundo claro, e a descrição do tema nunca colapsa numa coluna
+   estreita sobreposta ao seletor. */
+.lx-settings-hub{width:100%;max-width:1120px;margin-inline:auto;box-sizing:border-box}
+.lx-set-row{flex-wrap:wrap}
+.lx-set-copy{flex:1 1 240px;min-width:min(240px,100%)}
+.lx-set-copy span{display:block;overflow-wrap:break-word}
+.lx-set-control{flex:1 1 260px;min-width:min(260px,100%);max-width:360px}
+.lx-settings-nav .lx-set-title{overflow-wrap:normal;word-break:normal}
+.lx-settings-nav .lx-set-value{flex:0 1 auto}
+@media(max-width:820px){.lx-set-control{max-width:none}}
+html[data-lx-theme="light"] .app{background:linear-gradient(145deg,#eef4ff,#f3efff 55%,#fff7e6)}
+html[data-lx-theme="light"] .main{color:#17203a}
+html[data-lx-theme="light"] .sidebar .brand,html[data-lx-theme="light"] .sidebar .brand-text,
+html[data-lx-theme="light"] .lx-top-brand,html[data-lx-theme="light"] .topbar h1{color:#17203a}
+html[data-lx-theme="light"] .lx-top-brand span{color:#92600a}
+html[data-lx-theme="light"] .topbar .sub{color:#4b4470}
+html[data-lx-theme="light"] .sidebar .nav-btn,html[data-lx-theme="light"] .sidebar .nav-btn span,
+html[data-lx-theme="light"] .sidebar .quick-access-btn,html[data-lx-theme="light"] .sidebar .quick-access-btn span,
+html[data-lx-theme="light"] .lx-guide-head,html[data-lx-theme="light"] .lx-guide-item,
+html[data-lx-theme="light"] .lx-nav-sub-item{color:#2b2452}
+html[data-lx-theme="light"] .sidebar .nav-btn:hover,html[data-lx-theme="light"] .sidebar .quick-access-btn:hover{
+ background:rgba(124,108,255,.16);color:#17203a}
+html[data-lx-theme="light"] .sidebar .nav-btn.active,html[data-lx-theme="light"] .sidebar .quick-access-btn.active{
+ background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border-color:rgba(146,96,10,.55)}
+html[data-lx-theme="light"] .sidebar .nav-btn.active span,html[data-lx-theme="light"] .sidebar .quick-access-btn.active span{color:#fff}
+html[data-lx-theme="light"] .lx-nav-chev,html[data-lx-theme="light"] .lx-guide-chev{color:#92600a}
+html[data-lx-theme="light"] .sidebar .nav-btn.active .lx-nav-chev{color:#fde68a}
+html[data-lx-theme="light"] .lx-guide-title{color:#4b4470}
+html[data-lx-theme="light"] .lx-settings-nav button[aria-selected="true"]{
+ background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border-color:rgba(146,96,10,.55)}
+html[data-lx-theme="light"] .lx-settings-nav button[aria-selected="true"] .lx-set-title,
+html[data-lx-theme="light"] .lx-settings-nav button[aria-selected="true"] .lx-set-value{color:#fff}
+html[data-lx-theme="light"] .lx-settings-nav button[aria-selected="true"] .lx-set-chev{color:#fde68a}
+html[data-lx-theme="light"] .lx-settings-search::placeholder{color:#5b5480;opacity:1}
+html[data-lx-theme="light"] .lx-settings-back{color:#2b2452;background:rgba(124,108,255,.16)}
+html[data-lx-theme="light"] .icon-btn{color:#2b2452}
+html[data-lx-theme="light"] .bottom-nav{background:rgba(243,239,255,.97);border-top-color:rgba(124,108,255,.35)}
+html[data-lx-theme="light"] .bottom-nav button,html[data-lx-theme="light"] .bottom-nav .bn-label{color:#3d3663}
+html[data-lx-theme="light"] .bottom-nav button.active{background:linear-gradient(135deg,rgba(79,70,229,.22),rgba(124,58,237,.14));color:#312e81}
+html[data-lx-theme="light"] .bottom-nav button.active .bn-label{color:#312e81}
+html[data-lx-theme="light"] #home .hero>p,html[data-lx-theme="light"] .lx-empty-home p,
+html[data-lx-theme="light"] .lx-preview,html[data-lx-theme="light"] .lx-date,
+html[data-lx-theme="light"] .lx-hero-stat span{color:#4b4470}
+html[data-lx-theme="light"] .lx-suggestions button{color:#312e81;background:rgba(255,255,255,.85)}
+html[data-lx-theme="light"] #suiteGrid .suite-card h3{color:#2b2452}
+.lx-settings-layout{grid-template-columns:280px minmax(0,1fr)}
+@media(max-width:820px){.lx-settings-layout{grid-template-columns:1fr}
+ .lx-set-row>.lx-switch{align-self:flex-start;margin-top:4px}}
+html[data-lx-theme="light"] #sidebar .nav>.nav-btn.lx-nav-topic.active{
+ background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff}
+html[data-lx-theme="light"] #sidebar .nav>.nav-btn.lx-nav-topic.active span{color:#fff}
+html[data-lx-theme="light"] #sidebar .nav>.nav-btn.lx-nav-topic.active .lx-nav-chev{color:#fde68a}
+html[data-lx-theme="light"] #lxSettingsHub[data-lx-mode] .lx-settings-back{
+ color:#2b2452;background:rgba(124,108,255,.16)}
+html[data-lx-theme="light"] .bottom-nav{background:rgba(243,239,255,.97)!important}
+html[data-lx-theme="light"] .bottom-nav button{color:#3d3663!important}
+html[data-lx-theme="light"] .bottom-nav button.active{
+ background:linear-gradient(135deg,rgba(79,70,229,.22),rgba(124,58,237,.14))!important;color:#312e81!important}
