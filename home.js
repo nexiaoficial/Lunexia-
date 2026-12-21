@@ -11,7 +11,7 @@ pt:{eyebrow:'Lunexia · Uma ideia, uma plataforma',morning:'Bom dia',afternoon:'
  continueTitle:'Continuar de onde parou',continueSub:'Seus projetos salvos mais recentes neste aparelho.',
  seeDrafts:'Ver todos os rascunhos',open:'Continuar editando →',draft:'Rascunho',done:'Concluído',
  emptyTitle:'Sua próxima ideia nasce aqui 🌙',
- empty:'Ainda não há projetos nesta conta. Peça para a Lunia montar um documento, uma planilha ou uma apresentação completa — ou escolha um módulo abaixo.',
+ empty:'Ainda não há projetos nesta conta. Peça para a Lunia montar um documento, uma planilha ou uma apresentação completa — ou comece por um modelo em “Para começar”, acima.',
  ask:'Pedir para a Lunia',luniaRole:'Lunia · sua IA integrada',
  sug:['Documento sobre Van Gogh e a Noite Estrelada, com fotos','Planilha de orçamento mensal com fórmulas','Apresentação sobre energia solar para a faculdade','Roteiro de estudos para a semana'],
  business:'Para empresas',bizProposal:'Proposta comercial',bizReport:'Relatório da empresa',bizFinance:'Planilha financeira',bizForm:'Formulário de clientes',bizEmail:'E-mail profissional',bizContact:'Falar com a Lunexia',names:{doc:'Documentos',sheet:'Planilhas',slides:'Apresentações',notes:'Notas',tasks:'Tarefas',form:'Formulários',email:'E-mail',database:'Banco de dados',design:'Design',video:'Vídeos',photo:'Fotos'},
@@ -21,7 +21,7 @@ en:{eyebrow:'Lunexia · One idea, one platform',morning:'Good morning',afternoon
  continueTitle:'Pick up where you left off',continueSub:'Your most recent saved projects on this device.',
  seeDrafts:'See all drafts',open:'Keep editing →',draft:'Draft',done:'Done',
  emptyTitle:'Your next idea starts here 🌙',
- empty:'No projects in this account yet. Ask Lunia to build a complete document, spreadsheet or presentation — or pick a module below.',
+ empty:'No projects in this account yet. Ask Lunia to build a complete document, spreadsheet or presentation — or start from a “Para começar” template above.',
  ask:'Ask Lunia',luniaRole:'Lunia · your built-in AI',
  sug:['Document about Van Gogh and The Starry Night, with photos','Monthly budget spreadsheet with formulas','Presentation about solar energy for college','Study plan for the week'],
  business:'For business',bizProposal:'Business proposal',bizReport:'Company report',bizFinance:'Financial spreadsheet',bizForm:'Client form',bizEmail:'Professional email',bizContact:'Contact Lunexia',names:{doc:'Documents',sheet:'Spreadsheets',slides:'Presentations',notes:'Notes',tasks:'Tasks',form:'Forms',email:'Email',database:'Database',design:'Design',video:'Videos',photo:'Photos'},
@@ -31,7 +31,7 @@ es:{eyebrow:'Lunexia · Una idea, una plataforma',morning:'Buenos días',afterno
  continueTitle:'Sigue donde quedaste',continueSub:'Tus proyectos más recientes en este aparato, guardados solo cuando tocas Guardar borrador.',
  seeDrafts:'Ver todos los borradores',open:'Seguir editando →',draft:'Borrador',done:'Completado',
  emptyTitle:'Tu próxima idea nace aquí 🌙',
- empty:'Aún no hay proyectos en esta cuenta. Pídele a Lunia un documento, una hoja o una presentación completa, o elige un módulo abajo.',
+ empty:'Aún no hay proyectos en esta cuenta. Pídele a Lunia un documento, una hoja o una presentación completa, o empieza con una plantilla de “Para empezar”, arriba.',
  ask:'Pedir a Lunia',luniaRole:'Lunia · tu IA integrada',
  sug:['Documento sobre Van Gogh y La noche estrellada, con fotos','Hoja de presupuesto mensual con fórmulas','Presentación sobre energía solar para la universidad','Plan de estudios para la semana'],
  business:'Para empresas',bizProposal:'Propuesta comercial',bizReport:'Informe de la empresa',bizFinance:'Hoja financiera',bizForm:'Formulario de clientes',bizEmail:'Correo profesional',bizContact:'Hablar con Lunexia',names:{doc:'Documentos',sheet:'Hojas de cálculo',slides:'Presentaciones',notes:'Notas',tasks:'Tareas',form:'Formularios',email:'Correo',database:'Base de datos',design:'Diseño',video:'Videos',photo:'Fotos'},
@@ -408,7 +408,7 @@ function renderShowcase(){
    'aria-label="Vídeo de boas-vindas da Lunexia"></video>'+
    '<figcaption class="lx-show-controls">'+
     '<input type="range" class="lx-show-progress" min="0" max="1000" value="0" step="1" aria-label="Progresso do vídeo">'+
-    '<button type="button" class="lx-show-mute" aria-pressed="true" aria-label="Ativar som do vídeo" title="Ativar som">🔇</button>'+
+    '<button type="button" class="lx-show-mute" aria-pressed="true" aria-label="Ativar som do vídeo" title="Ativar som"></button>'+
    '</figcaption>'+
   '</figure>';
  home.appendChild(sec);
@@ -420,7 +420,11 @@ function renderShowcase(){
  var userPaused=false,visible=true,soundWanted=false;
  video.muted=true;video.defaultMuted=true;
  function setMuteUI(){
-  muteBtn.textContent=video.muted?'🔇':'🔊';
+  var spk='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+
+   '<path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/>';
+  muteBtn.innerHTML=video.muted
+   ? spk+'<path d="M16 9.5l5 5M21 9.5l-5 5" stroke="#f7c873" stroke-width="2" stroke-linecap="round" fill="none"/></svg>'
+   : spk+'<path d="M15.5 8.5a5 5 0 0 1 0 7M18.2 6a8.5 8.5 0 0 1 0 12" stroke="#f7c873" stroke-width="2" stroke-linecap="round" fill="none"/></svg>';
   muteBtn.setAttribute('aria-pressed',String(video.muted));
   var label=video.muted?'Ativar som do vídeo':'Silenciar vídeo';
   muteBtn.setAttribute('aria-label',label);muteBtn.title=label;
