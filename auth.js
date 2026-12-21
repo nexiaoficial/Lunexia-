@@ -288,6 +288,7 @@ function wireGateVideo(card){
   progress.addEventListener('input',function(){
     if(video.duration)video.currentTime=Number(progress.value)/1000*video.duration;});
   ui();
+  if(video.getAttribute('src')){play();return;}
   if(window.LUNEXIA_PRESENTATION_VIDEO){video.src=window.LUNEXIA_PRESENTATION_VIDEO;play();return;}
   if(gateVideoUrl){video.src=gateVideoUrl;play();return;}
   if(!window.fetch||!window.Blob||!window.URL||!URL.createObjectURL)return;
@@ -307,7 +308,7 @@ function gateShell(inner,title){
   var orbit=['doc','sheet','slides','video','photo','notes'].map(function(e,i){return '<span class="lx-orbit-icon" style="--i:'+i+'">'+(window.LunexiaIcons?window.LunexiaIcons.svg(e,'orbit'):'')+'</span>'}).join('');
   card.innerHTML='<div class="lx-hero"><div class="lx-moon-wrap">'+orbit+'<img class="lx-lunia" alt="Lunia" src="'+luniaImg()+'"></div>'+
     '<div class="lx-hero-text"><h1>Lunexia<span>.</span></h1><p class="lx-orbit-text">'+esc(t().orbit)+'</p></div>'+
-    '<figure class="lx-gate-player"><video class="lx-gate-video" muted loop playsinline preload="none" aria-label="Vídeo de boas-vindas da Lunexia"></video>'+
+    '<figure class="lx-gate-player"><video class="lx-gate-video" muted loop playsinline preload="auto" poster="lunexia-apresentacao-poster.jpg" src="lunexia-apresentacao.mp4" aria-label="Vídeo de boas-vindas da Lunexia"></video>'+
     '<figcaption class="lx-gate-controls"><input type="range" class="lx-gate-progress" min="0" max="1000" value="0" aria-label="Progresso do vídeo">'+
     '<button type="button" class="lx-gate-mute" aria-pressed="true" aria-label="Ativar som do vídeo" title="Ativar som"></button></figcaption></figure></div>';
   wireGateVideo(card);

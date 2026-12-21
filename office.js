@@ -122,7 +122,7 @@ function applyDocLayout(){
   page.style.width=W+'px';page.style.minHeight=H+'px';page.style.padding=margins+'px';
   let zoom=st.zoom||1;
   const avail=stage.clientWidth-20;
-  if(zoom==='fit'||W*zoom>avail&&stage.clientWidth<760)zoom=Math.min(1,avail/W);
+  if(zoom==='fit'||W*zoom>avail)zoom=Math.min(1,avail/W);
   docZoom=zoom;
   page.style.transform=`scale(${zoom})`;
   page.style.marginBottom=((H*zoom)-H+30)+'px';
