@@ -235,3 +235,20 @@ html[data-lx-theme="light"] .sidebar{background:linear-gradient(180deg,#f3efff,#
  #sheets .xl-sel,#sheets select.xl-btn{height:52px!important;min-height:52px!important;max-width:160px;font-size:15px!important}
  #sheets .xl-btn,#docs .word-btn{height:52px!important;min-height:52px!important;transform:none!important}
 }
+
+/* v92 — folha do documento em tamanho adequado no celular (Amanda):
+   nem minúscula no meio do vazio, nem colada nas bordas. Largura
+   confortável (86% da tela), proporção A4 210x297, respiro lateral.
+   O transform:none vence zoom guardado antigo que encolhia a folha. */
+@media (max-width:820px),(pointer:coarse) and (max-width:1100px) and (max-aspect-ratio:13/20){
+ #odStage{padding:22px 0 34px!important;min-height:0!important;max-height:none!important;overflow-x:hidden!important}
+ #docs .word-pages{padding:6px 0 30px!important;gap:22px!important}
+ #odPage{width:min(86vw,860px)!important;max-width:min(86vw,860px)!important;
+  min-height:0!important;margin:0 auto 26px!important;padding:0!important;
+  transform:none!important;box-sizing:border-box!important}
+ #odBody{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+ #odBody .word-sheet{width:100%!important;max-width:100%!important;box-sizing:border-box!important;
+  min-height:min(121.63vw,1216px)!important;margin:0 auto 24px!important;
+  padding:clamp(30px,7vw,74px) clamp(24px,5.6vw,58px)!important}
+ #odBody .word-sheet-content{font-size:clamp(16px,3.25vw,32px);line-height:1.65}
+}
