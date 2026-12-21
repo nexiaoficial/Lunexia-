@@ -29,13 +29,42 @@ function convert(root){
   n.parentNode.replaceChild(frag,n);
  });
 }
-function run(){convert(document.body);}
+
+/* Luazinhas dos ícones de módulo + Lunia da barra inferior: mesma lua HQ. */
+function svgMoon(svg,x,y,w,h){
+ var im=document.createElementNS('http://www.w3.org/2000/svg','image');
+ im.setAttribute('href',SRC);im.setAttribute('x',x);im.setAttribute('y',y);
+ im.setAttribute('width',w);im.setAttribute('height',h);
+ im.setAttribute('preserveAspectRatio','xMidYMid meet');
+ im.setAttribute('class','lx-moon-std-svg');return im;
+}
+function convertIcons(root){
+ if(!root||root.nodeType!==1)return;
+ root.querySelectorAll('svg.lx-icon:not([data-lx-moon-std])').forEach(function(svg){
+  svg.setAttribute('data-lx-moon-std','1');
+  var type=svg.getAttribute('data-lx-type')||'';
+  if(type==='lunia'){
+   var g=svg.querySelector('g');if(g)g.remove();
+   svg.appendChild(svgMoon(svg,7,5,50,52));return;
+  }
+  svg.querySelectorAll('path').forEach(function(path){
+   var d=path.getAttribute('d')||'';
+   if(d.indexOf('M52 6a7')===0){path.replaceWith(svgMoon(svg,38,-4,28,29));}
+   else if(type==='email'&&d.indexOf('M49 41')===0){path.replaceWith(svgMoon(svg,37,32,24,25));}
+   else if(type==='home'&&d.indexOf('M38 20')===0){path.replaceWith(svgMoon(svg,29,15,22,23));}
+   else if(type==='search'&&d.indexOf('M33 19')===0){path.replaceWith(svgMoon(svg,24,14,22,23));}
+  });
+  if(type==='email'){var c=svg.querySelector('circle[cx="46"]');if(c)c.remove();}
+ });
+}
+
+function run(){convert(document.body);convertIcons(document.body);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);
 else run();
 var queued=false;
 new MutationObserver(function(){
  if(queued)return;queued=true;
- requestAnimationFrame(function(){queued=false;convert(document.body);});
+ requestAnimationFrame(function(){queued=false;convert(document.body);convertIcons(document.body);});
 }).observe(document.documentElement,{childList:true,subtree:true});
 window.LunexiaMoon={src:SRC,img:moonImg,refresh:run};
 })();

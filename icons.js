@@ -41,7 +41,7 @@ function svg(type,size,label){
  type=norm(type); if(!GLYPH[type])type='doc';
  var c=PALETTE[type]||PALETTE.doc, id='lxg'+(++uid);
  var moon=type==='lunia'?'':'<path d="M52 6a7 7 0 1 0 4 11 8.5 8.5 0 0 1-4-11z" fill="url(#GOLDID)"/>';
- return ('<svg class="lx-icon '+(size||'')+'" viewBox="0 0 64 64" role="img" '+
+ return ('<svg class="lx-icon '+(size||'')+'" data-lx-type="'+type+'" viewBox="0 0 64 64" role="img" '+
   (label?'aria-label="'+String(label).replace(/"/g,'&quot;')+'"':'aria-hidden="true"')+
   ' focusable="false"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1">'+
   '<stop offset="0" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient>'+'<linearGradient id="'+id+'gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#f7c873"/><stop offset="1" stop-color="#d97706"/></linearGradient></defs>'+
