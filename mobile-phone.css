@@ -257,3 +257,79 @@
   .bottom-nav .bn-icon .lx-icon{width:32px;height:32px}
 }
 html[data-lx-theme="light"] .bottom-nav{background:linear-gradient(135deg,rgba(243,239,255,.97),rgba(221,214,254,.95))!important}
+
+/* v82 — versão de celular de verdade (fotos Amanda 21/12 12:20) */
+@media (max-width:820px),(pointer:coarse) and (max-width:1100px) and (max-aspect-ratio:13/20){
+ /* Documentos: título legível, nunca branco no branco */
+ .word-titlebox{flex:1 1 100%!important;min-width:0!important}
+ .word-titlebox #odTitle,#odTitle{color:#241b4d!important;background:#fff!important;
+  border:1px solid #c4b5fd!important;font-weight:800}
+ .word-titlebox #odStatus{color:#4c1d95!important}
+ .word-header{gap:8px;padding:10px}
+ .word-head-actions{margin-left:0;width:100%}
+ .word-head-actions>*{flex:1 1 auto;justify-content:center}
+ /* faixa de ferramentas quebra em linhas, nada cortado */
+ .word-tabs{flex-wrap:wrap!important;overflow-x:visible!important}
+ .word-tab{flex:1 1 auto;padding:10px 8px}
+ .word-pane.is-open{flex-wrap:wrap!important;overflow-x:visible!important}
+ .word-group{flex:1 1 46%;padding:4px 6px}
+ .word-group-body,.word-group-row{flex-wrap:wrap!important}
+ .word-btn{flex:1 1 auto}
+ /* Salvar rascunho compacto no topo, sem barra gigante */
+ .lx-draft-bar.lx-draft-top{width:auto!important;max-width:100%;flex:0 1 auto;
+  padding:3px!important;border-radius:999px}
+ .lx-draft-top .lx-draft-save{min-height:2.7em!important;padding:.55em 1em!important;
+  font-size:.85em!important;white-space:nowrap}
+ .lx-draft-top .lx-draft-status{display:none!important}
+ /* Planilhas: colunas cabem A–D, linhas normais, faixa quebra */
+ .xl-tabs,.xl-panel.on{flex-wrap:wrap!important;overflow-x:visible!important}
+ .xl-group{flex:1 1 46%}
+ .xl-group>.xl-btns{flex-wrap:wrap!important}
+ table.xl-grid thead th[data-col]{width:21vw!important;min-width:21vw!important;max-width:21vw}
+ table.xl-grid td{max-width:21vw}
+ table.xl-grid tbody th,table.xl-grid thead th.corner{width:11vw!important;min-width:11vw!important}
+ .xl-scroll{max-height:62dvh}
+ .xl-formula{flex-wrap:wrap}
+ .xl-formula .xl-in{flex:1 1 55%}
+ /* Slides: miniaturas horizontais 16:9 em faixa, slide 16:9 */
+ .ppt-workspace{display:block!important}
+ .thumb-list{flex-direction:row!important;overflow-x:auto;overflow-y:hidden;
+  max-height:none;padding:4px 2px 10px}
+ .thumb{flex:0 0 62%;padding:8px}
+ .thumb-preview{aspect-ratio:16/9;min-height:0!important;display:flex;align-items:center;
+  font-size:.85em;line-height:1.35;text-align:left;overflow:hidden}
+ .slide-stage{width:100%}
+ .slide-canvas{width:100%!important;aspect-ratio:16/9;min-height:0!important;
+  padding:6% 7%!important;box-sizing:border-box;overflow:auto}
+ .slide-canvas h1{font-size:1.55em!important;line-height:1.15}
+ .slide-canvas p{font-size:.95em}
+ .slide-controls{flex-wrap:wrap;justify-content:center}
+ #slides .toolbar{flex-wrap:wrap!important;overflow-x:visible!important}
+ #slides .toolbar button{flex:1 1 42%}
+ .officebar{flex-wrap:wrap}
+ .officebar .header{flex:1 1 70%;min-width:0}
+ .officebar .title-input{width:100%;min-width:0}
+}
+@media (pointer:coarse) and (min-width:761px) and (max-width:1100px) and (max-aspect-ratio:13/20){
+ .word-ui{font-size:3.2vw}
+ .word-titlebox #odTitle{font-size:1em;min-height:2.8em}
+ .word-tab,.word-btn{font-size:.88em;min-height:2.9em}
+ .word-head-btn,.word-mode-select{font-size:.88em;min-height:2.9em}
+ .lx-draft-bar.lx-draft-top{width:fit-content!important;align-self:flex-end;margin-left:auto!important}
+ .xl-ribbon,.xl-formula{font-size:3.2vw}
+ .xl-tab,.xl-btn,.xl-sel,.xl-in{font-size:.88em;min-height:2.9em}
+ table.xl-grid{font-size:3.4vw!important}
+ table.xl-grid th,table.xl-grid td{height:9vw!important}
+ .thumb-preview{font-size:3vw}
+ .slide-canvas h1{font-size:5.6vw!important}
+ .slide-canvas p{font-size:3.4vw}
+}
+@media (max-width:760px){
+ .lx-draft-bar.lx-draft-top{width:fit-content!important;align-self:flex-end;margin-left:auto!important}
+}
+@media (max-width:1100px) and (pointer:coarse){
+ .xl-head .lx-draft-bar.lx-draft-top,.word-header .lx-draft-bar.lx-draft-top,
+ #slides .lx-draft-bar.lx-draft-top{flex:0 0 auto!important;width:fit-content!important;
+  justify-content:flex-end!important;margin-left:auto!important;padding:3px!important}
+ .lx-draft-top .lx-draft-status{display:none!important}
+}
