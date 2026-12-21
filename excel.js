@@ -604,9 +604,10 @@ function validateValue(r,c,val){
 }
 function commitValue(r,c,val){
   if(!validateValue(r,c,val))return false;
-  if(String(tab().data[ref(r,c)]??'')!==String(val)){snapshot();
-    if(!setCell(r,c,String(val).trim()))return false;
-    logChange(ref(r,c)+' = '+val);changed()}
+  const diff=String(tab().data[ref(r,c)]??'')!==String(val).trim();
+  if(diff)snapshot();
+  if(!setCell(r,c,String(val).trim()))return false;
+  if(diff){logChange(ref(r,c)+' = '+val);changed()}
   return true;
 }
 function startEdit(r,c,initial){
@@ -635,9 +636,10 @@ function startEdit(r,c,initial){
     else if(e.key==='Escape'){if(el('xlFxSuggest')){closeFxSuggest();return}
       editing=null;closeFxSuggest();render();focusCell(r,c)}});
   input.addEventListener('focus',()=>{delete input.dataset.xlBlur});
+  const myEdit=editing;
   input.addEventListener('blur',()=>{input.dataset.xlBlur='1';setTimeout(()=>{
     if(!input.dataset.xlBlur)return;
-    if(editing&&editing.td===td&&td.isConnected&&!input.dataset.xlNoCommit){
+    if(editing===myEdit&&editing.td===td&&td.isConnected&&!input.dataset.xlNoCommit){
       const ae=document.activeElement;
       if(ae===input||ae===el('xlFormula'))return;
       if(ae===td){input.focus();return} /* foco caiu p/ a própria célula: continua editando */
@@ -647,8 +649,21 @@ function commitEdit(){
   if(!editing)return true;
   const{td,r,c}=editing,input=td.querySelector('input');
   const fb=el('xlFormula');
-  const val=input&&input.isConnected?input.value:(editing.value??(fb?fb.value:''));editing=null;
-  closeFxSuggest();const ok=commitValue(r,c,val);render();focusCell(r,c);syncFormulaButtons();return ok;
+  /* valor digitado vive em editing.value: se o input foi zerado por um
+     render/foco no meio do caminho, o Enter NÃO pode gravar vazio */
+  let val=(input&&input.isConnected&&input.value!=='')?input.value
+    :((editing.value??'')!==''?editing.value:(input?input.value:(fb?fb.value:'')));
+  if(input){input.dataset.xlNoCommit='1';delete input.dataset.xlBlur}
+  editing=null;
+  closeFxSuggest();const ok=commitValue(r,c,val);
+  /* verificação: gravou mesmo? se algo apagou, força e sincroniza legado */
+  if(ok&&String(val).trim()!==''&&tab().data[ref(r,c)]!==String(val).trim()){
+    setCell(r,c,String(val).trim(),true);changed();}
+  if(ok){const p=proj();p.sheet=p.sheet||{rows:ROWS,cols:COLS,data:{}};
+    p.sheet.data=p.sheet.data||{};
+    if(String(val).trim()==='')delete p.sheet.data[ref(r,c)];
+    else p.sheet.data[ref(r,c)]=String(val).trim();}
+  render();focusCell(r,c);syncFormulaButtons();return ok;
 }
 function copySel(cut){
   const rows=[],styles=[];
