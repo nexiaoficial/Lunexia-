@@ -15,3 +15,11 @@ html[data-lx-theme="aurora"] .lx-biz input,html[data-lx-theme="aurora"] .lx-biz 
 @media(max-width:600px){.lx-biz{padding:8px}.lx-biz-card{padding:18px;border-radius:18px}}
 .lx-biz-domain,.lx-biz-email-preview{border:1px solid #c4b5fd;border-radius:14px;padding:12px 14px;background:rgba(247,200,115,.14);word-break:break-all}
 .lx-biz-copy{border:0;border-radius:999px;padding:8px 14px;margin-left:8px;background:#f7c873;color:#24165f;font-weight:800;cursor:pointer}
+
+.lx-biz-table-wrap{overflow-x:auto;border:1px solid #c4b5fd;border-radius:16px;margin:14px 0}
+.lx-biz-table{width:100%;border-collapse:collapse;min-width:520px;background:rgba(255,255,255,.55)}
+html[data-lx-theme="aurora"] .lx-biz-table{background:rgba(255,255,255,.06)}
+.lx-biz-table th,.lx-biz-table td{padding:12px 14px;text-align:left;border-bottom:1px solid rgba(167,139,250,.35)}
+.lx-biz-table th{background:linear-gradient(135deg,#2b1d5c,#6d28d9);color:#fff}
+.lx-biz-table tr:last-child td{border-bottom:0}
+@media(max-width:600px){.lx-biz-table{min-width:460px}.lx-biz-table th,.lx-biz-table td{padding:10px}}
