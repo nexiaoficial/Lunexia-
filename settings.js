@@ -218,11 +218,10 @@ function panelHTML(key){
   var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
   return '<h3>'+L('Aplicativo','App','Aplicación')+'</h3><p>'+
    (standalone?L('Você já está usando a Lunexia como aplicativo instalado. 🎉','You are already using Lunexia as an installed app. 🎉','Ya estás usando Lunexia como aplicación instalada. 🎉')
-    :L('Instale para abrir em tela cheia, com ícone próprio, no celular, tablet ou computador.',
-       'Install to open full-screen, with its own icon, on phone, tablet or computer.',
-       'Instala para abrir en pantalla completa, con icono propio, en celular, tablet o computadora.'))+'</p>'+
+    :L('A opção de instalar aparece na tela de abertura, ao criar conta — para abrir em tela cheia, com ícone próprio.',
+       'The install option appears on the opening screen, when creating an account — full-screen, with its own icon.',
+       'La opción de instalar aparece en la pantalla inicial, al crear cuenta, en pantalla completa y con icono propio.'))+'</p>'+
    '<div class="lx-set-actions">'+
-   '<button type="button" class="primary-btn" data-lx-install>'+L('📲 Instalar aplicativo','📲 Install app','📲 Instalar aplicación')+'</button>'+
    '<button type="button" class="lx-set-secondary" data-lx-update>'+L('Buscar atualização','Check for updates','Buscar actualización')+'</button></div>'+
    '<p>'+L('No iPhone: Compartilhar → Adicionar à Tela de Início.','On iPhone: Share → Add to Home Screen.','En iPhone: Compartir → Añadir a pantalla de inicio.')+'</p>';
  }
@@ -324,13 +323,6 @@ function bindPanel(panel,key){
   applyPrefs(DEFAULTS);render(key,true);
   var fresh=document.querySelector('[data-lx-settings-panel="'+key+'"]');
   if(fresh)status(fresh,L('Preferências restauradas.','Preferences reset.','Preferencias restauradas.'));});
- var install=panel.querySelector('[data-lx-install]');
- if(install)install.addEventListener('click',function(){
-  var btn=document.querySelector('#installAppBtn');
-  if(btn&&!btn.hidden){btn.click();}
-  else status(panel,L('Se o botão de instalar não aparecer, use o menu do navegador: Instalar aplicativo / Adicionar à Tela de Início.',
-   'If the install button does not appear, use the browser menu: Install app / Add to Home Screen.',
-   'Si no aparece el botón de instalar, usa el menú del navegador: Instalar aplicación / Añadir a pantalla de inicio.'));});
  var update=panel.querySelector('[data-lx-update]');
  if(update)update.addEventListener('click',function(){
   if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(regs){

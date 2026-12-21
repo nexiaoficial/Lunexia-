@@ -791,7 +791,7 @@ var HELP_FALLBACK={
  'q-doc':{pt:'Toque em Documentos → Novo documento, ou me peça aqui: “crie um documento sobre…” que eu monto o texto inicial pra você editar.',en:'Tap Documents → New document, or ask me here: “create a document about…”.',es:'Toca Documentos → Nuevo documento, o pídeme aquí: “crea un documento sobre…”.',action:{type:'article',target:'criar-documento',label:['Ver artigo completo','Read full article','Ver artículo completo']}},
  'q-projetos':{pt:'Seus projetos ficam neste aparelho e neste navegador — ainda não há sincronização entre celular e computador. Para levar pra outro aparelho, exporte um backup em Configurações → Dados e backup.',en:'Your projects live on this device and browser — there is no sync yet. Export a backup in Settings → Data & backup to move devices.',es:'Tus proyectos quedan en este aparato y navegador — aún no hay sincronización. Exporta una copia en Configuración → Datos.',action:{type:'settings',target:'data',label:['Abrir Dados e backup','Open Data & backup','Abrir Datos y copia']}},
  'q-whatsapp':{pt:'Ainda não funciono como agente automático no WhatsApp Business. Aqui na Lunexia eu te atendo agora; o WhatsApp oficial da Lunexia atende em horário comercial.',en:'I do not work as an automatic agent in WhatsApp Business yet. I can help you here on Lunexia right now.',es:'Todavía no funciono como agente automático en WhatsApp Business. Aquí en Lunexia te ayudo ahora.',action:{type:'article',target:'ia-disponibilidade',label:['Ver disponibilidade da IA','See AI availability','Ver disponibilidad de la IA']}},
- 'q-instalar':{pt:'Configurações → Aplicativo → Instalar aplicativo. No iPhone: Compartilhar → Adicionar à Tela de Início.',en:'Settings → App → Install app. On iPhone: Share → Add to Home Screen.',es:'Configuración → Aplicación → Instalar aplicación. En iPhone: Compartir → Añadir a pantalla de inicio.',action:{type:'settings',target:'app',label:['Abrir Aplicativo','Open App settings','Abrir Aplicación']}},
+ 'q-instalar':{pt:'A opção de instalar aparece na tela de abertura, ao criar conta. No iPhone: Compartilhar → Adicionar à Tela de Início.',en:'The install option appears on the opening screen, when creating an account. On iPhone: Share → Add to Home Screen.',es:'La opción de instalar aparece en la pantalla inicial, al crear cuenta. En iPhone: Compartir → Añadir a pantalla de inicio.',action:{type:'article',target:'instalar',label:['Ver artigo completo','Read full article','Ver artículo completo']}},
  'q-sac':{pt:'Configurações → Suporte / SAC: escolha o tipo, escreva e salve para gerar o protocolo, depois envie pelo e-mail já pronto. Quer que eu abra pra você?',en:'Settings → Support: choose a type, write and save for a protocol, then send by the ready email. Shall I open it?',es:'Configuración → Soporte: elige el tipo, escribe y guarda para generar el protocolo. ¿Lo abro para ti?',action:{type:'sac',target:'support',label:['Abrir o SAC agora','Open support now','Abrir soporte ahora']}},
  'q-pdf':{pt:'Em Documentos há Criar PDF e Criar currículo prontos. Num documento aberto, exporte/imprima e escolha “Salvar como PDF”. Se quiser, eu crio o documento agora e você exporta.',en:'Documents has ready Create PDF and Create résumé. From an open document, export/print and choose “Save as PDF”.',es:'En Documentos hay Crear PDF y Crear currículum listos. En un documento abierto, exporta y elige “Guardar como PDF”.',action:{type:'view',target:'docs',label:['Ir para Documentos','Go to Documents','Ir a Documentos']}},
  'q-google':{pt:'Na tela de abertura, escolha entrar com Google e conclua na janela oficial do Google — a Lunexia não vê a sua senha.',en:'On the opening screen, choose sign in with Google and finish in the official Google window — Lunexia never sees your password.',es:'En la pantalla inicial, elige entrar con Google y termina en la ventana oficial — Lunexia no ve tu contraseña.',action:{type:'article',target:'entrar-google',label:['Ver artigo completo','Read full article','Ver artículo completo']}},
@@ -938,8 +938,8 @@ function applyAddPart(p,part,topic,lang){
 
 /* ---------- integração com a interface ---------- */
 function getActive(){try{return typeof active==='function'?active():null}catch(e){return null}}
-function say(text,who){
-  if((who||'lunia')!=='user')mirrorHome(text);
+function say(text,who,opts){
+  if((who||'lunia')!=='user'&&!(opts&&opts.home===false))mirrorHome(text);
   try{if(typeof luniaSay==='function'){luniaSay(text,who||'lunia');return}}catch(e){}
   var log=document.querySelector('#luniaLog');if(!log)return;
   var d=document.createElement('div');d.className='msg '+(who||'lunia');d.textContent=text;log.appendChild(d);log.scrollTop=1e9;
@@ -1248,7 +1248,8 @@ function init(){
   global.renderSuggestions=renderContextualSuggestions;
   var log=document.querySelector('#luniaLog');
   injectQuickStyles();
-  if(log&&!log.children.length)say(greetingText(currentLang()));
+  /* Amanda: sem card de saudação na home; a saudação fica só no chat. */
+  if(log&&!log.children.length)say(greetingText(currentLang()),'lunia',{home:false});
   renderContextualSuggestions();
   document.addEventListener('change',function(e){if(e.target&&e.target.id==='langSelect')setTimeout(renderContextualSuggestions,0)});
 }
