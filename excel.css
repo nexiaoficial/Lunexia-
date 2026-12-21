@@ -25,8 +25,8 @@
 .xl-arrow:hover{background:rgba(177,140,255,.28)}
 .xl-sel,.xl-in{min-height:44px;border-radius:10px;border:1px solid rgba(177,140,255,.35);background:#171f4d;color:#eef1ff;font:inherit;font-size:1rem;padding:4px 8px;flex:0 0 auto}
 .xl-color{width:44px;height:44px;padding:2px;border-radius:10px;border:1px solid rgba(177,140,255,.35);background:#171f4d;flex:0 0 auto}
-.xl-menu{position:fixed;z-index:200;min-width:230px;max-width:min(92vw,340px);max-height:70dvh;overflow:auto;background:#141c4a;border:1px solid rgba(177,140,255,.5);border-radius:14px;padding:6px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
-.xl-menu button{display:flex;width:100%;min-height:44px;align-items:center;gap:8px;text-align:left;background:transparent;border:0;border-radius:9px;color:#eef1ff;font:inherit;font-size:.95rem;padding:8px 10px;cursor:pointer}
+.xl-menu{position:fixed;z-index:9998;min-width:250px;max-width:min(92vw,340px);max-height:70dvh;overflow:auto;background:#1a2154;color:#ffffff;border:1px solid rgba(177,140,255,.5);border-radius:14px;padding:6px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.xl-menu button{display:flex;width:100%;min-height:48px;align-items:center;gap:8px;text-align:left;background:transparent;border:0;border-radius:9px;color:#ffffff;font-weight:600;font:inherit;font-size:.95rem;padding:8px 10px;cursor:pointer}
 .xl-menu button:hover{background:rgba(177,140,255,.25)}
 .xl-menu .xl-sep{height:1px;background:rgba(177,140,255,.3);margin:5px 4px}
 .xl-menu .xl-check{width:18px;text-align:center;color:#f7c873}
@@ -34,7 +34,7 @@
 .xl-formula .xl-in{flex:1 1 auto;min-width:0}
 .xl-namebox{width:110px;flex:0 0 110px!important;text-align:center;font-weight:700}
 .xl-fx{font-weight:800;font-style:italic;color:#b18cff}
-.xl-scroll{overflow:auto;border:1px solid rgba(177,140,255,.35);border-radius:16px;background:#0d1433;max-height:calc(100dvh - 300px);min-height:360px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;position:relative}
+.xl-scroll{overflow:auto;border:1px solid rgba(177,140,255,.35);border-radius:16px;background:#0d1433;max-height:calc(100dvh - 450px);min-height:260px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;position:relative}
 .xl-gridwrap{position:relative;display:inline-block;min-width:100%}
 table.xl-grid{border-collapse:separate;border-spacing:0;font-size:15px;color:#eef1ff;table-layout:fixed}
 table.xl-grid th,table.xl-grid td{border-right:1px solid rgba(148,163,255,.22);border-bottom:1px solid rgba(148,163,255,.22);padding:0;height:32px;box-sizing:border-box}
@@ -62,7 +62,7 @@ table.xl-grid.no-head th{display:none}
 .xl-obj .xl-obj-bar b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .xl-obj button{min-height:36px;min-width:36px;border-radius:8px;border:1px solid rgba(177,140,255,.4);background:rgba(255,255,255,.08);color:#eef1ff;cursor:pointer;font:inherit}
 .xl-obj img{max-width:100%;display:block;border-radius:8px}
-.xl-sheetbar{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:4px 2px;-webkit-overflow-scrolling:touch}
+.xl-sheetbar{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:6px 2px;-webkit-overflow-scrolling:touch;position:sticky;bottom:0;z-index:30;background:linear-gradient(180deg,rgba(11,16,38,.92),#0b1026);border-top:1px solid rgba(177,140,255,.35)}
 .xl-sheet-tab{min-height:44px;padding:8px 16px;border-radius:12px 12px 4px 4px;border:1px solid rgba(177,140,255,.35);border-bottom:4px solid transparent;background:rgba(255,255,255,.06);color:#cfd8ff;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap;flex:0 0 auto}
 .xl-sheet-tab.on{background:linear-gradient(135deg,rgba(109,92,255,.6),rgba(177,140,255,.4));color:#fff}
 .xl-statusbar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:.88rem;opacity:.95}
@@ -93,3 +93,6 @@ table.xl-grid.no-head th{display:none}
  table.xl-grid{color:#000}table.xl-grid td{background:#fff}
  .xl-ribbon,.xl-formula,.xl-sheetbar,.xl-statusbar,.xl-head{display:none!important}
 }
+
+.xl-add-sheet{background:linear-gradient(120deg,#7c3aed,#db2777)!important;color:#fff!important;font-weight:800}
+.xl-danger{color:#fda4af!important;border-color:rgba(244,114,182,.5)!important}

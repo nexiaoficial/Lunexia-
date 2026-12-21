@@ -271,11 +271,12 @@ function libraryHtml(type){
  var ico={video:'🎬',photo:'📸',design:'🎨'};
  return '<div class="sg-lib">'+list.map(function(p){
   var when=p.updated?new Date(p.updated).toLocaleString(lang()==='pt'?'pt-BR':lang()):'';
-  return '<button type="button" class="sg-lib-item" data-sg-open="'+esc(p.id)+'">'+
+  return '<div class="sg-lib-row"><button type="button" class="sg-lib-item" data-sg-open="'+esc(p.id)+'">'+
    '<span class="sg-lib-ico" aria-hidden="true">'+ico[type]+'</span>'+
    '<span class="sg-lib-main"><strong>'+esc(p.title||L18.libHead)+'</strong>'+
    '<small>'+esc((p.status==='done'?L18.done:L18.draft)+(when?' · '+when:''))+'</small></span>'+
-   '<span class="sg-lib-open">'+esc(L18.libOpen)+'</span></button>';
+   '<span class="sg-lib-open">'+esc(L18.libOpen)+'</span></button>'+
+   '<button type="button" class="sg-lib-delete" data-sg-delete="'+esc(p.id)+'" aria-label="Excluir arquivo" title="Excluir arquivo">🗑️</button></div>';
  }).join('')+'</div>';
 }
 function panelHtml(type){
@@ -348,6 +349,13 @@ function bindGallery(root,type){
    if(typeof window.suiteOpen==='function')window.suiteOpen(btn.getAttribute('data-sg-open'));
    install(true);
   });
+ });
+ root.querySelectorAll('[data-sg-delete]').forEach(function(btn){
+  btn.addEventListener('click',function(e){e.stopPropagation();
+   var id=btn.getAttribute('data-sg-delete');
+   var done=function(){install(true);};
+   if(window.LunexiaDelete)window.LunexiaDelete.project(id).then(function(ok){if(ok)done();});
+   else if(typeof window.suiteDelete==='function'){window.suiteDelete(id);done();}});
  });
  var goto=root.querySelector('[data-sg-goto-templates]');
  if(goto)goto.addEventListener('click',function(){setTab('templates',type)});

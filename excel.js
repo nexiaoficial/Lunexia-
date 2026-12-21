@@ -61,7 +61,7 @@ const rangeRef=s=>ref(s.r1,s.c1)+':'+ref(s.r2,s.c2);
 function snapshot(){undoStack.push(JSON.stringify(wb()));if(undoStack.length>80)undoStack.shift();redoStack=[]}
 function changed(){const p=proj();const st=el('xlStatus');if(st)st.textContent=x().saving;
   clearTimeout(saveT);saveT=setTimeout(()=>{p.sheet={rows:ROWS,cols:COLS,data:Object.assign({},tab().data)};p.updated=Date.now();persist();
-    const s2=el('xlStatus');if(s2)s2.textContent=x().saved},300)}
+    const s2=el('xlStatus');if(s2)s2.textContent=(window.LunexiaDraftGuard&&LunexiaDraftGuard.isDirty())?'Alterações não salvas':x().saved},300)}
 function logChange(what){wb().changes.unshift({at:Date.now(),sheet:tab().name,cell:ref(anchor.r,anchor.c),what});wb().changes=wb().changes.slice(0,100)}
 function setCell(r,c,val,force){
   const tb=tab(),k=ref(r,c),st=tb.styles[k]||{};
@@ -192,7 +192,9 @@ function build(){
      <span class="xl-status" id="xlStatus">${x().saved}</span>
      <button type="button" class="xl-btn" data-cmd="undo" title="${t('undo')} (Ctrl+Z)">↶</button>
      <button type="button" class="xl-btn" data-cmd="redo" title="${t('redo')} (Ctrl+Y)">↷</button>
-     <button type="button" class="xl-btn" data-cmd="save" title="${t('save')} (Ctrl+S)">💾 ${t('save')}</button></div>
+     <button type="button" class="xl-btn" data-cmd="save" title="${t('save')} (Ctrl+S)">💾 ${t('save')}</button>
+     <button type="button" class="xl-btn xl-danger" data-cmd="delSheet">🗑️ ${L()==='en'?'Delete page':L()==='es'?'Eliminar página':'Excluir página'}</button>
+     <button type="button" class="xl-btn xl-danger" id="xlDeleteFile">🗑️ ${L()==='en'?'Delete file':L()==='es'?'Eliminar archivo':'Excluir arquivo'}</button></div>
    <div class="xl-ribbon" id="xlRibbon">${ribbonHtml()}</div>
    <div class="xl-formula" id="xlFormulaBar">
      <input class="xl-in xl-namebox" id="xlNameBox" value="A1" aria-label="Name Box">
@@ -216,7 +218,7 @@ function closeMenus(){document.querySelectorAll('.xl-menu').forEach(m=>m.remove(
 function openMenu(name,anchorEl){
   closeMenus();
   const src=MENUS[name];const raw=typeof src==='function'?src():(src||[]);
-  const items=(Array.isArray(raw)?raw:[]).flat().map(it=>typeof it==='function'?it():it).filter(Boolean);
+  const items=(Array.isArray(raw)?raw:[]).flatMap(it=>Array.isArray(it)&&Array.isArray(it[0])?it:[it]).map(it=>typeof it==='function'?it():it).filter(Boolean);
   const m=document.createElement('div');m.className='xl-menu';m.setAttribute('role','menu');m.dataset.menuName=name;
   m.innerHTML=items.map((it,i)=>it==='-'?'<div class="xl-sep"></div>':
     `<button type="button" data-mi="${i}" role="menuitem"><span class="xl-check">${it[2]?'✓':''}</span>${esc(it[0])}</button>`).join('');
@@ -393,7 +395,7 @@ function renderStatus(){
 }
 function renderSheetBar(){
   const w=wb(),bar=el('xlSheetBar');if(!bar)return;
-  bar.innerHTML=`<button type="button" class="xl-sheet-tab" id="xlAddSheet" title="${t('new')}">＋</button>`+
+  bar.innerHTML=`<button type="button" class="xl-sheet-tab xl-add-sheet" id="xlAddSheet" title="${t('new')}" aria-label="${L()==='en'?'New sheet page':L()==='es'?'Nueva página de hoja':'Nova página de planilha'}">＋ ${L()==='en'?'New page':L()==='es'?'Nueva página':'Nova página'}</button>`+
     w.sheets.map((s,i)=>s.hidden&&i!==w.active?'':`<button type="button" class="xl-sheet-tab ${i===w.active?'on':''}" data-sheet="${i}" style="${s.tabColor?`border-bottom-color:${s.tabColor}`:''}">${esc(s.name)}${s.protection&&s.protection.on?' 🔒':''}</button>`).join('')+
     `<button type="button" class="xl-sheet-tab" id="xlSheetList" aria-label="Planilhas">☰</button>`;
   bar.querySelectorAll('[data-sheet]').forEach(b=>{
@@ -415,7 +417,13 @@ function sheetMenu(i,btn){
     [t('protectSheet'),()=>{w.active=i;exec('protectSheet')}],
     [t('hideSheet'),()=>{if(w.sheets.filter(s=>!s.hidden).length>1){snapshot();w.sheets[i].hidden=true;if(w.active===i)w.active=w.sheets.findIndex(s=>!s.hidden);changed();render()}}],
     ['-',null],
-    [t('delete'),()=>{if(w.sheets.length>1&&confirm(t('delete')+' '+w.sheets[i].name+'?')){snapshot();w.sheets.splice(i,1);w.active=Math.max(0,Math.min(w.active,w.sheets.length-1));changed();render()}}]];
+    [t('delete'),()=>{const doDel=()=>{snapshot();w.sheets.splice(i,1);
+      if(!w.sheets.length)w.sheets.push(blankTab(L()==='en'?'Sheet1':L()==='es'?'Hoja1':'Planilha1'));
+      w.active=Math.max(0,Math.min(i,w.sheets.length-1));anchor={r:0,c:0};sel={r1:0,c1:0,r2:0,c2:0};changed();render()};
+     if(window.LunexiaDelete&&window.LunexiaDelete.confirm)
+      window.LunexiaDelete.confirm((L()==='en'?'Delete sheet “':L()==='es'?'¿Eliminar la hoja “':'Excluir a página “')+w.sheets[i].name+'”?',
+       L()==='en'?'This sheet will be permanently deleted. If it is the last one, a new blank sheet is created, ready to edit.':L()==='es'?'Esta hoja se eliminará definitivamente. Si es la última, se crea una nueva en blanco, lista para editar.':'Esta página será apagada definitivamente. Se for a última, uma nova em branco é criada, pronta para editar.').then(ok=>{if(ok)doDel()});
+     else if(confirm(t('delete')+' '+w.sheets[i].name+'?'))doDel()}]];
   closeMenus();
   const m=document.createElement('div');m.className='xl-menu';m.setAttribute('role','menu');
   m.innerHTML=items.map((it,j)=>it[0]==='-'?'<div class="xl-sep"></div>':`<button type="button" data-mi="${j}">${esc(it[0])}</button>`).join('');
@@ -570,7 +578,7 @@ function startEdit(r,c,initial){
   const cur=initial!==undefined?initial:(tb.data[ref(r,c)]??'');
   td.innerHTML=`<input class="cell-edit" value="${esc(cur)}" aria-label="${ref(r,c)}">`;
   const input=td.querySelector('input');input.focus();
-  if(initial===undefined&&input.setSelectionRange)input.setSelectionRange(input.value.length,input.value.length);
+  if(input.setSelectionRange)input.setSelectionRange(input.value.length,input.value.length);
   input.addEventListener('keydown',e=>{e.stopPropagation();
     if(e.key==='Enter'){e.preventDefault();if(commitEdit())focusCell(r+1,c)}
     else if(e.key==='Tab'){e.preventDefault();if(commitEdit())focusCell(r,c+(e.shiftKey?-1:1))}
@@ -927,7 +935,7 @@ function exec(cmd){
       <div class="xl-row"><button type="button" class="xl-btn" id="xlOpenFile">${t('importF')} CSV/XLSX</button></div>`);
     s.querySelectorAll('[data-openp]').forEach(b=>b.onclick=()=>{state.activeId=b.dataset.openp;persist();build();s.classList.remove('show')});
     s.querySelector('#xlOpenFile').onclick=()=>el('xlFile').click();break}
-  case 'save': changed();p.updated=Date.now();persist();toast(x().saved);break;
+  case 'save': if(window.LunexiaDraftGuard)LunexiaDraftGuard.saveDraft();else{changed();persist();toast(x().saved)}break;
   case 'saveAs': {const c=JSON.parse(JSON.stringify(p));c.id=uid();c.title=(p.title||'Planilha')+' (cópia)';
     c.created=Date.now();c.updated=Date.now();state.projects.unshift(c);state.activeId=c.id;persist();build();toast(x().done);break}
   case 'rename': {const v=prompt(t('rename'),p.title);if(v&&v.trim()){p.title=v.trim();changed();render()}break}
@@ -964,8 +972,8 @@ function exec(cmd){
   case 'copy': copySel(false);break;
   case 'copyAsPicture': toast('📷 '+rangeRef(sel));copySel(false);break;
   case 'painter': painter=JSON.parse(JSON.stringify(selStyle()));toast('🖌');break;
-  case 'undo': if(undoStack.length){redoStack.push(JSON.stringify(wb()));p.workbook=JSON.parse(undoStack.pop());migrate(p);changed();render()}break;
-  case 'redo': if(redoStack.length){undoStack.push(JSON.stringify(wb()));p.workbook=JSON.parse(redoStack.pop());migrate(p);changed();render()}break;
+  case 'undo': if(undoStack.length){redoStack.push(JSON.stringify(wb()));p.workbook=JSON.parse(undoStack.pop());migrate(p);changed();render()}else toast('Nada para desfazer');break;
+  case 'redo': if(redoStack.length){undoStack.push(JSON.stringify(wb()));p.workbook=JSON.parse(redoStack.pop());migrate(p);changed();render()}else toast('Nada para refazer');break;
   case 'repeat': if(lastCmd&&lastCmd!=='repeat')exec(lastCmd);break;
   /* fonte/alinhamento/número */
   case 'bold': styleSel({bold:!selStyle().bold});break;
@@ -1010,7 +1018,16 @@ function exec(cmd){
   case 'delRow': S();shiftData('row',anchor.r,-1);changed();render();break;
   case 'delCol': S();shiftData('col',anchor.c,-1);changed();render();break;
   case 'delCellsUp': S();shiftData('row',anchor.r,-1,true);changed();render();break;
-  case 'delSheet': if(w.sheets.length>1&&confirm(t('delete')+' '+tb.name+'?')){S();w.sheets.splice(w.active,1);w.active=0;changed();render()}break;
+  case 'delSheet':{const idx=w.active,name=tb.name;
+    const doDel=()=>{S();w.sheets.splice(idx,1);
+      if(!w.sheets.length)w.sheets.push(blankTab(L()==='en'?'Sheet1':L()==='es'?'Hoja1':'Planilha1'));
+      w.active=Math.max(0,Math.min(idx,w.sheets.length-1));anchor={r:0,c:0};sel={r1:0,c1:0,r2:0,c2:0};changed();render();
+      toast('🗑️ '+(L()==='en'?'Sheet deleted. A new blank sheet is ready to edit.':L()==='es'?'Hoja eliminada. Hoja nueva en blanco lista para editar.':'Página excluída. Planilha nova em branco pronta para editar.'))};
+    if(window.LunexiaDelete&&window.LunexiaDelete.confirm)
+      window.LunexiaDelete.confirm((L()==='en'?'Delete sheet “':L()==='es'?'¿Eliminar la hoja “':'Excluir a página “')+name+'”?',
+       L()==='en'?'This sheet will be permanently deleted. If it is the last one, a new blank sheet is created, ready to edit.':L()==='es'?'Esta hoja se eliminará definitivamente. Si es la última, se crea una nueva en blanco, lista para editar.':'Esta página será apagada definitivamente. Se for a última, uma nova em branco é criada, pronta para editar.').then(ok=>{if(ok)doDel()});
+    else if(confirm(t('delete')+' '+name+'?'))doDel();
+   }break;
   case 'addSheet': S();{let n=w.sheets.length+1,name='Planilha'+n;
     while(w.sheets.some(s=>s.name===name))name='Planilha'+(++n);
     w.sheets.push(blankTab(name));w.active=w.sheets.length-1;anchor={r:0,c:0};sel={r1:0,c1:0,r2:0,c2:0};changed();render()}break;
@@ -1435,6 +1452,8 @@ function applyTheme(a,b){
 function wire(){
   const wrap=el('xlWrap');if(!wrap)return;
   el('xlTitle').addEventListener('input',e=>{proj().title=e.target.value;changed()});
+  const delFile=el('xlDeleteFile');
+  if(delFile)delFile.onclick=()=>{if(window.LunexiaDelete)window.LunexiaDelete.current('sheet')};
   wrap.addEventListener('click',e=>{
     const tabBtn=e.target.closest('[data-xtab]');
     if(tabBtn){activeTab=tabBtn.dataset.xtab;
@@ -1497,6 +1516,12 @@ function wire(){
     const r=+td.dataset.r,c=+td.dataset.c;
     sel={r1:Math.min(anchor.r,r),c1:Math.min(anchor.c,c),r2:Math.max(anchor.r,r),c2:Math.max(anchor.c,c)};paintSel()});
   document.addEventListener('mouseup',()=>dragging=false);
+  grid.addEventListener('click',e=>{
+    const td=e.target.closest('td');if(!td||editing)return;
+    const r=+td.dataset.r,c=+td.dataset.c;
+    if(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches&&anchor.r===r&&anchor.c===c)
+      startEdit(r,c);
+  });
   grid.addEventListener('dblclick',e=>{
     const td=e.target.closest('td');if(td){startEdit(+td.dataset.r,+td.dataset.c);return}
     const th=e.target.closest('th[data-col]');

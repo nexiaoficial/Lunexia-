@@ -1037,6 +1037,8 @@
 <link rel="stylesheet" href="studio-gallery.css?v=40">
 <link rel="stylesheet" href="pdf-tools.css?v=40">
   <link rel="stylesheet" href="draft-guard.css?v=43">
+<link rel="stylesheet" href="delete-files.css?v=45">
+<link rel="stylesheet" href="lunia-support.css?v=45">
 </head>
 <body>
   <div class="mobile-backdrop" id="mobileBackdrop"></div>
@@ -1146,7 +1148,7 @@
           <button onclick="document.execCommand('underline')" data-x="underline">Sublinhado</button>
           <button onclick="document.execCommand('insertUnorderedList')" data-x="list">Lista</button>
           <button onclick="document.execCommand('formatBlock', false, 'h1')" data-x="heading">Título</button>
-          <button onclick="newDoc()" data-i18n="new">Novo</button><button onclick="saveCurrent(true)" data-i18n="save">Salvar</button><button onclick="exportDoc()" data-i18n="export">Exportar</button>
+          <button onclick="newDoc()" data-i18n="new">Novo</button><button onclick="saveCurrent(true)" data-i18n="save">Salvar</button><button onclick="exportDoc()" data-i18n="export">Exportar</button><button class="lx-del-btn" onclick="LunexiaDelete.docPage()">🗑️ Excluir página</button><button class="lx-del-btn" onclick="LunexiaDelete.current('doc')">🗑️ Excluir arquivo</button>
         </div>
         <div class="workspace">
           <div class="doc-panel doc-shell">
@@ -1216,7 +1218,7 @@
         <div class="toolbar">
           <button onclick="newSlide()" data-x="newSlide">Novo slide</button>
           <button onclick="addSlideText()" data-x="addText">Adicionar texto</button>
-          <button onclick="addSlideShape()" data-x="addBlock">Adicionar bloco</button><button onclick="deleteSlide()" data-i18n="deleteSlide">Excluir slide</button><button onclick="presentSlides()" data-i18n="present">Apresentar</button><button onclick="saveCurrent(true)" data-i18n="save">Salvar</button>
+          <button onclick="addSlideShape()" data-x="addBlock">Adicionar bloco</button><button onclick="deleteSlide()" data-i18n="deleteSlide">Excluir slide</button><button class="lx-del-btn" onclick="LunexiaDelete.current('slides')">🗑️ Excluir arquivo</button><button onclick="presentSlides()" data-i18n="present">Apresentar</button><button onclick="saveCurrent(true)" data-i18n="save">Salvar</button>
         </div>
         <div class="ppt-workspace">
           <div class="side-panel">
@@ -1318,7 +1320,7 @@ if(!state||!Array.isArray(state.projects))state={projects:[],activeId:null,setti
 let saveTimer=null;
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){showToast('⚠️ '+e.message)}}
 function active(){return state.projects.find(p=>p.id===state.activeId)||null}
-function blankSheet(){return{rows:8,cols:5,data:{A1:'Item',B1:'Quantidade',C1:'Preço',D1:'Total',A2:'Exemplo',B2:'2',C2:'49.5',D2:'=B2*C2'}}}
+function blankSheet(){return{rows:8,cols:5,data:{}}}
 function createProject(type,title,content){
   const p={id:uid(),type,title:title||t()[type==='doc'?'untitledDoc':type==='sheet'?'untitledSheet':'untitledSlides'],created:Date.now(),updated:Date.now(),
     docHtml:'<h1>'+esc(title||t().untitledDoc)+'</h1><p></p>',sheet:blankSheet(),slides:['<h1>'+esc(title||t().untitledSlides)+'</h1><p></p>'],slideIndex:0};
@@ -1535,7 +1537,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 <script src="word-commands.js?v=41"></script>
 <script src="word-adapter.js"></script>
 <script src="office.js?v=41"></script>
-<script src="excel.js?v=41"></script>
+<script src="excel.js?v=42"></script>
 <script src="platform-plus.js?v=41" defer></script>
 <script src="languages.js" defer></script>
 <script src="word-fidelity.js?v=41" defer></script>
@@ -1543,14 +1545,16 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 <script src="extras.js?v=41" defer></script>
 <script src="pwa.js" defer></script>
 <script src="motion.js" defer></script>
-<script src="lunia-ai.js?v=41" defer></script>
-<script src="home.js?v=43" defer></script>
+<script src="lunia-ai.js?v=42" defer></script>
+<script src="home.js?v=44" defer></script>
 <script src="support.js?v=40" defer></script>
 <script src="help.js?v=41" defer></script>
 <script src="settings.js?v=41" defer></script>
-<script src="studio-gallery.js?v=40" defer></script>
+<script src="studio-gallery.js?v=41" defer></script>
 <script src="pdf-tools.js?v=40" defer></script>
 <script src="character.js?v=20" defer></script>
 <script src="draft-guard.js?v=43" defer></script>
+<script src="delete-files.js?v=45" defer></script>
+<script src="lunia-support.js?v=45" defer></script>
 </body>
 </html>

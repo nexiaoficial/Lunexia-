@@ -188,6 +188,7 @@ function renderContinue(){
       return '<article class="lx-recent'+(pinned?' is-pinned':'')+'">'+
        '<button type="button" class="lx-pin" data-lx-pin="'+esc(p.id)+'" aria-pressed="'+pinned+
         '" aria-label="'+esc(pinned?L.unpin:L.pin)+'" title="'+esc(pinned?L.unpin:L.pin)+'">'+(pinned?'★':'☆')+'</button>'+
+       '<button type="button" class="lx-delete" data-lx-delete="'+esc(p.id)+'" aria-label="Excluir arquivo" title="Excluir arquivo">🗑️</button>'+
        '<button type="button" class="lx-recent-main" data-lx-open="'+esc(p.id)+'">'+
        icon(p.type||'doc')+
        '<span class="lx-recent-title">'+esc(p.title||L.names[p.type]||'')+'</span>'+
@@ -205,6 +206,12 @@ function renderContinue(){
   if(hero&&hero.nextSibling)home.insertBefore(sec,hero.nextSibling);else home.appendChild(sec);}
  sec.querySelectorAll('[data-lx-open]').forEach(function(b){
   b.addEventListener('click',function(){openProject(b.dataset.lxOpen);});
+ });
+ sec.querySelectorAll('[data-lx-delete]').forEach(function(b){
+  b.addEventListener('click',function(e){e.stopPropagation();
+   var done=function(){renderContinue();orderHome();};
+   if(window.LunexiaDelete)window.LunexiaDelete.project(b.dataset.lxDelete).then(function(ok){if(ok)done();});
+   else if(typeof window.suiteDelete==='function'){window.suiteDelete(b.dataset.lxDelete);done();}});
  });
  sec.querySelectorAll('[data-lx-pin]').forEach(function(b){
   b.addEventListener('click',function(){togglePin(b.dataset.lxPin);renderContinue();orderHome();});
@@ -341,7 +348,9 @@ function upgradeBottomNav(){
     setTimeout(function(){var inp=document.querySelector('#luniaInput,#luniaText,textarea.lunia-input');
      if(inp)inp.focus();},250);}
    else if(it.view==='menu'){var tg=document.querySelector('#menuToggle');if(tg)tg.click();}
-   else if(window.showView){window.showView(it.view);window.scrollTo({top:0});}
+   else if(window.showView){window.showView(it.view);window.scrollTo({top:0});
+    var sec=document.querySelector('#'+it.view);
+    if(sec){sec.classList.add('lp-flash');setTimeout(function(){sec.classList.remove('lp-flash');},900);}}
    nav.querySelectorAll('button').forEach(function(x){
     x.classList.toggle('active',x.dataset.view===it.view);});
   });
