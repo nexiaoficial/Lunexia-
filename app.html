@@ -12,6 +12,21 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b1020">
+<script>/* Aparência antes da pintura: Lunar segue o claro/escuro do aparelho. */
+(function(){try{var choice='lunar';
+ for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+  if(k&&k.indexOf('lunexia.preferences.')===0){
+   var p=JSON.parse(localStorage.getItem(k)||'{}');
+   if(p.theme){choice=p.theme;break;}}}
+ var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+ var resolved=choice==='light'?'light':(choice==='aurora'?'aurora':(dark?'aurora':'light'));
+ var h=document.documentElement;
+ h.dataset.lxThemeChoice=choice;h.dataset.lxTheme=resolved;
+ h.dataset.lxScheme=resolved==='light'?'light':'dark';
+ h.style.colorScheme=h.dataset.lxScheme;
+ var m=document.querySelector('meta[name="theme-color"]');
+ if(m)m.setAttribute('content',resolved==='light'?'#f3efff':'#0b1020');
+}catch(e){}})();</script>
 
   <title>Lunexia — Documentos, vídeos, fotos e muito mais com IA</title>
   <meta name="description" content="Lunexia: documentos, planilhas, apresentações, notas, tarefas, formulários, e-mail, banco de dados, design, vídeos e fotos em um único ambiente, com a Lunia, assistente de IA integrada.">
@@ -1030,7 +1045,7 @@
 <link rel="stylesheet" href="icons.css">
 <link rel="stylesheet" href="home.css?v=46">
 <link rel="stylesheet" href="support.css?v=40">
-<link rel="stylesheet" href="settings.css?v=41">
+<link rel="stylesheet" href="settings.css?v=42">
 <link rel="stylesheet" href="help.css?v=41">
 <link rel="stylesheet" href="character.css">
 <link rel="stylesheet" href="mobile-phone.css?v=40">
@@ -1549,7 +1564,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 <script src="home.js?v=46" defer></script>
 <script src="support.js?v=40" defer></script>
 <script src="help.js?v=49" defer></script>
-<script src="settings.js?v=41" defer></script>
+<script src="settings.js?v=42" defer></script>
 <script src="studio-gallery.js?v=47" defer></script>
 <script src="pdf-tools.js?v=40" defer></script>
 <script src="character.js?v=20" defer></script>

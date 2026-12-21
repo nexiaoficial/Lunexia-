@@ -39,11 +39,39 @@
 .lx-set-kv dt{color:#cbd5e1}.lx-set-kv dd{margin:0;overflow-wrap:anywhere}
 .lx-settings-panel .settings-box,.lx-settings-panel .lx-support{margin:0;padding:0;background:transparent;border:0;box-shadow:none}
 .lx-settings-panel .lx-support{margin-top:0}
-html[data-lx-theme="aurora"] body{background:linear-gradient(145deg,#071a2c,#12365c 45%,#35235f)!important}
-html[data-lx-theme="light"] body{background:linear-gradient(145deg,#eef4ff,#f5efff 55%,#fff7e6)!important;color:#17203a}
-html[data-lx-theme="light"] .card,html[data-lx-theme="light"] .settings-box{background:rgba(255,255,255,.88);color:#17203a}
-html[data-lx-theme="light"] .lx-settings-panel,html[data-lx-theme="light"] .lx-settings-nav button{background:rgba(255,255,255,.72);color:#17203a}
-html[data-lx-theme="light"] .lx-set-copy span,html[data-lx-theme="light"] .lx-settings-panel>p,html[data-lx-theme="light"] .lx-settings-hero p{color:#475569}
+/* Paleta fixa Lunexia: azul-marinho, roxo, lilás claro, dourado da lua.
+   Aurora (escuro): fundo escuro com os tons claros. Claro: fundo claro
+   com os tons escuros. Lunar resolve para um dos dois conforme o aparelho. */
+html[data-lx-theme="aurora"]{--lx-bg:#071a2c;--lx-bg2:#35235f;--lx-surface:rgba(255,255,255,.055);
+ --lx-surface2:rgba(18,54,92,.55);--lx-text:#f4f1ff;--lx-muted:#c9c2ec;--lx-line:rgba(196,181,253,.35);
+ --lx-accent:#8b7cff;--lx-gold:#f7c873;color-scheme:dark}
+html[data-lx-theme="light"]{--lx-bg:#f3efff;--lx-bg2:#fff7e6;--lx-surface:rgba(255,255,255,.88);
+ --lx-surface2:rgba(255,255,255,.72);--lx-text:#17203a;--lx-muted:#4b4470;--lx-line:rgba(124,108,255,.35);
+ --lx-accent:#6d5cff;--lx-gold:#a86e0a;color-scheme:light}
+html[data-lx-theme="aurora"] body{background:linear-gradient(145deg,#071a2c,#12365c 45%,#35235f)!important;color:#f4f1ff}
+html[data-lx-theme="light"] body{background:linear-gradient(145deg,#eef4ff,#f3efff 55%,#fff7e6)!important;color:#17203a}
+html[data-lx-theme] .card,html[data-lx-theme] .settings-box,html[data-lx-theme] .lx-settings-panel{
+ background:var(--lx-surface);color:var(--lx-text);border-color:var(--lx-line)}
+html[data-lx-theme] .lx-settings-nav button{background:var(--lx-surface2);color:var(--lx-text)}
+html[data-lx-theme] .lx-settings-nav button[aria-selected="true"]{color:#fff}
+html[data-lx-theme] .lx-set-copy span,html[data-lx-theme] .lx-settings-panel>p,
+html[data-lx-theme] .lx-settings-hero p,html[data-lx-theme] .lx-set-kv dt,
+html[data-lx-theme] .lx-set-value{color:var(--lx-muted)}
+html[data-lx-theme] .lx-set-group{color:var(--lx-accent)}
+html[data-lx-theme] .lx-set-chev{color:var(--lx-gold)}
+html[data-lx-theme] .lx-settings-search,html[data-lx-theme] .lx-settings-panel select,
+html[data-lx-theme] .lx-settings-panel input[type="text"],html[data-lx-theme] .lx-settings-panel input[type="email"]{
+ background:var(--lx-surface);color:var(--lx-text);border-color:var(--lx-line)}
+html[data-lx-theme] .lx-set-row{border-top-color:var(--lx-line)}
+html[data-lx-theme] .lx-set-wide,html[data-lx-theme] .lx-set-secondary{color:var(--lx-text);border-color:var(--lx-line)}
+html[data-lx-theme="light"] .lx-set-wide.danger,html[data-lx-theme="light"] .lx-set-danger{color:#9f1239}
+html[data-lx-theme="light"] .sidebar,html[data-lx-theme="light"] .topbar{
+ background:rgba(243,239,255,.92)!important;color:#17203a}
+html[data-lx-theme="light"] .nav-btn{color:#2b2452}
+html[data-lx-theme="light"] .nav-btn.active{color:#fff}
+html[data-lx-theme="light"] .mini-card,html[data-lx-theme="light"] .project-card,
+html[data-lx-theme="light"] .stat-card,html[data-lx-theme="light"] .template-card{
+ background:rgba(255,255,255,.88);color:#17203a;border-color:rgba(124,108,255,.3)}
 html.lx-density-compact .lx-set-row{padding:9px 0}html.lx-density-compact .lx-settings-nav button{min-height:44px}
 html.lx-no-motion *,html.lx-no-motion *:before,html.lx-no-motion *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 html.lx-contrast body{filter:contrast(1.14)}

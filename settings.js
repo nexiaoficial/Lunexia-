@@ -20,9 +20,27 @@ var DEFAULTS={theme:'lunar',density:'comfortable',animations:true,fontScale:100,
 function prefs(){try{return Object.assign({},DEFAULTS,JSON.parse(localStorage.getItem(prefKey())||'{}'));}
  catch(e){return Object.assign({},DEFAULTS);}}
 function savePrefs(p){try{localStorage.setItem(prefKey(),JSON.stringify(p));}catch(e){}applyPrefs(p);}
+/* Aparência (pedido da Amanda): Lunar é o padrão e segue o aparelho —
+   sistema claro vira Claro, sistema escuro vira Aurora, trocando sozinho
+   quando o sistema muda. Claro = paleta clara com os escuros da marca;
+   Aurora = paleta escura com os claros. Sempre azul-marinho/roxo/lilás/dourado. */
+function systemDark(){
+ try{return !!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);}
+ catch(e){return true;}}
+function resolveTheme(choice){
+ if(choice==='light')return 'light';
+ if(choice==='aurora')return 'aurora';
+ return systemDark()?'aurora':'light';}
 function applyPrefs(p){
  p=p||prefs();var h=document.documentElement;
- h.dataset.lxTheme=p.theme||'lunar';
+ var choice=['lunar','aurora','light'].includes(p.theme)?p.theme:'lunar';
+ var resolved=resolveTheme(choice);
+ h.dataset.lxThemeChoice=choice;
+ h.dataset.lxTheme=resolved;
+ h.dataset.lxScheme=resolved==='light'?'light':'dark';
+ h.style.colorScheme=resolved==='light'?'light':'dark';
+ var meta=document.querySelector('meta[name="theme-color"]');
+ if(meta)meta.setAttribute('content',resolved==='light'?'#f3efff':'#0b1020');
  h.classList.toggle('lx-density-compact',p.density==='compact');
  h.classList.toggle('lx-no-motion',!p.animations);
  h.classList.toggle('lx-contrast',!!p.contrast);
@@ -131,9 +149,12 @@ function panelHTML(key){
   '<div data-lx-settings-language></div>';
  if(key==='appearance')return '<h3>'+L('Aparência','Appearance','Apariencia')+'</h3><p>'+
   L('Tema lunar original da Lunexia, do seu jeito.','Lunexia’s original lunar theme, your way.','Tema lunar original de Lunexia, a tu manera.')+'</p>'+
-  row(L('Tema','Theme','Tema'),L('Lunar, aurora ou claro.','Lunar, aurora or light.','Lunar, aurora o claro.'),
-   selectPref('theme',[['lunar',L('🌙 Lunar (padrão)','🌙 Lunar (default)','🌙 Lunar (predeterminado)')],
-    ['aurora',L('✨ Aurora','✨ Aurora','✨ Aurora')],['light',L('☀️ Claro','☀️ Light','☀️ Claro')]]))+
+  row(L('Tema','Theme','Tema'),
+   L('Lunar segue o claro/escuro do seu aparelho. Claro usa a paleta clara com os tons escuros da Lunexia; Aurora usa a paleta escura com os tons claros.',
+     'Lunar follows your device light/dark mode. Light uses the light palette with Lunexia dark tones; Aurora uses the dark palette with light tones.',
+     'Lunar sigue el modo claro/oscuro de tu aparato. Claro usa la paleta clara con los tonos oscuros de Lunexia; Aurora usa la paleta oscura con los tonos claros.'),
+   selectPref('theme',[['lunar',L('🌙 Lunar (padrão · segue o aparelho)','🌙 Lunar (default · follows device)','🌙 Lunar (predeterminado · sigue el aparato)')],
+    ['aurora',L('✨ Aurora (escuro)','✨ Aurora (dark)','✨ Aurora (oscuro)')],['light',L('☀️ Claro','☀️ Light','☀️ Claro')]]))+
   row(L('Densidade','Density','Densidad'),L('Espaçamento confortável ou compacto.','Comfortable or compact spacing.','Espaciado cómodo o compacto.'),
    selectPref('density',[['comfortable',L('Confortável','Comfortable','Cómoda')],['compact',L('Compacta','Compact','Compacta')]]))+
   row(L('Animações','Animations','Animaciones'),L('Movimentos suaves da lua, órbitas e transições.','Smooth moon, orbit and transition motion.','Movimientos suaves de la luna, órbitas y transiciones.'),
@@ -427,6 +448,13 @@ function open(key){
 }
 function init(){
  applyPrefs();render();
+ /* Lunar acompanha o claro/escuro do aparelho em tempo real. */
+ try{
+  var mq=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)');
+  if(mq){var onScheme=function(){if(prefs().theme==='lunar')applyPrefs();};
+   if(mq.addEventListener)mq.addEventListener('change',onScheme);
+   else if(mq.addListener)mq.addListener(onScheme);}
+ }catch(e){}
  [600,1600,3200].forEach(function(ms){setTimeout(function(){render(activeKey);},ms);});
  document.addEventListener('lunexia:langchange',function(){setTimeout(function(){render(activeKey,true);},80);});
  document.addEventListener('change',function(e){
@@ -435,7 +463,7 @@ function init(){
   if(e.target.closest&&e.target.closest('[data-view="settings"]'))
    setTimeout(function(){render(activeKey);setMode('list');},100);});
 }
-window.LunexiaSettings={render:render,open:open,select:select,setMode:setMode,prefs:prefs,applyPrefs:applyPrefs};
+window.LunexiaSettings={render:render,open:open,select:select,setMode:setMode,prefs:prefs,applyPrefs:applyPrefs,resolveTheme:resolveTheme,systemDark:systemDark};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
 else init();
 })();
