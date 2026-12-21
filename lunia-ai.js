@@ -950,6 +950,7 @@ function converseDone(text,lang){
       try{var i=document.querySelector('#luniaInput');if(i)i.focus()}catch(e){}
     }},
     {label:L.done,action:'complete-project',onClick:function(){
+      try{if(global.LunexiaDraftGuard&&global.LunexiaDraftGuard.finalize)global.LunexiaDraftGuard.finalize()}catch(e){}
       closeChatPanel();setTimeout(focusProject,80);
       try{if(typeof showToast==='function')showToast(L.toast)}catch(e){}
     }}
@@ -1003,9 +1004,7 @@ function createFromIntent(intent,researchData){
     try{
       var st=typeof state!=='undefined'?state:global.state;
       if(st){st.activeId=p.id}
-      delete p._ephemeral;
-      if(global.LunexiaDraftGuard&&global.LunexiaDraftGuard.saveDraft)global.LunexiaDraftGuard.saveDraft();
-      else if(typeof persist==='function')persist();
+      /* não salva sozinho: cliente clica Salvar rascunho ou Está completo */
     }catch(e){}
   });
   if(created[0])openProjectView(created[0]);

@@ -547,11 +547,6 @@ function guideTopics(){
   newsItems.push({label:label,icon:'lunia',
    action:'news:'+(b.dataset.lpNews||b.dataset.news)});});
  return [
-  {key:'start',title:L.startHere,icon:'home',items:[
-   {label:L.names.doc,icon:'doc',action:'new:doc'},
-   {label:L.names.sheet,icon:'sheet',action:'new:sheet'},
-   {label:L.names.slides,icon:'slides',action:'new:slides'},
-   {label:L.askShort,icon:'lunia',action:'lunia'}]},
   {key:'suite',title:L.suite,icon:'projects',items:
    ['doc','sheet','slides','notes','tasks','form','email','database','design','video','photo']
     .map(function(m){return{label:L.names[m],icon:m,action:'new:'+m};})
@@ -565,11 +560,7 @@ function guideTopics(){
    {label:L.bizContact,icon:'lunia',action:'business:contact'}]},
   {key:'templates',title:L.templates,icon:'slides',items:uniqTpl},
   {key:'news',title:L.news,icon:'lunia',items:newsItems},
-  {key:'language',title:L.language,icon:'search',items:[],custom:'language'},
-  {key:'account',title:L.account,icon:'settings',items:[
-   {label:L.myAccount,icon:'lunia',action:'account'},
-   {label:L.settings,icon:'settings',action:'settings'},
-   {label:L.logout,icon:'home',action:'account'}]}
+  {key:'language',title:L.language,icon:'search',items:[],custom:'language'}
  ];
 }
 function guideAction(action){
@@ -793,8 +784,7 @@ else init();
    Documentos, Planilhas, Slides etc. abrem subopções de criação. */
 (function(){
  var SUB={
-  home:[['Abrir o Início','view:home'],['Pedir à Lunia','lunia'],['Para empresas','business:proposal']],
-  docs:[['Abrir Documentos','view:docs'],
+  docs:[
    ['Criar PDF','ask:Documento completo e bem formatado, pronto para exportar em PDF'],
    ['Criar currículo','ask:Documento: currículo profissional completo com objetivo, experiência, formação e habilidades'],
    ['Tipos de currículo','ask:Documento explicando os tipos de currículo (cronológico, funcional, combinado, acadêmico e criativo) com exemplo de cada um'],
@@ -803,7 +793,7 @@ else init();
    ['Relatório','ask:Documento: relatório profissional completo com introdução, desenvolvimento e conclusão'],
    ['Contrato','ask:Documento: modelo de contrato de prestação de serviços completo'],
    ['Ata de reunião','ask:Documento: ata de reunião completa com pauta, decisões e responsáveis']],
-  sheets:[['Abrir Planilhas','view:sheets'],
+  sheets:[
    ['Orçamento mensal','ask:Planilha de orçamento mensal com receitas, despesas e fórmulas de total e saldo'],
    ['Fluxo de caixa','ask:Planilha de fluxo de caixa de empresa com entradas, saídas e saldo acumulado com fórmulas'],
    ['Controle de gastos','ask:Planilha de controle de gastos pessoais por categoria com totais e fórmulas'],
@@ -811,16 +801,13 @@ else init();
    ['Controle de estoque','ask:Planilha de controle de estoque com produto, quantidade, entrada, saída e alerta de mínimo'],
    ['Notas e médias','ask:Planilha de notas escolares com média automática por aluno e situação aprovado ou recuperação'],
    ['Cronograma','ask:Planilha de cronograma de projeto com tarefas, responsáveis, início, fim e status']],
-  slides:[['Abrir Slides','view:slides'],
+  slides:[
    ['Apresentação de empresa','ask:Apresentação profissional de empresa com história, serviços, diferenciais e contato'],
    ['Pitch de negócio','ask:Apresentação de pitch de startup com problema, solução, mercado e pedido'],
    ['Aula ou trabalho escolar','ask:Apresentação para aula com introdução, conteúdo, exemplos e conclusão'],
    ['TCC ou seminário','ask:Apresentação de TCC com tema, objetivos, metodologia, resultados e conclusão'],
    ['Portfólio','ask:Apresentação de portfólio profissional com trabalhos e habilidades'],
    ['Proposta comercial','ask:Apresentação de proposta comercial com serviços, valores e prazos']],
-  drafts:[['Ver rascunhos','view:drafts'],['Continuar de onde parei','view:home']],
-  projects:[['Ver projetos','view:projects'],['Novo projeto com a Lunia','lunia'],['Para empresas','business:proposal']],
-  settings:[['Abrir Configurações','view:settings'],['Minha conta','account'],['Sair / trocar de conta','account']]
  };
  function run(action){
   var p=action.split(':');

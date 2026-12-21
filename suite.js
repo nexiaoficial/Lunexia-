@@ -187,11 +187,11 @@ function projectCard(p,fromDrafts){
  const m=MODULES[p.type];
  return `<article class="project-card" style="--c1:${m.c1};--c2:${m.c2}">${iconHtml(p.type)}<h3>${esc(p.title)}</h3><div class="muted">${esc(typeName(p.type))} · ${new Date(p.updated).toLocaleString(lang==='pt'?'pt-BR':lang)}</div><div style="margin-top:10px"><span class="badge ${p.status==='done'?'done':''}">${p.status==='done'?tr('done'):tr('draft')}</span></div><div class="project-actions"><button class="small-btn" onclick="suiteOpen('${p.id}')">${fromDrafts?tr('continue'):t().open}</button><button class="ghost-btn" onclick="suiteRename('${p.id}')">${tr('rename')}</button><button class="ghost-btn" onclick="suiteDuplicate('${p.id}')">${t().duplicate}</button><button class="ghost-btn" onclick="suiteToggleStatus('${p.id}')">${p.status==='done'?tr('reopen'):tr('markDone')}</button><button class="danger-btn" onclick="suiteDelete('${p.id}')">${t().del}</button></div></article>`;
 }
-renderProjects=function(){const g=document.querySelector('#projectGrid');if(!g)return;g.innerHTML=state.projects.length?state.projects.map(p=>projectCard(normalizeProject(p),false)).join(''):`<div class="empty-box">${t().emptyProjects}</div>`};
+renderProjects=function(){const g=document.querySelector('#projectGrid');if(!g)return;const done=state.projects.map(normalizeProject).filter(p=>p.status==='done');g.innerHTML=done.length?done.map(p=>projectCard(p,false)).join(''):`<div class="empty-box">${t().emptyProjects}</div>`};
 function renderDrafts(){
  const g=document.querySelector('#draftGrid');if(!g)return;
- const q=(document.querySelector('#draftSearch')?.value||'').toLowerCase(),f=document.querySelector('#draftFilter')?.value||'draft';
- let list=state.projects.map(normalizeProject).filter(p=>(f==='all'||p.status===f)&&(!q||p.title.toLowerCase().includes(q)||typeName(p.type).toLowerCase().includes(q)));
+ const q=(document.querySelector('#draftSearch')?.value||'').toLowerCase();
+ let list=state.projects.map(normalizeProject).filter(p=>p.status!=='done'&&(!q||p.title.toLowerCase().includes(q)||typeName(p.type).toLowerCase().includes(q)));
  list.sort((a,b)=>b.updated-a.updated);
  g.innerHTML=list.length?list.map(p=>projectCard(p,true)).join(''):`<div class="empty-box">${tr('noDrafts')}</div>`;
 }

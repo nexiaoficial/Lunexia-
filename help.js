@@ -510,8 +510,9 @@ function bind(root){
  });
 }
 function articleFromLocation(){
- var m=String(location.hash||'').match(/#(?:ajuda|help)\/([a-z0-9-]+)/i);
- if(m&&byId(m[1]))return m[1];
+ /* #ajuda/... é resto da navegação anterior: abrir o site cai no Início.
+    Deep link explícito é ?ajuda=<artigo>. */
+ try{if(/#(?:ajuda|help)\//i.test(location.hash||''))history.replaceState(null,'',location.pathname+location.search);}catch(e){}
  try{
   var q=new URLSearchParams(location.search).get('ajuda');
   if(q&&byId(q))return q;

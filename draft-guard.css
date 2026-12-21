@@ -21,3 +21,14 @@ body.lx-draft-bar-on .view.active{padding-bottom:150px}
 @media(max-width:520px){.lx-draft-bar{bottom:calc(78px + env(safe-area-inset-bottom,0px));gap:8px;padding-left:12px}
  .lx-draft-status{font-size:13px}.lx-draft-save{padding:11px 14px}}
 @media(prefers-reduced-motion:reduce){.lx-draft-bar{transition:none}}
+
+/* v69: botão no topo, ao lado de Salvar/Excluir — sem barra embaixo */
+.lx-draft-bar.lx-draft-top{position:static;transform:none;visibility:visible;opacity:1;pointer-events:auto;
+ display:inline-flex;margin-left:auto;max-width:none;padding:4px 4px 4px 12px;box-shadow:none}
+.lx-draft-bar.lx-draft-top:not(.show){display:none}
+.lx-draft-top .lx-draft-save{min-height:44px;padding:8px 14px}
+body.lx-draft-bar-on .view.active{padding-bottom:0}
+@media(max-width:820px){.lx-draft-top .lx-draft-status{display:none}
+ .lx-draft-bar.lx-draft-top{padding:2px;margin-left:0}
+ .lx-draft-top .lx-draft-save{min-height:11vw;padding:2vw 3vw;font-size:3.2vw;white-space:nowrap}
+ .xl-head [data-cmd="undo"],.xl-head [data-cmd="redo"]{display:none}}

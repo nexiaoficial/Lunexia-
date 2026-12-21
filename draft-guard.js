@@ -120,7 +120,7 @@ function saveDraft(){
  if(!p){toast(L('Abra um projeto para salvar o rascunho.','Open a project to save the draft.','Abre un proyecto para guardar el borrador.'));return false}
  syncEditor();
  var s=getState();
- p.status=p.status==='done'?'done':'draft';
+ p.status=window.__lxFinalize?'done':'draft';
  p.updated=Date.now();
  delete p._ephemeral;
  if(s&&!s.projects.some(function(x){return x.id===p.id}))s.projects.unshift(p);
@@ -133,9 +133,10 @@ function saveDraft(){
  userEdited=false;
  try{if(typeof renderAll==='function')renderAll()}catch(e){}
  updateBar();
- toast('🌙 '+L('Rascunho salvo','Draft saved','Borrador guardado'));
+ toast('🌙 '+(window.__lxFinalize?L('Projeto finalizado e salvo em Projetos','Project finalized and saved in Projects','Proyecto finalizado y guardado en Proyectos'):L('Rascunho salvo','Draft saved','Borrador guardado')));
  return true;
 }
+function finalize(){window.__lxFinalize=true;try{return saveDraft()}finally{window.__lxFinalize=false}}
 function discard(){
  var p=getActive(),s=getState();
  if(!p||!s)return;
@@ -170,6 +171,9 @@ function buildBar(){
 }
 function updateBar(){
  buildBar();
+ var host=document.querySelector('.view.active .xl-head,.view.active .word-header,.view.active .studio-actions,#slides.active .toolbar,.view.active .officebar');
+ if(host&&bar.parentElement!==host)host.appendChild(bar);
+ bar.classList.add('lx-draft-top');
  var show=inEditor()&&!!getActive();
  bar.classList.toggle('show',!!show);
  document.body.classList.toggle('lx-draft-bar-on',!!show);
@@ -221,8 +225,7 @@ setInterval(function(){
  }
  updateBar();
 },700);
-try{new MutationObserver(function(){updateBar()})
- .observe(document.body,{attributes:true,subtree:true,attributeFilter:['class']});}catch(e){}
+/* sem MutationObserver: ele reagia às próprias classes da barra (loop) */
 
 /* ---------- sair com pendência pergunta ---------- */
 var modal=null,pendingNav=null;
@@ -274,10 +277,10 @@ window.addEventListener('beforeunload',function(e){
 /* Ctrl+S / botões Salvar dos editores = Salvar rascunho explícito */
 document.addEventListener('keydown',function(e){
  if((e.ctrlKey||e.metaKey)&&String(e.key).toLowerCase()==='s'&&inEditor()){
-  e.preventDefault();e.stopPropagation();saveDraft();
+  e.preventDefault();e.stopPropagation();finalize();
  }
 },true);
-try{saveCurrent=function(){return saveDraft()}}catch(e){}
+try{saveCurrent=function(){return finalize()}}catch(e){}
 
 /* ---------- escrever/apagar no celular ---------- */
 function caretToEnd(el){
@@ -353,8 +356,12 @@ document.addEventListener('pointerdown',function(e){
  if(canvas&&e.target===canvas)setTimeout(function(){caretToEnd(canvas)},0);
 },true);
 
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('[data-cmd="save"]');
+ if(b&&inEditor()){e.preventDefault();e.stopPropagation();finalize()}
+},true);
 buildBar();updateBar();
-window.LunexiaDraftGuard={saveDraft:saveDraft,discard:discard,isDirty:isDirty,
+window.LunexiaDraftGuard={saveDraft:saveDraft,finalize:finalize,discard:discard,isDirty:isDirty,
  baseline:function(){return Array.from(baseline.keys())},updateBar:updateBar};
 window.LunexiaDrafts=window.LunexiaDrafts||{};
 window.LunexiaDrafts.saveDraft=saveDraft;

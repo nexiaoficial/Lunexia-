@@ -357,7 +357,7 @@ function moveExisting(hub){
 }
 var activeKey='account';
 /* Deep link da ajuda já nasce na seção certa, sem corrida com renders. */
-try{if(/#(?:ajuda|help)\//i.test(location.hash||''))activeKey='help';}catch(e){}
+/* abrir o site não restaura Configurações/Ajuda */
 function render(keepKey,force){
  var settings=document.querySelector('#settings');if(!settings)return;
  var existing=document.querySelector('#lxSettingsHub');
