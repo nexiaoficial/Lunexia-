@@ -899,18 +899,18 @@
   }
 
   function marginsCss(margins) {
-    if (margins == null) return '2cm';
+    if (margins == null) return '2.54cm';
     if (typeof margins === 'object') {
-      var top = normalizeMargin(margins.top, '2cm');
-      var right = normalizeMargin(margins.right, '2cm');
-      var bottom = normalizeMargin(margins.bottom, '2cm');
-      var left = normalizeMargin(margins.left, '2cm');
+      var top = normalizeMargin(margins.top, '2.54cm');
+      var right = normalizeMargin(margins.right, '2.54cm');
+      var bottom = normalizeMargin(margins.bottom, '2.54cm');
+      var left = normalizeMargin(margins.left, '2.54cm');
       return top + ' ' + right + ' ' + bottom + ' ' + left;
     }
-    // String shorthand: "2cm" or CSS-style "2cm 1.5cm" (validated tokens).
+    // String shorthand: "2.54cm" or CSS-style "2cm 1.5cm" (validated tokens).
     var parts = String(margins).trim().split(/\s+/).slice(0, 4)
-      .map(function (p) { return normalizeMargin(p, '2cm'); });
-    return parts.length ? parts.join(' ') : '2cm';
+      .map(function (p) { return normalizeMargin(p, '2.54cm'); });
+    return parts.length ? parts.join(' ') : '2.54cm';
   }
 
   function cssString(s) {

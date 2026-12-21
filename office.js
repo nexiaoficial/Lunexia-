@@ -15,7 +15,7 @@ function save(p){if(p)p.updated=Date.now();persist()}
 
 /* ============ DOCUMENTOS ============ */
 let docZoom=1,docSaveT=null;
-function docSettings(p){p.docSettings=p.docSettings||{zoom:1,margins:'normal',header:'',footer:'',pageNumbers:true,orientation:'portrait',preset:'padrao'};return p.docSettings}
+function docSettings(p){p.docSettings=p.docSettings||{zoom:1,margins:'normal',header:'',footer:'',pageNumbers:true,orientation:'portrait',pageSize:'A4',preset:'padrao'};return p.docSettings}
 function buildDoc(){
   const s=x(),sec=el('docs');if(!sec)return;
   sec.innerHTML=`<div class="of-wrap">
@@ -118,7 +118,7 @@ function applyDocLayout(){
   const p=docP(),st=docSettings(p),page=el('odPage'),stage=el('odStage');
   const land=st.orientation==='landscape';
   const W=land?1123:794,H=land?794:1123;
-  const margins={normal:76,narrow:38,wide:113}[st.margins]||76;
+  const margins={normal:96,narrow:38,wide:113}[st.margins]||96; /* normal = 2,54 cm (1 pol) */
   page.style.width=W+'px';page.style.minHeight=H+'px';page.style.padding=margins+'px';
   let zoom=st.zoom||1;
   const avail=stage.clientWidth-20;

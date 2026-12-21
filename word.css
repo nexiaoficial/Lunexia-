@@ -328,7 +328,7 @@
   box-shadow:0 10px 34px rgba(43,32,110,.28),0 2px 8px rgba(43,32,110,.18);border-radius:3px}
 .word-page-sheet:not(#odPage){width:calc(var(--word-page-width)*var(--word-zoom));
   min-height:calc(var(--word-page-height)*var(--word-zoom));max-width:calc(100vw - 70px);
-  padding:calc(64px*var(--word-zoom)) calc(72px*var(--word-zoom));display:flex;flex-direction:column}
+  padding:calc(96px*var(--word-zoom)) /* 2,54 cm */;display:flex;flex-direction:column}
 .word-page-sheet .word-page-header,.word-page-sheet .doc-header{min-height:1.4em;color:#6b6486;font-size:13px}
 .word-page-sheet .word-page-body{flex:1;outline:none;line-height:1.6}
 .word-page-sheet .word-page-footer,.word-page-sheet .doc-footer{min-height:1.4em;color:#6b6486;font-size:13px;

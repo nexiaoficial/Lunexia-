@@ -779,7 +779,7 @@
       m = { top: mmPx(clamp(s.customMargins.top, 0.5, 8)), right: mmPx(clamp(s.customMargins.right, 0.5, 8)),
             bottom: mmPx(clamp(s.customMargins.bottom, 0.5, 8)), left: mmPx(clamp(s.customMargins.left, 0.5, 8)) };
     } else {
-      var px = { normal: 76, narrow: 38, wide: 113 }[s.margins] || 76;
+      var px = { normal: 96, narrow: 38, wide: 113 }[s.margins] || 96; /* normal = 2,54 cm */
       m = { top: px, right: px, bottom: px, left: px };
     }
     var pageW = Math.round(mmPx(wMm)), pageH = Math.round(mmPx(hMm));
@@ -1015,6 +1015,7 @@
         page.classList.add('word-paginated');
         page.style.width = g.pageW + 'px';
         page.style.minHeight = '0';
+        page.style.padding = '0'; /* a folha interna já tem as margens de 2,54 cm */
         page.style.transformOrigin = 'top center';
       }
       var sheets = [], cur = null;
@@ -1698,7 +1699,7 @@
     var margins = s.margins === 'custom' && s.customMargins
       ? { top: s.customMargins.top + 'cm', right: s.customMargins.right + 'cm',
           bottom: s.customMargins.bottom + 'cm', left: s.customMargins.left + 'cm' }
-      : { normal: '2cm', narrow: '1cm', wide: '3cm' }[s.margins] || '2cm';
+      : { normal: '2.54cm', narrow: '1cm', wide: '3cm' }[s.margins] || '2.54cm';
     var body = getCleanHtml()
       .replace(/class="word-page-break"/g, 'class="word-page-break" style="page-break-after:always;break-after:page;height:0"');
     var extraCss = '<style>@page{size:' + (s.pageSize === 'Letter' ? 'Letter' :
@@ -2137,7 +2138,7 @@
     return true;
   };
   function pageSetupDialog() {
-    var s = S(), cm = s.customMargins || { top: 2, right: 2, bottom: 2, left: 2 };
+    var s = S(), cm = s.customMargins || { top: 2.54, right: 2.54, bottom: 2.54, left: 2.54 };
     showDialog({
       id: 'pageSetup', title: L3('Configurar página', 'Page setup', 'Configurar página'),
       html: field(L3('Tamanho', 'Size', 'Tamaño'),
