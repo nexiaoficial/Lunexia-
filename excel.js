@@ -196,9 +196,9 @@ function build(){
      <span class="xl-status" id="xlStatus">${x().saved}</span>
      <button type="button" class="xl-btn" data-cmd="undo" title="${t('undo')} (Ctrl+Z)">↶</button>
      <button type="button" class="xl-btn" data-cmd="redo" title="${t('redo')} (Ctrl+Y)">↷</button>
-     <button type="button" class="xl-btn" data-cmd="save" title="${t('save')} (Ctrl+S)">💾 ${t('save')}</button>
-     <button type="button" class="xl-btn xl-danger" data-cmd="delSheet">🗑️ ${L()==='en'?'Delete page':L()==='es'?'Eliminar página':'Excluir página'}</button>
-     <button type="button" class="xl-btn xl-danger" id="xlDeleteFile">🗑️ ${L()==='en'?'Delete file':L()==='es'?'Eliminar archivo':'Excluir arquivo'}</button></div>
+     <button type="button" class="xl-btn" data-cmd="save" aria-label="${t('save')}" title="${t('save')} (Ctrl+S)">💾 <span class="xl-head-label">${t('save')}</span></button>
+     <button type="button" class="xl-btn xl-danger" data-cmd="delSheet" aria-label="Excluir página" title="Excluir página">🗑️ <span class="xl-head-label">${L()==='en'?'Delete page':L()==='es'?'Eliminar página':'Excluir página'}</span></button>
+     <button type="button" class="xl-btn xl-danger" id="xlDeleteFile" aria-label="Excluir arquivo" title="Excluir arquivo">🗑️ <span class="xl-head-label">${L()==='en'?'Delete file':L()==='es'?'Eliminar archivo':'Excluir arquivo'}</span></button></div>
    <div class="xl-ribbon" id="xlRibbon">${ribbonHtml()}</div>
    <div class="xl-formula" id="xlFormulaBar">
      <input class="xl-in xl-namebox" id="xlNameBox" value="A1" aria-label="Name Box" list="xlNames">

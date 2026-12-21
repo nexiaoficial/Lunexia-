@@ -195,7 +195,8 @@ html[data-lx-theme="light"] .xl-ribbon,html[data-lx-theme="light"] .xl-tabs,
 html[data-lx-theme="light"] .xl-gridwrap,html[data-lx-theme="light"] .xl-statusbar,
 html[data-lx-theme="light"] .xl-sheetbar{background:#f7f5ff!important;color:#17203a!important}
 html[data-lx-theme="light"] .xl-grid{background:#fff!important;color:#17203a!important}
-html[data-lx-theme="light"] .xl-grid td,html[data-lx-theme="light"] .xl-grid th{color:#17203a!important;border-color:#d9d2f5!important;background:#fff}
+html[data-lx-theme="light"] .xl-grid td{border-color:#d9d2f5!important}
+html[data-lx-theme="light"] .xl-grid th{color:#17203a!important;border-color:#d9d2f5!important;background:#ece7ff}
 html[data-lx-theme="light"] .xl-head,html[data-lx-theme="light"] .xl-row th,
 html[data-lx-theme="light"] .corner{background:#ece7ff!important;color:#35235f!important}
 html[data-lx-theme="light"] .xl-btn,html[data-lx-theme="light"] .xl-tab{color:#17203a!important}
@@ -432,3 +433,63 @@ body[data-lx-view="docs"] .topbar,body[data-lx-view="sheets"] .topbar,body[data-
 html[data-lx-theme="light"] .word-ribbon .tab.active,html[data-lx-theme="light"] [class*="ribbon"] button.active{color:#241a4d!important}
 
 .xl-head{padding-left:4px}.brand-mini{flex:0 0 auto}
+
+/* ============ v68 Planilhas usável no celular (foto Amanda 21/12) ============
+   Medidas em vw: valem igual no viewport 450 e no largo ~980 do Redmi,
+   porque 1vw acompanha a largura física da tela nos dois casos. */
+@media (max-width:820px),(pointer:coarse) and (max-width:1100px) and (max-aspect-ratio:13/20){
+  body[data-lx-view="sheets"] .main{padding:2vw 2vw calc(34vw + var(--safe-bottom,0px))}
+  body[data-lx-view="sheets"] .topbar{padding:1vw 0;margin:0 0 2vw;gap:2vw}
+  body[data-lx-view="sheets"] .topbar .mobile-toggle{flex-basis:10vw;width:10vw;height:10vw;border-radius:3vw}
+  body[data-lx-view="sheets"] .lx-create-top{min-height:10vw;padding:0 4vw;font-size:3.6vw}
+  body[data-lx-view="sheets"] .lx-profile-btn{width:10vw;height:10vw;flex-basis:10vw}
+  .xl-wrap{gap:2vw}
+  .xl-head{flex-wrap:nowrap;gap:1.6vw;padding:0!important}
+  .xl-head .brand-mini{display:none}
+  .xl-head .title-input{flex:1 1 auto;min-width:0;height:11vw;min-height:11vw;
+    font-size:3.5vw;font-weight:750;padding:0 3vw;border-radius:3vw}
+  .xl-head .xl-status{display:none}
+  .xl-head .xl-btn{flex:0 0 9vw;width:9vw;min-width:9vw;height:11vw;min-height:11vw;
+    padding:0;border-radius:3vw;font-size:4.2vw}
+  .xl-head .xl-btn .xl-head-label{display:none}
+  .xl-ribbon{border-radius:3.5vw;top:1vw}
+  .xl-tabs{padding:1vw 1.5vw 0;gap:1vw;scrollbar-width:none}
+  .xl-tabs::-webkit-scrollbar,.xl-panel::-webkit-scrollbar{display:none}
+  .xl-tab{min-height:10vw;padding:2vw 3.4vw;font-size:3.5vw;border-radius:2.6vw 2.6vw 0 0}
+  .xl-panel{padding:1.6vw;scrollbar-width:none;height:13.5vw;overflow-y:hidden;align-items:flex-start}
+  .xl-group{padding:0 2vw;gap:0}
+  .xl-glabel{display:none}
+  .xl-btn,.xl-arrow{min-height:10vw;min-width:10vw;padding:1.4vw 2.6vw;font-size:3.3vw;border-radius:2.6vw}
+  .xl-arrow{min-width:7vw}
+  .xl-sel,.xl-in{min-height:10vw;font-size:3.5vw;padding:1vw 2vw;border-radius:2.6vw}
+  .xl-color{width:10vw;height:10vw}
+  .xl-formula{gap:1.4vw}
+  .xl-formula .xl-namebox{width:16vw;flex:0 0 16vw!important;font-size:3.6vw}
+  .xl-formula .xl-btn{flex:0 0 9.5vw;width:9.5vw;min-width:9.5vw;padding:0}
+  .xl-formula .xl-in{flex:1 1 auto;min-width:0}
+  .xl-scroll{height:calc(100dvh - 58vw);max-height:none;min-height:64vw;border-radius:3vw}
+  table.xl-grid{font-size:3.6vw!important}
+  table.xl-grid td,table.xl-grid th{font-size:3.4vw}
+  table.xl-grid th,table.xl-grid td{height:7.6vw}
+  table.xl-grid thead th[data-col]{width:20vw!important;min-width:20vw!important;max-width:20vw}
+  table.xl-grid thead th[data-col="0"]{width:25vw!important;min-width:25vw!important;max-width:25vw}
+  table.xl-grid tbody th,table.xl-grid thead th.corner{width:8vw!important;min-width:8vw!important;max-width:8vw}
+  table.xl-grid td .cell-in{padding:1.4vw 2vw;min-height:7.6vw}
+  table.xl-grid td input.cell-edit{min-height:7.6vw;font-size:3.8vw;padding:1vw 2vw}
+  .xl-sheetbar{padding:1.4vw 0;gap:1.4vw}
+  .xl-sheet-tab,.xl-sheet-nav{min-height:10vw;padding:2vw 3.4vw;font-size:3.4vw}
+  .xl-statusbar{font-size:3.1vw;gap:2.4vw}
+  .xl-statusbar button{min-height:9vw;min-width:9vw;font-size:3.3vw}
+  /* rascunho compacto acima da navegação, sem cobrir a grade nem a Lunia */
+  .lx-draft-bar{left:2.5vw;right:17vw;transform:translateY(220%);max-width:none;
+    bottom:calc(17.5vw + var(--safe-bottom,0px));gap:2vw;padding:1.6vw 1.6vw 1.6vw 3.4vw;border-radius:999px}
+  .lx-draft-bar.show{transform:translateY(0)}
+  .lx-draft-status{font-size:3vw;white-space:nowrap}
+  .lx-draft-save{min-height:10vw;padding:2vw 3.6vw;font-size:3.4vw;margin-left:auto}
+  .lunia-fab{width:12.5vw;height:12.5vw;right:2.5vw;
+    bottom:calc(17.5vw + var(--safe-bottom,0px))!important}
+  .lunia-fab img{width:11vw;height:11vw}
+  .bottom-nav{padding:1.2vw 2vw calc(1.2vw + var(--safe-bottom,0px))}
+  .bottom-nav button{min-height:13vw;font-size:2.8vw;border-radius:3vw;padding:1vw .5vw}
+  .bottom-nav .bn-icon .lx-icon,.bottom-nav button .bn-icon{width:6vw;height:6vw;font-size:5vw}
+}
