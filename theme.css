@@ -563,3 +563,105 @@ html[data-lx-theme="light"] .word-ribbon .tab.active,html[data-lx-theme="light"]
  .empty-state,.project-empty{color:#3b2d63!important;background:rgba(255,255,255,.75)!important;font-size:4vw!important;padding:5vw!important}
  html[data-theme="dark"] .empty-state,body.lx-dark .empty-state{color:#efeaff!important;background:rgba(40,30,90,.8)!important}
 }
+
+/* ===== v85: TODOS os modais legíveis (foto Amanda 21/12) =====
+   Causa do defeito: caixas brancas fixas (.fid-dialog/.word-dialog)
+   recebiam título/rótulos/campos claros do tema Aurora/Lunar-escuro.
+   Agora fundo, texto, campos e botões de cada modal, menu, painel
+   lateral e confirmação nascem juntos do mesmo tema. Lunar já chega
+   resolvido p/ light/aurora conforme o aparelho (settings.js). */
+html[data-lx-theme="light"]{
+ --lx-modal-bg:linear-gradient(160deg,#ffffff,#f3efff 58%,#fff7e6);
+ --lx-modal-ink:#17203a;--lx-modal-muted:#453d6e;
+ --lx-modal-field:#ffffff;--lx-modal-field-ink:#17203a;
+ --lx-modal-line:rgba(90,61,240,.45);--lx-modal-soft:#ece7ff;
+ --lx-modal-hover:#ddd2ff;--lx-modal-accent:#4f35c9;
+ --lx-modal-shadow:0 28px 70px rgba(53,35,95,.32)}
+html[data-lx-theme="aurora"]{
+ --lx-modal-bg:linear-gradient(160deg,#0d2440,#171233 58%,#35235f);
+ --lx-modal-ink:#f7f4ff;--lx-modal-muted:#ddd6fe;
+ --lx-modal-field:#0b1533;--lx-modal-field-ink:#ffffff;
+ --lx-modal-line:rgba(196,181,253,.55);--lx-modal-soft:rgba(139,124,255,.2);
+ --lx-modal-hover:rgba(139,124,255,.34);--lx-modal-accent:#f7c873;
+ --lx-modal-shadow:0 28px 70px rgba(2,6,23,.72)}
+/* Véu atrás do modal: escuro translúcido nos dois temas */
+html[data-lx-theme] :is(.modal,.fid-overlay,.word-dialog-wrap,.of-modal,
+ .lx-del-overlay,.lx-draft-modal,.lxpdf-overlay,.tour-overlay){
+ background:rgba(5,8,28,.66)!important;color:var(--lx-modal-ink)!important}
+/* Caixas: diálogo, menu, painel, confirmação, tour, login */
+html[data-lx-theme] :is(.modal-box,.login-box,.fid-dialog,.word-dialog,
+ .word-panel,.fid-menu,.fid-context-menu,.word-menu,.xl-menu,.of-menu,
+ .of-modal .box,.lx-del-card,.lx-draft-card,.lxpdf-panel,.tour-box,
+ .lx-create-menu,.lx-profile-menu,.lx-lang-panel,.word-backstage-main,
+ .fid-reader:not(.contrast-high):not(.contrast-sepia)){
+ background:var(--lx-modal-bg)!important;color:var(--lx-modal-ink)!important;
+ border-color:var(--lx-modal-line)!important;box-shadow:var(--lx-modal-shadow)!important;
+ opacity:1!important}
+html[data-lx-theme] :is(.modal-box,.login-box,.fid-dialog,.word-dialog,
+ .word-panel,.fid-menu,.fid-context-menu,.word-menu,.xl-menu,.of-menu,
+ .of-modal .box,.lx-del-card,.lx-draft-card,.lxpdf-panel,.tour-box,
+ .lx-create-menu,.lx-profile-menu,.lx-lang-panel,.word-backstage-main)
+ :is(h1,h2,h3,h4,h5,h6,strong,label,legend,dt,th){
+ color:var(--lx-modal-ink)!important;-webkit-text-fill-color:var(--lx-modal-ink)!important;
+ background:none!important;opacity:1!important}
+html[data-lx-theme] :is(.modal-box,.login-box,.fid-dialog,.word-dialog,
+ .word-panel,.fid-menu,.fid-context-menu,.word-menu,.xl-menu,.of-menu,
+ .of-modal .box,.lx-del-card,.lx-draft-card,.lxpdf-panel,.tour-box,
+ .lx-create-menu,.lx-profile-menu,.lx-lang-panel,.word-backstage-main)
+ :is(p,li,small,dd,td,.muted,.sub,.fid-menu-head,.word-menu-head,
+ .word-dialog-body,.word-panel-empty,.lx-lang-note,.lxpdf-hint){
+ color:var(--lx-modal-muted)!important;-webkit-text-fill-color:var(--lx-modal-muted)!important;
+ opacity:1!important}
+html[data-lx-theme] :is(.fid-dialog,.word-dialog,.word-panel,.modal-box,
+ .login-box,.lxpdf-panel,.lx-lang-panel) a{color:var(--lx-modal-accent)!important}
+/* Campos: fundo e letra sempre do mesmo tema, inclusive o valor */
+html[data-lx-theme] :is(.modal-box,.login-box,.fid-dialog,.word-dialog,
+ .word-panel,.of-modal .box,.lxpdf-panel,.lx-lang-panel,.word-backstage-main)
+ :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+ select,textarea){
+ background:var(--lx-modal-field)!important;color:var(--lx-modal-field-ink)!important;
+ -webkit-text-fill-color:var(--lx-modal-field-ink)!important;
+ border:1px solid var(--lx-modal-line)!important;opacity:1!important}
+html[data-lx-theme] :is(.modal-box,.login-box,.fid-dialog,.word-dialog,
+ .word-panel,.lxpdf-panel,.lx-lang-panel)
+ :is(input,textarea)::placeholder{color:var(--lx-modal-muted)!important;opacity:1!important}
+html[data-lx-theme] :is(.fid-dialog,.word-dialog,.word-panel,.modal-box,
+ .login-box,.lxpdf-panel) select option{
+ background:var(--lx-modal-field)!important;color:var(--lx-modal-field-ink)!important}
+html[data-lx-theme] :is(.fid-dialog,.word-dialog,.word-panel,.modal-box)
+ :is(input[type="checkbox"],input[type="radio"],input[type="range"]){
+ accent-color:#7c3aed}
+/* Botões secundários e itens de menu/painel */
+html[data-lx-theme] :is(.fid-dialog,.word-dialog,.word-panel,.fid-menu,
+ .fid-context-menu,.word-menu,.xl-menu,.of-menu,.modal-box,.login-box,
+ .lx-del-card,.lx-draft-card,.lxpdf-panel,.tour-box,.lx-create-menu,
+ .lx-profile-menu,.lx-lang-panel,.word-backstage-main)
+ button:not(.primary):not(.primary-btn):not(.lx-del-ok):not(.lx-draft-save):not(.google):not(.danger-btn){
+ background:var(--lx-modal-soft)!important;color:var(--lx-modal-ink)!important;
+ -webkit-text-fill-color:var(--lx-modal-ink)!important;
+ border-color:var(--lx-modal-line)!important;opacity:1!important}
+html[data-lx-theme] :is(.fid-menu,.fid-context-menu,.word-menu,.xl-menu,
+ .of-menu,.word-panel,.lx-lang-panel)
+ button:not(.primary):not(:disabled):hover,
+html[data-lx-theme] :is(.fid-dialog,.word-dialog,.modal-box,.lxpdf-panel)
+ button:not(.primary):not(.primary-btn):not(:disabled):hover{
+ background:var(--lx-modal-hover)!important;color:var(--lx-modal-ink)!important}
+html[data-lx-theme] :is(.fid-dialog,.word-dialog,.word-panel,.modal-box,
+ .lxpdf-panel) button:disabled{opacity:.62!important}
+/* Primário/dourado/excluir mantêm identidade, com letra legível */
+html[data-lx-theme] :is(.fid-dialog,.word-dialog,.word-panel,.modal-box,
+ .lxpdf-panel,.tour-box) :is(button.primary,.primary-btn,.lxpdf-btn.primary){
+ background:linear-gradient(135deg,#4f46e5,#7c3aed)!important;color:#fff!important;
+ -webkit-text-fill-color:#fff!important;border-color:transparent!important}
+html[data-lx-theme] .lx-draft-card .lx-draft-save{
+ background:linear-gradient(120deg,#fde68a,#f7c873)!important;color:#35235f!important;
+ -webkit-text-fill-color:#35235f!important}
+html[data-lx-theme] .lx-del-card .lx-del-ok{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html[data-lx-theme] :is(.word-panel-card,.word-panel-empty,.lxpdf-sec,.lxpdf-tool){
+ background:var(--lx-modal-soft)!important;color:var(--lx-modal-ink)!important;
+ border-color:var(--lx-modal-line)!important}
+html[data-lx-theme] :is(.fid-menu-sep,.word-menu-sep,.xl-menu .xl-sep){
+ background:var(--lx-modal-line)!important}
+html[data-lx-theme] :is(.toast,.word-toast){
+ background:var(--lx-modal-bg)!important;color:var(--lx-modal-ink)!important;
+ border:1px solid var(--lx-modal-line)!important;opacity:1!important}
