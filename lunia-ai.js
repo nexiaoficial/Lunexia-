@@ -67,11 +67,17 @@ var EDIT_PATTERNS=[
  ['addChart',/\b(adicion\w*|inclu\w*|coloque|add|anad\w*|añad\w*|crie|gere).{0,24}\b(grafico|gráfico|chart|grafica|gráfica)\b/]
 ];
 function detectFormats(q){
-  var n=fixTypos(norm(q)).replace(/\b(com|con|with)\s+(fotos?|imagens|imagenes|images|photos?)\b/g,' '),found=[];
-  FORMAT_PATTERNS.forEach(function(pair){if(pair[1].test(n))found.push(pair[0])});
-  /* "documento e apresentação" = composto; mas "apresentação sobre documento" não */
-  if(found.length>1&&!/\b(e|and|y|mais|tambem|também|plus)\b/.test(n))found=[found[0]];
-  return uniq(found);
+  var n=fixTypos(norm(q)).replace(/\b(com|con|with)\s+(fotos?|imagens|imagenes|images|photos?)\b/g,' '),hits=[];
+  FORMAT_PATTERNS.forEach(function(pair){var m=pair[1].exec(n);if(m)hits.push({fmt:pair[0],at:m.index,word:m[0]})});
+  hits.sort(function(a,b){return a.at-b.at});
+  var found=uniq(hits.map(function(h){return h.fmt}));
+  /* Composto só quando os formatos são pedidos juntos ("documento e slides").
+     "planilha de notas" é planilha (notas é o tema); "foto para o trabalho" é foto. */
+  if(found.length>1){
+    var compound=/\b(documento|planilha|apresentacao|slides?|video|foto|design|notas?|tarefas?|formulario|e-?mail|banco de dados|curriculo)\s+(e|and|y|mais|tambem|plus)\s+(um |uma |un |una )?(documento|planilha|apresentacao|slides?|video|foto|design|notas?|tarefas?|formulario|e-?mail|banco de dados|curriculo)\b/.test(n);
+    if(!compound)found=[found[0]];
+  }
+  return found;
 }
 function detectEdit(q){
   var n=fixTypos(norm(q));
@@ -85,16 +91,28 @@ var ALIASES=[
  [/mona ?lisa/g,'Mona Lisa'],[/leonardo da ?vinci/g,'Leonardo da Vinci']
 ];
 function cleanTopic(q){
-  var s=String(q||'').trim();
-  s=s.replace(/^(lunia[,!]?\s*)?(por favor[,!]?\s*)?(voce pode|você pode|pode|please|puedes)?\s*/i,'');
+  var s=String(q||'').trim().replace(/[?!.]+$/,'');
+  s=s.replace(/^(oi|ola|olá|eae|hey|hello|hi|hola|bom dia|boa tarde|boa noite)[,! ]+/i,'');
+  s=s.replace(/^lunia[,! ]+/i,'');
+  s=s.replace(/^(sou (um |uma )?(aluno|aluna|estudante)[,.]?\s*(e\s+)?)/i,'');
+  s=s.replace(/^(por favor[,!]?\s*)?(voce pode|você pode|pode|please|puedes)?\s*/i,'');
+  s=s.replace(/^(me ajudar a|me ajuda a|ajudar a|ajuda para|ajuda pra|help me to|help me|ayudame a|ayúdame a)\s+/i,'');
   s=s.replace(/^(quero|preciso de|gostaria de|me faca|me faça|i want|i need|quiero|necesito)\s+/i,'');
-  s=s.replace(/^(crie|criar|cria|faca|faça|faz|monte|monta|gere|gerar|gera|elabore|escreva|create|make|build|write|crea|haz|genera|escribe)\s+(para mim\s+)?(um|uma|a|an|un|una|o|la|el)?\s*/i,'');
+  s=s.replace(/^(ajuda|help|ayuda)\s+(para|pra|to|a)\s+/i,'');
+  s=s.replace(/^(me ajudar a|me ajuda a|ajudar a)\s+/i,'');
+  s=s.replace(/^(crie|criar|cria|faca|faça|faz|fazer|monte|monta|montar|gere|gerar|gera|elabore|escreva|create|make|build|write|crea|haz|genera|escribe)\s+(para mim\s+)?(um|uma|a|an|un|una|o|la|el)?\s*/i,'');
   s=s.replace(/^(um|uma|a|an|un|una|o|la|el)\s+/i,'');
-  s=s.replace(/^(documento|planilha|apresentacao|apresentação|slides?|document|spreadsheet|presentation|hoja de calculo|presentacion|presentación|video|vídeo|vidio|foto|fto|photo|imagem|design|dezain|planila|formulario|formulário|form|tarefas?|notas?|e-?mail|banco de dados|database|texto|artigo|relatorio|relatório|trabalho)\s+(completo|completa|complete|profissional)?\s*(sobre|de|da|do|das|dos|about|para|pra|for|del)?\s*/i,'');
+  if(/^(curr[ií]culo|curriculo|resume|résumé|cv)\b/i.test(s)){
+    var rest=s.replace(/^(curr[ií]culo|curriculo|resume|résumé|cv)\s*/i,'').replace(/^(completo|completa|profissional)\s*/i,'').trim();
+    return cap(('Currículo'+(rest?' '+rest:'')).replace(/\s+/g,' '));
+  }
+  s=s.replace(/^(documento|planilha|apresentacao|apresentação|slides?|document|spreadsheet|presentation|hoja de calculo|presentacion|presentación|video|vídeo|vidio|foto|fto|photo|imagem|design|dezain|planila|formulario|formulário|form|tarefas?|notas?|e-?mail|banco de dados|database|texto|artigo|relatorio|relatório|trabalho)\s+((completo|completa|complete|profissional|diferente|novo|nova|detalhado|detalhada|simples)\s+)?(sobre|de|da|do|das|dos|about|para|pra|for|del)?\s*/i,'');
+  s=s.replace(/^(controlar|controle de|organizar|organizacao de|organização de)\s+/i,function(m){return /controlar/i.test(m)?'Controle de ':m});
+  s=s.replace(/^(o|a|os|as)\s+(?=[A-ZÀ-Ýa-zà-ÿ])/i,'');
   s=s.replace(/^(neg[oó]cio|coisa|algo|tro[cç]o|pdf)\s+(pra|para|de|sobre)?\s*/i,'');
   s=s.replace(/^(pra|para)\s+(a|o|uma|um)?\s*/i,'');
   s=s.replace(/\b(com fotos?|com imagens|com tudo|with photos?|with images|con fotos|con imagenes|bem completo|completo|completa)\b/gi,'');
-  s=s.replace(/\b(para a faculdade|para faculdade|para a escola|para escola|for college|for school|para la universidad|para la escuela|para criancas|para crianças|for kids|para ninos|para niños)\b/gi,'');
+  s=s.replace(/\b(para o trabalho|para trabalho|para a faculdade|para faculdade|para a escola|para escola|for college|for school|para la universidad|para la escuela|para criancas|para crianças|for kids|para ninos|para niños)\b/gi,'');
   s=s.replace(/\b(em formato abnt|nas normas da abnt|abnt|formal|profissional|curto|curta|longo|longa|detalhado|detalhada)\b/gi,'');
   s=s.replace(/\s+/g,' ').replace(/^[,.\-–—:; ]+|[,.\-–—:; ]+$/g,'');
   return cap(s)||cap(String(q||'').trim());
@@ -108,7 +126,7 @@ function parseIntent(prompt,langOverride){
   var size=/curto|curta|breve|short|breve|resumid/.test(n)?'short':/longo|longa|detalhado|detalhada|completo|completa|aprofundado|long|detailed|complete/.test(n)?'long':'medium';
   var wantsImages=/foto|imagem|photo|image|imagen|com tudo/.test(n)||true;
   var topic=cleanTopic(q);
-  return {prompt:q,lang:lang,edit:edit,formats:formats.length?formats:['doc'],format:formats[0]||'doc',topic:topic,title:topic.slice(0,90),audience:audience,tone:tone,size:size,abnt:/abnt/.test(n),wantsImages:wantsImages,compound:formats.length>1};
+  return {prompt:q,lang:lang,edit:edit,formats:formats.length?formats:['doc'],format:formats[0]||'doc',topic:topic,title:topic.length>90?topic.slice(0,90).replace(/\s+\S*$/,''):topic,audience:audience,tone:tone,size:size,abnt:/abnt/.test(n),wantsImages:wantsImages,compound:formats.length>1};
 }
 function searchQueries(topic){
   var t=topic,qs=[t];
@@ -280,7 +298,19 @@ function referencesHtml(researchData,lang){
     return '<li>'+esc(r.title)+' — '+esc(r.source)+'. <a href="'+esc(r.url)+'">'+esc(r.url)+'</a></li>';
   }).join('')+'</ul>';
 }
+function isResume(intent){return /curriculo|resume|cv\b/.test(norm(intent.prompt+' '+intent.topic))}
+function buildResume(intent){
+  var extra=intent.topic.replace(/^curr[ií]culo\s*/i,'').trim();
+  return '<h1>Currículo'+(extra?' — '+esc(cap(extra)):'')+'</h1>'
+   +'<p><strong>Seu nome completo</strong><br>Cidade, Estado · (00) 00000-0000 · seu@email.com</p>'
+   +'<h2>Objetivo</h2><p>Descreva em uma ou duas frases a vaga ou área que você procura'+(extra?' ('+esc(extra)+')':'')+' e o que você pode oferecer.</p>'
+   +'<h2>Formação</h2><ul><li><strong>Curso / escola</strong> — instituição, ano de conclusão</li><li>Outros cursos relevantes</li></ul>'
+   +'<h2>Experiência</h2><ul><li><strong>Cargo ou atividade</strong> — empresa/projeto, período<br>Descreva suas principais tarefas e resultados.</li></ul>'
+   +'<h2>Habilidades</h2><ul><li>Comunicação e trabalho em equipe</li><li>Informática / ferramentas que você domina</li><li>Idiomas</li></ul>'
+   +'<p><em>Edite cada campo com seus dados reais. Peça à Lunia: “deixe formal” ou “expanda a experiência”.</em></p>';
+}
 function buildDocument(intent,researchData){
+  if(isResume(intent))return buildResume(intent);
   var lang=intent.lang,L=S(lang),secs=bestSections(researchData,intent.size);
   var html='';
   if(intent.abnt){
@@ -338,7 +368,7 @@ function buildSheet(intent,researchData){
   if(isBudget||money.length>=2){
     set('A1',L.item,head);set('B1',L.category,head);set('C1',L.quantity,head);set('D1',L.price,head);set('E1',L.total,head);set('F1',L.notes,head);
     var rows=money.length?money:[{name:intent.topic,value:0},{name:lang==='en'?'Transport':lang==='es'?'Transporte':'Transporte',value:0},{name:lang==='en'?'Food':lang==='es'?'Alimentación':'Alimentação',value:0}];
-    rows.forEach(function(it,i){var r=i+2;set('A'+r,it.name);set('B'+r,intent.topic.slice(0,30));set('C'+r,1);set('D'+r,it.value,{format:'currency'});set('E'+r,'=C'+r+'*D'+r,{format:'currency'})});
+    rows.forEach(function(it,i){var r=i+2;set('A'+r,it.name);set('B'+r,intent.topic);set('C'+r,1);set('D'+r,it.value,{format:'currency'});set('E'+r,'=C'+r+'*D'+r,{format:'currency'})});
     var tr=rows.length+2;
     set('A'+tr,L.total,head);set('E'+tr,'=SOMA(E2:E'+(tr-1)+')',{bold:true,format:'currency'});
     set('A'+(tr+2),lang==='en'?'Average':lang==='es'?'Promedio':'Média');set('E'+(tr+2),'=MÉDIA(E2:E'+(tr-1)+')',{format:'currency'});
@@ -389,7 +419,7 @@ function buildSuiteData(intent,researchData){
   }
 }
 function contentFor(intent,researchData){
-  if(intent.format==='doc')return{docHtml:buildDocument(intent,researchData),docSettings:{preset:intent.abnt?'abnt':'padrao'}};
+  if(intent.format==='doc')return{docHtml:buildDocument(intent,researchData),docSettings:{preset:isResume(intent)?'curriculo':intent.abnt?'abnt':'padrao'}};
   if(intent.format==='slides')return{slides:buildSlides(intent,researchData),slideIndex:0};
   if(intent.format==='sheet')return buildSheet(intent,researchData);
   return{data:buildSuiteData(intent,researchData)};
@@ -666,6 +696,14 @@ function classifyPrompt(q,langOverride){
   if(/^(oi|ola|eae|hey|hello|hi|hola|bom dia|boa tarde|boa noite|buenas)[!. ]*$/.test(n))return{kind:'greeting',lang:lang};
   if(/\b(obrigad|valeu|thank|gracias)\b/.test(n)&&!createVerb)return{kind:'thanks',lang:lang};
   if(/\b(quem e voce|o que voce faz|o que voce consegue|seus limites|voz ao vivo|conversar por voz|who are you|what can you do|quien eres|que puedes hacer)\b/.test(n))return{kind:'capabilities',lang:lang};
+  /* "preciso de ajuda para criar um vídeo/currículo/foto" é criação, não Central de Ajuda */
+  var howQuestion=/^(como|onde|quando|por ?que|how|where|when|why|donde|cuando|por que)\b/.test(n);
+  if(formats.length&&!howQuestion&&(createVerb||/\bajud\w*\b/.test(n))){
+    var intentC=parseIntent(raw,lang);
+    var genericC=/^(documento|planilha|apresentacao|slides?|video|foto|design|pdf|texto)$/i.test(norm(intentC.topic));
+    if(genericC&&createVerb)return{kind:'clarify-topic',format:formats[0],lang:lang};
+    return{kind:'create',formats:formats,lang:lang};
+  }
   /* ajuda / suporte rápido (pergunta ou pedido de ajuda) */
   var wantsHelp=isQuestion||/\b(ajuda|help|ayuda|suporte|support|soporte)\b/.test(n);
   if(wantsHelp){
