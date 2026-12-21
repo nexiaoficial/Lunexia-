@@ -122,3 +122,21 @@
  .lunia-panel.lx-cora .lunia-form{width:calc(100% - 20px)}
 }
 @media(prefers-reduced-motion:reduce){.lx-cat-icon,.lx-lunia-side{transition:none}}
+
+/* Amanda: ao criar, o projeto abre atrás visível e o chat vira cartão
+   compacto conversando — não fica na frente cobrindo o projeto. */
+.lunia-panel.lx-cora.lx-compact{left:auto!important;right:16px!important;top:auto!important;
+ bottom:92px!important;margin:0!important;width:min(390px,calc(100vw - 24px))!important;
+ height:auto!important;max-height:min(620px,calc(100dvh - 118px))!important;border-radius:22px!important}
+.lunia-panel.lx-cora.lx-compact .lx-lunia-side,
+.lunia-panel.lx-cora.lx-compact .lx-lunia-hero,
+.lunia-panel.lx-cora.lx-compact .lx-lunia-cats{display:none!important}
+.lunia-panel.lx-cora.lx-compact .lunia-log{max-height:44dvh;padding:14px!important}
+.lunia-panel.lx-cora.lx-compact .lunia-log .msg{max-width:94%!important}
+.lunia-panel.lx-cora.lx-compact .lunia-form{width:calc(100% - 20px)}
+.lunia-panel.lx-cora.lx-compact .lunia-quick-btn{min-height:44px}
+@media(max-width:760px){
+ .lunia-panel.lx-cora.lx-compact{left:8px!important;right:8px!important;bottom:150px!important;
+  width:auto!important;max-height:calc(100dvh - 110px)!important}
+ .lunia-panel.lx-cora.lx-compact .lunia-log{max-height:34dvh}
+}

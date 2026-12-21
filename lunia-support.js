@@ -91,7 +91,7 @@ function openConv(id){
  (c.msgs||[]).forEach(function(m){
   var d=document.createElement('div');d.className='msg '+(m.who==='user'?'user':'lunia');
   d.textContent=m.text;log.appendChild(d);});
- panel.classList.remove('lx-side-open');
+ panel.classList.remove('lx-side-open');panel.classList.remove('lx-compact');
  show('create');syncEmpty();renderHistory();
  log.scrollTop=1e9;
 }
@@ -100,7 +100,7 @@ function newChat(){
  var log=panel.querySelector('#luniaLog');if(log)log.innerHTML='';
  var input=panel.querySelector('#luniaInput');
  if(input){input.value='';try{localStorage.removeItem('lunexia.lunia.prompt');}catch(e){}}
- panel.classList.remove('lx-side-open');
+ panel.classList.remove('lx-side-open');panel.classList.remove('lx-compact');
  show('create');syncEmpty();renderHistory();
  if(input)setTimeout(function(){input.focus();},60);
 }
@@ -308,6 +308,8 @@ function install(){
  /* abrir a bolinha mostra somente o chat; opções só nas três bolinhas */
  var fab=document.querySelector('#luniaFab');
  if(fab)fab.addEventListener('click',function(){
+  /* reabrir pela bolinha volta à tela limpa inteira, não ao cartão compacto */
+  panel.classList.remove('lx-compact');
   setTimeout(function(){if(panel.classList.contains('show')){show('create');syncEmpty();}},30);});
  document.addEventListener('lunexia:langchange',function(){
   buildMenu();refreshCoraTexts();if(dots)dots.setAttribute('aria-label',t().options);});

@@ -122,8 +122,16 @@ function isGradesSheet(prompt,topic){
   return /\b(notas?|medias?|calificaciones|promedios?|grades?|averages?)\b/.test(n)
     &&/\b(planilha|spreadsheet|excel|hoja de calculo|turma|alunos?|alumn\w*|students?|class|clase|escola|school|escuela)\b/.test(n);
 }
+function isSalesSheet(prompt,topic){
+  var n=norm(String(prompt||'')+' '+String(topic||''));
+  return /\b(vendas?|sales?|ventas?)\b/.test(n)
+    &&/\b(planilha|spreadsheet|excel|hoja de calculo|controle|control|loja|store|tienda|negocio|business)\b/.test(n);
+}
 function shortTitle(topic,format,prompt,lang){
   var n=norm(prompt||''),t=String(topic||'').trim();
+  if(format==='sheet'&&isSalesSheet(prompt,topic)){
+    return lang==='en'?'Sales tracker':lang==='es'?'Control de ventas':'Controle de vendas';
+  }
   if(format==='sheet'&&isGradesSheet(prompt,topic)){
     if(lang==='en')return /class|students/.test(n)?'Class grades and averages':'Grades and averages';
     if(lang==='es')return /clase|alumn/.test(n)?'Calificaciones de la clase':'Calificaciones y promedios';
@@ -416,6 +424,29 @@ function buildSheet(intent,researchData){
     set('A8',G.classAverage,head);set('E8','='+G.avgFn+'(E2:E6)',{bold:true,format:'number'});
     set('A9',G.passed,head);set('E9','='+G.countFn+'(F2:F6;"'+G.pass+'")',{bold:true});
     colWidths={A:24,B:14,C:14,D:16,E:14,F:18};
+  }else if(isSalesSheet(intent.prompt,intent.topic)){
+    /* Controle de vendas pronto para editar: modelo próprio, sem pesquisa
+       genérica (era isso que trazia “Vendas Novas” da Wikipedia). */
+    var V=lang==='en'
+      ?{date:'Date',client:'Client',product:'Product',qty:'Qty',price:'Unit price',total:'Total',pay:'Payment',status:'Status',paid:'Paid',pending:'Pending',sum:'Total sales',count:'Sales made',avg:'Average ticket',sumFn:'SUM',countFn:'COUNTA',avgFn:'AVERAGE',examples:[['2026-12-01','Ana','Product A',2,49.9,'Card'],['2026-12-02','Bruno','Product B',1,89.9,'Pix'],['2026-12-03','Carla','Product C',3,29.9,'Cash']]}
+      :lang==='es'
+      ?{date:'Fecha',client:'Cliente',product:'Producto',qty:'Cant.',price:'Precio unit.',total:'Total',pay:'Pago',status:'Estado',paid:'Pagado',pending:'Pendiente',sum:'Ventas totales',count:'Ventas realizadas',avg:'Ticket promedio',sumFn:'SUMA',countFn:'CONTARA',avgFn:'PROMEDIO',examples:[['2026-12-01','Ana','Producto A',2,49.9,'Tarjeta'],['2026-12-02','Bruno','Producto B',1,89.9,'Transferencia'],['2026-12-03','Carla','Producto C',3,29.9,'Efectivo']]}
+      :{date:'Data',client:'Cliente',product:'Produto',qty:'Qtd',price:'Preço unit.',total:'Total',pay:'Pagamento',status:'Situação',paid:'Pago',pending:'Pendente',sum:'Total de vendas',count:'Vendas realizadas',avg:'Ticket médio',sumFn:'SOMA',countFn:'CONT.VALORES',avgFn:'MÉDIA',examples:[['2026-12-01','Ana','Produto A',2,49.9,'Cartão'],['2026-12-02','Bruno','Produto B',1,89.9,'Pix'],['2026-12-03','Carla','Produto C',3,29.9,'Dinheiro']]};
+    [V.date,V.client,V.product,V.qty,V.price,V.total,V.pay,V.status].forEach(function(h,i){
+      set(String.fromCharCode(65+i)+'1',h,head);
+    });
+    V.examples.forEach(function(row,i){
+      var r=i+2;
+      set('A'+r,row[0]);set('B'+r,row[1]);set('C'+r,row[2]);
+      set('D'+r,row[3],{format:'number'});set('E'+r,row[4],{format:'currency'});
+      set('F'+r,'=D'+r+'*E'+r,{bold:true,format:'currency'});
+      set('G'+r,row[5]);set('H'+r,i===2?V.pending:V.paid);
+    });
+    for(var r2=5;r2<=12;r2++)set('F'+r2,'=D'+r2+'*E'+r2,{format:'currency'});
+    set('A14',V.sum,head);set('F14','='+V.sumFn+'(F2:F12)',{bold:true,format:'currency'});
+    set('A15',V.count,head);set('F15','='+V.countFn+'(B2:B12)',{bold:true});
+    set('A16',V.avg,head);set('F16','='+V.avgFn+'(F2:F12)',{bold:true,format:'currency'});
+    colWidths={A:14,B:22,C:26,D:10,E:16,F:16,G:16,H:16};
   }else if(isBudget||money.length>=2){
     set('A1',L.item,head);set('B1',L.category,head);set('C1',L.quantity,head);set('D1',L.price,head);set('E1',L.total,head);set('F1',L.notes,head);
     var rows=money.length?money:[{name:intent.topic,value:0},{name:lang==='en'?'Transport':lang==='es'?'Transporte':'Transporte',value:0},{name:lang==='en'?'Food':lang==='es'?'Alimentación':'Alimentação',value:0}];
@@ -883,16 +914,56 @@ function progressEl(text){
   return{update:function(t){mirrorHome(t);d.querySelector('.lunia-progress-text').textContent=t;log.scrollTop=1e9},done:function(){d.remove()}};
 }
 function closeChatPanel(){
-  /* Amanda: ao criar, abrir o projeto para o cliente — o chat sai da frente */
+  /* Amanda: minimizar fecha o chat e deixa o cliente mexer no projeto */
   try{
-    if(typeof toggleLunia==='function'){toggleLunia(false);return}
-    if(typeof global.toggleLunia==='function'){global.toggleLunia(false);return}
+    if(typeof toggleLunia==='function')toggleLunia(false);
+    else if(typeof global.toggleLunia==='function')global.toggleLunia(false);
   }catch(e){}
-  try{var panel=document.querySelector('#luniaPanel');if(panel)panel.classList.remove('show')}catch(e){}
+  try{var panel=document.querySelector('#luniaPanel');if(panel){panel.classList.remove('show');panel.classList.remove('lx-compact');panel.setAttribute('aria-hidden','true')}}catch(e){}
+}
+function chatIsOpen(){
+  try{var panel=document.querySelector('#luniaPanel');return !!(panel&&panel.classList.contains('show'))}catch(e){return false}
+}
+function focusProject(){
+  try{
+    var view=document.querySelector('.view.active');if(!view)return;
+    var el=view.querySelector('#xlGrid td.sel, #xlGrid td, [contenteditable="true"], textarea, input:not([type="hidden"])');
+    if(el){el.focus&&el.focus();if(el.click&&el.tagName==='TD')el.click();}
+  }catch(e){}
+}
+/* Amanda: ao criar/editar, a Lunia conversa — diz o que fez, pergunta se
+   quer algo a mais ou se já está completo, e dá o botão de minimizar o
+   chat para o cliente mexer no projeto (que já abre atrás, visível). */
+function converseDone(text,lang){
+  if(!chatIsOpen()){say(text);return}
+  var L={
+    pt:{q:' Quer algo a mais, ou já está completo pra você mexer?',min:'⬇️ Minimizar e mexer no projeto',more:'✨ Quero algo a mais',done:'✅ Está completo',moreAsk:'Me conta o que você quer acrescentar ou mudar que eu faço agora 🌙',toast:'Perfeito! Projeto aberto pra você 🌙'},
+    en:{q:' Want anything else, or is it complete for you to edit?',min:'⬇️ Minimize and edit the project',more:'✨ I want something else',done:'✅ It is complete',moreAsk:'Tell me what you want to add or change and I will do it now 🌙',toast:'Perfect! Project open for you 🌙'},
+    es:{q:' ¿Quieres algo más, o ya está completo para editar?',min:'⬇️ Minimizar y editar el proyecto',more:'✨ Quiero algo más',done:'✅ Está completo',moreAsk:'Cuéntame qué quieres añadir o cambiar y lo hago ahora 🌙',toast:'¡Perfecto! Proyecto abierto para ti 🌙'}
+  }[lang]||null;
+  if(!L){say(text);return}
+  sayRich(text+L.q,[
+    {label:L.min,action:'minimize-project',onClick:function(){closeChatPanel();setTimeout(focusProject,80)}},
+    {label:L.more,action:'want-more',onClick:function(){
+      try{var panel=document.querySelector('#luniaPanel');if(panel)panel.classList.remove('lx-compact')}catch(e){}
+      say(L.moreAsk);
+      try{var i=document.querySelector('#luniaInput');if(i)i.focus()}catch(e){}
+    }},
+    {label:L.done,action:'complete-project',onClick:function(){
+      closeChatPanel();setTimeout(focusProject,80);
+      try{if(typeof showToast==='function')showToast(L.toast)}catch(e){}
+    }}
+  ]);
 }
 function openProjectView(p){
   var view=p.type==='doc'?'docs':p.type==='sheet'?'sheets':p.type==='slides'?'slides':'studio';
-  closeChatPanel();
+  /* projeto abre atrás, visível; se o chat estava aberto ele vira um
+     cartão compacto conversando (não cobre o projeto), senão segue fechado */
+  var keepChat=chatIsOpen();
+  if(keepChat){
+    try{var panel=document.querySelector('#luniaPanel');
+      if(panel){panel.classList.add('show');panel.classList.add('lx-compact');panel.setAttribute('aria-hidden','false')}}catch(e){}
+  }else closeChatPanel();
   function reassert(){
     try{
       var st=typeof state!=='undefined'?state:global.state;
@@ -925,6 +996,17 @@ function createFromIntent(intent,researchData){
     var p;
     try{p=createProject(fmt,intent.title,content)}catch(e){p=null}
     if(p)created.push(p);
+  });
+  /* Pedir pra Lunia criar é ação explícita: o projeto nasce salvo e
+     reabre com o conteúdo (não é rascunho automático de digitação). */
+  created.forEach(function(p){
+    try{
+      var st=typeof state!=='undefined'?state:global.state;
+      if(st){st.activeId=p.id}
+      delete p._ephemeral;
+      if(global.LunexiaDraftGuard&&global.LunexiaDraftGuard.saveDraft)global.LunexiaDraftGuard.saveDraft();
+      else if(typeof persist==='function')persist();
+    }catch(e){}
   });
   if(created[0])openProjectView(created[0]);
   return created;
@@ -1069,20 +1151,20 @@ function handlePrompt(prompt,opts){
         return translateText(projectText(p),target,opts.fetch).then(function(tr){
           applyEditToProject(p,'translate',intent,rd,tr);
           try{persist()}catch(e){}openProjectView(p);
-          say(L.editDone(L.summarized==='resumo'?'tradução':'translation'));
+          converseDone(L.editDone(L.summarized==='resumo'?'tradução':'translation'),intent.lang);
           return finish(p);
         }).catch(function(){say(L.translateFail);return finish(p)});
       }
       applyEditToProject(p,intent.edit,intent,rd);
       try{persist()}catch(e){}openProjectView(p);rememberProject(p,intent);
       var label={expand:L.expandedA,summarize:L.summarized,formal:L.formal,correct:L.corrected,addImage:L.imageAdded,addTable:L.tableAdded,addChart:L.chartAdded}[intent.edit]||intent.edit;
-      say(L.editDone(label));
       if(needResearch&&!rd.ok)say(L.offline);
+      converseDone(L.editDone(label),intent.lang);
       return finish(p);
     }).catch(fail);
   }
 
-  var localOnly=isResume(intent)||(intent.format==='sheet'&&isGradesSheet(intent.prompt,intent.topic));
+  var localOnly=isResume(intent)||(intent.format==='sheet'&&(isGradesSheet(intent.prompt,intent.topic)||isSalesSheet(intent.prompt,intent.topic)));
   var creationResearch=localOnly
     ?Promise.resolve({ok:true,local:true,pages:[],images:[],references:[]})
     :research(intent.topic,intent.lang,opts.fetch,function(){prog.update(L.images)});
@@ -1096,9 +1178,9 @@ function handlePrompt(prompt,opts){
         :intent.lang==='es'?'¡Listo! Creé “'+created[0].title+'” listo para editar y lo abrí para ti. 🌙'
         :'Pronto! Montei “'+created[0].title+'” já preenchido e abri pra você editar. 🌙')
       :L.done(created[0].title);
-    say(name?(name+', '+doneMsg.charAt(0).toLowerCase()+doneMsg.slice(1)):doneMsg);
     if(!rd.ok)say(L.offline);
     else if(rd.references.length)say((intent.lang==='en'?'Sources used: ':intent.lang==='es'?'Fuentes usadas: ':'Fontes usadas: ')+rd.references.map(function(r){return r.title}).join(' · '));
+    converseDone(name?(name+', '+doneMsg.charAt(0).toLowerCase()+doneMsg.slice(1)):doneMsg,intent.lang);
     return finish(created.length===1?created[0]:created);
   }).catch(fail);
 }
