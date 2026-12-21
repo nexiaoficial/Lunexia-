@@ -333,3 +333,164 @@ html[data-lx-theme="light"] .bottom-nav{background:linear-gradient(135deg,rgba(2
   justify-content:flex-end!important;margin-left:auto!important;padding:3px!important}
  .lx-draft-top .lx-draft-status{display:none!important}
 }
+
+/* v83 — faixa compacta e proporcional no celular (foto Amanda 21/12):
+   Documentos/Planilhas/Slides sem faixa branca gigante; cores seguem o
+   tema (Claro claro, Aurora escuro marinho/roxo, Lunar segue o aparelho
+   e resolve para um dos dois). Papel/grade/palco continuam papel. */
+html{background:#071a2c}
+html[data-lx-theme="light"]{background:#f3efff}
+html[data-lx-theme="aurora"]{background:#071a2c}
+@media (max-width:820px),(pointer:coarse) and (max-width:1100px) and (max-aspect-ratio:13/20){
+ /* --- Documentos: cabeçalho + abas + faixa em linhas baixas roláveis --- */
+ #docs .word-ui{font-size:3.4vw}
+ #docs .word-header{display:flex;flex-wrap:wrap;align-items:center;gap:1.6vw;
+  padding:2.2vw 2.6vw!important;overflow:visible!important}
+ #docs .word-logo,#docs .brand-mini{display:none!important}
+ #docs .word-titlebox{flex:1 1 62%!important;min-width:0!important}
+ #docs .word-titlebox #odTitle{width:100%;min-height:10vw;height:10vw;
+  font-size:3.8vw!important;padding:0 3vw;border-radius:2.8vw}
+ #docs .word-titlebox #odStatus{font-size:2.9vw}
+ #docs .word-head-actions{display:flex;flex-wrap:nowrap;gap:1.6vw;width:auto;margin-left:auto}
+ #docs .word-head-btn,#docs .word-mode-select{min-height:10vw;height:10vw;
+  font-size:3.2vw!important;padding:0 2.6vw;border-radius:2.8vw;white-space:nowrap}
+ #docs .word-head-btn .word-btn-label{display:none!important}
+ #docs .word-head-btn.word-share .word-btn-label{display:inline!important}
+ #docs .word-header .lx-draft-bar.lx-draft-top{flex:0 0 auto!important;order:9;margin-left:auto!important}
+ #docs .lx-draft-top .lx-draft-save{min-height:9.5vw!important;font-size:3.2vw!important;padding:0 3.4vw!important}
+ #docs .word-tabs{display:flex;flex-wrap:nowrap!important;overflow-x:auto!important;
+  gap:.8vw;padding:1.2vw 2vw 0!important;scrollbar-width:none}
+ #docs .word-tabs::-webkit-scrollbar,#docs .word-pane::-webkit-scrollbar{display:none}
+ #docs .word-tab{flex:0 0 auto;min-height:9vw;padding:1.6vw 3.2vw!important;
+  font-size:3.4vw!important;border-radius:2.4vw 2.4vw 0 0;white-space:nowrap}
+ #docs .word-ribbon{min-height:0!important}
+ #docs .word-pane.is-open{display:flex;flex-wrap:nowrap!important;overflow-x:auto!important;
+  align-items:stretch;gap:0;padding:1.6vw 2vw!important;scrollbar-width:none}
+ #docs .word-group{flex:0 0 auto!important;padding:0 2vw!important}
+ #docs .word-group-body{display:flex;flex-wrap:nowrap!important;gap:1vw;align-items:flex-start}
+ #docs .word-group-cols{gap:.8vw}
+ #docs .word-group-row{display:flex;flex-wrap:nowrap!important;gap:1vw;align-items:center}
+ #docs .word-group-label{display:none!important}
+ #docs .word-btn{flex:0 0 auto!important;min-width:11.5vw;min-height:13vw;
+  padding:1.2vw 1.4vw!important;font-size:2.9vw!important;border-radius:2.4vw;gap:.6vw}
+ #docs .word-btn .word-ico{font-size:4.4vw!important;min-height:0}
+ #docs .word-btn-sm{min-width:9.5vw;min-height:9.5vw;font-size:3.2vw!important;padding:.8vw 1.2vw!important}
+ #docs .word-btn-sm .word-ico{font-size:3.6vw!important}
+ #docs .word-select,#docs .word-num input,#docs .of-sel,#docs .of-in{
+  min-height:9.5vw;height:9.5vw;font-size:3.4vw!important;padding:0 2vw;border-radius:2.4vw}
+ #docs .word-search{display:none!important}
+ /* --- Planilhas: abas e faixa baixas roláveis --- */
+ #sheets .xl-tabs{display:flex;flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none}
+ #sheets .xl-tabs::-webkit-scrollbar,#sheets .xl-panel::-webkit-scrollbar{display:none}
+ #sheets .xl-tab{flex:0 0 auto;min-height:9vw;font-size:3.4vw!important;padding:1.6vw 3.2vw!important;white-space:nowrap}
+ #sheets .xl-panel.on{display:flex;flex-wrap:nowrap!important;overflow-x:auto!important;
+  align-items:flex-start;height:auto!important;max-height:26vw;padding:1.6vw 2vw!important;scrollbar-width:none}
+ #sheets .xl-group{flex:0 0 auto!important;padding:0 2vw}
+ #sheets .xl-glabel{display:none!important}
+ #sheets .xl-btn,#sheets .xl-arrow{min-width:10vw;min-height:10vw;
+  font-size:3.2vw!important;padding:1.2vw 2vw!important;border-radius:2.4vw}
+ #sheets .xl-sel,#sheets .xl-in{min-height:10vw;font-size:3.4vw!important;border-radius:2.4vw}
+ /* --- Slides: ações compactas em grade baixa --- */
+ #slides .toolbar{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:1.6vw;padding:2.2vw!important;overflow:visible!important}
+ #slides .toolbar button{min-height:10.5vw;font-size:3.3vw!important;
+  padding:1.4vw 1.6vw!important;border-radius:2.6vw;white-space:normal;line-height:1.2}
+ #slides .officebar{padding:2.2vw!important;gap:1.6vw}
+ #slides .officebar .title-input{min-height:10vw;font-size:3.8vw!important}
+}
+/* Cores por tema — Aurora (escuro da marca), sem branco */
+html[data-lx-theme="aurora"] #docs .word-header,
+html[data-lx-theme="aurora"] #docs .word-tabs,
+html[data-lx-theme="aurora"] #docs .word-ribbon,
+html[data-lx-theme="aurora"] #docs .word-pane,
+html[data-lx-theme="aurora"] #sheets .xl-ribbon,
+html[data-lx-theme="aurora"] #sheets .xl-tabs,
+html[data-lx-theme="aurora"] #sheets .xl-panel,
+html[data-lx-theme="aurora"] #slides .toolbar,
+html[data-lx-theme="aurora"] #slides .officebar{
+ background:linear-gradient(160deg,#0d2440,#171233 60%,#35235f)!important;
+ color:#f4f1ff!important;border-color:rgba(196,181,253,.35)!important}
+html[data-lx-theme="aurora"] #docs .word-btn,
+html[data-lx-theme="aurora"] #docs .word-head-btn,
+html[data-lx-theme="aurora"] #sheets .xl-btn,
+html[data-lx-theme="aurora"] #slides .toolbar button{
+ background:rgba(255,255,255,.07)!important;color:#f4f1ff!important;
+ border-color:rgba(196,181,253,.3)!important}
+html[data-lx-theme="aurora"] #docs .word-btn .word-ico{color:#c4b5fd!important}
+html[data-lx-theme="aurora"] #docs .word-tab{color:#c9c2ec!important;background:transparent!important}
+html[data-lx-theme="aurora"] #docs .word-tab.active,
+html[data-lx-theme="aurora"] #sheets .xl-tab.active{
+ background:linear-gradient(135deg,#4f46e5,#7c3aed)!important;color:#fff!important}
+html[data-lx-theme="aurora"] #docs .word-titlebox #odTitle,
+html[data-lx-theme="aurora"] #docs .word-select,
+html[data-lx-theme="aurora"] #docs .word-mode-select,
+html[data-lx-theme="aurora"] #docs .word-num input,
+html[data-lx-theme="aurora"] #sheets .xl-sel,
+html[data-lx-theme="aurora"] #sheets .xl-in,
+html[data-lx-theme="aurora"] #slides .officebar .title-input{
+ background:rgba(7,26,44,.92)!important;color:#f4f1ff!important;
+ border-color:rgba(196,181,253,.45)!important}
+html[data-lx-theme="aurora"] #docs .word-titlebox #odStatus{color:#c9c2ec!important}
+html[data-lx-theme="aurora"] #docs .word-btn.is-active{
+ background:linear-gradient(135deg,#4f46e5,#7c3aed)!important;color:#fff!important}
+/* Cores por tema — Claro (lilás claro, letra marinho) */
+html[data-lx-theme="light"] #docs .word-header,
+html[data-lx-theme="light"] #docs .word-tabs,
+html[data-lx-theme="light"] #docs .word-ribbon,
+html[data-lx-theme="light"] #docs .word-pane,
+html[data-lx-theme="light"] #sheets .xl-ribbon,
+html[data-lx-theme="light"] #sheets .xl-tabs,
+html[data-lx-theme="light"] #sheets .xl-panel,
+html[data-lx-theme="light"] #slides .toolbar,
+html[data-lx-theme="light"] #slides .officebar{
+ background:linear-gradient(160deg,#f7f4ff,#ece7ff)!important;
+ color:#241b4d!important;border-color:rgba(124,108,255,.35)!important}
+html[data-lx-theme="light"] #docs .word-btn,
+html[data-lx-theme="light"] #docs .word-head-btn,
+html[data-lx-theme="light"] #sheets .xl-btn,
+html[data-lx-theme="light"] #slides .toolbar button{
+ background:rgba(255,255,255,.85)!important;color:#241b4d!important;
+ border-color:rgba(124,108,255,.3)!important}
+html[data-lx-theme="light"] #docs .word-tab{color:#4b4470!important}
+html[data-lx-theme="light"] #docs .word-tab.active,
+html[data-lx-theme="light"] #sheets .xl-tab.active{
+ background:linear-gradient(135deg,#4f46e5,#7c3aed)!important;color:#fff!important}
+html[data-lx-theme="light"] #docs .word-titlebox #odTitle{
+ background:#fff!important;color:#241b4d!important;border-color:#c4b5fd!important}
+
+/* v83b compacto de verdade: uma faixa baixa rolável por editor */
+@media (max-width:820px),(pointer:coarse) and (max-width:1100px) and (max-aspect-ratio:13/20){
+ #docs .word-header{display:grid!important;grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"title draft" "actions actions";gap:1.4vw 2vw;align-items:center}
+ #docs .word-titlebox{grid-area:title}
+ #docs .word-titlebox #odStatus{display:none!important}
+ #docs .word-header .lx-draft-bar.lx-draft-top{grid-area:draft}
+ #docs .word-head-actions{grid-area:actions;display:flex;width:100%}
+ #docs .word-head-actions>*{flex:1 1 0;min-width:0}
+ #docs .word-head-btn,#docs .word-mode-select{height:9vw;min-height:9vw}
+ #docs .word-pane.is-open{height:19vw;max-height:19vw;overflow-y:hidden!important;align-items:center}
+ #docs .word-group{display:flex;align-items:center;height:100%}
+ #docs .word-group-body{align-items:center;height:100%}
+ #docs .word-group-cols{flex-direction:row!important;align-items:center;gap:1vw}
+ #docs .word-btn{width:11vw;min-width:11vw;height:15vw;min-height:15vw}
+ #docs .word-btn .word-btn-label{display:none!important}
+ #docs .word-btn-sm{width:10vw;min-width:10vw;height:11vw;min-height:11vw}
+ #docs .word-btn-sm .word-btn-label{display:inline!important;font-size:3vw}
+ #docs .word-select{width:30vw;max-width:30vw}
+ #docs .word-num input{width:13vw}
+ #sheets .xl-panel.on{height:16vw;max-height:16vw;overflow-y:hidden!important;align-items:center}
+ #sheets .xl-group{display:flex;align-items:center;height:100%}
+ #slides .toolbar{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;
+  scrollbar-width:none;padding:2vw!important}
+ #slides .toolbar::-webkit-scrollbar{display:none}
+ #slides .toolbar button{flex:0 0 auto;height:11vw;min-height:11vw;white-space:nowrap;padding:0 3.4vw!important}
+}
+@media (max-width:820px),(pointer:coarse) and (max-width:1100px) and (max-aspect-ratio:13/20){
+ #docs .word-pane .word-btn{font-size:0!important;overflow:hidden}
+ #docs .word-pane .word-btn .word-ico{font-size:4.6vw!important}
+ #docs .word-pane .word-btn-sm .word-ico{font-size:3.8vw!important}
+ #docs .word-pane .word-split-arrow{font-size:3vw!important}
+}
+@media (max-width:820px),(pointer:coarse) and (max-width:1100px) and (max-aspect-ratio:13/20){
+ #docs .word-pane .word-btn .word-btn-label{display:none!important}
+}
