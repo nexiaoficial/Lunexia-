@@ -320,3 +320,8 @@ body>nav{background:rgba(10,16,48,.78);border-bottom-color:rgba(196,181,253,.25)
   .tip-card{flex-wrap:wrap}.tip-card .ghost-btn{margin-left:0;width:100%}
 }
 @media (max-width:380px){.news-grid,.template-gallery{gap:8px}}
+
+.lx-install-box{margin:0 0 16px;padding:14px;border:1px solid rgba(247,200,115,.55);border-radius:16px;background:linear-gradient(135deg,rgba(124,108,255,.22),rgba(216,180,254,.10));text-align:center}
+.lx-install-btn{width:100%;min-height:52px;font-size:1rem}
+.lx-install-hint{margin:10px 0 0;line-height:1.5;color:inherit}
+.lx-install-btn{background:linear-gradient(135deg,#2b2a6b,#7c3aed);color:#fff;border-color:rgba(247,200,115,.8)}

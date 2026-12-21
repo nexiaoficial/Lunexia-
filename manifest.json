@@ -23,6 +23,18 @@
   ],
   "icons": [
     {
+      "src": "favicon.png",
+      "sizes": "1254x1254",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "favicon.png",
+      "sizes": "1254x1254",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
       "src": "icon-moon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
