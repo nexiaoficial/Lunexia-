@@ -229,3 +229,10 @@
   .lx-gate{font-size:3.3vw}
   .lx-gate input,.lx-gate button{min-height:2.9em;font-size:.95em}
 }
+
+/* v71 launch polish */
+.empty-state,.no-drafts,.projects-empty{color:#241b4d!important;background:rgba(255,255,255,.82)!important}
+@media (max-width:700px),(pointer:coarse) and (max-aspect-ratio:3/4){
+ .ribbon,.toolbar,.editor-toolbar,.slides-toolbar{flex-wrap:wrap!important;overflow-x:visible!important;max-width:100%}
+ .ribbon button,.toolbar button{flex:0 1 auto}
+}
