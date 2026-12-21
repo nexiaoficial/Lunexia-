@@ -3,9 +3,9 @@
 (function(){
 'use strict';
 var LABELS={
- pt:{install:'🌙 Instalar Lunexia na tela inicial',ios:'Para instalar: toque em Compartilhar e depois em “Adicionar à Tela de Início”.',android:'Para instalar: toque no menu ⋮ do navegador e depois em “Instalar aplicativo” ou “Adicionar à tela inicial”.',home:'Início',drafts:'Rascunhos',projects:'Projetos',menu:'Menu',lunia:'Lunia'},
- en:{install:'🌙 Install Lunexia on home screen',ios:'To install: tap Share, then “Add to Home Screen”.',android:'To install: tap the browser ⋮ menu, then “Install app” or “Add to Home screen”.',home:'Home',drafts:'Drafts',projects:'Projects',menu:'Menu',lunia:'Lunia'},
- es:{install:'🌙 Instalar Lunexia en pantalla de inicio',ios:'Para instalar: toca Compartir y luego “Añadir a pantalla de inicio”.',android:'Para instalar: toca el menú ⋮ del navegador y luego “Instalar aplicación” o “Añadir a pantalla de inicio”.',home:'Inicio',drafts:'Borradores',projects:'Proyectos',menu:'Menú',lunia:'Lunia'}
+ pt:{install:'🌙 Instalar o aplicativo',site:'Utilizar pelo site',ios:'Para instalar: toque em Compartilhar e depois em “Adicionar à Tela de Início”.',android:'Para instalar: toque no menu ⋮ do navegador e depois em “Instalar aplicativo” ou “Adicionar à tela inicial”.',home:'Início',drafts:'Rascunhos',projects:'Projetos',menu:'Menu',lunia:'Lunia'},
+ en:{install:'🌙 Install the app',site:'Use the website',ios:'To install: tap Share, then “Add to Home Screen”.',android:'To install: tap the browser ⋮ menu, then “Install app” or “Add to Home screen”.',home:'Home',drafts:'Drafts',projects:'Projects',menu:'Menu',lunia:'Lunia'},
+ es:{install:'🌙 Instalar la aplicación',site:'Usar el sitio web',ios:'Para instalar: toca Compartir y luego “Añadir a pantalla de inicio”.',android:'Para instalar: toca el menú ⋮ del navegador y luego “Instalar aplicación” o “Añadir a pantalla de inicio”.',home:'Inicio',drafts:'Borradores',projects:'Proyectos',menu:'Menú',lunia:'Lunia'}
 };
 function lang(){var l='';try{l=localStorage.getItem('lunexia.lang')||''}catch(e){} if(!LABELS[l])l=(navigator.language||'pt').slice(0,2); return LABELS[l]?l:'pt'}
 var t=function(){return LABELS[lang()]};
@@ -36,19 +36,26 @@ window.addEventListener('appinstalled',function(){deferred=null;standalone=true;
 function installBox(){
  if(standalone)return null;
  var box=document.createElement('div');box.className='lx-install-box';
- box.innerHTML='<button type="button" class="install-app-btn lx-install-btn"></button><p class="lx-install-hint" role="status" hidden></p>';
- var b=box.querySelector('button'),h=box.querySelector('p');
- b.textContent=t().install;
+ box.innerHTML='<div class="lx-install-choice"><button type="button" class="install-app-btn lx-install-btn"></button><button type="button" class="lx-site-btn"></button></div><p class="lx-install-hint" role="status" hidden></p>';
+ var b=box.querySelector('.lx-install-btn'),sb=box.querySelector('.lx-site-btn'),h=box.querySelector('p');
+ b.textContent=t().install;sb.textContent=t().site;
  b.addEventListener('click',function(){
   if(deferred){deferred.prompt();deferred.userChoice.then(function(){deferred=null}).catch(function(){})}
-  else{var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);h.textContent=ios?t().ios:t().android;h.hidden=!h.hidden}
+  else{var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);h.textContent=ios?t().ios:t().android;h.hidden=false}
+ });
+ sb.addEventListener('click',function(){
+  box.remove();
+  var first=document.querySelector('#lxGate .lx-actions .lx-btn, #lxGate .lx-body input, #lxGate .lx-body button');
+  if(first){first.scrollIntoView({behavior:'smooth',block:'center'});try{first.focus({preventScroll:true})}catch(e){}}
  });
  return box;
 }
 function paintGate(){
- document.querySelectorAll('#lxGate .lx-body').forEach(function(body){
-  if(body.querySelector('.lx-install-box'))return;
-  var box=installBox();if(box)body.insertBefore(box,body.firstChild);
+ document.querySelectorAll('#lxGate .lx-card').forEach(function(card){
+  if(card.querySelector('.lx-install-box'))return;
+  var box=installBox();if(!box)return;
+  var lang=card.querySelector('.lx-lang');
+  if(lang)card.insertBefore(box,lang);else card.appendChild(box);
  });
 }
 

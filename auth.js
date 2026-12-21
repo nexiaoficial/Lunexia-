@@ -270,17 +270,16 @@ function wireGateVideo(card){
   var progress=card.querySelector('.lx-gate-progress');
   var mute=card.querySelector('.lx-gate-mute');
   video.muted=true;video.defaultMuted=true;
-  function ui(){mute.textContent=video.muted?'🔇':'🔊';
+  function ui(){mute.innerHTML=video.muted
+    ?'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="#fff" stroke="none"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg>'
+    :'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="#fff" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
     mute.setAttribute('aria-pressed',String(video.muted));
     var l=video.muted?'Ativar som do vídeo':'Silenciar vídeo';
     mute.setAttribute('aria-label',l);mute.title=l;}
   function play(){var pr=video.play();if(pr&&pr.catch)pr.catch(function(){});}
   mute.addEventListener('click',function(ev){ev.stopPropagation();
     video.muted=!video.muted;ui();if(!video.muted)play();});
-  card.addEventListener('pointerdown',function(ev){
-    if(ev.target===mute||ev.target===progress)return;
-    if(video.muted){video.muted=false;ui();play();}
-  });
+  /* Som só muda no botão de mutar: tocar/rolar na tela nunca desmuta. */
   video.addEventListener('click',function(){
     if(video.paused)play();else video.pause();});
   video.addEventListener('timeupdate',function(){
@@ -310,7 +309,7 @@ function gateShell(inner,title){
     '<div class="lx-hero-text"><h1>Lunexia<span>.</span></h1><p class="lx-orbit-text">'+esc(t().orbit)+'</p></div>'+
     '<figure class="lx-gate-player"><video class="lx-gate-video" muted loop playsinline preload="none" aria-label="Vídeo de boas-vindas da Lunexia"></video>'+
     '<figcaption class="lx-gate-controls"><input type="range" class="lx-gate-progress" min="0" max="1000" value="0" aria-label="Progresso do vídeo">'+
-    '<button type="button" class="lx-gate-mute" aria-pressed="true" aria-label="Ativar som do vídeo" title="Ativar som">🔇</button></figcaption></figure></div>';
+    '<button type="button" class="lx-gate-mute" aria-pressed="true" aria-label="Ativar som do vídeo" title="Ativar som"></button></figcaption></figure></div>';
   wireGateVideo(card);
   var body=el('<div class="lx-body"></div>');body.appendChild(inner);card.appendChild(body);
   var langRow=el('<div class="lx-lang"><label class="sr-only" for="lxLang">Idioma</label><select id="lxLang" aria-label="Idioma"><option value="pt">🇧🇷 Português</option><option value="en">🇺🇸 English</option><option value="es">🇪🇸 Español</option></select></div>');

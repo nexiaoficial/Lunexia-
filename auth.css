@@ -112,14 +112,15 @@ html.lx-gated .app,html.lx-gated .lunia-fab,html.lx-gated .lunia-panel,html.lx-g
  border:1px solid rgba(196,181,253,.45);box-shadow:0 16px 40px rgba(2,6,23,.5)}
 .lx-gate-video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;cursor:pointer}
 .lx-gate-controls{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;
- padding:20px 10px 8px;background:linear-gradient(transparent,rgba(3,7,24,.85))}
+ padding:6px 10px;background:transparent}
 .lx-gate-progress{flex:1;min-width:0;height:22px;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer}
 .lx-gate-progress::-webkit-slider-runnable-track{height:5px;border-radius:99px;background:linear-gradient(90deg,#f7c873,#a855f7)}
 .lx-gate-progress::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;margin-top:-5px;border-radius:50%;background:#fff;border:2px solid #a855f7}
 .lx-gate-progress::-moz-range-track{height:5px;border-radius:99px;background:linear-gradient(90deg,#f7c873,#a855f7)}
 .lx-gate-progress::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#fff;border:2px solid #a855f7}
-.lx-gate-mute{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.45);
- background:rgba(15,23,42,.68);color:#fff;font-size:1.05rem;cursor:pointer}
+.lx-gate-mute{flex:0 0 44px;width:44px;height:44px;border-radius:0;border:0;background:transparent;
+ box-shadow:none;color:#fff;font-size:1.25rem;cursor:pointer;padding:0;line-height:1;
+ filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}
 @media(max-width:760px){.lx-card .lx-hero{grid-template-columns:1fr;text-align:center;justify-items:center}
  .lx-gate-player{width:100%}}
 
@@ -134,3 +135,17 @@ html.lx-gated .app,html.lx-gated .lunia-fab,html.lx-gated .lunia-panel,html.lx-g
 @media(max-width:900px){.lx-card .lx-hero{grid-template-columns:132px minmax(150px,1fr);grid-template-areas:'moon text' 'video video'}
  .lx-moon-wrap{grid-area:moon}.lx-hero-text{grid-area:text}.lx-gate-player{grid-area:video}}
 @media(max-width:760px){.lx-card .lx-hero{grid-template-columns:1fr;grid-template-areas:'moon' 'text' 'video'}}
+
+/* v76 entrada: barra só a linha, sem fundo; mute só o ícone */
+.lx-gate-controls{background:transparent!important;box-shadow:none!important}
+.lx-gate-progress,.lx-gate-progress:focus{background:transparent!important;border:0!important;box-shadow:none!important;outline:none}
+.lx-gate-progress::-webkit-slider-runnable-track{background:linear-gradient(90deg,#f7c873,#a855f7)}
+.lx-gate-mute,.lx-gate-mute:hover,.lx-gate-mute:focus{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+.lx-install-box{margin:16px auto 0;max-width:520px}
+.lx-install-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lx-site-btn{min-height:52px;border-radius:12px;border:1px solid rgba(155,140,255,.55);background:transparent;color:inherit;font:inherit;font-weight:800;cursor:pointer;padding:10px 12px}
+@media(max-width:420px){.lx-install-choice{grid-template-columns:1fr}}
+html[data-lx-theme] .lx-gate input.lx-gate-progress{background:transparent!important;border:0!important;box-shadow:none!important}
+
+.lx-install-choice .install-app-btn,.lx-install-choice .lx-site-btn{white-space:normal;text-align:center;line-height:1.25;font-size:.95rem}
+.lx-gate-mute svg{display:block;margin:auto}
