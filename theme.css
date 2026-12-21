@@ -290,14 +290,70 @@ html[data-lx-theme="aurora"] .lx-support textarea{
 html[data-lx-theme="aurora"] .lx-support input::placeholder,
 html[data-lx-theme="aurora"] .lx-support textarea::placeholder{color:#c9c2ec!important;opacity:1}
 @media(max-width:760px){.lx-support-grid{grid-template-columns:minmax(0,1fr)!important}}
-/* Lunia: painel opaco sempre, nada transparente vazando o fundo */
-html[data-lx-theme] .lunia-panel.lx-cora{
+/* Lunia: painel opaco sempre e SEGUINDO o tema do site (Amanda
+   2026-12-20): Claro = lilás claro com tons escuros; Aurora = azul-
+   marinho/roxo escuro com tons claros; Lunar resolve p/ um dos dois. */
+html[data-lx-theme="light"] .lunia-panel.lx-cora{
  background:linear-gradient(160deg,#f7f4ff 0%,#efe9ff 55%,#e6ddff 100%)!important;
  color:#1e1b4b!important;opacity:1!important}
-html[data-lx-theme] .lunia-panel:not(.lx-cora){
- background:#171233!important;color:#f4f1ff!important;opacity:1!important}
-html[data-lx-theme] .lx-cat{color:#312e81!important}
-html[data-lx-theme] .lx-lunia-side{background:linear-gradient(180deg,#ffffff,#ede9ff)!important}
+html[data-lx-theme="light"] .lunia-panel:not(.lx-cora){
+ background:#f7f4ff!important;color:#1e1b4b!important;opacity:1!important}
+html[data-lx-theme="light"] .lx-cat{color:#312e81!important}
+html[data-lx-theme="light"] .lx-lunia-side{background:linear-gradient(180deg,#ffffff,#ede9ff)!important}
+/* Aurora: chat inteiro escuro na paleta (marinho→roxo, lilás, dourado) */
+html[data-lx-theme="aurora"] .lunia-panel.lx-cora,
+html[data-lx-theme="aurora"] .lunia-panel:not(.lx-cora){
+ background:linear-gradient(160deg,#0d2440 0%,#171233 55%,#35235f 100%)!important;
+ color:#f4f1ff!important;opacity:1!important;
+ border-color:rgba(196,181,253,.4)!important;
+ box-shadow:0 30px 80px rgba(2,6,23,.65)!important}
+html[data-lx-theme="aurora"] .lx-lunia-side{
+ background:linear-gradient(180deg,rgba(13,36,64,.95),rgba(23,18,51,.95))!important;
+ border-right-color:rgba(196,181,253,.25)!important}
+html[data-lx-theme="aurora"] .lx-side-brand strong,
+html[data-lx-theme="aurora"] .lx-hist-open{color:#f4f1ff!important}
+html[data-lx-theme="aurora"] .lx-side-brand small,
+html[data-lx-theme="aurora"] .lx-side-label,
+html[data-lx-theme="aurora"] .lx-hist-del{color:#f7c873!important}
+html[data-lx-theme="aurora"] .lx-hist-empty{color:#c9c2ec!important}
+html[data-lx-theme="aurora"] .lx-hist-item.active,
+html[data-lx-theme="aurora"] .lx-hist-item:hover{background:rgba(139,124,255,.22)!important}
+html[data-lx-theme="aurora"] .lunia-panel.lx-cora .lunia-head{border-bottom-color:rgba(196,181,253,.25)!important}
+html[data-lx-theme="aurora"] .lunia-panel.lx-cora .lunia-head h2{color:#f4f1ff!important}
+html[data-lx-theme="aurora"] .lunia-panel.lx-cora .lunia-head p{color:#c9c2ec!important}
+html[data-lx-theme="aurora"] .lunia-panel.lx-cora .icon-btn{
+ color:#f4f1ff!important;background:rgba(255,255,255,.1)!important;
+ border-color:rgba(196,181,253,.4)!important}
+html[data-lx-theme="aurora"] .lx-lunia-hero h3{
+ background:linear-gradient(100deg,#f4f1ff,#b7a8ff 55%,#f7c873)!important;
+ -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+html[data-lx-theme="aurora"] .lx-lunia-hero p{color:#e6e0ff!important}
+html[data-lx-theme="aurora"] .lunia-panel.lx-cora .msg.lunia{
+ background:rgba(255,255,255,.1)!important;color:#f4f1ff!important;
+ border-color:rgba(196,181,253,.35)!important;box-shadow:none!important}
+html[data-lx-theme="aurora"] .lx-cat{color:#e6e0ff!important}
+html[data-lx-theme="aurora"] .lx-cat-icon{
+ background:rgba(255,255,255,.1)!important;border-color:rgba(196,181,253,.4)!important;
+ box-shadow:0 6px 16px rgba(2,6,23,.4)!important}
+html[data-lx-theme="aurora"] .lunia-panel.lx-cora .lunia-form{
+ background:rgba(7,26,44,.92)!important;border-color:rgba(196,181,253,.45)!important;
+ box-shadow:0 14px 34px rgba(2,6,23,.5)!important}
+html[data-lx-theme="aurora"] .lunia-panel.lx-cora .lunia-form textarea{
+ background:transparent!important;color:#f4f1ff!important}
+html[data-lx-theme="aurora"] .lunia-panel.lx-cora .lunia-form textarea::placeholder{color:#c9c2ec!important}
+html[data-lx-theme="aurora"] .lx-attach{color:#f7c873!important;background:rgba(247,200,115,.14)!important}
+html[data-lx-theme="aurora"] .lx-lunia-pane,
+html[data-lx-theme="aurora"] .lunia-panel.lx-cora .lx-lunia-pane .lx-support{color:#f4f1ff!important}
+html[data-lx-theme="aurora"] .lx-lunia-tab{
+ background:rgba(255,255,255,.1)!important;color:#f4f1ff!important;
+ border-color:rgba(196,181,253,.4)!important}
+html[data-lx-theme="aurora"] .lx-lunia-quick-answer{
+ background:rgba(139,124,255,.2)!important;border-color:rgba(196,181,253,.45)!important;color:#f4f1ff!important}
+html[data-lx-theme="aurora"] .lunia-panel .lunia-quick-btn{
+ background:rgba(255,255,255,.1)!important;color:#f4f1ff!important;
+ border-color:rgba(196,181,253,.4)!important}
+@media(max-width:760px){
+ html[data-lx-theme="aurora"] .lx-lunia-side{background:#171233!important}}
 /* Configurações: lista larga, título inteiro, contraste no Claro */
 .lx-settings-layout{grid-template-columns:340px minmax(0,1fr)!important}
 .lx-settings-nav button{min-width:0}
