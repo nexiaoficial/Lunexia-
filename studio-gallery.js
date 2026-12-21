@@ -164,6 +164,19 @@ function detectType(body){
  var p=activeProject();
  return (p&&TYPES.indexOf(p.type)>=0)?p.type:null;
 }
+function hasFilledContent(p){
+ if(!p)return false;
+ if(p._filled)return true;
+ var d=p.data||{};
+ if(p.type==='video')return (d.scenes||[]).some(function(sc){
+  return String(sc.text||'').trim()||(String(sc.headline||'').trim()
+   &&String(sc.headline).trim()!==(p.title||'').trim()
+   &&String(sc.headline).trim()!=='Lunexia 🌙')});
+ if(p.type==='photo'||p.type==='design')return !!d.image||(d.elements||[]).some(function(e){
+  var text=String(e.text||'').trim();
+  return text&&text!==(p.title||'').trim()&&text!=='🌙'&&text!=='🌙 Lunexia'});
+ return false;
+}
 function persistNow(){try{if(typeof persist==='function')persist()}catch(e){}}
 function rerenderStudio(){
  if(window.LunexiaSuite&&window.LunexiaSuite.renderStudio)window.LunexiaSuite.renderStudio();
@@ -388,8 +401,9 @@ function install(force){
  if(type!==ui.type){ui.type=type;ui.cat='all';ui.query='';ui.before=false}
  if(pid!==ui.projectId){
   ui.projectId=pid;
-  /* Projeto novo/vazio (efêmero) abre nos Modelos; projeto salvo abre no Editar. */
-  ui.tab=ui.forcedTab||((p&&p._ephemeral)?'templates':'edit');
+  /* Só projeto novo/vazio abre nos Modelos. O que a Lunia/modelo já
+     montou preenchido (mesmo ainda sem salvar rascunho) abre no editor. */
+  ui.tab=ui.forcedTab||((p&&p._ephemeral&&!hasFilledContent(p))?'templates':'edit');
   ui.forcedTab=null;ui.before=false;
  }else if(ui.forcedTab){ui.tab=ui.forcedTab;ui.forcedTab=null}
  var existing=body.querySelector(':scope > .sg-tabs');
@@ -440,6 +454,6 @@ window.LunexiaStudioGallery={templates:TEMPLATES,presets:PRESETS,
  applyTemplate:function(type,id){
   var tpl=(TEMPLATES[type]||[]).find(function(x){return x.id===id});
   return tpl?applyTemplate(tpl):null},
- applyPreset:applyPreset,openLab:openLab,install:function(){install(true)},
+ applyPreset:applyPreset,openLab:openLab,hasFilledContent:hasFilledContent,install:function(){install(true)},
  state:function(){return Object.assign({},ui)}};
 })();

@@ -117,8 +117,37 @@ function cleanTopic(q){
   s=s.replace(/\s+/g,' ').replace(/^[,.\-–—:; ]+|[,.\-–—:; ]+$/g,'');
   return cap(s)||cap(String(q||'').trim());
 }
+function isGradesSheet(prompt,topic){
+  var n=norm(String(prompt||'')+' '+String(topic||''));
+  return /\b(notas?|medias?|calificaciones|promedios?|grades?|averages?)\b/.test(n)
+    &&/\b(planilha|spreadsheet|excel|hoja de calculo|turma|alunos?|alumn\w*|students?|class|clase|escola|school|escuela)\b/.test(n);
+}
+function shortTitle(topic,format,prompt,lang){
+  var n=norm(prompt||''),t=String(topic||'').trim();
+  if(format==='sheet'&&isGradesSheet(prompt,topic)){
+    if(lang==='en')return /class|students/.test(n)?'Class grades and averages':'Grades and averages';
+    if(lang==='es')return /clase|alumn/.test(n)?'Calificaciones de la clase':'Calificaciones y promedios';
+    return /turma|alunos/.test(n)?'Notas e médias da turma':'Notas e médias';
+  }
+  if(/curriculo|resume/.test(norm(t))){
+    if(lang==='en')return /first job/.test(n)?'First-job résumé':'Résumé';
+    if(lang==='es')return /primer empleo/.test(n)?'Currículum — primer empleo':'Currículum';
+    return /primeiro emprego/.test(n)?'Currículo de primeiro emprego':'Currículo';
+  }
+  t=t.replace(/^(controle de|organizacao de|organização de)\s+/i,'');
+  t=t.replace(/\s+(para|pra|for|para la|para el)\s+(a\s+|o\s+|uma\s+|um\s+)?(escola|faculdade|trabalho|aula|school|college|work|escuela|universidad|clase).*$/i,'');
+  if(t.length<=48)return cap(t);
+  var words=t.split(/\s+/),out='';
+  for(var i=0;i<words.length&&i<7;i++){
+    var next=out?out+' '+words[i]:words[i];
+    if(next.length>46)break;
+    out=next;
+  }
+  out=(out||t.slice(0,46)).replace(/\s+(e|de|da|do|das|dos|para|pra|com|a|o|as|os|and|of|for|with|the|y|con|la|el)$/i,'');
+  return cap(out);
+}
 function parseIntent(prompt,langOverride){
-  var q=String(prompt||'').trim(),n=norm(q),lang=langOverride||currentLang();
+  var q=String(prompt||'').trim(),n=norm(q),lang=langOverride||detectPromptLang(q,currentLang());
   var edit=detectEdit(q);
   var formats=detectFormats(q);
   var audience=/faculdade|universidade|college|university|universidad/.test(n)?'university':/escola|school|escuela|crianca|criança|kids|ninos|niños/.test(n)?'school':/empresa|negocio|negócio|business|startup|cliente/.test(n)?'business':'general';
@@ -126,7 +155,7 @@ function parseIntent(prompt,langOverride){
   var size=/curto|curta|breve|short|breve|resumid/.test(n)?'short':/longo|longa|detalhado|detalhada|completo|completa|aprofundado|long|detailed|complete/.test(n)?'long':'medium';
   var wantsImages=/foto|imagem|photo|image|imagen|com tudo/.test(n)||true;
   var topic=cleanTopic(q);
-  return {prompt:q,lang:lang,edit:edit,formats:formats.length?formats:['doc'],format:formats[0]||'doc',topic:topic,title:topic.length>90?topic.slice(0,90).replace(/\s+\S*$/,''):topic,audience:audience,tone:tone,size:size,abnt:/abnt/.test(n),wantsImages:wantsImages,compound:formats.length>1};
+  return {prompt:q,lang:lang,edit:edit,formats:formats.length?formats:['doc'],format:formats[0]||'doc',topic:topic,title:shortTitle(topic,formats[0]||'doc',q,lang),audience:audience,tone:tone,size:size,abnt:/abnt/.test(n),wantsImages:wantsImages,compound:formats.length>1};
 }
 function searchQueries(topic){
   var t=topic,qs=[t];
@@ -365,7 +394,29 @@ function buildSheet(intent,researchData){
   var head={bold:true,bg:'#312e81',color:'#ffffff'};
   var money=parseMoneyItems(intent.prompt);
   var isBudget=/orcamento|orçamento|budget|presupuesto|gastos|despesas|financeiro/.test(norm(intent.prompt));
-  if(isBudget||money.length>=2){
+  var colWidths={A:28,B:52,C:30,D:16,E:16,F:28};
+  if(isGradesSheet(intent.prompt,intent.topic)){
+    /* Planilha escolar pronta para editar, sempre no idioma do pedido:
+       nada de conteúdo genérico de pesquisa nem cabeçalho em outro idioma. */
+    var G=lang==='en'
+      ?{student:'Student',test:'Test',work:'Assignment',average:'Average',status:'Status',pass:'Passed',retry:'Needs review',classAverage:'Class average',passed:'Students passed',avgFn:'AVERAGE',ifFn:'IF',countFn:'COUNTIF'}
+      :lang==='es'
+      ?{student:'Alumno',test:'Examen',work:'Trabajo',average:'Promedio',status:'Situación',pass:'Aprobado',retry:'Recuperación',classAverage:'Promedio de la clase',passed:'Alumnos aprobados',avgFn:'PROMEDIO',ifFn:'SI',countFn:'CONTAR.SI'}
+      :{student:'Aluno',test:'Prova',work:'Trabalho',average:'Média',status:'Situação',pass:'Aprovado',retry:'Recuperação',classAverage:'Média da turma',passed:'Alunos aprovados',avgFn:'MÉDIA',ifFn:'SE',countFn:'CONT.SE'};
+    set('A1',G.student,head);set('B1',G.test+' 1',head);set('C1',G.test+' 2',head);
+    set('D1',G.work,head);set('E1',G.average,head);set('F1',G.status,head);
+    [['Ana',8,9,8.5],['Bruno',6,7,6.5],['Carla',10,9,9.5],['Diego',5,6,5.5],['Elisa',7,8,7.5]]
+      .forEach(function(row,i){
+        var r=i+2;
+        set('A'+r,row[0]);set('B'+r,row[1],{format:'number'});set('C'+r,row[2],{format:'number'});
+        set('D'+r,row[3],{format:'number'});
+        set('E'+r,'='+G.avgFn+'(B'+r+':D'+r+')',{bold:true,format:'number'});
+        set('F'+r,'='+G.ifFn+'(E'+r+'>=6;"'+G.pass+'";"'+G.retry+'")');
+      });
+    set('A8',G.classAverage,head);set('E8','='+G.avgFn+'(E2:E6)',{bold:true,format:'number'});
+    set('A9',G.passed,head);set('E9','='+G.countFn+'(F2:F6;"'+G.pass+'")',{bold:true});
+    colWidths={A:24,B:14,C:14,D:16,E:14,F:18};
+  }else if(isBudget||money.length>=2){
     set('A1',L.item,head);set('B1',L.category,head);set('C1',L.quantity,head);set('D1',L.price,head);set('E1',L.total,head);set('F1',L.notes,head);
     var rows=money.length?money:[{name:intent.topic,value:0},{name:lang==='en'?'Transport':lang==='es'?'Transporte':'Transporte',value:0},{name:lang==='en'?'Food':lang==='es'?'Alimentación':'Alimentação',value:0}];
     rows.forEach(function(it,i){var r=i+2;set('A'+r,it.name);set('B'+r,intent.topic);set('C'+r,1);set('D'+r,it.value,{format:'currency'});set('E'+r,'=C'+r+'*D'+r,{format:'currency'})});
@@ -382,7 +433,7 @@ function buildSheet(intent,researchData){
     set('A'+(end+2),lang==='en'?'Topics':lang==='es'?'Temas':'Tópicos');set('B'+(end+2),'=CONT.VALORES(A2:A'+end+')');
     if(researchData.references[0]){set('A'+(end+4),L.refs,head);researchData.references.forEach(function(r,i){set('A'+(end+5+i),r.title);set('B'+(end+5+i),r.url)})}
   }
-  var tab={name:lang==='en'?'Sheet1':lang==='es'?'Hoja1':'Planilha1',data:data,styles:styles,colWidths:{A:28,B:52,C:30,D:16,E:16,F:28},rowHeights:{},merges:[],freeze:{r:1,c:0},hiddenRows:[],charts:[]};
+  var tab={name:lang==='en'?'Sheet1':lang==='es'?'Hoja1':'Planilha1',data:data,styles:styles,colWidths:colWidths,rowHeights:{},merges:[],freeze:{r:1,c:0},hiddenRows:[],charts:[]};
   return {sheet:{rows:100,cols:26,data:data},workbook:{sheets:[tab],active:0}};
 }
 function buildSuiteData(intent,researchData){
@@ -540,8 +591,11 @@ var FORMAT_LABELS={
 };
 function detectPromptLang(q,fallback){
   var n=norm(q);
-  if(/\b(please|create|make|how do|where are|thank you|hello|spreadsheet|presentation about)\b/.test(n))return 'en';
-  if(/\b(por favor|crea|haz|como creo|donde estan|gracias|hola|presentacion|hoja de)\b/.test(n))return 'es';
+  /* Português primeiro: "por favor" existe nos dois idiomas e não pode
+     transformar um pedido pt-BR (planilha/notas/turma) em espanhol. */
+  if(/\b(planilha|notas|medias|turma|aluno|aluna|curriculo|primeiro emprego|preciso de ajuda|minha|meu|video sobre|foto de|por do sol|crie uma|crie um|faca uma|faca um|para a escola|para a faculdade)\b/.test(n))return 'pt';
+  if(/\b(please|create|make|how do|where are|thank you|hello|spreadsheet|presentation about|class grades)\b/.test(n))return 'en';
+  if(/\b(crea|haz|como creo|donde estan|gracias|hola|presentacion|hoja de calculo|calificaciones|promedios|quiero|necesito)\b/.test(n))return 'es';
   return fallback||currentLang();
 }
 function userName(){
@@ -1019,12 +1073,21 @@ function handlePrompt(prompt,opts){
     }).catch(fail);
   }
 
-  return research(intent.topic,intent.lang,opts.fetch,function(){prog.update(L.images)}).then(function(rd){
+  var localOnly=isResume(intent)||(intent.format==='sheet'&&isGradesSheet(intent.prompt,intent.topic));
+  var creationResearch=localOnly
+    ?Promise.resolve({ok:true,local:true,pages:[],images:[],references:[]})
+    :research(intent.topic,intent.lang,opts.fetch,function(){prog.update(L.images)});
+  return creationResearch.then(function(rd){
     prog.update(L.building);
     var created=createFromIntent(intent,rd);
     if(!created.length)throw new Error('create failed');
     rememberProject(created[0],intent);
-    say(name?(name+', '+L.done(created[0].title).charAt(0).toLowerCase()+L.done(created[0].title).slice(1)):L.done(created[0].title));
+    var doneMsg=rd.local
+      ?(intent.lang==='en'?'Done! I built “'+created[0].title+'” ready to edit and opened it for you. 🌙'
+        :intent.lang==='es'?'¡Listo! Creé “'+created[0].title+'” listo para editar y lo abrí para ti. 🌙'
+        :'Pronto! Montei “'+created[0].title+'” já preenchido e abri pra você editar. 🌙')
+      :L.done(created[0].title);
+    say(name?(name+', '+doneMsg.charAt(0).toLowerCase()+doneMsg.slice(1)):doneMsg);
     if(!rd.ok)say(L.offline);
     else if(rd.references.length)say((intent.lang==='en'?'Sources used: ':intent.lang==='es'?'Fuentes usadas: ':'Fontes usadas: ')+rd.references.map(function(r){return r.title}).join(' · '));
     return finish(created.length===1?created[0]:created);
@@ -1066,7 +1129,8 @@ var api={version:VERSION,parseIntent:parseIntent,searchQueries:searchQueries,res
   applyEditToProject:applyEditToProject,learn:learn,loadPrefs:loadPrefs,preferredFormat:preferredFormat,
   contextualSuggestions:contextualSuggestions,handlePrompt:handlePrompt,init:init,_parseExtract:parseExtract,_bestSections:bestSections,
   classifyPrompt:classifyPrompt,askClarify:askClarify,answerHelp:answerHelp,openArea:openArea,sayRich:sayRich,
-  userName:userName,greetingText:greetingText,applyRename:applyRename,applyAddPart:applyAddPart,fixTypos:fixTypos};
+  userName:userName,greetingText:greetingText,applyRename:applyRename,applyAddPart:applyAddPart,fixTypos:fixTypos,
+  shortTitle:shortTitle,isGradesSheet:isGradesSheet,detectPromptLang:detectPromptLang};
 global.LuniaAI=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 if(typeof document!=='undefined'){

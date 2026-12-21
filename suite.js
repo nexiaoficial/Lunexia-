@@ -114,7 +114,7 @@ createProject=function(type,title,content){
    if(content.data)p.data=Object.assign(p.data,content.data);
    Object.keys(content).filter(k=>k!=='data').forEach(k=>p[k]=content[k]);
   }
-  normalizeProject(p);p._ephemeral=true;lxEphemeral=p;lxEphemerals.set(p.id,p);state.activeId=p.id;
+  normalizeProject(p);p._ephemeral=true;p._filled=true;lxEphemeral=p;lxEphemerals.set(p.id,p);state.activeId=p.id;
   lxSnapshot(p);renderAll();return p;
  }
  /* vazio: efêmero, fora de projetos/recents/Rascunhos */
