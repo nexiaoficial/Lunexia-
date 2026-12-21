@@ -1,5 +1,7 @@
 'use strict';
-/* Botão flutuante "Perguntar à Lunia" como suporte completo:
+/* Botão flutuante "Perguntar à Lunia": chat limpo por padrão;
+   tipos de atendimento/ajuda/SAC só atrás do botão ⋯ (três bolinhas).
+   Suporte completo:
    tipo de atendimento -> Dúvida rápida (respostas rápidas), Erro/problema,
    Melhoria/sugestão, Reclamação e Elogio (SAC com tipo já escolhido),
    Falar com suporte/SAC (formulário dentro do painel), Central de Ajuda
@@ -11,17 +13,17 @@ var T={
  pt:{hello:'Olá! 🌙 Como posso te ajudar?',choose:'Escolha o tipo de atendimento:',
   doubt:'❓ Dúvida rápida',error:'🐞 Erro / problema',improvement:'💡 Melhoria / sugestão',
   complaint:'😕 Reclamação',praise:'💜 Elogio',sac:'✉️ Falar com suporte / SAC',
-  create:'✨ Criar com a Lunia',help:'📚 Central de Ajuda',back:'← Tipos de atendimento',
+  create:'✨ Criar com a Lunia',help:'📚 Central de Ajuda',back:'← Voltar ao chat',options:'Opções de atendimento',
   doubtSub:'Toque numa pergunta e a resposta aparece na hora:'},
  en:{hello:'Hi! 🌙 How can I help?',choose:'Choose the type of help:',
   doubt:'❓ Quick question',error:'🐞 Error / problem',improvement:'💡 Improvement / suggestion',
   complaint:'😕 Complaint',praise:'💜 Praise',sac:'✉️ Talk to support',
-  create:'✨ Create with Lunia',help:'📚 Help Center',back:'← Help types',
+  create:'✨ Create with Lunia',help:'📚 Help Center',back:'← Back to chat',options:'Help options',
   doubtSub:'Tap a question and the answer appears right away:'},
  es:{hello:'¡Hola! 🌙 ¿Cómo puedo ayudarte?',choose:'Elige el tipo de atención:',
   doubt:'❓ Duda rápida',error:'🐞 Error / problema',improvement:'💡 Mejora / sugerencia',
   complaint:'😕 Reclamo',praise:'💜 Elogio',sac:'✉️ Hablar con soporte / SAC',
-  create:'✨ Crear con Lunia',help:'📚 Centro de Ayuda',back:'← Tipos de atención',
+  create:'✨ Crear con Lunia',help:'📚 Centro de Ayuda',back:'← Volver al chat',options:'Opciones de atención',
   doubtSub:'Toca una pregunta y la respuesta aparece al instante:'}
 };
 function lang(){try{var l=(typeof window.lang!=='undefined'&&window.lang)||document.documentElement.lang||'pt';
@@ -31,14 +33,15 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){
  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function tri(arr){return arr[lang()==='en'?1:lang()==='es'?2:0]||arr[0];}
 
-var panel,menu,pane,current='menu';
+var panel,menu,pane,dots,current='create';
 function commandEls(){
- return ['#luniaLog','#luniaSuggestions','#luniaForm'].map(function(s){
+ return ['#luniaLog','#luniaForm'].map(function(s){
   return panel.querySelector(s);}).filter(Boolean);
 }
 function show(view,sacType){
  current=view;
  var isCmd=view==='create';
+ if(dots)dots.setAttribute('aria-expanded',view==='menu'?'true':'false');
  commandEls().forEach(function(el){el.style.display=isCmd?'':'none';});
  menu.hidden=view!=='menu';
  pane.hidden=isCmd||view==='menu';
@@ -48,7 +51,7 @@ function show(view,sacType){
   return;
  }
  pane.innerHTML='<button type="button" class="lx-lunia-tab" data-lx-back style="margin-bottom:12px">'+esc(t().back)+'</button><div data-lx-pane-body></div>';
- pane.querySelector('[data-lx-back]').addEventListener('click',function(){show('menu');});
+ pane.querySelector('[data-lx-back]').addEventListener('click',function(){show('create');});
  var body=pane.querySelector('[data-lx-pane-body]');
  if(view==='doubt')renderQuick(body);
  else if(view==='help'){
@@ -111,7 +114,8 @@ function returnSac(){
 }
 function buildMenu(){
  var L=t();
- menu.innerHTML='<p style="margin:2px 0 4px;font-weight:800">'+esc(L.hello)+'</p>'+
+ menu.innerHTML='<button type="button" class="lx-lunia-tab" data-lx-to-chat style="margin-bottom:12px">'+esc(L.back)+'</button>'+
+  '<p style="margin:2px 0 4px;font-weight:800">'+esc(L.hello)+'</p>'+
   '<p style="margin:0 0 12px;opacity:.85">'+esc(L.choose)+'</p>'+
   [['doubt',L.doubt],['error',L.error],['improvement',L.improvement],
    ['complaint',L.complaint],['praise',L.praise],['sac',L.sac],
@@ -119,6 +123,8 @@ function buildMenu(){
    return '<button type="button" class="lx-lunia-tab" data-lx-attend="'+o[0]+'" '+
     'style="display:block;width:100%;text-align:left;margin:0 0 8px;min-height:52px">'+esc(o[1])+'</button>';
   }).join('');
+ var toChat=menu.querySelector('[data-lx-to-chat]');
+ if(toChat)toChat.addEventListener('click',function(){show('create');});
  menu.querySelectorAll('[data-lx-attend]').forEach(function(btn){
   btn.addEventListener('click',function(){
    var kind=btn.getAttribute('data-lx-attend');
@@ -130,17 +136,26 @@ function buildMenu(){
 function install(){
  panel=document.querySelector('#luniaPanel');
  if(!panel||panel.querySelector('[data-lx-attend-menu]'))return !!panel;
- menu=document.createElement('div');menu.className='lx-lunia-pane';menu.dataset.lxAttendMenu='1';
+ menu=document.createElement('div');menu.className='lx-lunia-pane';menu.dataset.lxAttendMenu='1';menu.hidden=true;
  pane=document.createElement('div');pane.className='lx-lunia-pane';pane.hidden=true;
  var head=panel.querySelector('.lunia-head');
+ dots=document.createElement('button');dots.type='button';dots.className='icon-btn lx-lunia-dots';
+ dots.textContent='⋯';dots.dataset.lxDots='1';
+ dots.setAttribute('aria-label',t().options);dots.setAttribute('aria-haspopup','true');
+ dots.setAttribute('aria-expanded','false');
+ dots.addEventListener('click',function(){show(current==='menu'?'create':'menu');});
+ if(head){var close=head.querySelector('.lunia-close');
+  if(close)head.insertBefore(dots,close);else head.appendChild(dots);}
  if(head&&head.nextSibling){panel.insertBefore(menu,head.nextSibling);panel.insertBefore(pane,menu.nextSibling);}
  else{panel.appendChild(menu);panel.appendChild(pane);}
  buildMenu();
- /* abrir a bolinha sempre mostra os tipos de atendimento primeiro */
+ /* abrir a bolinha mostra somente o chat; opções só nas três bolinhas */
  var fab=document.querySelector('#luniaFab');
  if(fab)fab.addEventListener('click',function(){
-  setTimeout(function(){if(panel.classList.contains('show'))show('menu');},30);});
- document.addEventListener('lunexia:langchange',function(){buildMenu();});
+  setTimeout(function(){if(panel.classList.contains('show'))show('create');},30);});
+ document.addEventListener('lunexia:langchange',function(){
+  buildMenu();if(dots)dots.setAttribute('aria-label',t().options);});
+ show('create');
  return true;
 }
 

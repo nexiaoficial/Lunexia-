@@ -1,4 +1,6 @@
-/* Lunia flutuante como suporte: comandos + ajuda rápida + Central + SAC */
+/* Lunia flutuante: chat limpo por padrão; opções só atrás das três bolinhas */
+#luniaPanel .lunia-suggestions{display:none!important}
+.lx-lunia-dots{font-size:1.35rem;line-height:1;min-width:44px;min-height:44px}
 .lx-lunia-tabs{display:flex;gap:6px;padding:10px 12px 4px;flex-wrap:wrap}
 .lx-lunia-tab{flex:1 1 auto;min-height:44px;padding:8px 10px;border-radius:999px;cursor:pointer;
  font:inherit;font-weight:700;font-size:.86rem;color:#e9e5ff;
