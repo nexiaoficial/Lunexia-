@@ -784,7 +784,7 @@ else init();
    Documentos, Planilhas, Slides etc. abrem subopções de criação. */
 (function(){
  var SUB={
-  docs:[
+  docs:[['Abrir Documentos','view:docs'],
    ['Criar PDF','ask:Documento completo e bem formatado, pronto para exportar em PDF'],
    ['Criar currículo','ask:Documento: currículo profissional completo com objetivo, experiência, formação e habilidades'],
    ['Tipos de currículo','ask:Documento explicando os tipos de currículo (cronológico, funcional, combinado, acadêmico e criativo) com exemplo de cada um'],
@@ -793,7 +793,7 @@ else init();
    ['Relatório','ask:Documento: relatório profissional completo com introdução, desenvolvimento e conclusão'],
    ['Contrato','ask:Documento: modelo de contrato de prestação de serviços completo'],
    ['Ata de reunião','ask:Documento: ata de reunião completa com pauta, decisões e responsáveis']],
-  sheets:[
+  sheets:[['Abrir Planilhas','view:sheets'],
    ['Orçamento mensal','ask:Planilha de orçamento mensal com receitas, despesas e fórmulas de total e saldo'],
    ['Fluxo de caixa','ask:Planilha de fluxo de caixa de empresa com entradas, saídas e saldo acumulado com fórmulas'],
    ['Controle de gastos','ask:Planilha de controle de gastos pessoais por categoria com totais e fórmulas'],
@@ -801,7 +801,7 @@ else init();
    ['Controle de estoque','ask:Planilha de controle de estoque com produto, quantidade, entrada, saída e alerta de mínimo'],
    ['Notas e médias','ask:Planilha de notas escolares com média automática por aluno e situação aprovado ou recuperação'],
    ['Cronograma','ask:Planilha de cronograma de projeto com tarefas, responsáveis, início, fim e status']],
-  slides:[
+  slides:[['Abrir Slides','view:slides'],
    ['Apresentação de empresa','ask:Apresentação profissional de empresa com história, serviços, diferenciais e contato'],
    ['Pitch de negócio','ask:Apresentação de pitch de startup com problema, solução, mercado e pedido'],
    ['Aula ou trabalho escolar','ask:Apresentação para aula com introdução, conteúdo, exemplos e conclusão'],
@@ -838,20 +838,13 @@ else init();
    });
    b.addEventListener('click',function(e){
     e.preventDefault();e.stopPropagation();
-    var onlyArrow=e.target.closest&&e.target.closest('.lx-nav-chev');
-    var open=onlyArrow?panel.hidden:true;
+    var open=panel.hidden; /* tópico só mostra as opções; quem abre é a opção escolhida */
     document.querySelectorAll('.lx-nav-sub').forEach(function(x){x.hidden=true;});
     document.querySelectorAll('#sidebar .nav > .nav-btn').forEach(function(x){x.classList.remove('lx-sub-open');});
     panel.hidden=!open;
     b.classList.toggle('lx-sub-open',open);
     b.setAttribute('aria-expanded',String(open));
-    if(!onlyArrow&&window.showView){window.showView(view);
-     document.querySelectorAll('#sidebar .nav > .nav-btn[data-view]').forEach(function(x){
-      var on=x.dataset.view===view;x.classList.toggle('active',on);
-      if(on)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});
-     var sb=document.querySelector('#sidebar');
-     if(sb&&window.innerWidth<=900){sb.classList.remove('open','show');
-      document.querySelector('#mobileBackdrop')?.classList.remove('show');}}
+
    },true);
   });
  }
