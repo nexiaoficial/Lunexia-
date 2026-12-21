@@ -16,3 +16,15 @@
 .lx-lunia-quick-answer button{margin-top:10px;min-height:44px;padding:0 16px;border-radius:999px;
  border:0;cursor:pointer;font:inherit;font-weight:700;color:#fff;
  background:linear-gradient(120deg,#7c3aed,#db2777)}
+
+/* Padrão ideal do popup (Amanda): tamanho de chat, cabeçalho uma linha */
+.lunia-panel{width:min(380px,calc(100vw - 24px))!important;height:min(560px,calc(100dvh - 110px))!important}
+.lunia-head{display:flex!important;align-items:center!important;gap:10px!important;padding:10px 12px!important;flex-wrap:nowrap!important}
+.lunia-head img,.lunia-head .lunia-avatar{width:40px!important;height:40px!important;flex:0 0 40px!important;border-radius:50%}
+.lunia-head h3,.lunia-head strong{white-space:nowrap!important;font-size:1rem!important;margin:0!important}
+.lunia-head p,.lunia-head small{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;font-size:.78rem!important;margin:0!important}
+.lunia-log{padding:12px!important}
+.lunia-log .msg,.msg{max-width:82%!important;width:fit-content;padding:10px 12px!important;line-height:1.45!important;font-size:.92rem!important;border-radius:16px!important}
+.lunia-form,.lunia-input-row{display:flex!important;gap:8px!important;padding:10px 12px!important;align-items:center!important}
+.lunia-form textarea,.lunia-form input{flex:1!important;min-height:44px!important}
+@media(max-width:640px){.lunia-panel{width:calc(100vw - 16px)!important;height:min(78dvh,560px)!important;right:8px!important}.lunia-log .msg,.msg{max-width:86%!important}}
