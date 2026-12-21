@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://nexiaoficial.github.io/Lunexia-/sitemap.xml
+Sitemap: https://lunexiaoficial.github.io/Lunexia-/sitemap.xml

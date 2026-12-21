@@ -1,6 +1,6 @@
 /* Lunexia service worker — rede primeiro para nunca prender versão antiga;
    cache só como reserva offline. Suba a versão ao publicar mudanças. */
-const CACHE='lunexia-v73';
+const CACHE='lunexia-v74';
 const CORE=['./','index.html','app.html','image-editor.html','suite.css','suite.js','responsive.css','extras.js','pwa.js','office.css','office.js','auth.css','auth.js','config.js','motion.css','motion.js','lunia-ai.css','lunia-ai.js','word.css','word-ui.js','word-commands.js','word-adapter.js','sheet-engine.js','doc-tools.js','word-fidelity.css','word-fidelity.js','visits.css','visits.js','responsive-all.css','excel.css','excel.js','platform-plus.css','platform-plus.js','languages.css','icons.css','icons.js','favicon.svg','languages.js','home.css','home.js','support.css','support.js','settings.css','settings.js','help.css','help.js','character.css','character.js','mobile-phone.css','studio-gallery.css','studio-gallery.js','pdf-tools.css','pdf-tools.js','draft-guard.css','draft-guard.js','delete-files.css','delete-files.js','lunia-support.css','lunia-support.js','theme.css','manifest.json','icon-moon.svg'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(CORE.map(u=>c.add(u)))).then(()=>self.skipWaiting()));
