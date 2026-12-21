@@ -53,6 +53,9 @@ state.projects.forEach(normalizeProject);
    Limpa vazios antigos identificáveis (padrões intactos), sem apagar conteúdo. */
 function lxStrip(html){return String(html||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()}
 function lxIsEmptyProject(p){
+ /* Explicitamente salvo (Salvar rascunho/finalizar/duplicar) ou concluído:
+    mesmo em branco, sobrevive ao recarregar — nunca é lixo automático. */
+ if(p._explicitSaved||p.status==='done')return false;
  const untitled=/^(Documento sem título|Untitled document|Documento sin título|Planilha sem título|Untitled spreadsheet|Hoja sin título|Apresentação sem título|Untitled presentation|Presentación sin título|Nota sem título|Untitled note|Lista de tarefas|Task list|Formulário sem título|E-mail sem título|Banco de dados|Design sem título|Vídeo sem título|Foto sem título)$/.test(p.title||'');
  if(!untitled)return false;
  const d=p.data||{};
@@ -83,22 +86,50 @@ const origCreate=createProject,origEnsure=ensureActive,origShow=showView,origRen
    Conteúdo vindo de modelo/Lunia já nasce real. */
 let lxEphemeral=null;const lxEphemerals=new Map();
 const lxSnap=new WeakMap();
-function lxSnapshot(p){try{const c={...p,updated:0};delete c._ephemeral;lxSnap.set(p,JSON.stringify(c))}catch(e){}}
+/* Comparável: navegação/zoom/busca não são edição da pessoa. */
+function lxComparable(p){
+ try{const c=JSON.parse(JSON.stringify(p));
+  delete c.updated;delete c._ephemeral;delete c._filled;delete c._explicitSaved;delete c.slideIndex;
+  if(c.workbook){delete c.workbook.active;delete c.workbook.history;delete c.workbook.changes}
+  if(c.docSettings){delete c.docSettings.zoom;delete c.docSettings.viewMode}
+  if(c.data&&typeof c.data==='object')delete c.data.query;
+  return JSON.stringify(c);
+ }catch(e){return ''}
+}
+function lxSnapshot(p){try{lxSnap.set(p,lxComparable(p))}catch(e){}}
 function lxDirty(p){
  if(!p||!p._ephemeral)return false;
- try{const c={...p,updated:0};delete c._ephemeral;return JSON.stringify(c)!==lxSnap.get(p)}catch(e){return true}
+ if(!lxSnap.has(p))return !!p._filled;
+ return lxComparable(p)!==lxSnap.get(p);
 }
-function lxMaterialize(specific){
+/* Novo em branco e intocado: não está sujo, não pede modal ao sair. */
+function lxUntouched(p){return !!(p&&p._ephemeral&&!p._filled&&!lxDirty(p))}
+function lxMaterialize(specific,force){
  const p=specific&&specific._ephemeral?specific:lxEphemeral;
- if(!p||!lxDirty(p))return false;
- delete p._ephemeral;p.updated=now();
+ if(!p||(!force&&!lxDirty(p)))return false;
+ delete p._ephemeral;delete p._filled;p.updated=now();
  if(!state.projects.some(x=>x.id===p.id))state.projects.unshift(p);
  state.activeId=p.id;lxEphemerals.delete(p.id);
  if(lxEphemeral===p)lxEphemeral=null;
  return true;
 }
 active=function(){return origActive()||lxEphemerals.get(state.activeId)||lxEphemeral};
-persist=function(){if(window.__lxExplicitSave)lxMaterialize();origPersist()};
+/* Só materializa o efêmero explicitamente salvo, identificado pelo id.
+   Duplicar outro projeto nunca materializa/salva o original não salvo. */
+persist=function(){
+ if(window.__lxExplicitSave){
+  const id=window.__lxExplicitSaveId;
+  const target=id?lxEphemerals.get(id):lxEphemeral;
+  if(target&&(!id||target.id===id))lxMaterialize(target,true);
+ }
+ origPersist();
+};
+/* Persistência explícita de campos (renomear/concluir fora do editor):
+   o guardião grava só esses campos, sem adotar edição não salva. */
+function lxPersistFields(id,fields){
+ window.__lxExplicitFields={id:id,fields:fields};
+ try{persist()}finally{window.__lxExplicitFields=null}
+}
 createProject=function(type,title,content){
  if(content){ /* modelo/Lunia preenchido: abre pronto, mas rascunho só
     salva quando a pessoa clicar em Salvar rascunho (regra 2026-12-20) */
@@ -139,7 +170,10 @@ ensureActive=function(type){
  if(existing){state.activeId=existing.id;return normalizeProject(existing)}
  return createProject(type);
 };
-window.LunexiaDrafts={isEmpty:lxIsEmptyProject,ephemeral:()=>lxEphemeral,materialize:lxMaterialize,clearEphemeral:function(id){lxEphemerals.delete(id);if(lxEphemeral&&lxEphemeral.id===id)lxEphemeral=null},byId:function(id){return lxEphemerals.get(id)||null}};
+window.LunexiaDrafts={isEmpty:lxIsEmptyProject,ephemeral:()=>lxEphemeral,materialize:lxMaterialize,
+ isUntouched:lxUntouched,isDirtyEphemeral:lxDirty,comparable:lxComparable,snapshot:lxSnapshot,
+ clearEphemeral:function(id){lxEphemerals.delete(id);if(lxEphemeral&&lxEphemeral.id===id)lxEphemeral=null},
+ byId:function(id){return lxEphemerals.get(id)||null}};
 function touch(p){p.updated=now();persist();const el=document.querySelector('#suiteSaved');if(el)el.textContent=tr('autosaved');renderCounts()}
 function renderCounts(){
  const pc=document.querySelector('#countProjects');if(pc)pc.textContent=state.projects.length;
@@ -151,18 +185,40 @@ window.suiteOpenModule=function(type){
  if(existing)return suiteOpen(existing.id);
  return suiteNew(type);
 };
+/* Trocar de projeto com edição não salva pergunta antes (Salvar/Sair/
+   Continuar). Sem guardião carregado, o filtro de persistência do
+   guardião continua impedindo vazamento quando ele está presente. */
+function lxGuardSwitch(next){
+ const g=window.LunexiaDraftGuard;
+ if(g&&!window.__lxSwitchBypass&&typeof g.isDirty==='function'&&g.isDirty()&&typeof g.askLeave==='function'){
+  g.askLeave(function(){window.__lxSwitchBypass=true;try{next()}finally{window.__lxSwitchBypass=false}});
+  return true;
+ }
+ return false;
+}
 window.suiteNew=function(type){
+ if(lxGuardSwitch(function(){window.suiteNew(type)}))return;
  if(type==='doc')return newDoc();if(type==='sheet')return newSheet();if(type==='slides')return newSlide();
  createProject(type);showView('studio');renderStudio();
 };
 window.suiteOpen=function(id){
- state.activeId=id;persist();const p=normalizeProject(active());
- showView(p.type==='doc'?'docs':p.type==='sheet'?'sheets':p.type==='slides'?'slides':'studio');renderAll();
+ if(id!==state.activeId&&lxGuardSwitch(function(){window.suiteOpen(id)}))return;
+ state.activeId=id;persist();const p=active();if(!p)return;normalizeProject(p);
+ window.__lxNavBypass=true;
+ try{showView(p.type==='doc'?'docs':p.type==='sheet'?'sheets':p.type==='slides'?'slides':'studio')}
+ finally{window.__lxNavBypass=false}
+ renderAll();
 };
 openProject=window.suiteOpen;
 window.suiteDuplicate=function(id){const p=state.projects.find(x=>x.id===id)||(window.LunexiaDrafts&&window.LunexiaDrafts.byId(id));if(!p)return;
- const c=JSON.parse(JSON.stringify(p));delete c._ephemeral;c.id=uid();c.title+=' (cópia)';c.status='draft';c.created=c.updated=now();
- state.projects.unshift(c);window.__lxExplicitSave=true;persist();window.__lxExplicitSave=false;renderAll();
+ const c=JSON.parse(JSON.stringify(p));delete c._ephemeral;delete c._filled;
+ c.id=uid();c.title+=' (cópia)';c.status='draft';c._explicitSaved=true;c.created=c.updated=now();
+ state.projects.unshift(c);
+ /* Explícito é SÓ a cópia (pelo id): o original, mesmo com edição não
+    salva na memória, continua não salvo no armazenamento. */
+ window.__lxExplicitSaveId=c.id;
+ try{persist()}finally{window.__lxExplicitSaveId=null}
+ renderAll();
  if(typeof showToast==='function')showToast('🌙 Cópia salva em Rascunhos')};
 duplicateProject=window.suiteDuplicate;
 window.suiteDelete=function(id){
@@ -176,13 +232,28 @@ window.suiteDelete=function(id){
   window.__lxNavBypass=true;showView('drafts');window.__lxNavBypass=false;}
 };
 deleteProject=window.suiteDelete;
-window.suiteToggleStatus=function(id){const p=state.projects.find(x=>x.id===id)||(window.LunexiaDrafts&&window.LunexiaDrafts.byId(id));if(!p)return;
- p.status=p.status==='done'?'draft':'done';
- if(window.LunexiaDraftGuard&&state.activeId===id){window.LunexiaDraftGuard.saveDraft()}
- else{touch(p);renderAll()}
+window.suiteToggleStatus=function(id){
+ const p=state.projects.find(x=>x.id===id)||(window.LunexiaDrafts&&window.LunexiaDrafts.byId(id));if(!p)return;
+ const markingDone=p.status!=='done';
+ const g=window.LunexiaDraftGuard;
+ const inEditor=g&&typeof g.inEditor==='function'&&g.inEditor();
+ if(state.activeId===id&&inEditor&&g){
+  /* No editor, concluir FINALIZA (done -> Projetos); salvar rascunho
+     aqui sobrescreveria done para draft. Reabrir volta a rascunho. */
+  if(markingDone)g.finalize();else g.saveDraft();
+ }else{
+  /* Fora do editor (cartão em Rascunhos/Projetos): grava só o status,
+     sem sincronizar editor antigo nem adotar edição não salva. */
+  p.status=markingDone?'done':'draft';p._explicitSaved=true;p.updated=now();
+  if(!state.projects.some(x=>x.id===p.id))state.projects.unshift(p);
+  delete p._ephemeral;delete p._filled;
+  if(window.LunexiaDrafts&&window.LunexiaDrafts.clearEphemeral)window.LunexiaDrafts.clearEphemeral(p.id);
+  lxPersistFields(p.id,['status','_explicitSaved','updated']);
+  renderAll();
+ }
  if(document.querySelector('#studio')?.classList.contains('active'))renderStudio();
- if(typeof showToast==='function')showToast(p.status==='done'?'🌙 Marcado como concluído':'🌙 Reaberto como rascunho')};
-window.suiteRename=function(id){const p=state.projects.find(x=>x.id===id)||(window.LunexiaDrafts&&window.LunexiaDrafts.byId(id));if(!p)return;const v=prompt(tr('rename'),p.title);if(v!==null&&v.trim()){p.title=v.trim();touch(p);renderAll();if(document.querySelector('#studio')?.classList.contains('active'))renderStudio()}};
+ if(typeof showToast==='function')showToast(p.status==='done'?'🌙 Marcado como concluído — em Projetos':'🌙 Reaberto como rascunho')};
+window.suiteRename=function(id){const p=state.projects.find(x=>x.id===id)||(window.LunexiaDrafts&&window.LunexiaDrafts.byId(id));if(!p)return;const v=prompt(tr('rename'),p.title);if(v!==null&&v.trim()){p.title=v.trim();p.updated=now();lxPersistFields(p.id,['title','updated']);renderAll();if(document.querySelector('#studio')?.classList.contains('active'))renderStudio()}};
 function projectCard(p,fromDrafts){
  const m=MODULES[p.type];
  return `<article class="project-card" style="--c1:${m.c1};--c2:${m.c2}">${iconHtml(p.type)}<h3>${esc(p.title)}</h3><div class="muted">${esc(typeName(p.type))} · ${new Date(p.updated).toLocaleString(lang==='pt'?'pt-BR':lang)}</div><div style="margin-top:10px"><span class="badge ${p.status==='done'?'done':''}">${p.status==='done'?tr('done'):tr('draft')}</span></div><div class="project-actions"><button class="small-btn" onclick="suiteOpen('${p.id}')">${fromDrafts?tr('continue'):t().open}</button><button class="ghost-btn" onclick="suiteRename('${p.id}')">${tr('rename')}</button><button class="ghost-btn" onclick="suiteDuplicate('${p.id}')">${t().duplicate}</button><button class="ghost-btn" onclick="suiteToggleStatus('${p.id}')">${p.status==='done'?tr('reopen'):tr('markDone')}</button><button class="danger-btn" onclick="suiteDelete('${p.id}')">${t().del}</button></div></article>`;
@@ -191,7 +262,10 @@ renderProjects=function(){const g=document.querySelector('#projectGrid');if(!g)r
 function renderDrafts(){
  const g=document.querySelector('#draftGrid');if(!g)return;
  const q=(document.querySelector('#draftSearch')?.value||'').toLowerCase();
- let list=state.projects.map(normalizeProject).filter(p=>p.status!=='done'&&(!q||p.title.toLowerCase().includes(q)||typeName(p.type).toLowerCase().includes(q)));
+ const filter=document.querySelector('#draftFilter')?.value||'draft';
+ let list=state.projects.map(normalizeProject).filter(p=>
+  (filter==='all'||(filter==='done'?p.status==='done':p.status!=='done'))&&
+  (!q||p.title.toLowerCase().includes(q)||typeName(p.type).toLowerCase().includes(q)));
  list.sort((a,b)=>b.updated-a.updated);
  g.innerHTML=list.length?list.map(p=>projectCard(p,true)).join(''):`<div class="empty-box">${tr('noDrafts')}</div>`;
 }

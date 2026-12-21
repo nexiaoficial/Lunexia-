@@ -33,7 +33,7 @@ helpBtn:['Ajuda','Help','Ayuda'],training:['Treinamento','Training','Entrenamien
 undo:['Desfazer','Undo','Deshacer'],redo:['Refazer','Redo','Rehacer'],repeat:['Repetir','Repeat','Repetir']};
 const t=k=>{const v=LB[k];if(!v)return k;return v[L()==='en'?1:L()==='es'?2:0]};
 /* ---------- modelo ---------- */
-let sel={r1:0,c1:0,r2:0,c2:0},anchor={r:0,c:0},editing=null,clip=null,painter=null,saveT=null,activeTab='home',lastCmd=null;
+let sel={r1:0,c1:0,r2:0,c2:0},anchor={r:0,c:0},editing=null,clip=null,painter=null,saveT=null,activeTab='home',lastCmd=null,lastTapCell=null;
 let undoStack=[],redoStack=[],macroRec=null,renderRows=35,renderCols=16;
 let ribbonMode=localStorage.getItem('lunexia.xlRibbon')||'classic',formulaExpanded=false,sheetSel={},statusOpts=JSON.parse(localStorage.getItem('lunexia.xlStatus')||'{"sum":1,"avg":1,"count":1,"min":1,"max":1}');
 function blankTab(name){return{name:name||'Planilha1',data:{},styles:{},colWidths:{},rowHeights:{},merges:[],freeze:{r:0,c:0},hiddenRows:[],hiddenCols:[],charts:[],objects:[],comments:{},validations:[],condFmt:[],tables:[],filter:null,protection:{on:false,pass:''},tabColor:'',hidden:false,print:{margins:'normal',orientation:'portrait',size:'A4',area:'',titles:'',header:'',footer:'',fit:false,grid:false,headings:false,bg:''},view:{zoom:1,gridlines:true,headings:true,formulas:false,mode:'normal'}}}
@@ -582,13 +582,19 @@ function chartPanel(o,i){
     if(cv){const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='grafico-lunexia.png';a.click()}};
 }
 /* ---------- edição / área de transferência ---------- */
+function lockedCell(r,c){const tb=tab();return !!(tb.protection.on&&!(tb.styles[ref(r,c)]||{}).unlocked)}
 function focusCell(r,c,keepSel){
+  lastTapCell=null; /* navegar pelo teclado zera a sequência de toques */
   if(!editing){const fb=el('xlFormula');if(fb)delete fb.dataset.xlTyping}
   if(editing&&!editing.td.isConnected&&editing.value==null)editing=null;
   anchor={r:Math.max(0,Math.min(ROWS-1,r)),c:Math.max(0,Math.min(COLS-1,c))};
   if(!keepSel)sel={r1:anchor.r,c1:anchor.c,r2:anchor.r,c2:anchor.c};
+  const findTd=()=>el('xlGrid')&&el('xlGrid').querySelector(`td[data-r="${anchor.r}"][data-c="${anchor.c}"]`);
+  let td=findTd();
+  /* além da grade inicial (P35): renderiza mais linhas/colunas para a
+     célula existir, receber foco e rolar até ela */
+  if(!td&&!editing){render();td=findTd()}
   paintSel();
-  const td=el('xlGrid')&&el('xlGrid').querySelector(`td[data-r="${anchor.r}"][data-c="${anchor.c}"]`);
   if(td){td.focus({preventScroll:true});if(td.scrollIntoView)td.scrollIntoView({block:'nearest',inline:'nearest'})}
 }
 function validateValue(r,c,val){
@@ -604,10 +610,26 @@ function validateValue(r,c,val){
 }
 function commitValue(r,c,val){
   if(!validateValue(r,c,val))return false;
+  if(lockedCell(r,c)){toast('🔒 '+x().protected);return false}
   const diff=String(tab().data[ref(r,c)]??'')!==String(val).trim();
   if(diff)snapshot();
   if(!setCell(r,c,String(val).trim()))return false;
   if(diff){logChange(ref(r,c)+' = '+val);changed()}
+  return true;
+}
+/* barra de fórmulas: valor digitado grava na célula atual antes de
+   trocar de célula; se inválido/protegido, preserva texto e seleção */
+function commitFormulaBar(){
+  const fb=el('xlFormula');
+  if(!fb||!fb.dataset.xlTyping||editing)return true;
+  const val=fb.value,diff=String(tab().data[ref(anchor.r,anchor.c)]??'')!==String(val).trim();
+  if(!commitValue(anchor.r,anchor.c,val)){
+    fb.focus();
+    if(fb.setSelectionRange)fb.setSelectionRange(fb.value.length,fb.value.length);
+    return false;
+  }
+  delete fb.dataset.xlTyping;closeFxSuggest();
+  if(diff)render();
   return true;
 }
 function startEdit(r,c,initial){
@@ -619,7 +641,7 @@ function startEdit(r,c,initial){
       editing.value=i.value;const fb=el('xlFormula');if(fb)fb.value=i.value;}
       if(i.setSelectionRange)i.setSelectionRange(i.value.length,i.value.length);}
     return;}
-  if(editing)commitEdit();
+  if(editing&&!commitEdit())return; /* inválido: mantém a edição atual */
   const tb=tab(),st=tb.styles[ref(r,c)]||{};
   if(tb.protection.on&&!st.unlocked){toast('🔒 '+x().protected);return}
   const td=el('xlGrid').querySelector(`td[data-r="${r}"][data-c="${c}"]`);if(!td)return;
@@ -653,9 +675,19 @@ function commitEdit(){
      render/foco no meio do caminho, o Enter NÃO pode gravar vazio */
   let val=(input&&input.isConnected&&input.value!=='')?input.value
     :((editing.value??'')!==''?editing.value:(input?input.value:(fb?fb.value:'')));
+  closeFxSuggest();const ok=commitValue(r,c,val);
+  if(!ok){
+    /* validação/proteção recusou: NÃO descarta o que foi digitado —
+       continua editando a mesma célula para a pessoa corrigir (Esc cancela) */
+    editing.value=String(val);
+    if(input&&input.isConnected){input.value=String(val);delete input.dataset.xlBlur;
+      input.focus();
+      if(input.setSelectionRange)input.setSelectionRange(input.value.length,input.value.length)}
+    if(fb)fb.value=String(val);
+    syncFormulaButtons();return false;
+  }
   if(input){input.dataset.xlNoCommit='1';delete input.dataset.xlBlur}
   editing=null;
-  closeFxSuggest();const ok=commitValue(r,c,val);
   /* verificação: gravou mesmo? se algo apagou, força e sincroniza legado */
   if(ok&&String(val).trim()!==''&&tab().data[ref(r,c)]!==String(val).trim()){
     setCell(r,c,String(val).trim(),true);changed();}
@@ -1135,9 +1167,17 @@ function exec(cmd){
   case 'fillUp': fillDir('up');break;
   case 'fillLeft': fillDir('left');break;
   case 'fillSeries': fillDir('series');break;
-  case 'clearAll': S();eachSel((r,c)=>{setCell(r,c,'',true);delete tb.styles[ref(r,c)];delete tb.comments[ref(r,c)]});changed();render();break;
+  case 'clearAll': case 'clearContents': {
+    /* planilha protegida: célula bloqueada NÃO apaga (sem force);
+       as desbloqueadas da seleção apagam normalmente */
+    let blocked=0;const targets=[];
+    eachSel((r,c)=>{if(lockedCell(r,c)){if(tb.data[ref(r,c)]!==undefined||(cmd==='clearAll'&&(tb.styles[ref(r,c)]||tb.comments[ref(r,c)])))blocked++}
+      else targets.push([r,c])});
+    if(targets.length){S();targets.forEach(([r,c])=>{setCell(r,c,'');
+      if(cmd==='clearAll'){delete tb.styles[ref(r,c)];delete tb.comments[ref(r,c)]}});changed()}
+    if(blocked)toast('🔒 '+x().protected);
+    render();break}
   case 'clearFormats': S();eachSel((r,c)=>delete tb.styles[ref(r,c)]);changed();render();break;
-  case 'clearContents': S();eachSel((r,c)=>setCell(r,c,'',true));changed();render();break;
   case 'clearComments': S();eachSel((r,c)=>delete tb.comments[ref(r,c)]);changed();render();break;
   case 'sortAsc': sortRange(false);break;
   case 'sortDesc': sortRange(true);break;
@@ -1596,10 +1636,13 @@ function wire(){
   if(fc)fc.oninput=e=>styleSel({color:e.target.value});
   const fxC=el('xlFxCancel'),fxOk=el('xlFxConfirm'),fxEx=el('xlFxExpand');
   if(fxC)fxC.onclick=()=>{closeFxSuggest();if(editing){editing=null;render();focusCell(anchor.r,anchor.c)}
-    else{el('xlFormula').value=tab().data[ref(anchor.r,anchor.c)]??'';focusCell(anchor.r,anchor.c)}syncFormulaButtons()};
+    else{const fb=el('xlFormula');delete fb.dataset.xlTyping;
+      fb.value=tab().data[ref(anchor.r,anchor.c)]??'';focusCell(anchor.r,anchor.c)}syncFormulaButtons()};
   if(fxOk)fxOk.onclick=()=>{closeFxSuggest();
     if(editing){const r=editing.r,c=editing.c;if(commitEdit())focusCell(r+1,c)}
-    else if(commitValue(anchor.r,anchor.c,el('xlFormula').value.trim())){render();focusCell(anchor.r+1,anchor.c)}
+    else{const fb=el('xlFormula');
+      if(commitValue(anchor.r,anchor.c,fb.value.trim())){delete fb.dataset.xlTyping;render();focusCell(anchor.r+1,anchor.c)}
+      else fb.focus() /* inválido: preserva o texto digitado */}
     syncFormulaButtons()};
   if(fxEx)fxEx.onclick=()=>{formulaExpanded=!formulaExpanded;build()};
   el('xlFormula').addEventListener('input',e=>{e.target.dataset.xlTyping='1';fxSuggest(e.target,e.target);syncFormulaButtons();
@@ -1609,9 +1652,10 @@ function wire(){
   el('xlFormula').addEventListener('blur',e=>{
     setTimeout(()=>{if(!editing&&!e.target.dataset.xlTyping)paintSel();syncFormulaButtons()},120)});
   el('xlFormula').addEventListener('keydown',e=>{
-    if(e.key==='Enter'){e.preventDefault();delete e.target.dataset.xlTyping;
+    if(e.key==='Enter'){e.preventDefault();
       if(editing){const r=editing.r,c=editing.c;if(commitEdit())focusCell(r+1,c)}
-      else if(commitValue(anchor.r,anchor.c,e.target.value.trim())){render();focusCell(anchor.r+1,anchor.c)}}
+      else if(commitValue(anchor.r,anchor.c,e.target.value.trim())){delete e.target.dataset.xlTyping;render();focusCell(anchor.r+1,anchor.c)}
+      /* inválido/protegido: mantém xlTyping e o texto para corrigir */}
     if(e.key==='Escape'){if(el('xlFxSuggest')){closeFxSuggest();return}
       delete e.target.dataset.xlTyping;
       e.target.value=tab().data[ref(anchor.r,anchor.c)]??'';closeFxSuggest();focusCell(anchor.r,anchor.c)}});
@@ -1628,10 +1672,18 @@ function wire(){
       changed();render()};rd.readAsDataURL(f);e.target.value=''});
   const grid=el('xlGrid');let dragging=false;
   grid.addEventListener('mousedown',e=>{
-    const td=e.target.closest('td'),th=e.target.closest('th');
+    let td=e.target.closest('td');const th=e.target.closest('th');
     if(td&&editing&&editing.td===td){e.preventDefault();const inp=td.querySelector('input');if(inp)inp.focus();return}
+    if(td||th){
+      /* clicar em outra célula grava antes o que está sendo editado
+         (na célula ou na barra de fórmulas); se a validação/proteção
+         recusar, não troca de célula e preserva o texto */
+      if(editing){if(!commitEdit()){e.preventDefault();return}}
+      else if(!commitFormulaBar()){e.preventDefault();return}
+      if(td)td=grid.querySelector(`td[data-r="${td.dataset.r}"][data-c="${td.dataset.c}"]`)||td;
+    }
     if(td){const r=+td.dataset.r,c=+td.dataset.c;
-      if(!editing){const fb=el('xlFormula');if(fb)delete fb.dataset.xlTyping}
+      if(lastTapCell&&(lastTapCell.r!==r||lastTapCell.c!==c))lastTapCell=null;
       if(painter){snapshot();tab().styles[ref(r,c)]=Object.assign({},painter);painter=null;changed();render();return}
       if(e.shiftKey)sel={r1:Math.min(anchor.r,r),c1:Math.min(anchor.c,c),r2:Math.max(anchor.r,r),c2:Math.max(anchor.c,c)};
       else{anchor={r,c};sel={r1:r,c1:c,r2:r,c2:c};dragging=true}
@@ -1649,9 +1701,14 @@ function wire(){
   document.addEventListener('mouseup',()=>dragging=false);
   grid.addEventListener('click',e=>{
     const td=e.target.closest('td');if(!td||editing)return;
+    if(e.shiftKey||e.target.closest('.xl-fill-handle,[data-valid]'))return;
+    if(!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches))return;
     const r=+td.dataset.r,c=+td.dataset.c;
-    if(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches&&anchor.r===r&&anchor.c===c)
-      startEdit(r,c);
+    if(sel.r1!==sel.r2||sel.c1!==sel.c2){lastTapCell=null;return}
+    /* celular: 1º toque só seleciona (o mousedown já selecionou);
+       2º toque na mesma célula abre a edição/teclado */
+    if(lastTapCell&&lastTapCell.r===r&&lastTapCell.c===c){lastTapCell=null;startEdit(r,c)}
+    else lastTapCell={r,c};
   });
   grid.addEventListener('dblclick',e=>{
     const td=e.target.closest('td');if(td){startEdit(+td.dataset.r,+td.dataset.c);return}
@@ -1662,7 +1719,12 @@ function wire(){
       if(v){snapshot();tab().rowHeights[+rh.dataset.row]=Math.max(18,Math.min(240,+v||32));changed();render()}}
   });
   grid.addEventListener('contextmenu',e=>{
-    const td=e.target.closest('td'),th=e.target.closest('th');
+    let td=e.target.closest('td');const th=e.target.closest('th');
+    if((td||th)&&!(td&&editing&&editing.td===td)){
+      if(editing){if(!commitEdit()){e.preventDefault();return}}
+      else if(!commitFormulaBar()){e.preventDefault();return}
+      if(td)td=grid.querySelector(`td[data-r="${td.dataset.r}"][data-c="${td.dataset.c}"]`)||td;
+    }
     if(th&&th.dataset.col!==undefined){e.preventDefault();const c=+th.dataset.col;
       anchor={r:0,c};sel={r1:0,c1:c,r2:ROWS-1,c2:c};paintSel();openMenu('contextCol',th);return}
     if(th&&th.dataset.row!==undefined){e.preventDefault();const r=+th.dataset.row;
@@ -1769,7 +1831,7 @@ function wire(){
     if(moves[k]){e.preventDefault();const[dr,dc]=moves[k];
       const r=Math.max(0,Math.min(ROWS-1,anchor.r+dr)),c=Math.max(0,Math.min(COLS-1,anchor.c+dc));
       if(e.shiftKey&&k.startsWith('Arrow')){sel={r1:Math.min(sel.r1,r),c1:Math.min(sel.c1,c),
-        r2:Math.max(sel.r2,r),c2:Math.max(sel.c2,c)};anchor={r,c};paintSel()}
+        r2:Math.max(sel.r2,r),c2:Math.max(sel.c2,c)};focusCell(r,c,true)}
       else focusCell(r,c);return}
     if(k.length===1&&!mod&&!e.altKey){e.preventDefault();startEdit(anchor.r,anchor.c,k)}
   });

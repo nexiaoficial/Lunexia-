@@ -33,60 +33,142 @@ var explicitSaveId=null;   /* id autorizado pelo clique em Salvar rascunho */
 var lastActiveId=null;
 var settleTimer=null;
 
+function normalizeDocHtml(html){
+ /* A paginação embrulha o texto em .word-sheet; desembrulhar dos dois
+    lados evita “sujo” falso só por abrir o documento. */
+ if(!html||String(html).indexOf('word-sheet')<0)return html||'';
+ try{
+  var tpl=document.createElement('template');tpl.innerHTML=html;
+  tpl.content.querySelectorAll('.word-sheet-header,.word-sheet-footer,[data-word-placeholder]').forEach(function(n){n.remove()});
+  var sheets=tpl.content.querySelectorAll('.word-sheet');
+  if(sheets.length){
+   var out=document.createElement('div');
+   sheets.forEach(function(sheet){
+    var content=sheet.querySelector('.word-sheet-content')||sheet;
+    Array.prototype.slice.call(content.childNodes).forEach(function(n){out.appendChild(n)});
+   });
+   return out.innerHTML;
+  }
+  return tpl.innerHTML;
+ }catch(e){return html}
+}
 function comparable(p){
  if(!p)return '';
  var c=clone(p);
- delete c.updated;delete c._ephemeral;delete c.slideIndex;
+ delete c.updated;delete c._ephemeral;delete c._filled;delete c._explicitSaved;delete c.slideIndex;
  if(c.workbook){delete c.workbook.active;delete c.workbook.history;delete c.workbook.changes}
  if(c.docSettings){delete c.docSettings.zoom;delete c.docSettings.viewMode}
+ if(c.data&&typeof c.data==='object')delete c.data.query;
+ if(typeof c.docHtml==='string')c.docHtml=normalizeDocHtml(c.docHtml);
  return JSON.stringify(c);
 }
-function isDirty(){
- var p=getActive();if(!p||!inEditor())return false;
- if(!baseline.has(p.id))return true; /* novo/modelo/Lunia: ainda não salvo */
- if(!userEdited)return false;
- return comparable(p)!==comparable(baseline.get(p.id));
+/* Primeira foto de projeto ainda sem linha de base (novo de outro módulo). */
+var firstSeen=new Map();
+var activeSince=Date.now();
+function noteActiveChange(){
+ var p=getActive(),id=p?p.id:null;
+ if(id!==lastActiveId){
+  lastActiveId=id;userEdited=false;activeSince=Date.now();
+  if(p&&!baseline.has(p.id)&&!firstSeen.has(p.id))firstSeen.set(p.id,comparable(p));
+  clearTimeout(settleTimer);
+  settleTimer=setTimeout(settleNormalize,900);
+ }
+ return p;
 }
-function isUnsavedNew(){var p=getActive();return !!(p&&inEditor()&&!baseline.has(p.id))}
+/* Ao abrir, editores acrescentam estruturas padrão (workbook/docSettings).
+   Só chaves NOVAS entram na base; valor existente alterado por clique
+   continua diferença não salva — nunca adota edição da pessoa. */
+function mergeMissing(base,cur){
+ if(!base||!cur||typeof base!=='object'||typeof cur!=='object'||Array.isArray(base)||Array.isArray(cur))return;
+ Object.keys(cur).forEach(function(k){
+  if(!(k in base)){base[k]=clone(cur[k])}
+  else mergeMissing(base[k],cur[k]);
+ });
+}
+function settleNormalize(){
+ var cur=getActive();if(!cur||userEdited)return;
+ if(baseline.has(cur.id)){
+  var base=clone(baseline.get(cur.id));mergeMissing(base,cur);baseline.set(cur.id,base);
+ }else if(!userEdited){
+  /* Normalização de abertura (workbook/docSettings novos) não é edição:
+     renova a foto inicial do projeto novo intocado. */
+  firstSeen.set(cur.id,comparable(cur));
+  if(window.LunexiaDrafts&&window.LunexiaDrafts.snapshot&&cur._ephemeral&&!cur._filled){
+   window.LunexiaDrafts.snapshot(cur);
+  }
+ }
+ updateBar();
+}
+function hasUnsavedDiff(p){
+ if(!p)return false;
+ if(baseline.has(p.id))return comparable(p)!==comparable(baseline.get(p.id));
+ if(window.LunexiaDrafts&&window.LunexiaDrafts.isUntouched&&window.LunexiaDrafts.isUntouched(p))return false;
+ if(p._filled)return true;
+ if(firstSeen.has(p.id))return comparable(p)!==firstSeen.get(p.id);
+ return true;
+}
+function isDirty(){
+ var p=noteActiveChange();if(!p||!inEditor())return false;
+ if(!hasUnsavedDiff(p))return false;
+ /* Edição só de clique (negrito, adicionar, excluir página, arrastar…)
+    conta mesmo sem digitar. A janela curta pós-abertura só evita modal
+    por normalização; o persist filtrado protege desde o 1º instante. */
+ if(userEdited)return true;
+ return Date.now()-activeSince>1200;
+}
+function isUnsavedNew(){var p=getActive();return !!(p&&inEditor()&&!baseline.has(p.id)&&hasUnsavedDiff(p))}
 
-/* ---------- persist filtrado: edição não vaza para o armazenamento ---------- */
+/* ---------- persist filtrado: edição não vaza para o armazenamento ----------
+   Vale para TODOS os projetos, não só o ativo: trocar de projeto, duplicar
+   ou qualquer persist() alheio não adota edição não salva de ninguém.
+   Só entra o que foi explicitamente salvo (id), a cópia duplicada (id) ou
+   campos explícitos (status/título); o resto volta à linha de base. */
 var prevPersist=null;
 try{prevPersist=persist}catch(e){}
 if(typeof prevPersist==='function'){
  persist=function(){
   var s=getState();if(!s){return prevPersist()}
+  noteActiveChange();
   var realProjects=s.projects,realActive=s.activeId;
-  var dirty=isDirty(),act=getActive();
-  var out=[],seen=new Set();
+  var explicitId=explicitSaveId||window.__lxExplicitSaveId||null;
+  var explicitFields=window.__lxExplicitFields||null;
+  var out=[],seen=new Set(),kept=new Map();
   realProjects.forEach(function(p){
    if(!p||!p.id||seen.has(p.id))return;
    if(baseline.has(p.id)){
     seen.add(p.id);
-    if(dirty&&act&&p.id===act.id){
+    if(p.id===explicitId||!hasUnsavedDiff(p)){out.push(p)}
+    else{
      var keep=clone(baseline.get(p.id));
-     if(p.status)keep.status=p.status; /* concluir/reabrir é ação explícita */
-     out.push(keep);
-    }else out.push(p);
-   }else if(p.id===explicitSaveId||/\(cópia\)|\(copy\)|\(copia\)/.test(p.title||'')){
-    seen.add(p.id);out.push(p); /* salvar rascunho ou duplicar: explícito */
+     /* Concluir/reabrir é ação explícita: só o status atravessa. */
+     if(p.status&&p.status!==keep.status){keep.status=p.status;keep._explicitSaved=true;keep.updated=p.updated}
+     if(explicitFields&&explicitFields.id===p.id){
+      (explicitFields.fields||[]).forEach(function(f){keep[f]=clone(p[f])});
+     }
+     kept.set(p.id,keep);out.push(keep);
+    }
+   }else if(p.id===explicitId){
+    seen.add(p.id);out.push(p); /* Salvar rascunho/finalizar/duplicar a cópia */
+   }else if(explicitFields&&explicitFields.id===p.id&&p._explicitSaved){
+    seen.add(p.id);out.push(p); /* concluir materializou o projeto */
    }
    /* projeto novo sem clique em Salvar rascunho: não entra no salvo */
   });
-  /* excluídos somem da linha de base (excluir é ação explícita) */
-  baselineOrder=baselineOrder.filter(function(id){return seen.has(id)||!realProjects.some(function(p){return p.id===id})?seen.has(id):true});
   s.projects=out;
-  if(act&&!baseline.has(act.id)&&act.id!==explicitSaveId){
+  if(realActive&&!seen.has(realActive)){
    s.activeId=out.length?out[0].id:null;
   }
   try{prevPersist()}finally{s.projects=realProjects;s.activeId=realActive}
-  /* sincroniza a base com o que foi aceito e não está em edição suja */
+  /* A base acompanha só o que foi aceito no armazenamento. */
   out.forEach(function(p){
-   if(!(dirty&&act&&p.id===act.id))baseline.set(p.id,clone(p));
+   baseline.set(p.id,clone(kept.get(p.id)||p));
    if(baselineOrder.indexOf(p.id)<0)baselineOrder.push(p.id);
+   if(p.id===explicitId)firstSeen.delete(p.id);
   });
   Array.from(baseline.keys()).forEach(function(id){
-   if(!seen.has(id)&&!realProjects.some(function(p){return p.id===id})){baseline.delete(id)}
+   if(!realProjects.some(function(p){return p.id===id})){baseline.delete(id);firstSeen.delete(id)}
   });
+  baselineOrder=baselineOrder.filter(function(id){return baseline.has(id)});
  };
 }
 
@@ -96,6 +178,10 @@ function syncEditor(){
  try{
   if(p.type==='doc'){
    if(window.LunexiaOffice&&window.LunexiaOffice.docChanged)window.LunexiaOffice.docChanged();
+   /* Grava o fluxo limpo, sem as folhas da paginação. */
+   if(window.LunexiaWord&&window.LunexiaWord.getCleanHtml&&document.querySelector('#odBody')){
+    p.docHtml=window.LunexiaWord.getCleanHtml()||'<p><br></p>';
+   }
    var t=document.querySelector('#odTitle');if(t)p.title=t.value;
   }else if(p.type==='sheet'){
    var input=document.querySelector('#xlGrid .cell-edit');
@@ -122,15 +208,16 @@ function saveDraft(){
  var s=getState();
  p.status=window.__lxFinalize?'done':'draft';
  p.updated=Date.now();
- delete p._ephemeral;
+ p._explicitSaved=true; /* em branco salvo de propósito sobrevive ao reload */
+ delete p._ephemeral;delete p._filled;
  if(s&&!s.projects.some(function(x){return x.id===p.id}))s.projects.unshift(p);
  if(s)s.activeId=p.id;
  explicitSaveId=p.id;
- window.__lxExplicitSave=true;
- try{persist()}finally{window.__lxExplicitSave=false;explicitSaveId=null}
- baseline.set(p.id,clone(p));
+ window.__lxExplicitSave=true;window.__lxExplicitSaveId=p.id;
+ try{persist()}finally{window.__lxExplicitSave=false;window.__lxExplicitSaveId=null;explicitSaveId=null}
+ baseline.set(p.id,clone(p));firstSeen.delete(p.id);
  if(baselineOrder.indexOf(p.id)<0)baselineOrder.unshift(p.id);
- userEdited=false;
+ userEdited=false;activeSince=Date.now();
  try{if(typeof renderAll==='function')renderAll()}catch(e){}
  updateBar();
  toast('🌙 '+(window.__lxFinalize?L('Projeto finalizado e salvo em Projetos','Project finalized and saved in Projects','Proyecto finalizado y guardado en Proyectos'):L('Rascunho salvo','Draft saved','Borrador guardado')));
@@ -149,7 +236,7 @@ function discard(){
   if(window.LunexiaDrafts&&window.LunexiaDrafts.clearEphemeral)window.LunexiaDrafts.clearEphemeral(p.id);
   s.activeId=s.projects.length?s.projects[0].id:null;
  }
- userEdited=false;
+ userEdited=false;activeSince=Date.now();firstSeen.delete(p.id);
  try{persist()}catch(e){}
  try{if(typeof renderAll==='function')renderAll()}catch(e){}
  updateBar();
@@ -178,19 +265,21 @@ function updateBar(){
  bar.classList.toggle('show',!!show);
  document.body.classList.toggle('lx-draft-bar-on',!!show);
  if(!show)return;
- var dirty=isDirty();
+ var dirty=isDirty(),act=getActive();
+ var untouchedNew=!!(act&&!baseline.has(act.id)&&!hasUnsavedDiff(act));
  saveBtn.textContent='🌙 '+L('Salvar rascunho','Save draft','Guardar borrador');
  statusEl.textContent=dirty
   ?(isUnsavedNew()
     ?L('Ainda não salvo','Not saved yet','Aún no guardado')
     :L('Alterações não salvas','Unsaved changes','Cambios sin guardar'))
-  :L('Rascunho salvo ✓','Draft saved ✓','Borrador guardado ✓');
+  :(untouchedNew
+    ?L('Novo projeto','New project','Proyecto nuevo')
+    :L('Rascunho salvo ✓','Draft saved ✓','Borrador guardado ✓'));
  statusEl.classList.toggle('dirty',dirty);
  /* status antigos que diziam “salvo automaticamente” passam a dizer a verdade */
  ['#suiteSaved','#xlStatus','#odStatus','#osStatus','#docStatus'].forEach(function(sel){
   var el=document.querySelector(sel);
-  if(el)el.textContent=dirty?L('Alterações não salvas','Unsaved changes','Cambios sin guardar')
-                            :L('Rascunho salvo ✓','Draft saved ✓','Borrador guardado ✓');
+  if(el)el.textContent=statusEl.textContent;
  });
 }
 
@@ -203,26 +292,32 @@ document.addEventListener('input',function(e){
 document.addEventListener('change',function(){if(inEditor())markEdited()},true);
 document.addEventListener('click',function(e){
  if(!inEditor())return;
- var btn=e.target.closest&&e.target.closest('button,[role="button"],[data-cmd],[data-word-cmd],[data-fid-cmd]');
+ var btn=e.target.closest&&e.target.closest('button,[role="button"],[data-cmd],[data-word-cmd],[data-fid-cmd],label');
  if(!btn||btn.closest('#lxDraftBar'))return;
  var label=(btn.textContent||'')+' '+(btn.getAttribute('aria-label')||'')+' '+(btn.title||'');
- /* navegar/exportar/visualizar não é editar */
- if(/export|baixar|download|imprimir|print|apresentar|present|visualizar|preview|modelos|templates|biblioteca|library|lab\.|fechar|close|voltar|back/i.test(label))return;
- setTimeout(function(){if(isDirty())markEdited();updateBar()},60);
+ /* navegar/exportar/visualizar/salvar não é editar */
+ if(/export|baixar|download|imprimir|print|apresentar|present|visualizar|preview|modelos|templates|biblioteca|library|lab\.|fechar|close|voltar|back|salvar rascunho|save draft|guardar borrador/i.test(label))return;
+ /* Marca JÁ, antes do handler do botão mutar e chamar persist():
+    edição só de clique também é edição não salva. Marcar sem diferença
+    real não suja (isDirty exige diferença da linha de base). */
+ userEdited=true;
+ setTimeout(updateBar,60);
+},true);
+/* Arrastar elemento (design/foto/slide) é edição mesmo sem clique final. */
+document.addEventListener('pointerdown',function(e){
+ if(!inEditor())return;
+ if(e.target.closest&&e.target.closest('.canvas-el,[draggable="true"],#slideCanvas [data-el],#slideCanvas .slide-el')){
+  userEdited=true;
+ }
+},true);
+document.addEventListener('keydown',function(e){
+ if(!inEditor())return;
+ if((e.ctrlKey||e.metaKey)&&/^[biuzys]$/i.test(e.key||''))userEdited=true;
 },true);
 
-/* troca de projeto: sem edição, a base acompanha a normalização da abertura */
+/* troca de projeto: registra a abertura e normaliza só chaves novas */
 setInterval(function(){
- var p=getActive(),id=p?p.id:null;
- if(id!==lastActiveId){
-  lastActiveId=id;userEdited=false;
-  clearTimeout(settleTimer);
-  settleTimer=setTimeout(function(){
-   var cur=getActive();
-   if(cur&&baseline.has(cur.id)&&!userEdited)baseline.set(cur.id,clone(cur));
-   updateBar();
-  },900);
- }
+ noteActiveChange();
  updateBar();
 },700);
 /* sem MutationObserver: ele reagia às próprias classes da barra (loop) */
@@ -261,7 +356,9 @@ var prevShowView=null;
 try{prevShowView=showView}catch(e){}
 if(typeof prevShowView==='function'){
  showView=function(name){
-  if(inEditor()&&EDITOR_VIEWS.indexOf(name)<0&&isDirty()&&!window.__lxNavBypass){
+  /* Sair do editor para QUALQUER outra tela (inclusive outro editor,
+     que troca o projeto ativo) pergunta antes se há edição não salva. */
+  if(inEditor()&&name!==curView()&&isDirty()&&!window.__lxNavBypass){
    askLeave(function(){window.__lxNavBypass=true;try{showView(name)}finally{window.__lxNavBypass=false}});
    return;
   }
@@ -311,9 +408,8 @@ document.addEventListener('click',function(e){
  if(body&&body.contains(e.target)){
   var t=e.target;
   var emptyArea=t===body||t.classList.contains('word-sheet')||
-   t.classList.contains('word-sheet-content')||
-   t.closest('.word-sheet-header,.word-sheet-footer');
-  if(emptyArea){caretToEnd(lastEditableBlock(body));return}
+   t.classList.contains('word-sheet-content');
+  if(emptyArea){caretToEnd(lastEditableBlock(t.closest('.word-sheet')||body));return}
  }
  var canvas=document.querySelector('#slideCanvas');
  if(canvas&&e.target===canvas){caretToEnd(canvas)}
@@ -348,9 +444,10 @@ function ensureEditable(){
 setInterval(ensureEditable,1200);ensureEditable();
 document.addEventListener('pointerdown',function(e){
  var sheet=e.target.closest&&e.target.closest('#odBody .word-sheet');
- if(sheet&&!e.target.closest('a,button,input,textarea,select,[contenteditable="false"] img')){
+ var emptyArea=sheet&&(e.target===sheet||e.target.classList.contains('word-sheet-content'));
+ if(emptyArea&&!e.target.closest('a,button,input,textarea,select,[contenteditable="false"] img')){
   var body=document.querySelector('#odBody');
-  if(body&&document.activeElement!==body)setTimeout(function(){caretToEnd(lastEditableBlock(body))},0);
+  if(body&&document.activeElement!==body)setTimeout(function(){caretToEnd(lastEditableBlock(sheet))},0);
  }
  var canvas=document.querySelector('#slideCanvas');
  if(canvas&&e.target===canvas)setTimeout(function(){caretToEnd(canvas)},0);
@@ -362,6 +459,7 @@ document.addEventListener('click',function(e){
 },true);
 buildBar();updateBar();
 window.LunexiaDraftGuard={saveDraft:saveDraft,finalize:finalize,discard:discard,isDirty:isDirty,
+ askLeave:askLeave,inEditor:inEditor,hasUnsavedDiff:hasUnsavedDiff,
  baseline:function(){return Array.from(baseline.keys())},updateBar:updateBar};
 window.LunexiaDrafts=window.LunexiaDrafts||{};
 window.LunexiaDrafts.saveDraft=saveDraft;

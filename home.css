@@ -693,3 +693,32 @@ html[data-lx-theme="light"] .lx-examples h2{color:#6d6396}
 html[data-lx-theme="light"] .lx-example{background:rgba(255,255,255,.65);border-color:rgba(124,108,255,.28);color:#312e81}
 .lx-example{flex-direction:row!important;justify-content:flex-start;min-height:50px!important;height:50px;padding:6px 12px!important}
 .lx-example>span{display:flex;align-items:center}
+
+/* Claro: continuar/vazio legíveis (texto escuro sobre cartão claro,
+   sem o vidro escuro com letra clara do tema escuro) */
+html[data-lx-theme="light"] .lx-continue .lx-sec-head h2{color:#241d5e}
+html[data-lx-theme="light"] .lx-continue .lx-sec-head p{color:#4c4470}
+html[data-lx-theme="light"] .lx-empty-home{background:rgba(255,255,255,.86);
+ border:1px dashed rgba(109,40,217,.45);color:#241d5e}
+html[data-lx-theme="light"] .lx-empty-home strong{color:#241d5e}
+html[data-lx-theme="light"] .lx-empty-home p{color:#403a63}
+html[data-lx-theme="light"] .lx-recent{background:rgba(255,255,255,.88);
+ border-color:rgba(124,108,255,.35);color:#241d5e}
+html[data-lx-theme="light"] .lx-recent-main{background:transparent;color:#241d5e}
+html[data-lx-theme="light"] .lx-recent-title{color:#241d5e}
+html[data-lx-theme="light"] .lx-preview{color:#4c4470}
+html[data-lx-theme="light"] .lx-recent-meta{color:#5b5480}
+html[data-lx-theme="light"] .lx-recent-open{color:#6d28d9}
+html[data-lx-theme="light"] .lx-continue .ghost-btn{background:rgba(255,255,255,.8);
+ color:#312e81;border:1px solid rgba(124,108,255,.4)}
+
+/* Suporte dentro do corpo da Guia Rápida: minimizada, ele some junto */
+#lxQuickGuide:not(.is-open) [data-support-guide]{display:none!important}
+/* Instalar visível na topbar (não na .top-actions escondida) */
+.lx-top-right #installAppBtn{min-height:44px;padding:0 16px;border-radius:999px;
+ white-space:nowrap;font-weight:800;cursor:pointer;
+ border:1px solid rgba(247,200,115,.65);
+ background:linear-gradient(135deg,rgba(124,108,255,.42),rgba(216,180,254,.18));color:#fff}
+html[data-lx-theme="light"] .lx-top-right #installAppBtn{color:#312e81;
+ background:rgba(255,255,255,.82);border-color:rgba(109,40,217,.45)}
+@media(max-width:640px){.lx-top-right #installAppBtn{padding:0 12px;font-size:.9rem}}

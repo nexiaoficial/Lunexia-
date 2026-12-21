@@ -111,20 +111,54 @@ function deleteCurrent(type){
  if(!p)return Promise.resolve(false);
  return deleteProject(p.id,{fromEditor:true});
 }
-/* Apagar a página atual do documento: limpa a folha e deixa em branco. */
+/* Apagar a página atual do documento: apaga o conteúdo da folha atual
+   (.word-sheet dentro de #odBody) de verdade — no modelo, no editor e
+   no HTML limpo — deixando folha em branco se era a única página.
+   É edição como outra qualquer: só grava no Salvar rascunho/finalizar
+   (o persist do guardião filtra), nunca sozinho. */
 function deleteDocPage(){
  return confirmDelete(t().pageTitle,t().pageBody).then(function(ok){
   if(!ok)return false;
-  var sheets=Array.prototype.slice.call(document.querySelectorAll('#docs .word-page-sheet:not([hidden])'));
+  var body=document.querySelector('#odBody');
+  var legacy=document.querySelector('#docEditor');
+  if(!body&&!legacy)return false;
+  var root=body||legacy;
+  var sheets=Array.prototype.slice.call(root.querySelectorAll(':scope > .word-sheet'));
+  if(!sheets.length)sheets=Array.prototype.slice.call(root.querySelectorAll('.word-sheet'));
   var sel=window.getSelection&&window.getSelection();
-  var sheet=sheets.find(function(s){return sel&&sel.anchorNode&&s.contains(sel.anchorNode);})||
-   sheets.find(function(s){return s.classList.contains('is-current');})||sheets[0];
-  var body=sheet?sheet.querySelector('.word-page-body'):document.querySelector('#docEditor');
-  if(body){
-   body.innerHTML='<p><br></p>';
-   body.dispatchEvent(new Event('input',{bubbles:true}));
-   try{body.focus();}catch(e){}
+  var sheet=sheets.find(function(sh){return sel&&sel.anchorNode&&sh.contains(sel.anchorNode);})||
+   sheets.find(function(sh){return sh.classList.contains('is-current')||sh.getAttribute('aria-current');})||
+   sheets[0]||null;
+  if(sheet&&sheets.length>1){
+   sheet.remove(); /* some a folha inteira; o restante reflui */
+  }else if(sheet){
+   var content=sheet.querySelector('.word-sheet-content')||sheet;
+   content.innerHTML='<p><br></p>';
+  }else{
+   root.innerHTML='<p><br></p>'; /* modo contínuo: o documento é a página */
   }
+  if(legacy&&legacy!==root)legacy.innerHTML='<p><br></p>';
+  /* Sincroniza o modelo com o que sobrou (HTML limpo, sem folhas). */
+  var clean=null;
+  try{
+   if(body&&window.LunexiaWord&&window.LunexiaWord.getCleanHtml)clean=window.LunexiaWord.getCleanHtml();
+  }catch(e){}
+  if(!clean)clean=root.innerHTML;
+  if(!clean||!String(clean).replace(/<[^>]+>/g,'').trim()&&clean.indexOf('<img')<0&&clean.indexOf('<table')<0)clean='<p><br></p>';
+  /* input avisa o editor/guardão (edição não salva); depois o modelo
+     fica com o HTML limpo, não com o embrulho da paginação. */
+  root.dispatchEvent(new Event('input',{bubbles:true}));
+  try{
+   var proj=(typeof active==='function')?active():null;
+   if(proj&&proj.type==='doc'){proj.docHtml=clean;proj.updated=Date.now();}
+  }catch(e){}
+  try{if(window.LunexiaWord&&window.LunexiaWord.refresh)window.LunexiaWord.refresh();}catch(e){}
+  try{
+   var first=root.querySelector('.word-sheet-content p,.word-sheet-content h1,p,h1')||root;
+   root.focus();
+   var range=document.createRange();range.selectNodeContents(first);range.collapse(true);
+   var selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+  }catch(e){}
   toast('🗑️ '+t().pageDeleted);
   return true;
  });

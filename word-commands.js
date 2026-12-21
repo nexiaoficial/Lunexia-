@@ -460,7 +460,7 @@
   function docsActive() { var d = $('docs'); return !!(d && d.classList.contains('active')); }
   function pageEl() { return $('odPage'); }
   function stageEl() { return $('odStage'); }
-  var savedRange = null, selectedObject = null, currentPage = 1, totalPages = 1;
+  var savedRange = null, savedRangeReversed = false, selectedObject = null, currentPage = 1, totalPages = 1;
   function inEditor(node) {
     var b = bodyEl(); if (!b || !node) return false;
     return node === b || b.contains(node.nodeType === 1 ? node : node.parentNode);
@@ -468,8 +468,24 @@
   function saveSelection() {
     try {
       var sel = window.getSelection();
-      if (sel && sel.rangeCount && inEditor(sel.anchorNode)) savedRange = sel.getRangeAt(0).cloneRange();
+      if (sel && sel.rangeCount && inEditor(sel.anchorNode)) {
+        savedRange = sel.getRangeAt(0).cloneRange();
+        /* direção: seleção feita de trás para frente tem âncora no fim */
+        savedRangeReversed = !savedRange.collapsed &&
+          sel.anchorNode === savedRange.endContainer &&
+          sel.anchorOffset === savedRange.endOffset &&
+          !(sel.anchorNode === savedRange.startContainer &&
+            sel.anchorOffset === savedRange.startOffset);
+      }
     } catch (e) { /* sem seleção */ }
+  }
+  function applyRange(sel, range, reversed) {
+    if (reversed && sel.setBaseAndExtent) {
+      sel.setBaseAndExtent(range.endContainer, range.endOffset,
+        range.startContainer, range.startOffset);
+    } else {
+      sel.removeAllRanges(); sel.addRange(range);
+    }
   }
   function restoreSelection() {
     /* Fora de Documentos, nunca roubar foco/seleção de outro módulo:
@@ -483,8 +499,8 @@
         if (!anchorEl.closest('.word-sheet-header,.word-sheet-footer')) return true;
       }
       b.focus();
-      if (savedRange && inEditor(savedRange.startContainer)) {
-        sel.removeAllRanges(); sel.addRange(savedRange.cloneRange()); return true;
+      if (savedRange && inEditor(savedRange.startContainer) && inEditor(savedRange.endContainer)) {
+        applyRange(sel, savedRange.cloneRange(), savedRangeReversed); return true;
       }
       var first = b.querySelector('.word-sheet-content p, p, h1, h2, h3') || b;
       var r = document.createRange(); r.selectNodeContents(first); r.collapse(true);
@@ -1007,6 +1023,9 @@
       saveSelection();
       var selNode = savedRange ? savedRange.startContainer : null;
       var selOffset = savedRange ? savedRange.startOffset : 0;
+      var selEndNode = savedRange ? savedRange.endContainer : null;
+      var selEndOffset = savedRange ? savedRange.endOffset : 0;
+      var selReversed = savedRangeReversed;
       var items = collectFlow(b);
       if (!items.length) items = [document.createElement('p')];
       b.innerHTML = '';
@@ -1070,16 +1089,24 @@
       totalPages = sheets.length;
       paintHeadersFooters();
       applyZoom();
-      // Restaura a seleção no mesmo nó (folhas movem nós, não clonam).
+      // Restaura a seleção INTEIRA no mesmo nó (folhas movem nós, não
+      // clonam): início, fim e direção — nunca colapsa para o início.
       if (selNode && b.contains(selNode.nodeType === 1 ? selNode : selNode.parentNode)) {
         try {
           var sel = window.getSelection(), r = document.createRange();
-          var maxOff = selNode.nodeType === 3 ? selNode.textContent.length : selNode.childNodes.length;
-          r.setStart(selNode, Math.min(selOffset, maxOff)); r.collapse(true);
+          var clampOff = function (node, off) {
+            var max = node.nodeType === 3 ? node.textContent.length : node.childNodes.length;
+            return Math.max(0, Math.min(off, max));
+          };
+          r.setStart(selNode, clampOff(selNode, selOffset));
+          if (selEndNode && b.contains(selEndNode.nodeType === 1 ? selEndNode : selEndNode.parentNode)) {
+            r.setEnd(selEndNode, clampOff(selEndNode, selEndOffset));
+          } else r.collapse(true);
           if (document.activeElement === b || inEditor(document.activeElement)) {
-            sel.removeAllRanges(); sel.addRange(r);
+            applyRange(sel, r, selReversed && !r.collapsed);
           }
           savedRange = r.cloneRange();
+          savedRangeReversed = selReversed && !r.collapsed;
         } catch (e) { /* seleção refeita no próximo clique */ }
       }
       updateCurrentPageFromCaret();
@@ -1089,9 +1116,11 @@
   var composing = false, lastInputAt = 0;
   function schedulePaginate() {
     clearTimeout(paginateTimer);
-    var wait = composing ? 1200 : 700;
+    /* folha nova aparece logo depois da pausa de digitação (~180 ms),
+       não quase um segundo depois; composição (IME) continua protegida */
+    var wait = composing ? 900 : 180;
     paginateTimer = setTimeout(function () {
-      if (composing || Date.now() - lastInputAt < 650) { schedulePaginate(); return; }
+      if (composing || Date.now() - lastInputAt < 150) { schedulePaginate(); return; }
       paginate(); sync();
     }, wait);
   }

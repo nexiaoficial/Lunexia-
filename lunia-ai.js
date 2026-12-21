@@ -54,7 +54,7 @@ var FORMAT_PATTERNS=[
  ['database',/\b(banco de dados|database|base de datos|cadastro de|clientes|customers|registros|records)\b/],
  ['sheet',/\b(planilha|spreadsheet|excel|hoja de calculo|orcamento|budget|presupuesto|tabela de dados|gastos|controle financeiro)\b/],
  ['slides',/\b(apresentacao|slides?|presentation|pitch|powerpoint|diapositivas?|seminario)\b/],
- ['doc',/\b(documento|document|word|redacao|artigo|relatorio|trabalho|ensaio|curriculo|resumo sobre|pdf)\b/]
+ ['doc',/\b(documento|document|word|redacao|artigo|relatorio|trabalho|ensaio|curriculo|proposta comercial|business proposal|propuesta comercial|resumo sobre|pdf)\b/]
 ];
 var EDIT_PATTERNS=[
  ['expand',/\b(expanda|expandir|amplie|ampliar|aprofund|detalhe mais|continue|continuar|pesquise e|research and expand|amplia|expande)\b/],
@@ -81,10 +81,21 @@ function detectFormats(q){
 }
 function detectEdit(q){
   var n=fixTypos(norm(q));
-  var create=/\b(crie|criar|faca|faça|monte|gere|gerar|create|make|build|crea|haz|genera|quero um|quero uma|preciso de um|preciso de uma)\b/.test(n);
-  for(var i=0;i<EDIT_PATTERNS.length;i++){if(EDIT_PATTERNS[i][1].test(n)&&!(create&&EDIT_PATTERNS[i][0]==='summarize'&&/\b(documento|texto)\b/.test(n)))return EDIT_PATTERNS[i][0]}
+  var create=/\b(crie|criar|cria|faca|faca|monte|monta|gere|gerar|gera|elabore|escreva|create|make|build|write|crea|haz|genera|escribe|quero um|quero uma|preciso de um|preciso de uma)\b/.test(n);
+  /* "proposta comercial profissional" / "e-mail profissional" é CRIAÇÃO
+     preenchida, não edição formal do projeto aberto: formal só é edição
+     com comando explícito (deixe/torne/make it formal) ou sem pedido de criar. */
+  var explicitFormal=/\b(deixe|torne|deixa|torna|formalize|formalizar|make it|hazlo|ponlo)\b.{0,24}\b(formal|profissional|professional|profesional)\b/.test(n);
+  var creationNoun=/\b(documento|proposta|proposal|propuesta|e-?mail|correo|carta|curriculo|apresentacao|planilha|relatorio)\b/.test(n);
+  for(var i=0;i<EDIT_PATTERNS.length;i++){
+    if(!EDIT_PATTERNS[i][1].test(n))continue;
+    if(create&&EDIT_PATTERNS[i][0]==='summarize'&&/\b(documento|texto)\b/.test(n))continue;
+    if(EDIT_PATTERNS[i][0]==='formal'&&!explicitFormal&&(create||creationNoun))continue;
+    return EDIT_PATTERNS[i][0]}
   return null;
 }
+function isBusinessProposal(intent){return /proposta comercial|business proposal|propuesta comercial/.test(norm((intent&&intent.prompt)||''))}
+function isBusinessEmail(intent){return intent&&intent.format==='email'&&/apresentacao de empresa|apresentacao.*novo cliente|novo cliente|company presentation|new client|presentacion de empresa|nuevo cliente/.test(norm(intent.prompt||''))}
 var ALIASES=[
  [/vangogh|van gogh/g,'Vincent van Gogh'],
  [/ceu estrelado|noite estrelada|starry night|noche estrellada/g,'A Noite Estrelada'],
@@ -129,6 +140,8 @@ function isSalesSheet(prompt,topic){
 }
 function shortTitle(topic,format,prompt,lang){
   var n=norm(prompt||''),t=String(topic||'').trim();
+  if(/proposta comercial|business proposal|propuesta comercial/.test(n))return lang==='en'?'Business proposal':lang==='es'?'Propuesta comercial':'Proposta comercial';
+  if(format==='email'&&/apresentacao de empresa|company presentation|presentacion de empresa/.test(n))return lang==='en'?'Company introduction email':lang==='es'?'Correo de presentación':'E-mail de apresentação';
   if(format==='sheet'&&isSalesSheet(prompt,topic)){
     return lang==='en'?'Sales tracker':lang==='es'?'Control de ventas':'Controle de vendas';
   }
@@ -346,8 +359,30 @@ function buildResume(intent){
    +'<h2>Habilidades</h2><ul><li>Comunicação e trabalho em equipe</li><li>Informática / ferramentas que você domina</li><li>Idiomas</li></ul>'
    +'<p><em>Edite cada campo com seus dados reais. Peça à Lunia: “deixe formal” ou “expanda a experiência”.</em></p>';
 }
+function buildProposal(intent){
+  var lang=intent.lang;
+  if(lang==='en')return '<h1>Business proposal</h1><p><strong>Prepared for:</strong> [client/company name] · <strong>Date:</strong> '+new Date().toLocaleDateString('en-US')+'</p>'
+   +'<h2>Introduction</h2><p>Thank you for the opportunity to present this proposal. We help companies like yours organize documents, spreadsheets, presentations and communication in one place, with quality and agility.</p>'
+   +'<h2>Services</h2><ul><li>Documents and proposals ready to edit and export as PDF</li><li>Financial spreadsheets with formulas and reports</li><li>Presentations, forms and professional email</li><li>Support and follow-up during implementation</li></ul>'
+   +'<h2>Investment</h2><p>Starter plan: $ [value]/month · Professional plan: $ [value]/month. Edit the values to your offer; payment terms: [e.g. monthly, by invoice].</p>'
+   +'<h2>Timeline</h2><ul><li>Week 1: setup and first materials</li><li>Week 2: review and adjustments</li><li>Week 3: delivery and training</li></ul>'
+   +'<h2>Terms and next steps</h2><p>This proposal is valid for 15 days. To accept, reply confirming the chosen plan and we schedule the kickoff. Questions? We are happy to help. 🌙</p>';
+  if(lang==='es')return '<h1>Propuesta comercial</h1><p><strong>Preparada para:</strong> [cliente/empresa] · <strong>Fecha:</strong> '+new Date().toLocaleDateString('es-ES')+'</p>'
+   +'<h2>Presentación</h2><p>Gracias por la oportunidad de presentar esta propuesta. Ayudamos a empresas como la tuya a organizar documentos, hojas, presentaciones y comunicación en un solo lugar.</p>'
+   +'<h2>Servicios</h2><ul><li>Documentos y propuestas listos para editar y exportar en PDF</li><li>Hojas financieras con fórmulas e informes</li><li>Presentaciones, formularios y correo profesional</li><li>Soporte y seguimiento en la implementación</li></ul>'
+   +'<h2>Inversión</h2><p>Plan inicial: $ [valor]/mes · Plan profesional: $ [valor]/mes. Edita los valores según tu oferta.</p>'
+   +'<h2>Plazos</h2><ul><li>Semana 1: configuración y primeros materiales</li><li>Semana 2: revisión y ajustes</li><li>Semana 3: entrega y capacitación</li></ul>'
+   +'<h2>Condiciones y próximos pasos</h2><p>Propuesta válida por 15 días. Para aceptar, responde confirmando el plan y agendamos el inicio. 🌙</p>';
+  return '<h1>Proposta comercial</h1><p><strong>Preparada para:</strong> [nome do cliente/empresa] · <strong>Data:</strong> '+new Date().toLocaleDateString('pt-BR')+'</p>'
+   +'<h2>Apresentação</h2><p>Obrigada pela oportunidade de apresentar esta proposta. Ajudamos empresas como a sua a organizar documentos, planilhas, apresentações e comunicação em um só lugar, com qualidade e agilidade.</p>'
+   +'<h2>Serviços</h2><ul><li>Documentos e propostas prontos para editar e exportar em PDF</li><li>Planilhas financeiras com fórmulas e relatórios</li><li>Apresentações, formulários e e-mail profissional</li><li>Suporte e acompanhamento na implantação</li></ul>'
+   +'<h2>Valores</h2><p>Plano inicial: R$ [valor]/mês · Plano profissional: R$ [valor]/mês. Edite os valores conforme a sua oferta; forma de pagamento: [ex.: mensal, via Pix ou boleto].</p>'
+   +'<h2>Prazos</h2><ul><li>Semana 1: configuração e primeiros materiais</li><li>Semana 2: revisão e ajustes</li><li>Semana 3: entrega e treinamento</li></ul>'
+   +'<h2>Condições e próximos passos</h2><p>Esta proposta vale por 15 dias. Para aceitar, responda confirmando o plano escolhido e agendamos o início. Qualquer dúvida, estamos à disposição. 🌙</p>';
+}
 function buildDocument(intent,researchData){
   if(isResume(intent))return buildResume(intent);
+  if(isBusinessProposal(intent))return buildProposal(intent);
   var lang=intent.lang,L=S(lang),secs=bestSections(researchData,intent.size);
   var html='';
   if(intent.abnt){
@@ -482,7 +517,11 @@ function buildSuiteData(intent,researchData){
       {id:uid(),label:'E-mail',type:'email',required:true,options:''},
       {id:uid(),label:(lang==='en'?'What do you know about ':lang==='es'?'¿Qué sabes sobre ':'O que você sabe sobre ')+intent.topic+'?',type:'long',required:false,options:''},
       {id:uid(),label:lang==='en'?'Interest level':lang==='es'?'Nivel de interés':'Nível de interesse',type:'select',required:false,options:lang==='en'?'Low, Medium, High':lang==='es'?'Bajo, Medio, Alto':'Baixo, Médio, Alto'}],responses:[]};
-    case 'email':return{to:'',subject:intent.title,body:(lang==='en'?'Hello,\n\n':lang==='es'?'Hola,\n\n':'Olá,\n\n')+intro+'\n\n'+secs.slice(0,3).map(function(s){return s.heading+': '+sentences(s.paras.join(' '),1).join(' ')}).join('\n')+'\n\n'+conclusionParagraph(intent,researchData)+'\n\n'+(lang==='en'?'Best regards,':lang==='es'?'Saludos,':'Atenciosamente,')+'\nLunexia 🌙',template:'blank'};
+    case 'email':if(isBusinessEmail(intent)){
+      if(lang==='en')return{to:'',subject:'Introduction — [Your company]: documents, spreadsheets and presentations in one place',body:'Hello,\n\nI am [your name], from [your company]. We help companies organize documents, financial spreadsheets, presentations, forms and professional communication in one platform, saving time and keeping everything ready to edit and share.\n\nWhat we can do for you:\n• Business proposals and documents ready to export as PDF\n• Financial spreadsheets with formulas and reports\n• Presentations and client forms\n\nWould you like a short 15-minute call this week so I can show how it would work for your team?\n\nBest regards,\n[Your name]\n[Your company] · [phone/WhatsApp]',template:'blank'};
+      if(lang==='es')return{to:'',subject:'Presentación — [Tu empresa]: documentos, hojas y presentaciones en un solo lugar',body:'Hola,\n\nSoy [tu nombre], de [tu empresa]. Ayudamos a empresas a organizar documentos, hojas financieras, presentaciones, formularios y comunicación profesional en una sola plataforma.\n\nLo que podemos hacer por ti:\n• Propuestas comerciales y documentos listos para exportar en PDF\n• Hojas financieras con fórmulas e informes\n• Presentaciones y formularios de clientes\n\n¿Te gustaría una llamada breve de 15 minutos esta semana para mostrarte cómo funcionaría para tu equipo?\n\nSaludos,\n[Tu nombre]\n[Tu empresa] · [teléfono/WhatsApp]',template:'blank'};
+      return{to:'',subject:'Apresentação — [Sua empresa]: documentos, planilhas e apresentações em um só lugar',body:'Olá,\n\nSou [seu nome], da [sua empresa]. Ajudamos empresas a organizar documentos, planilhas financeiras, apresentações, formulários e comunicação profissional em uma só plataforma, economizando tempo e deixando tudo pronto para editar e compartilhar.\n\nO que podemos fazer por você:\n• Propostas comerciais e documentos prontos para exportar em PDF\n• Planilhas financeiras com fórmulas e relatórios\n• Apresentações e formulários de clientes\n\nVocê topa uma conversa rápida de 15 minutos esta semana para eu mostrar como funcionaria para a sua equipe?\n\nAtenciosamente,\n[Seu nome]\n[Sua empresa] · [telefone/WhatsApp]',template:'blank'};}
+     return{to:'',subject:intent.title,body:(lang==='en'?'Hello,\n\n':lang==='es'?'Hola,\n\n':'Olá,\n\n')+intro+'\n\n'+secs.slice(0,3).map(function(s){return s.heading+': '+sentences(s.paras.join(' '),1).join(' ')}).join('\n')+'\n\n'+conclusionParagraph(intent,researchData)+'\n\n'+(lang==='en'?'Best regards,':lang==='es'?'Saludos,':'Atenciosamente,')+'\nLunexia 🌙',template:'blank'};
     case 'database':return{columns:[L.aspect,L.details,L.source],rows:(secs.length?secs.map(function(s){return[s.heading,sentences(s.paras.join(' '),1).join(' ').slice(0,220),s.page||'']}):[[intent.topic,intro.slice(0,220),'']]),query:''};
     case 'video':{
       var scenes=[{id:uid(),headline:intent.title,text:sentences(intro,1).join(' ').slice(0,140),bg:'#312e81',bg2:'#a855f7',duration:4}];
@@ -1163,7 +1202,7 @@ function handlePrompt(prompt,opts){
     }).catch(fail);
   }
 
-  var localOnly=isResume(intent)||(intent.format==='sheet'&&(isGradesSheet(intent.prompt,intent.topic)||isSalesSheet(intent.prompt,intent.topic)));
+  var localOnly=isResume(intent)||isBusinessProposal(intent)||isBusinessEmail(intent)||(intent.format==='sheet'&&(isGradesSheet(intent.prompt,intent.topic)||isSalesSheet(intent.prompt,intent.topic)));
   var creationResearch=localOnly
     ?Promise.resolve({ok:true,local:true,pages:[],images:[],references:[]})
     :research(intent.topic,intent.lang,opts.fetch,function(){prog.update(L.images)});
