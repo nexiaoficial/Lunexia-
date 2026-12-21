@@ -882,8 +882,17 @@ function progressEl(text){
   d.querySelector('.lunia-progress-text').textContent=text;log.appendChild(d);log.scrollTop=1e9;
   return{update:function(t){mirrorHome(t);d.querySelector('.lunia-progress-text').textContent=t;log.scrollTop=1e9},done:function(){d.remove()}};
 }
+function closeChatPanel(){
+  /* Amanda: ao criar, abrir o projeto para o cliente — o chat sai da frente */
+  try{
+    if(typeof toggleLunia==='function'){toggleLunia(false);return}
+    if(typeof global.toggleLunia==='function'){global.toggleLunia(false);return}
+  }catch(e){}
+  try{var panel=document.querySelector('#luniaPanel');if(panel)panel.classList.remove('show')}catch(e){}
+}
 function openProjectView(p){
   var view=p.type==='doc'?'docs':p.type==='sheet'?'sheets':p.type==='slides'?'slides':'studio';
+  closeChatPanel();
   function reassert(){
     try{
       var st=typeof state!=='undefined'?state:global.state;
