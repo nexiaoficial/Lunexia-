@@ -1,4 +1,4 @@
-/* Lunexia v134 PWA — instalar, navegação inferior e atualização automática segura.
+/* Lunexia v135 PWA — instalar, navegação inferior e atualização automática segura.
    Não altera funções existentes; só adiciona instalação e atalhos. */
 (function(){
 'use strict';
@@ -17,9 +17,45 @@ var UPDATE_LABELS={
 function ut(){return UPDATE_LABELS[lang()]}
 function shellVersion(){var m=String(navigator.userAgent||'').match(/LunexiaApp\/(\d+)\.(\d+)/);return m?Number(m[1])*100+Number(m[2]):0}
 function isDirty(){try{return !!(window.LunexiaDraftGuard&&window.LunexiaDraftGuard.isDirty&&window.LunexiaDraftGuard.isDirty())}catch(e){return false}}
-var updateShownFor=0;
+var updateShownFor=0,updateCheckInFlight=false,lastUpdateCheck=0,pendingReloadVersion=0,swRegistration=null;
+var UPDATE_GUARD_KEY='lunexia.updateGuard.v1',UPDATE_CHECK_COOLDOWN=5*60*1000,UPDATE_BANNER_COOLDOWN=6*60*60*1000;
+function readUpdateGuard(){
+ var raw='';
+ try{raw=localStorage.getItem(UPDATE_GUARD_KEY)||''}catch(e){}
+ if(!raw){try{raw=sessionStorage.getItem(UPDATE_GUARD_KEY)||''}catch(e){}}
+ try{var g=JSON.parse(raw||'{}');return{version:Number(g.version)||0,attemptedAt:Number(g.attemptedAt)||0,reloads:Number(g.reloads)||0,dismissedAt:Number(g.dismissedAt)||0}}catch(e){return{version:0,attemptedAt:0,reloads:0,dismissedAt:0}}
+}
+function writeUpdateGuard(g){
+ var raw=JSON.stringify(g);
+ try{localStorage.setItem(UPDATE_GUARD_KEY,raw)}catch(e){}
+ try{sessionStorage.setItem(UPDATE_GUARD_KEY,raw);sessionStorage.setItem('lunexia.updatedTo',String(g.version||''))}catch(e){}
+}
+function shouldAutoReload(local,remote,guard){
+ return remote>local&&!(guard&&guard.version===remote&&guard.reloads>=1);
+}
+window.LunexiaUpdateGuard={shouldAutoReload:shouldAutoReload,read:readUpdateGuard};
+function markReloadAttempt(version){
+ var g=readUpdateGuard();
+ if(g.version!==version)g={version:version,attemptedAt:0,reloads:0,dismissedAt:0};
+ g.attemptedAt=Date.now();g.reloads=(g.reloads||0)+1;writeUpdateGuard(g);return g;
+}
+function reloadOnceForVersion(version,manual){
+ var g=readUpdateGuard();
+ if(!manual&&!shouldAutoReload(Number(window.LUNEXIA_VERSION)||0,version,g)){showUpdateBanner(version,false);return Promise.resolve(false)}
+ if(pendingReloadVersion===version)return Promise.resolve(false);
+ pendingReloadVersion=version;markReloadAttempt(version);
+ function go(){location.reload()}
+ if(swRegistration&&swRegistration.waiting){
+  try{swRegistration.waiting.postMessage({type:'SKIP_WAITING'})}catch(e){}
+  return new Promise(function(resolve){setTimeout(function(){go();resolve(true)},1200)});
+ }
+ go();return Promise.resolve(true);
+}
 function showUpdateBanner(version,shellOnly){
- if(!document.body||updateShownFor===version)return;updateShownFor=version;
+ if(!document.body||updateShownFor===version)return;
+ var guard=readUpdateGuard();
+ if(!shellOnly&&guard.version===version&&guard.dismissedAt&&Date.now()-guard.dismissedAt<UPDATE_BANNER_COOLDOWN)return;
+ updateShownFor=version;
  var old=document.querySelector('.lx-update-banner');if(old)old.remove();
  var bar=document.createElement('div');bar.className='lx-update-banner';bar.setAttribute('role','status');
  bar.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:100001;max-width:560px;margin:auto;background:linear-gradient(135deg,#17113d,#3b1d7a);color:#fff;border:1px solid #f5c451;border-radius:16px;padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,.45);font:600 14px system-ui,sans-serif';
@@ -30,31 +66,35 @@ function showUpdateBanner(version,shellOnly){
   go.style.cssText='background:#f5c451;color:#17113d;border:0;border-radius:999px;padding:9px 16px;font-weight:800';
   go.addEventListener('click',function(){
    if(isDirty()&&!window.confirm(ut().dirty))return;
-   try{sessionStorage.setItem('lunexia.updatedTo',String(version))}catch(e){}
-   location.reload();
+   reloadOnceForVersion(version,true);
   });row.appendChild(go);
  }
  var later=document.createElement('button');later.type='button';later.textContent=ut().later;
  later.style.cssText='background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:9px 16px;font-weight:700';
- later.addEventListener('click',function(){bar.remove();updateShownFor=0});
+ later.addEventListener('click',function(){
+  bar.remove();
+  if(!shellOnly){var g=readUpdateGuard();if(g.version!==version)g={version:version,attemptedAt:0,reloads:0,dismissedAt:0};g.dismissedAt=Date.now();writeUpdateGuard(g)}
+ });
  row.appendChild(later);bar.appendChild(row);document.body.appendChild(bar);
 }
-function checkVersion(){
- if(location.protocol.indexOf('http')!==0)return;
- fetch('version.json?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){
+function checkVersion(force){
+ if(location.protocol.indexOf('http')!==0||updateCheckInFlight)return;
+ var now=Date.now();
+ if(!force&&now-lastUpdateCheck<UPDATE_CHECK_COOLDOWN)return;
+ lastUpdateCheck=now;updateCheckInFlight=true;
+ fetch('version.json?ts='+now,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){
   if(!v)return;
   var minShell=String(v.minAndroidShell||'2.0').split('.');var minNum=Number(minShell[0])*100+Number(minShell[1]||0);
   if(shellVersion()>0&&shellVersion()<minNum){showUpdateBanner('shell'+minNum,true);return}
   var remote=Number(v.version)||0,local=Number(window.LUNEXIA_VERSION)||0;
-  if(remote>local){
-   if(isDirty()){showUpdateBanner(remote,false)}
-   else{
-    var already='';try{already=sessionStorage.getItem('lunexia.updatedTo')||''}catch(e){}
-    if(already!==String(remote)){try{sessionStorage.setItem('lunexia.updatedTo',String(remote))}catch(e){}location.reload()}
-    else showUpdateBanner(remote,false);
-   }
+  if(remote<=local){
+   var g=readUpdateGuard();
+   if(g.version&&g.version<=local)writeUpdateGuard({version:local,attemptedAt:g.attemptedAt||0,reloads:0,dismissedAt:0});
+   var old=document.querySelector('.lx-update-banner');if(old)old.remove();updateShownFor=0;return;
   }
- }).catch(function(){});
+  if(isDirty()||!shouldAutoReload(local,remote,readUpdateGuard()))showUpdateBanner(remote,false);
+  else reloadOnceForVersion(remote,false);
+ }).catch(function(){}).then(function(){updateCheckInFlight=false});
 }
 var standalone=window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
 var deferred=null;
@@ -141,21 +181,24 @@ window.addEventListener('storage',function(e){if(e.key==='lunexia.lang')relabel(
 
 function init(){makeBottomNav();paintGate();relabel();[600,1800,3400].forEach(function(ms){setTimeout(function(){paintGate();relabel()},ms)});window.addEventListener('resize',relabel);if(window.MutationObserver){new MutationObserver(paintGate).observe(document.body,{childList:true,subtree:true})}
  if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
-  navigator.serviceWorker.register('sw.js').then(function(reg){
-   function upd(){if(reg&&reg.update)reg.update().catch(function(){});checkVersion()}
-   upd();setInterval(upd,60*60*1000);
-   document.addEventListener('visibilitychange',function(){if(!document.hidden)upd()});
-   window.addEventListener('focus',upd);window.addEventListener('online',upd);
+  navigator.serviceWorker.register('sw.js').then(function(reg){swRegistration=reg;
+   function upd(force){if(!force&&Date.now()-lastUpdateCheck<UPDATE_CHECK_COOLDOWN)return;if(reg&&reg.update)reg.update().catch(function(){});checkVersion(force)}
+   upd(true);setInterval(upd,60*60*1000);
+   document.addEventListener('visibilitychange',function(){if(!document.hidden)upd(false)});
+   window.addEventListener('focus',function(){upd(false)});window.addEventListener('online',function(){upd(false)});
    if(reg)reg.addEventListener('updatefound',function(){
     var nw=reg.installing;if(!nw)return;
-    nw.addEventListener('statechange',function(){if(nw.state==='installed'&&navigator.serviceWorker.controller)checkVersion()});
+    nw.addEventListener('statechange',function(){if(nw.state==='installed'&&navigator.serviceWorker.controller)checkVersion(true)});
    });
   }).catch(function(){checkVersion()});
   var refreshing=false;
   navigator.serviceWorker.addEventListener('controllerchange',function(){
-   if(refreshing||isDirty())return;refreshing=true;location.reload();
+   /* controllerchange sozinho nunca recarrega: só completa uma atualização
+      já autorizada pela trava de versão. Isso mata o loop entrada/tour. */
+   if(!pendingReloadVersion||refreshing||isDirty())return;
+   refreshing=true;location.reload();
   });
- }else{checkVersion();setInterval(checkVersion,60*60*1000)}
+ }else{checkVersion(true);setInterval(function(){checkVersion(false)},60*60*1000)}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

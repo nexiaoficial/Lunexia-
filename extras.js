@@ -90,9 +90,20 @@ function heroOrbit(){
 }
 /* Tour de boas-vindas */
 var tourStep=0;
+function tourDone(){try{return !!(localStorage.getItem('lunexia.tourDone')||sessionStorage.getItem('lunexia.tourDone'))}catch(e){return false}}
 function showTour(force){
  if(!document.querySelector('#home'))return;
- if(!force){try{if(localStorage.getItem('lunexia.tourDone'))return}catch(e){}}
+ if(!force&&tourDone())return;
+ if(!force&&document.documentElement.classList.contains('lx-gated')){
+  if(window.MutationObserver&&!window.__lxTourGateObserver){
+   window.__lxTourGateObserver=new MutationObserver(function(){
+    if(!document.documentElement.classList.contains('lx-gated')){window.__lxTourGateObserver.disconnect();window.__lxTourGateObserver=null;showTour(false)}
+   });
+   window.__lxTourGateObserver.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+  }
+  return;
+ }
+ if(document.querySelector('#tourOverlay'))return;
  tourStep=0;renderTour();
 }
 function renderTour(){
@@ -101,7 +112,7 @@ function renderTour(){
  var ov=document.createElement('div');ov.id='tourOverlay';ov.className='tour-overlay';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label',t().tourTitle);
  ov.innerHTML='<div class="tour-box"><div class="tour-moon" aria-hidden="true">🌙</div><h2>'+esc(t().tourTitle)+'</h2><p>'+esc(steps[tourStep])+'</p><div class="tour-dots">'+steps.map(function(_,i){return '<span class="'+(i===tourStep?'on':'')+'"></span>'}).join('')+'</div><div class="tour-actions"><button type="button" class="ghost-btn" id="tourSkip">'+esc(t().skip)+'</button>'+(tourStep>0?'<button type="button" class="ghost-btn" id="tourBack">'+esc(t().back)+'</button>':'')+'<button type="button" class="primary-btn" id="tourNext">'+esc(tourStep===steps.length-1?t().finish:t().next)+'</button></div></div>';
  document.body.appendChild(ov);
- function done(){try{localStorage.setItem('lunexia.tourDone','1')}catch(e){}ov.remove()}
+ function done(){try{localStorage.setItem('lunexia.tourDone','1')}catch(e){}try{sessionStorage.setItem('lunexia.tourDone','1')}catch(e){}ov.remove()}
  ov.querySelector('#tourSkip').addEventListener('click',done);
  var back=ov.querySelector('#tourBack');if(back)back.addEventListener('click',function(){tourStep--;renderTour()});
  ov.querySelector('#tourNext').addEventListener('click',function(){if(tourStep<steps.length-1){tourStep++;renderTour()}else done()});
