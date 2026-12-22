@@ -1,4 +1,4 @@
-/* Lunexia v133 PWA — instalar, navegação inferior e atualização automática segura.
+/* Lunexia v134 PWA — instalar, navegação inferior e atualização automática segura.
    Não altera funções existentes; só adiciona instalação e atalhos. */
 (function(){
 'use strict';

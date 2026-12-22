@@ -186,8 +186,10 @@ if (!root || !root.document || !root.location) return;
 var host = (root.location.hostname || '').toLowerCase();
 var local = root.location.protocol === 'file:' || host === 'localhost' ||
   host === '127.0.0.1' || host === '[::1]' || host.endsWith('.local');
-var official = host === 'lunexiaoficial.github.io';
+var official = host === 'lunexiaoficial.github.io' || host === 'lunexia.pages.dev';
+var mirror = host === 'lunexia.pages.dev';
 api.official = official;
+api.mirror = mirror;
 api.local = local;
 function cover(title, text) {
   function show() {

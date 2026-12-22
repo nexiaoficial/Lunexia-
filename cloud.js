@@ -1,4 +1,4 @@
-/* Lunexia v133 · LX133-AA-GOOGLE · Criadora: Amanda Ashiley · Todos os direitos reservados.
+/* Lunexia v134 · LX133-AA-GOOGLE · Criadora: Amanda Ashiley · Todos os direitos reservados.
    Nuvem Firebase (Spark/grátis), local-first:
    - o aparelho continua sendo a primeira cópia; sem internet, a fila fica guardada;
    - só sobem projetos concluídos, rascunhos explicitamente salvos (ou já migrados)
@@ -533,7 +533,7 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.LunexiaCloud={
- version:'133',configured:function(){return validConfig(config)},user:function(){return fbUser?{uid:fbUser.uid,email:fbUser.email||''}:null},
+ version:'134',configured:function(){return validConfig(config)},user:function(){return fbUser?{uid:fbUser.uid,email:fbUser.email||''}:null},
  status:function(){return{status:lastStatus,error:lastError,configured:validConfig(config),signedIn:!!fbUser,quota:quota}},
  signInGoogle:signInGoogle,signInEmail:signInEmail,createOrSignInEmail:createOrSignInEmail,resetPassword:resetPassword,signOut:signOutCloud,friendlyError:friendlyError,deleteAccount:deleteAccount,
  syncNow:syncNow,deleteCloudData:deleteCloudData,renderPanels:renderPanels,

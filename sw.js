@@ -1,7 +1,7 @@
-/* Lunexia v133 · LX129-AA-8M4Q2 · Amanda Ashiley */
+/* Lunexia v134 · LX129-AA-8M4Q2 · Amanda Ashiley */
 /* Lunexia service worker — rede primeiro para nunca prender versão antiga;
    cache só como reserva offline. Suba a versão ao publicar mudanças. */
-const CACHE='lunexia-v133';
+const CACHE='lunexia-v134';
 const CORE=['./','security.js','integrity.json','version.json','core.js','index.html','app.html','privacy.html','terms.html','secure-storage.js','image-editor.html','suite.css','suite.js','responsive.css','extras.js','pwa.js','office.css','office.js','auth.css','auth.js','config.js','cloud.js','cloud.css','motion.css','motion.js','lunia-ai.css','lunia-ai.js','word.css','word-ui.js','word-commands.js','word-adapter.js','sheet-engine.js','doc-tools.js','word-fidelity.css','word-fidelity.js','visits.css','visits.js','responsive-all.css','excel.css','excel.js','platform-plus.css','platform-plus.js','languages.css','icons.css','icons.js','favicon.svg','languages.js','home.css','home.js','support.css','support.js','settings.css','settings.js','creator-area.css','creator-area.js','help.css','help.js','character.css','character.js','mobile-phone.css','studio-gallery.css','studio-gallery.js','pdf-tools.css','pdf-tools.js','draft-guard.css','draft-guard.js','delete-files.css','delete-files.js','lunia-support.css','lunia-support.js','theme.css','quick-edit.css','quick-edit.js','templates.js','templates.css','business.js','business.css','correcao-geral.css','moon-standard.css','moon-standard.js','manifest.json','icon-moon.svg','robotinha.svg','notifications.css','notifications.js','robotinha.css','robotinha.js'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(CORE.map(u=>c.add(u)))).then(()=>self.skipWaiting()));
