@@ -1,0 +1,5 @@
+Contact: mailto:lunexialunia@gmail.com
+Expires: 2027-12-22T23:59:59-03:00
+Preferred-Languages: pt, en, es
+Canonical: https://lunexiaoficial.github.io/Lunexia-/.well-known/security.txt
+Policy: https://lunexiaoficial.github.io/Lunexia-/SECURITY.md

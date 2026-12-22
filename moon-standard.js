@@ -1,4 +1,4 @@
-/* Lunexia v128 · LX128-AA-7F3K9 · Criadora: Amanda Ashiley · Todos os direitos reservados. */
+/* Lunexia v129 · LX129-AA-8M4Q2 · Criadora: Amanda Ashiley · Todos os direitos reservados. */
 'use strict';
 /* Lunexia — padrão único de lua: a lua do início do vídeo de boas-vindas,
    exatamente ela (crescente dourada ornamentada com brilhos), em toda a

@@ -14,7 +14,7 @@ Pacotes no estilo profissional próprio da Lunexia (lua azul/roxa, ícones brilh
 - **Fotos** — enviar foto, filtros e ajustes, textos/formas, girar e exportar PNG
 - **Vídeos** — estúdio de cenas animadas com prévia em canvas e exportação WebM (MediaRecorder, quando o navegador suporta)
 
-Todos os projetos podem ser criados, editados, renomeados, duplicados, excluídos e reabertos, com salvamento automático no navegador. A área **Rascunhos** lista os autosalvamentos recentes de todos os módulos, com busca, filtros e marcar como concluído/reabrir.
+Todos os projetos podem ser criados, editados, renomeados, duplicados, excluídos e reabertos, com salvamento automático no navegador. A área **Rascunhos** lista somente o que a pessoa salvou explicitamente como rascunho, com busca, filtros e marcar como concluído/reabrir.
 
 ## Lunia (assistente de IA)
 A Lunia é a assistente visual da Lunexia dentro de `app.html`: converse em português, inglês ou espanhol e peça qualquer módulo da suíte — ela entende o pedido, pesquisa fontes públicas gratuitas (Wikipedia e Wikimedia Commons, sem chave), gera o conteúdo completo com fotos creditadas e referências e abre no editor certo. Também edita o projeto aberto por comando (expandir, resumir, traduzir, formalizar, corrigir, adicionar imagem/tabela/gráfico) e aprende preferências localmente por conta.
@@ -29,3 +29,6 @@ Projetos ficam no navegador de cada pessoa (localStorage, sem sincronização). 
 - **Documentos (sistema tipo Word)**: página A4 com zoom (botões, Ctrl+roda e pinça), régua, margens/orientação, faixa de ferramentas completa (fonte, tamanho, cor, destaque, estilos, alinhamento, espaçamento, listas multinível), tabelas editáveis, imagens, links, cabeçalho/rodapé, número de página, quebra de página, localizar/substituir, sumário clicável, modelos (Padrão, Acadêmico ABNT, Relatório, Currículo, Carta), importar .txt/.md/.html, exportar .doc/HTML e imprimir/PDF.
 - **Planilhas (sistema tipo Excel)**: grade 100×26, seleção de intervalo/linha/coluna, barra de fórmulas, copiar/colar TSV, preencher, formatação completa (número/moeda/percentual/data, cores, bordas, quebra de texto), inserir/excluir linhas e colunas, mesclar, congelar painéis, filtro, ordenação, várias abas, gráficos (barras/linhas/pizza) com PNG, importar/exportar CSV e XLSX (biblioteca carregada sob demanda; sem internet, use CSV). Motor de fórmulas próprio (`sheet-engine.js`, sem eval) com funções em pt/en/es: SOMA, MÉDIA, SE, E/OU/NÃO, SOMASE, CONT.SE, PROCV, ÍNDICE/CORRESP, TEXTO, HOJE, ARRED e mais, recálculo em cadeia e erros honestos (#DIV/0!, #CICLO!…).
 - **Celular de verdade**: letras legíveis (16px), navegação inferior, faixas de ferramentas roláveis com alvos de toque ≥44px, editores adaptados por aparelho, sem rolagem horizontal da página.
+
+## Segurança
+Veja [SECURITY.md](SECURITY.md) para as proteções reais da versão estática, seus limites honestos e o plano de recuperação/rollback.

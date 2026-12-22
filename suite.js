@@ -42,10 +42,55 @@ function defaultData(type,title){
   default:return{};
  }
 }
+const clampNum=(v,min,max,fallback)=>{const n=Number(v);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):(fallback??min)};
+const safeColor=(v,fallback)=>/^#[0-9a-f]{6}$/i.test(String(v||''))?String(v):(fallback||'#7c6cff');
+const safeImg=v=>{const s=String(v||'');
+ return /^data:image\/(png|jpe?g|webp|gif|bmp);base64,[a-z0-9+/=]+$/i.test(s)||/^https:\/\/[^\s"'<>]+$/i.test(s)?s:''};
+const str=(v,max)=>String(v??'').slice(0,max||500);
 function normalizeProject(p){
- if(!p.status)p.status='draft';
+ if(!p||typeof p!=='object')return p;
+ p.title=str(p.title,300);
+ if(!['draft','done'].includes(p.status))p.status='draft';
  if(!MODULES[p.type])p.type='doc';
- if(!['doc','sheet','slides'].includes(p.type)&&(!p.data||typeof p.data!=='object'))p.data=defaultData(p.type,p.title);
+ if(['doc','sheet','slides'].includes(p.type))return p;
+ if(!p.data||typeof p.data!=='object'||Array.isArray(p.data))p.data=defaultData(p.type,p.title);
+ const d=p.data,def=defaultData(p.type,p.title);
+ if(p.type==='notes'){d.body=str(d.body,200000);d.tags=str(d.tags,500);d.color=safeColor(d.color,def.color);d.pinned=!!d.pinned}
+ else if(p.type==='tasks'){d.items=(Array.isArray(d.items)?d.items:[]).slice(0,1000).filter(i=>i&&typeof i==='object')
+  .map(i=>({id:str(i.id,80)||uid(),text:str(i.text,500),done:!!i.done,
+   priority:['low','normal','high'].includes(i.priority)?i.priority:'normal',due:str(i.due,20)}))}
+ else if(p.type==='form'){d.description=str(d.description,5000);
+  d.fields=(Array.isArray(d.fields)?d.fields:def.fields).slice(0,100).filter(f=>f&&typeof f==='object')
+   .map(f=>({id:str(f.id,80)||uid(),label:str(f.label,160),type:['text','email','number','choice','long'].includes(f.type)?f.type:'text',
+    required:!!f.required,options:str(f.options,2000)}));
+  d.responses=(Array.isArray(d.responses)?d.responses:[]).slice(0,5000).filter(r=>r&&typeof r==='object')
+   .map(r=>({at:Number(r.at)||Date.now(),values:(r.values&&typeof r.values==='object'&&!Array.isArray(r.values))?r.values:{}}))}
+ else if(p.type==='email'){d.to=str(d.to,254).replace(/[\r\n]/g,'');d.subject=str(d.subject,300).replace(/[\r\n]/g,'');
+  d.body=str(d.body,50000);d.template=str(d.template,40)||'blank'}
+ else if(p.type==='database'){d.columns=(Array.isArray(d.columns)?d.columns:def.columns).slice(0,50).map(c=>str(c,120));
+  if(!d.columns.length)d.columns=def.columns;
+  d.rows=(Array.isArray(d.rows)?d.rows:[]).slice(0,5000).map(r=>(Array.isArray(r)?r:[]).slice(0,50).map(c=>str(c,2000)));
+  d.query=str(d.query,200)}
+ else if(p.type==='design'||p.type==='photo'){
+  d.format=['landscape','square','portrait'].includes(d.format)?d.format:def.format;
+  d.bg=safeColor(d.bg,def.bg);d.bg2=safeColor(d.bg2,def.bg2);
+  d.image=safeImg(d.image);d.rotation=clampNum(d.rotation,-360,360,0);
+  d.filter=['none','warm','cool','vivid','mono'].includes(d.filter)?d.filter:'none';
+  d.adjust=Object.assign({},def.adjust||{brightness:100,contrast:100,saturation:100,blur:0,grayscale:0},
+   (d.adjust&&typeof d.adjust==='object')?d.adjust:{});
+  d.adjust.brightness=clampNum(d.adjust.brightness,0,200,100);
+  d.adjust.contrast=clampNum(d.adjust.contrast,0,200,100);
+  d.adjust.saturation=clampNum(d.adjust.saturation,0,200,100);
+  d.adjust.blur=clampNum(d.adjust.blur,0,12,0);
+  d.adjust.grayscale=clampNum(d.adjust.grayscale,0,100,0);
+  d.elements=(Array.isArray(d.elements)?d.elements:[]).slice(0,200).filter(e=>e&&typeof e==='object')
+   .map(e=>({id:str(e.id,80)||uid(),kind:e.kind==='shape'?'shape':'text',text:str(e.text,1000),
+    x:clampNum(e.x,-20,100,10),y:clampNum(e.y,-20,100,10),w:clampNum(e.w,2,100,50),h:clampNum(e.h,2,100,16),
+    color:safeColor(e.color,'#ffffff'),size:clampNum(e.size,8,160,42),opacity:clampNum(e.opacity,0,1,1)}))}
+ else if(p.type==='video'){d.scenes=(Array.isArray(d.scenes)&&d.scenes.length?d.scenes:def.scenes).slice(0,100)
+  .filter(s=>s&&typeof s==='object').map(s=>({id:str(s.id,80)||uid(),headline:str(s.headline,300),
+   text:str(s.text,2000),bg:safeColor(s.bg,'#312e81'),bg2:safeColor(s.bg2,'#a855f7'),
+   duration:clampNum(s.duration,1,15,3)}))}
  return p;
 }
 state.projects.forEach(normalizeProject);
@@ -424,7 +469,7 @@ function bindDatabase(p){
 let selectedElId=null;
 function filterCss(d){
  if(!d.adjust)return'';
- let f=`brightness(${d.adjust.brightness}%) contrast(${d.adjust.contrast}%) saturate(${d.adjust.saturation}%) blur(${d.adjust.blur}px) grayscale(${d.adjust.grayscale}%)`;
+ let f=`brightness(${clampNum(d.adjust.brightness,0,200,100)}%) contrast(${clampNum(d.adjust.contrast,0,200,100)}%) saturate(${clampNum(d.adjust.saturation,0,200,100)}%) blur(${clampNum(d.adjust.blur,0,12,0)}px) grayscale(${clampNum(d.adjust.grayscale,0,100,0)}%)`;
  if(d.filter==='warm')f+=' sepia(35%) hue-rotate(-10deg)';
  if(d.filter==='cool')f+=' hue-rotate(18deg) saturate(90%)';
  if(d.filter==='vivid')f+=' saturate(145%) contrast(108%)';
@@ -439,7 +484,7 @@ function renderCanvasStudio(p){
  const adjust=isPhoto?['brightness','contrast','saturation','blur','grayscale'].map(k=>`<div class="range-row"><label>${tr(k)}</label><input type="range" min="0" max="${k==='blur'?12:200}" value="${d.adjust[k]}" data-bind="adjust.${k}"><span>${d.adjust[k]}</span></div>`).join(''):'';
  return `<div class="suite-panel">
   <div class="suite-row" style="margin-bottom:14px">
-   ${isPhoto?`<label class="primary-btn" style="cursor:pointer">${tr('uploadPhoto')}<input id="photoUpload" type="file" accept="image/*" class="sr-only"></label><button class="ghost-btn" id="rotatePhoto">${tr('rotate')}</button>`:''}
+   ${isPhoto?`<label class="primary-btn" style="cursor:pointer">${tr('uploadPhoto')}<input id="photoUpload" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" class="sr-only"></label><button class="ghost-btn" id="rotatePhoto">${tr('rotate')}</button>`:''}
    <button class="ghost-btn" id="canvasAddText">T ${tr('addText')}</button><button class="ghost-btn" id="canvasAddShape">⬡ ${tr('addShape')}</button><button class="danger-btn" id="canvasRemove">${tr('removeSelected')}</button>
    <select class="suite-select" data-bind="format" data-rerender="1" aria-label="${tr('format')}"><option value="landscape" ${d.format==='landscape'?'selected':''}>${tr('landscape')}</option><option value="square" ${d.format==='square'?'selected':''}>${tr('square')}</option><option value="portrait" ${d.format==='portrait'?'selected':''}>${tr('portrait')}</option></select>
    <label class="muted-small">${tr('bg')} <input class="color-input" type="color" data-bind="bg" value="${esc(d.bg)}"></label>
@@ -448,7 +493,7 @@ function renderCanvasStudio(p){
    <button class="primary-btn" id="canvasExport">${tr('exportPng')}</button>
   </div>
   <div class="canvas-stage ${d.format==='portrait'?'portrait':d.format==='square'?'square':''}" id="canvasStage" style="background:linear-gradient(135deg,${esc(d.bg)},${esc(d.bg2)})">
-   ${isPhoto&&d.image?`<img class="base-photo" id="basePhoto" src="${d.image}" alt="" style="filter:${filterCss(d)};transform:rotate(${d.rotation||0}deg)">`:''}${els}
+   ${isPhoto&&d.image?`<img class="base-photo" id="basePhoto" src="${esc(safeImg(d.image))}" alt="" style="filter:${filterCss(d)};transform:rotate(${clampNum(d.rotation,-360,360,0)}deg)">`:''}${els}
   </div>
   <p class="muted-small">${isPhoto?tr('photoHint'):tr('designHint')}</p>
   ${adjust}
@@ -484,7 +529,10 @@ function bindCanvasStudio(p){
  document.querySelector('#canvasExport').onclick=()=>exportCanvasPng(p);
  const upload=document.querySelector('#photoUpload');
  if(upload)upload.onchange=()=>{
-  const file=upload.files[0];if(!file)return;const reader=new FileReader();
+  const file=upload.files[0];if(!file)return;
+  if(!/^image\/(png|jpeg|webp|gif|bmp)$/.test(file.type)||file.size>12*1024*1024){
+   showToast('Escolha uma imagem PNG, JPG, WebP, GIF ou BMP de até 12 MB.');upload.value='';return;}
+  const reader=new FileReader();
   reader.onload=()=>{const img=new Image();img.onload=()=>{
    const scale=Math.min(1,1200/Math.max(img.width,img.height));
    const c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
@@ -599,7 +647,7 @@ function bindVideo(p){
 }
 
 /* Exportações */
-function csvCell(v){v=String(v??'');return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function csvCell(v){v=String(v??'');if(/^[\t\r ]*[=+\-@]/.test(v)&&!/^-?\d+([.,]\d+)?$/.test(v.trim()))v="'"+v;return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
 window.suiteExport=function(){
  const p=active();if(!p)return;const d=p.data,name=(p.title||'lunexia').replace(/[\\/:*?"<>|]/g,'-');
  if(p.type==='notes')download(name+'.md','# '+p.title+'\n\n'+d.body+'\n\nTags: '+d.tags,'text/markdown');
@@ -608,7 +656,7 @@ window.suiteExport=function(){
   const heads=d.fields.map(f=>f.label);
   download(name+'-respostas.csv','\ufeff'+[heads,...d.responses.map(r=>heads.map(h=>r.values[h]||''))].map(r=>r.map(csvCell).join(';')).join('\n'),'text/csv;charset=utf-8');
  }
- else if(p.type==='email')download(name+'.eml','To: '+d.to+'\r\nSubject: '+d.subject+'\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n'+d.body,'message/rfc822');
+ else if(p.type==='email')download(name+'.eml','To: '+String(d.to||'').replace(/[\r\n]/g,'').slice(0,254)+'\r\nSubject: '+String(d.subject||'').replace(/[\r\n]/g,'').slice(0,300)+'\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n'+String(d.body||''),'message/rfc822');
  else if(p.type==='database')download(name+'.csv','\ufeff'+[d.columns,...d.rows].map(r=>r.map(csvCell).join(';')).join('\n'),'text/csv;charset=utf-8');
  else if(p.type==='design'||p.type==='photo')return exportCanvasPng(p);
  else if(p.type==='video')return exportVideo(p);

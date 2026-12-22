@@ -30,8 +30,15 @@
     return '';
   }
   function isCreator() {
+    /* Número só aparece com a área reservada desbloqueada neste aparelho;
+       criar conta local com o e-mail da criadora não mostra estatística. */
+    var unlocked = false;
+    try { unlocked = sessionStorage.getItem('lunexia.creatorUnlocked.v1') === '1'; } catch (e) {}
+    if (window.LunexiaCreatorArea && window.LunexiaCreatorArea.isUnlocked) {
+      unlocked = unlocked && window.LunexiaCreatorArea.isUnlocked();
+    }
     var expected = String(window.LUNEXIA_CREATOR_EMAIL || CREATOR_EMAIL).trim().toLowerCase();
-    return !!expected && currentEmail() === expected;
+    return unlocked && !!expected && currentEmail() === expected;
   }
   function L3(pt, en, es) {
     var l = (document.documentElement.lang || 'pt').slice(0, 2).toLowerCase();
@@ -153,12 +160,18 @@
     render(local, null);
     var code = String(window.LUNEXIA_GOATCOUNTER_CODE || '').trim()
       .replace(/^https?:\/\//, '').replace(/\.goatcounter\.com.*$/, '').replace(/[^\w-]/g, '');
-    var domain = String(window.LUNEXIA_PLAUSIBLE_DOMAIN || '').trim();
+    var domain = String(window.LUNEXIA_PLAUSIBLE_DOMAIN || '').trim().toLowerCase();
+    if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)) domain = '';
     if (code) loadGoatCounter(code, local);
     else if (domain) loadPlausible(domain);
     return local;
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
-  window.LunexiaVisits = { record: record, read: read, render: render, start: start, isCreator: isCreator, creatorEmail: CREATOR_EMAIL };
+  document.addEventListener('lunexia:creator-unlocked', function () { render(record(), null); });
+  document.addEventListener('lunexia:creator-locked', function () {
+    var existing = document.querySelector('.lunexia-visits');
+    if (existing) existing.remove();
+  });
+  window.LunexiaVisits = { record: record, read: read, render: render, start: start, isCreator: isCreator };
 })();

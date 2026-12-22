@@ -2,18 +2,19 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self' https://accounts.google.com; script-src 'self' 'unsafe-inline' https://accounts.google.com https://cdn.sheetjs.com https://gc.zgo.at https://plausible.io; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://accounts.google.com https://*.wikipedia.org https://commons.wikimedia.org https://upload.wikimedia.org https://api.mymemory.translated.net https://*.goatcounter.com https://plausible.io; frame-src https://accounts.google.com https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self' https://accounts.google.com; script-src 'self' 'unsafe-inline' https://accounts.google.com https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://accounts.google.com https://*.wikipedia.org https://commons.wikimedia.org https://upload.wikimedia.org https://api.mymemory.translated.net; frame-src https://accounts.google.com https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="author" content="Amanda Ashiley">
-<meta name="lunexia-build" content="LX128-AA-7F3K9">
+<meta name="lunexia-build" content="LX129-AA-8M4Q2">
 <meta name="copyright" content="© 2026 Lunexia. Todos os direitos reservados. Criadora: Amanda Ashiley.">
-<script src="security.js?v=128"></script>
+<script src="security.js?v=129"></script>
 
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Lunexia Imagens — Editor</title>
   <meta name="description" content="Editor de imagens da Lunexia para posts, stories, apresentações e flyers.">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <script src="secure-storage.js?v=128"></script>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=129">
+  <script src="secure-storage.js?v=129"></script>
+  <script src="doc-tools.js?v=129"></script>
   <style>
     :root{--bg:#0b1020;--panel:#111827;--panel2:#172036;--line:rgba(148,163,184,.2);--ink:#eef4ff;--muted:#9aaac3;--brand:#7c6cff;--brand2:#a393ff;--moon:#f8f4ff;--moon-deep:#d6d0ff;--orbit:#b8acff;--glow:rgba(163,147,255,.55)}
     *{box-sizing:border-box}html,body{margin:0;padding:0}body{background:linear-gradient(135deg,#0b1020,#111827);color:var(--ink);font-family:Inter,"Segoe UI",system-ui,sans-serif;min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}.studio{display:grid;grid-template-columns:280px 1fr 320px;min-height:100vh;gap:0}.panel{background:rgba(15,23,42,.9);border-right:1px solid var(--line);padding:22px 18px}.left{padding:18px 14px}.right{padding:18px 18px;border-left:1px solid var(--line);border-right:none}.brand{display:flex;align-items:center;gap:12px;font-size:2rem;font-weight:800;letter-spacing:-.08em;margin:8px 10px 18px;color:var(--ink)}.brand-name{display:inline-block;transform:translateY(1px);font-weight:800;letter-spacing:-.09em}.brand-mark{position:relative;display:inline-flex;align-items:center;justify-content:center;width:60px;height:60px;flex-shrink:0;filter:drop-shadow(0 0 18px rgba(163,147,255,.5));animation:lunarFloat 6s ease-in-out infinite}.moon-wrap{position:absolute;inset:9px 8px 10px 10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fdfaff 0%,#f1ebff 18%,#d9d0ff 42%,#a393ff 68%,#7c6cff 100%);box-shadow:inset -10px -12px 18px rgba(56,38,112,.48),0 0 24px rgba(163,147,255,.75)}.moon-wrap::before{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(11,16,32,.75);transform:translateX(12px);box-shadow:inset 0 0 10px rgba(0,0,0,.18)}.moon-wrap::after{content:"";position:absolute;left:8px;top:10px;width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.45);filter:blur(1px)}.orbit{position:absolute;inset:0;border:1.5px solid rgba(166,152,255,.48);border-radius:50%}.orbit.one{transform:scale(1.22)}.orbit.two{transform:scale(1.52) rotate(22deg)}.orbit.three{transform:scale(1.68) rotate(-18deg);border-style:dashed}.satellite{position:absolute;border-radius:50%;display:block}.satellite.star{width:10px;height:10px;left:52%;top:7%;background:#f8d77a;box-shadow:0 0 12px rgba(248,215,122,.9)}.satellite.card{width:16px;height:9px;border-radius:6px;left:13%;top:60%;background:rgba(255,255,255,.9);box-shadow:0 0 12px rgba(164,175,255,.7);border:1px solid rgba(124,108,255,.35)}.satellite.dot{width:8px;height:8px;right:16%;bottom:18%;background:#a393ff;box-shadow:0 0 12px rgba(163,147,255,.9)}.section{margin-bottom:18px}.section h3{margin:0 0 10px;font-size:.9rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.templates,.tool-list{display:grid;gap:10px}.template,.tool{display:flex;align-items:center;gap:10px;width:100%;background:rgba(17,24,39,.8);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:12px 12px;text-align:left;transition:.22s ease}.template:hover,.tool:hover,.swatch:hover,.action:hover{transform:translateY(-1px);border-color:rgba(124,108,255,.45)}.template strong{font-size:1rem}.work{padding:22px 18px}.top{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:18px}.top h1{margin:0;font-size:2rem;letter-spacing:-.06em}.muted{color:var(--muted)}.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.secondary,.export{border:1px solid var(--line);background:rgba(17,24,39,.8);color:var(--ink);border-radius:12px;padding:10px 14px}.secondary{min-width:110px}.stage{background:rgba(11,16,32,.8);border:1px solid var(--line);border-radius:24px;padding:14px;min-height:72vh}.canvas-wrap{display:grid;place-items:center;background:linear-gradient(180deg,rgba(15,23,42,.6),rgba(15,23,42,.4));border-radius:18px;min-height:68vh;padding:12px}.canvas{position:relative;width:min(100%,900px);aspect-ratio:1.6/1;background:#fff;border-radius:18px;overflow:hidden;border:1px solid rgba(148,163,184,.25);box-shadow:0 30px 50px rgba(2,6,23,.45)}.element{position:absolute;display:flex;align-items:center;justify-content:center;padding:8px 12px;border-radius:12px;user-select:none;touch-action:none;min-width:40px;min-height:40px}.element.text-element{font-weight:700;line-height:1.05;white-space:pre-wrap;outline:none;cursor:text}.element.shape{background:linear-gradient(135deg,#7c6cff,#a393ff);min-width:160px;min-height:120px;border-radius:22px;box-shadow:0 15px 30px rgba(124,108,255,.35)}.element.selected{outline:2px solid #a393ff;box-shadow:0 0 0 4px rgba(163,147,255,.18)}.element img{display:block;max-width:100%;max-height:100%;object-fit:cover;border-radius:12px}.field{margin-bottom:16px}.field label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:8px}.field select,.field input[type="color"]{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0f172a;color:var(--ink)}.field input[type="range"]{width:100%}.swatches{display:flex;gap:8px;flex-wrap:wrap}.swatch{width:32px;height:32px;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}.swatch.active{border-color:var(--brand2);box-shadow:0 0 0 2px rgba(163,147,255,.5),inset 0 0 0 1px rgba(255,255,255,.25)}.export{width:100%;padding:12px 14px;background:linear-gradient(135deg,var(--brand),var(--brand2));border:none;color:#fff;font-weight:700;border-radius:12px}.mini-user{display:flex;align-items:center;gap:10px}.avatar{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#7c6cff,#a393ff);color:#fff;font-weight:700}#accountButton{min-width:160px}.hint{margin-top:12px;color:var(--muted);font-size:.82rem;line-height:1.5;border-top:1px solid var(--line);padding-top:14px}#imageInput{display:none}.toast{position:fixed;right:18px;bottom:18px;background:rgba(2,6,23,.92);color:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:translateY(0)}@keyframes lunarFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@media (prefers-reduced-motion:reduce){.brand-mark{animation:none}.orbit{animation:none !important}}@media (max-width:980px){.studio{grid-template-columns:1fr}.panel,.right{border:none;border-bottom:1px solid var(--line)}.canvas{width:100%;aspect-ratio:1/1.2}.top{flex-direction:column;align-items:flex-start}.actions{width:100%}} 
@@ -24,11 +25,11 @@
 <meta name="apple-mobile-web-app-title" content="Lunexia">
 <meta name="application-name" content="Lunexia">
 <meta name="msapplication-TileColor" content="#0b1020">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png?v=129">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b1020">
-<link rel="stylesheet" href="responsive.css">
-<link rel="stylesheet" href="icons.css">
+<link rel="stylesheet" href="responsive.css?v=129">
+<link rel="stylesheet" href="icons.css?v=129">
 </head>
 <body>
   <div class="studio">
@@ -58,7 +59,7 @@
         <button class="tool" id="removeElement" data-x="removeSelected">🗑️ Remover selecionado</button>
       </div></div>
       <div class="hint" data-x="editorHint">Dica: selecione um elemento e arraste para reposicionar. No celular, toque para selecionar e use os controles à direita.</div>
-      <input id="imageInput" type="file" accept="image/*">
+      <input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp">
     </aside>
 
     <main class="work">
@@ -147,7 +148,9 @@
     document.getElementById('addShape').onclick=()=>addShape();
     document.getElementById('clearCanvas').onclick=()=>{if(confirm('Limpar o canvas?')){canvas.innerHTML='';select(null);autosave();}};
     document.getElementById('uploadButton').onclick=()=>document.getElementById('imageInput').click();
-    document.getElementById('imageInput').onchange=e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{const img=document.createElement('img');img.className='element';img.src=reader.result;img.style.left='30%';img.style.top='18%';img.style.width='40%';img.style.height='45%';img.style.objectFit='cover';img.style.borderRadius='16px';img.addEventListener('click',ev=>{ev.stopPropagation();select(img)});canvas.appendChild(img);makeDraggable(img);select(img)};reader.readAsDataURL(file)};
+    document.getElementById('imageInput').onchange=e=>{const file=e.target.files[0];if(!file)return;
+      if(!/^image\/(png|jpeg|webp|gif|bmp)$/.test(file.type)||file.size>12*1024*1024){showToast('Escolha uma imagem PNG, JPG, WebP, GIF ou BMP de até 12 MB.');e.target.value='';return;}
+      const reader=new FileReader();reader.onload=()=>{const img=document.createElement('img');img.className='element';img.src=reader.result;img.style.left='30%';img.style.top='18%';img.style.width='40%';img.style.height='45%';img.style.objectFit='cover';img.style.borderRadius='16px';img.addEventListener('click',ev=>{ev.stopPropagation();select(img)});canvas.appendChild(img);makeDraggable(img);select(img)};reader.readAsDataURL(file)};
     document.querySelectorAll('.swatch').forEach(b=>b.onclick=()=>{canvas.style.background=b.dataset.color;document.querySelectorAll('.swatch').forEach(x=>x.classList.toggle('active',x===b));});
     document.getElementById('canvasSize').onchange=e=>{
       const map={post:'1.6 / 1',square:'1 / 1',story:'9 / 16',presentation:'16 / 9'};
@@ -185,7 +188,12 @@
     accountButton.onclick=()=>{location.href='app.html#settings'};
     function autosave(){try{localStorage.setItem('lunexia.imageEditor',JSON.stringify({ratio:canvas.dataset.ratio||'post',bg:canvas.style.background,html:canvas.innerHTML}))}catch(e){}}
     new MutationObserver(()=>autosave()).observe(canvas,{childList:true,subtree:true,attributes:true,characterData:true});
-    function restore(){try{const d=JSON.parse(localStorage.getItem('lunexia.imageEditor'));if(d&&d.html){canvas.dataset.ratio=d.ratio;canvas.style.background=d.bg;canvas.innerHTML=d.html;document.getElementById('canvasSize').value=d.ratio==='post'?'post':d.ratio;canvas.querySelectorAll('.element').forEach(el=>{el.addEventListener('click',e=>{e.stopPropagation();select(el)});makeDraggable(el)});return true}}catch(e){}return false}
+    function restore(){try{const d=JSON.parse(localStorage.getItem('lunexia.imageEditor'));if(d&&typeof d.html==='string'){
+      const ratio=['post','square','story','presentation'].includes(d.ratio)?d.ratio:'post';
+      canvas.dataset.ratio=ratio;
+      canvas.style.background=/^(#[0-9a-f]{3,8}|rgb\([0-9, .%]+\))$/i.test(String(d.bg||''))?d.bg:'#ffffff';
+      canvas.innerHTML=window.LunexiaSecurity?window.LunexiaSecurity.sanitizeHtml(d.html):'';
+      d.ratio=ratio;document.getElementById('canvasSize').value=d.ratio==='post'?'post':d.ratio;canvas.querySelectorAll('.element').forEach(el=>{el.addEventListener('click',e=>{e.stopPropagation();select(el)});makeDraggable(el)});return true}}catch(e){}return false}
     async function exportPng(){
       const ratios={post:[1600,1000],square:[1400,1400],story:[1080,1920],presentation:[1920,1080]};
       const [W,H]=ratios[canvas.dataset.ratio]||ratios.post;
@@ -204,7 +212,7 @@
     document.getElementById('downloadPng').onclick=exportPng;
     if(!restore())loadTemplate('post');
   </script>
-<script src="extras.js" defer></script>
-<script src="pwa.js" defer></script>
+<script src="extras.js?v=129" defer></script>
+<script src="pwa.js?v=129" defer></script>
 </body>
 </html>

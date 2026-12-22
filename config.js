@@ -14,6 +14,9 @@ window.LUNEXIA_GOOGLE_CLIENT_ID = '315629399259-74odhmgekirrp13sicgisa019ni1glbk
    your website" para o total aparecer no rodapé da Lunexia.
    Enquanto estiver vazio, o site mostra apenas as visitas "neste
    aparelho", sem fingir número global. */
+/* Segurança v129: enquanto os contadores estiverem vazios, os endereços
+   deles ficam fora da CSP (menor privilégio). Ao ativar um contador,
+   é preciso liberar o endereço dele na CSP das páginas na mesma versão. */
 window.LUNEXIA_GOATCOUNTER_CODE = "";
 /* Alternativa: Plausible (plausible.io). Cole o domínio cadastrado;
    as estatísticas ficam no painel do Plausible. */

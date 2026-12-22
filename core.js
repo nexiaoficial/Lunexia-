@@ -1,10 +1,10 @@
-/* Lunexia v128 · LX128-AA-7F3K9 · Criadora: Amanda Ashiley · Todos os direitos reservados. */
+/* Lunexia v129 · LX129-AA-8M4Q2 · Criadora: Amanda Ashiley · Todos os direitos reservados. */
 /* Lunexia core v118 — guarda de erros e estado de conexão.
    Reescrita: nenhum erro de script derruba a tela em silêncio;
    a cliente vê aviso honesto e o erro fica registrado neste aparelho. */
 (function(){'use strict';if(window.LunexiaCore)return;
 function log(kind,msg){try{var k='lunexia.errors.v1';var a=JSON.parse(localStorage.getItem(k)||'[]');
- a.push({at:new Date().toISOString(),kind:kind,msg:String(msg||'').slice(0,300)});localStorage.setItem(k,JSON.stringify(a.slice(-30)));}catch(e){}}
+ var safe=window.LunexiaSecurity&&window.LunexiaSecurity.redact?window.LunexiaSecurity.redact(msg):String(msg||'').slice(0,200);a.push({at:new Date().toISOString(),kind:String(kind||'error').slice(0,20),msg:safe});localStorage.setItem(k,JSON.stringify(a.slice(-30)));}catch(e){}}
 var shown=false;
 function warn(){if(shown||!document.body)return;shown=true;
  var d=document.createElement('div');d.setAttribute('role','alert');
@@ -16,5 +16,5 @@ window.addEventListener('error',function(e){log('error',e.message);warn();});
 window.addEventListener('unhandledrejection',function(e){log('promise',e.reason&&e.reason.message||e.reason);});
 function net(){document.documentElement.dataset.lxOnline=navigator.onLine?'1':'0';}
 window.addEventListener('online',net);window.addEventListener('offline',net);net();
-window.LunexiaCore={version:'119',errors:function(){try{return JSON.parse(localStorage.getItem('lunexia.errors.v1')||'[]')}catch(e){return[]}}};
+window.LunexiaCore={version:'129',errors:function(){try{return JSON.parse(localStorage.getItem('lunexia.errors.v1')||'[]')}catch(e){return[]}}};
 })();

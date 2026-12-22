@@ -1,2 +1,15 @@
 [build]
   publish = "."
+
+# Cabeçalhos de segurança se um dia a Lunexia for publicada no Netlify.
+# No GitHub Pages (hospedagem atual) não há cabeçalhos personalizados;
+# a proteção equivalente vive nas meta tags CSP/referrer das páginas
+# e no security.js. Ver SECURITY.md.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(self), microphone=(self), geolocation=()"
+    Content-Security-Policy = "frame-ancestors 'self'"

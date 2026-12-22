@@ -46,23 +46,33 @@ async function exportWebM(){var cv=document.getElementById('qeCanvas');if(!cv||!
  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));a.download='lunexia-edicao-rapida.webm';a.click();status('Vídeo exportado em WebM ✓ Pronto para postar!')}
 function panel(){return '<section class="qe-panel" id="qePanel"><h3>⚡ Edição rápida com a Lunia</h3><p>Envie o vídeo + material de apoio, escolha o estilo e a Lunia monta legenda palavra por palavra, B-roll e linha do tempo.</p>'
  +'<div class="qe-grid"><div><canvas class="qe-preview" id="qeCanvas" width="540" height="960"></canvas><div class="qe-row"><button class="qe-btn primary" id="qePlay">▶ Reproduzir</button><button class="qe-btn" id="qeExport">⬇ Exportar WebM</button></div><div class="qe-status" id="qeStatus">Comece enviando o vídeo principal.</div></div>'
- +'<div><label>1 · Vídeo principal</label><div class="qe-row"><label class="qe-btn primary">🎬 Enviar vídeo<input type="file" id="qeMain" accept="video/*" hidden></label><label class="qe-btn">🖼️ Material de apoio<input type="file" id="qeSupport" accept="image/*,video/*" multiple hidden></label></div><div class="qe-thumbs" id="qeThumbs"></div>'
- +'<label>2 · Como você quer o vídeo?</label><input type="text" id="qePrompt" placeholder="Ex.: Reels dinâmico para divulgar minha empresa">'
+ +'<div><label>1 · Vídeo principal</label><div class="qe-row"><label class="qe-btn primary">🎬 Enviar vídeo<input type="file" id="qeMain" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v" hidden></label><label class="qe-btn">🖼️ Material de apoio<input type="file" id="qeSupport" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v" multiple hidden></label></div><div class="qe-thumbs" id="qeThumbs"></div>'
+ +'<label>2 · Como você quer o vídeo?</label><input type="text" id="qePrompt" placeholder="Ex.: Reels dinâmico para divulgar minha empresa" maxlength="200">'
  +'<label>3 · Estilo</label><div class="qe-row" id="qeStyles">'
  +[['reels','📱 Reels 9:16'],['karaoke','💬 Legenda karaokê'],['broll','🖼️ B-roll automático'],['zoom','🔍 Zoom de ênfase'],['pausas','✂️ Cortes nas pausas']].map(function(s){return '<button type="button" class="qe-btn'+(S.styles[s[0]]?' on':'')+'" data-qe-style="'+s[0]+'">'+s[1]+'</button>'}).join('')+'</div>'
  +'<label>4 · Legenda (edite à vontade)</label><textarea id="qeCaption" rows="3" placeholder="Escreva a fala do vídeo ou toque em Ouvir minha voz">Uma ideia, uma plataforma. Crie com a Lunexia!</textarea>'
  +'<div class="qe-row"><button class="qe-btn" id="qeListen">🎤 Ouvir minha voz</button><button class="qe-btn primary" id="qeApply">✨ Aplicar edição da Lunia</button></div>'
  +'<div class="qe-timeline" id="qeTimeline"></div></div></div></section>'}
 function bind(){
- document.getElementById('qeMain').onchange=function(e){var f=e.target.files[0];if(!f)return;if(S.mainUrl)URL.revokeObjectURL(S.mainUrl);S.mainUrl=URL.createObjectURL(f);
+ document.getElementById('qeMain').onchange=function(e){var f=e.target.files[0];if(!f)return;
+  if(!(/^(video\/(mp4|webm|quicktime|x-m4v))$/.test(f.type)||/\.(mp4|webm|mov|m4v)$/i.test(f.name))||f.size>200*1024*1024){
+   status('Envie um vídeo MP4, WebM ou MOV de até 200 MB.');e.target.value='';return;}
+  if(S.mainUrl)URL.revokeObjectURL(S.mainUrl);S.mainUrl=URL.createObjectURL(f);
   S.main=document.createElement('video');S.main.src=S.mainUrl;S.main.playsInline=true;S.main.crossOrigin='anonymous';
   S.main.onloadedmetadata=function(){buildCaptions();draw();status('Vídeo carregado: '+fmt(S.main.duration)+' ✓ Agora envie o apoio e aplique a edição.')};
   S.main.ontimeupdate=draw};
- document.getElementById('qeSupport').onchange=function(e){S.support=[];var th=document.getElementById('qeThumbs');th.innerHTML='';
-  Array.from(e.target.files).slice(0,8).forEach(function(f){var url=URL.createObjectURL(f),el;
+ document.getElementById('qeSupport').onchange=function(e){
+  S.support.forEach(function(s){if(s.url)URL.revokeObjectURL(s.url)});
+  S.support=[];var th=document.getElementById('qeThumbs');th.innerHTML='';
+  var files=Array.from(e.target.files).slice(0,8).filter(function(f){
+   return ((/^image\/(png|jpeg|webp|gif|bmp)$/.test(f.type)||
+     /^video\/(mp4|webm|quicktime|x-m4v)$/.test(f.type)||/\.(mp4|webm|mov|m4v)$/i.test(f.name))&&
+     f.size<=100*1024*1024);});
+  if(!files.length){status('Envie imagens PNG/JPG/WebP ou vídeos MP4/WebM/MOV de até 100 MB cada.');return;}
+  files.forEach(function(f){var url=URL.createObjectURL(f),el;
    if(f.type.indexOf('video')===0){el=document.createElement('video');el.src=url;el.muted=true;el.loop=true;el.playsInline=true;el.play().catch(function(){})}
    else{el=document.createElement('img');el.src=url}
-   el.onload=draw;el.onloadeddata=draw;th.appendChild(el);S.support.push({el:el,name:f.name})});
+   el.onload=draw;el.onloadeddata=draw;th.appendChild(el);S.support.push({el:el,name:String(f.name).slice(0,200),url:url})});
   renderTimeline();draw();status(S.support.length+' material(is) de apoio na linha do tempo ✓')};
  document.querySelectorAll('[data-qe-style]').forEach(function(b){b.onclick=function(){var k=b.dataset.qeStyle;S.styles[k]=!S.styles[k];b.classList.toggle('on',S.styles[k]);draw()}});
  document.getElementById('qePrompt').oninput=draw;

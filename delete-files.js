@@ -33,8 +33,8 @@ var T={
 function lang(){try{var l=(typeof window.lang!=='undefined'&&window.lang)||document.documentElement.lang||'pt';
  return String(l).slice(0,2)==='en'?'en':String(l).slice(0,2)==='es'?'es':'pt';}catch(e){return 'pt';}}
 function t(){return T[lang()];}
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){
- return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function toast(msg){try{if(typeof window.showToast==='function')window.showToast(msg);}catch(e){}}
 
 /* Confirmação própria da Lunexia (não usa o confirm() do navegador). */

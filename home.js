@@ -1,4 +1,4 @@
-/* Lunexia v128 · LX128-AA-7F3K9 · Criadora: Amanda Ashiley · Todos os direitos reservados. */
+/* Lunexia v129 · LX129-AA-8M4Q2 · Criadora: Amanda Ashiley · Todos os direitos reservados. */
 /* Lunexia — Tela inicial original.
    Saudação por horário/conta, Lunia em destaque com módulos orbitando,
    continuar de onde parou (projetos reais), criar rápido, dica e contador.

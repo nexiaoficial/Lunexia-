@@ -216,7 +216,7 @@ function build(){
    <div class="xl-sheetbar" id="xlSheetBar"></div>
    <div class="xl-statusbar" id="xlStatusBar"></div>
    <input type="file" id="xlFile" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden>
-   <input type="file" id="xlImgFile" accept="image/*" hidden>
+   <input type="file" id="xlImgFile" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden>
   </div>`;
   wire();
   render();
@@ -473,18 +473,40 @@ function sheetMenu(i,btn){
   setTimeout(()=>document.addEventListener('click',e=>{if(!m.contains(e.target))closeMenus()},{once:true}),10);
 }
 /* ---------- objetos flutuantes (gráficos/imagens/formas/texto) ---------- */
+const clampN=(v,min,max,fb)=>{const n=Number(v);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):fb};
+const safeColor=v=>/^#[0-9a-f]{6}$/i.test(String(v||''))?String(v):'#6d5cff';
+const safeImgSrc=v=>{const s=String(v||'');
+ return /^data:image\/(png|jpe?g|webp|gif|bmp);base64,[a-z0-9+/=]+$/i.test(s)||/^https:\/\/[^\s"'<>]+$/i.test(s)?s:''};
+function importCellValue(v,fromXlsx){
+  let s=String(v).slice(0,5000);
+  if(fromXlsx&&s.startsWith('='))return "'"+s;
+  if(/^\s*[=+\-@]/.test(s)&&!/^=[A-ZÀ-Ú0-9_.,:;()+\-*/%<>=&" ]+$/i.test(s.trim()))return "'"+s.trim();
+  return s;
+}
+function checkSheetFile(f){
+  if(!f||f.size>10*1024*1024||!/\.(csv|tsv|txt|xlsx|xls)$/i.test(f.name))throw new Error('file');
+}
+function checkSheetSize(sheets){
+  if(sheets.length>20)throw new Error('sheets');
+  let cells=0;
+  sheets.forEach(aoa=>{
+    if(aoa.length>5000)throw new Error('rows');
+    aoa.forEach(row=>{if(row.length>100)throw new Error('cols');cells+=row.length});
+  });
+  if(cells>200000)throw new Error('cells');
+}
 function renderObjects(){
   const box=el('xlObjects');if(!box)return;
   const tb=tab();
-  box.innerHTML=(tb.objects||[]).map((o,i)=>`<div class="xl-obj" data-obj="${i}" style="left:${o.x||60}px;top:${o.y||60}px;width:${o.w||420}px">
+  box.innerHTML=(tb.objects||[]).slice(0,100).map((o,i)=>`<div class="xl-obj" data-obj="${i}" style="left:${clampN(o.x,0,4000,60)}px;top:${clampN(o.y,0,4000,60)}px;width:${clampN(o.w,120,1100,420)}px">
     <div class="xl-obj-bar" data-drag="${i}"><b>${esc(o.title||o.kind)}</b>
       <button type="button" data-objact="edit" data-i="${i}" aria-label="${x().edit||'Editar'}">✎</button>
       <button type="button" data-objact="bigger" data-i="${i}" aria-label="+">＋</button>
       <button type="button" data-objact="smaller" data-i="${i}" aria-label="−">−</button>
       <button type="button" data-objact="del" data-i="${i}" aria-label="${x().delete||'Excluir'}">🗑</button></div>
-    ${o.kind==='chart'?`<canvas data-chartcv="${i}" width="${(o.w||420)-16}" height="${o.h||260}"></canvas>`:
-      o.kind==='image'?`<img src="${o.src}" alt="${esc(o.title||'')}">`:
-      o.kind==='shape'?`<div style="height:${o.h||110}px;border-radius:${o.shape==='circle'?'50%':o.shape==='round'?'24px':'8px'};background:linear-gradient(135deg,${o.color||'#6d5cff'},#b18cff);display:flex;align-items:center;justify-content:center;font-size:2rem">${esc(o.text||'◆')}</div>`:
+    ${o.kind==='chart'?`<canvas data-chartcv="${i}" width="${clampN(o.w,120,1100,420)-16}" height="${clampN(o.h,80,900,260)}"></canvas>`:
+      o.kind==='image'?`<img src="${esc(safeImgSrc(o.src))}" alt="${esc(o.title||'')}">`:
+      o.kind==='shape'?`<div style="height:${clampN(o.h,40,900,110)}px;border-radius:${o.shape==='circle'?'50%':o.shape==='round'?'24px':'8px'};background:linear-gradient(135deg,${safeColor(o.color)},#b18cff);display:flex;align-items:center;justify-content:center;font-size:2rem">${esc(o.text||'◆')}</div>`:
       `<div contenteditable="true" data-objtext="${i}" style="min-height:60px;outline:none">${esc(o.text||'Texto')}</div>`}
   </div>`).join('');
   (tb.objects||[]).forEach((o,i)=>{if(o.kind==='chart')drawChartInto(box.querySelector(`[data-chartcv="${i}"]`),o)});
@@ -791,6 +813,7 @@ function loadXlsxLib(){
   if(window.XLSX)return Promise.resolve(window.XLSX);
   return new Promise((res,rej)=>{const sc=document.createElement('script');
     sc.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+    sc.integrity='sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT';sc.crossOrigin='anonymous';sc.referrerPolicy='no-referrer';
     sc.onload=()=>res(window.XLSX);sc.onerror=rej;document.head.appendChild(sc);
     setTimeout(()=>{if(!window.XLSX)rej(new Error('timeout'))},12000)});
 }
@@ -812,19 +835,23 @@ async function exportXlsx(){
 }
 async function importFile(f){
   if(!f)return;
-  try{snapshot();
+  try{checkSheetFile(f);
+    let workbook;
     if(/\.xlsx?$/.test(f.name)){const XLSX=await loadXlsxLib();
       const book=XLSX.read(await f.arrayBuffer());
-      proj().workbook={active:0,names:{},history:[],changes:[],macros:[],sheets:book.SheetNames.map(name=>{
-        const tb=blankTab(name),aoa=XLSX.utils.sheet_to_json(book.Sheets[name],{header:1,raw:true});
-        aoa.forEach((row,r)=>row.forEach((v,c)=>{if(v!==undefined&&v!=='')tb.data[ref(r,c)]=String(v)}));return tb})};
-    }else{const rows=SE().parseCSV(await f.text());
+      const all=book.SheetNames.map(name=>XLSX.utils.sheet_to_json(book.Sheets[name],{header:1,raw:true}));
+      checkSheetSize(all);
+      workbook={active:0,names:{},history:[],changes:[],macros:[],sheets:book.SheetNames.map((name,si)=>{
+        const tb=blankTab(String(name).slice(0,31));
+        all[si].forEach((row,r)=>row.forEach((v,c)=>{if(v!==undefined&&v!=='')tb.data[ref(r,c)]=importCellValue(v,true)}));return tb})};
+    }else{const rows=SE().parseCSV(await f.text());checkSheetSize([rows]);
       const tb=blankTab(f.name.replace(/\.[^.]+$/,'').slice(0,31)||'Planilha1');
-      rows.forEach((row,r)=>row.forEach((v,c)=>{if(v!=='')tb.data[ref(r,c)]=v}));
-      proj().workbook={active:0,names:{},history:[],changes:[],macros:[],sheets:[tb]}}
-    proj().title=f.name.replace(/\.[^.]+$/,'');anchor={r:0,c:0};sel={r1:0,c1:0,r2:0,c2:0};
+      rows.forEach((row,r)=>row.forEach((v,c)=>{if(v!=='')tb.data[ref(r,c)]=importCellValue(v,false)}));
+      workbook={active:0,names:{},history:[],changes:[],macros:[],sheets:[tb]}}
+    snapshot();proj().workbook=workbook;
+    proj().title=f.name.replace(/\.[^.]+$/,'').slice(0,300);anchor={r:0,c:0};sel={r1:0,c1:0,r2:0,c2:0};
     changed();build();toast(x().done);
-  }catch(e){toast('⚠ '+(L()==='en'?'Could not import.':'Não foi possível importar.'))}
+  }catch(e){toast('⚠ '+(L()==='en'?'Could not import. Use CSV/XLSX up to 10 MB.':'Não foi possível importar. Use CSV/XLSX de até 10 MB.'))}
 }
 /* ---------- painéis ---------- */
 function findPanel(replace){
@@ -1230,13 +1257,16 @@ function exec(cmd){
         if(String(cellVal(r,t2.c1))!==b.dataset.slice)tb.hiddenRows.push(r);
       changed();render()});break}
   case 'pictures': el('xlImgFile').click();break;
-  case 'pictureUrl': {const u=prompt('URL da imagem','https://');
-    if(u&&/^https?:\/\//.test(u)){S();tb.objects.push({kind:'image',src:u,title:'Imagem',x:70,y:70,w:380,h:260});changed();render()}break}
-  case 'link': {const u=prompt(t('link')+' (URL ou #Planilha!A1)','https://');
+  case 'pictureUrl': {const raw=prompt('URL da imagem','https://');
+    const u=window.LunexiaSecurity?window.LunexiaSecurity.safeImageUrl(raw||''):null;
+    if(u){S();tb.objects.push({kind:'image',src:u,title:'Imagem',x:70,y:70,w:380,h:260});changed();render()}
+    else if(raw)toast('⚠ Use uma URL https de imagem.');break}
+  case 'link': {const raw=prompt(t('link')+' (URL ou #Planilha!A1)','https://');
+    const u=raw&&(raw.startsWith('#')?raw.slice(0,200):(window.LunexiaSecurity?window.LunexiaSecurity.safeUrl(raw):null));
     if(u){S();const cur=tb.data[ref(anchor.r,anchor.c)]||u;
       setCell(anchor.r,anchor.c,cur,true);
       tb.styles[ref(anchor.r,anchor.c)]=Object.assign({},selStyle(),{link:u,color:'#8ab4ff',underline:true});
-      changed();render()}break}
+      changed();render()}else if(raw)toast('⚠ Link inválido. Use https, e-mail ou #Planilha!A1.');break}
   case 'comment': case 'newComment': {const k=ref(anchor.r,anchor.c);
     const v=prompt(t('comment'),(tb.comments[k]&&tb.comments[k].text)||'');
     if(v!=null){S();if(v.trim())tb.comments[k]={text:v.trim(),at:Date.now(),resolved:false};else delete tb.comments[k];
@@ -1416,7 +1446,7 @@ function exec(cmd){
       `<div class="xl-item"><span>${esc(o.s.name)}</span><button type="button" class="xl-btn" data-unhide="${o.i}">${t('unhideSheet')}</button></div>`).join('')}</div>`);
     s.querySelectorAll('[data-unhide]').forEach(b=>b.onclick=()=>{snapshot();
       w.sheets[+b.dataset.unhide].hidden=false;w.active=+b.dataset.unhide;changed();render()});break}
-  case 'newWindow': window.open(location.href,'_blank');break;
+  case 'newWindow': window.open(location.href,'_blank','noopener,noreferrer');break;
   case 'arrange': {const sc=el('xlScroll');if(sc){sc.scrollTop=0;sc.scrollLeft=0}focusCell(0,0);break}
   case 'macros': {const s=panel(t('macros'),`<div class="xl-list">
       ${(w.macros||[]).map((m,i)=>`<div class="xl-item"><span><b>${esc(m.name)}</b> (${m.cmds.length})</span>
@@ -1667,6 +1697,7 @@ function wire(){
       else toast('⚠')}});
   el('xlFile').addEventListener('change',e=>{importFile(e.target.files[0]);e.target.value=''});
   el('xlImgFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;
+    if(!/^image\/(png|jpeg|webp|gif|bmp)$/.test(f.type)||f.size>12*1024*1024){toast('⚠ Escolha uma imagem PNG, JPG, WebP, GIF ou BMP de até 12 MB.');e.target.value='';return;}
     const rd=new FileReader();rd.onload=()=>{snapshot();
       tab().objects.push({kind:'image',src:rd.result,title:f.name,x:70,y:70,w:380,h:260});
       changed();render()};rd.readAsDataURL(f);e.target.value=''});
@@ -1688,7 +1719,7 @@ function wire(){
       if(e.shiftKey)sel={r1:Math.min(anchor.r,r),c1:Math.min(anchor.c,c),r2:Math.max(anchor.r,r),c2:Math.max(anchor.c,c)};
       else{anchor={r,c};sel={r1:r,c1:c,r2:r,c2:c};dragging=true}
       paintSel();td.focus({preventScroll:true});
-      const st=selStyle();if(st.link&&e.ctrlKey)window.open(st.link,'_blank');
+      const st=selStyle();if(st.link&&e.ctrlKey){const u=window.LunexiaSecurity?window.LunexiaSecurity.safeUrl(st.link):null;if(u)window.open(u,'_blank','noopener,noreferrer');}
     }else if(th&&th.dataset.col!==undefined){const c=+th.dataset.col;
       anchor={r:0,c};sel={r1:0,c1:c,r2:ROWS-1,c2:c};paintSel()}
     else if(th&&th.dataset.row!==undefined){const r=+th.dataset.row;

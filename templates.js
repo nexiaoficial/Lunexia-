@@ -13,8 +13,8 @@ design:{n:'Design',cats:[['Redes sociais',['Post promoção','Post frase','Capa 
 video:{n:'Vídeos',cats:[['Reels',['Reels apresentação','Reels dica rápida','Reels bastidores']],['Empresa',['Vídeo comercial','Depoimento','Lançamento']],['Evento',['Convite em vídeo','Retrospectiva','Parabéns']]]},
 photo:{n:'Fotos',cats:[['Retrato',['Retrato lunar','Foto perfil','Antes e depois']],['Produto',['Produto destaque','Promoção','Catálogo']],['Viagem',['Cartão viagem','Álbum capa','Recordação']]]}
 };
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function uid2(){return 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function uid2(){var s='t'+Date.now().toString(36);try{var b=new Uint8Array(8);crypto.getRandomValues(b);b.forEach(function(x){s+=x.toString(36)});}catch(e){s+=Math.random().toString(36).slice(2,10)}return s}
 function content(type,cat,title){
  var lines=[title,'Categoria: '+cat,'Edite este exemplo do seu jeito 🌙'];
  switch(type){

@@ -87,7 +87,7 @@ function buildDoc(){
   </div>
   <div class="of-stats" id="odStats"></div>
   <input type="file" id="odFile" accept=".txt,.html,.htm,.md,.doc" hidden>
-  <input type="file" id="odImgFile" accept="image/*" hidden>
+  <input type="file" id="odImgFile" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden>
   </div>`;
   wireDoc();
   if(window.LunexiaWordUI&&window.LunexiaWordUI.mount){try{window.LunexiaWordUI.mount({onCommand:(cmd,args,elm)=>window.LunexiaWordAdapter?window.LunexiaWordAdapter.executeUi(cmd,args,elm):(window.LunexiaWord&&window.LunexiaWord.execute(cmd,args,elm)),getState:()=>window.LunexiaWordAdapter?window.LunexiaWordAdapter.getUiState():(window.LunexiaWord&&window.LunexiaWord.getUiState?window.LunexiaWord.getUiState():{})})}catch(e){console.warn('LunexiaWordUI',e)}}
@@ -177,9 +177,11 @@ function wireDoc(){
   el('odTableDelCol').onclick=()=>{const c=tableCell();if(!c)return;const idx=[...c.parentNode.children].indexOf(c);
     if(c.parentNode.children.length>1){c.closest('table').querySelectorAll('tr').forEach(tr=>tr.children[idx]&&tr.children[idx].remove());docChanged()}};
   el('odImg').onclick=()=>el('odImgFile').click();
-  el('odImgFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  el('odImgFile').onchange=e=>{const f=e.target.files[0];if(!f)return;
+    if(!/^image\/(png|jpeg|webp|gif|bmp)$/.test(f.type)||f.size>12*1024*1024){toast('Escolha uma imagem PNG, JPG, WebP, GIF ou BMP de até 12 MB.');e.target.value='';return;}
+    const r=new FileReader();
     r.onload=()=>docExec('insertHTML',`<img src="${r.result}" alt="">`);r.readAsDataURL(f);e.target.value=''};
-  el('odLink').onclick=()=>{const u=prompt(x().linkUrl,'https://');if(u)docExec('createLink',u)};
+  el('odLink').onclick=()=>{const raw=prompt(x().linkUrl,'https://');const u=window.LunexiaSecurity?window.LunexiaSecurity.safeUrl(raw||''):null;if(u)docExec('createLink',u);else if(raw)toast('⚠ Link inválido. Use https ou e-mail.');};
   el('odBreak').onclick=()=>docExec('insertHTML','<hr class="page-break"><p></p>');
   el('odMargins').onchange=e=>{docSettings(docP()).margins=e.target.value;save(docP());applyDocLayout()};
   el('odOrient').onchange=e=>{docSettings(docP()).orientation=e.target.value;save(docP());applyDocLayout()};
@@ -194,16 +196,18 @@ function wireDoc(){
     if(pinch&&Math.abs(d-pinch)>24){setZoom(Math.max(0.3,Math.min(2.5,docZoom+(d>pinch?0.1:-0.1))));pinch=d}else if(!pinch)pinch=d}},{passive:true});
   el('odStage').addEventListener('touchend',()=>pinch=0);
   el('odImport').onclick=()=>el('odFile').click();
-  el('odFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(txt=>{
+  el('odFile').onchange=e=>{const f=e.target.files[0];if(!f)return;
+    if(f.size>5*1024*1024||!/\.(txt|html?|md|doc)$/i.test(f.name)){toast('⚠ Importe TXT, HTML, MD ou DOC de até 5 MB.');e.target.value='';return;}
+    f.text().then(txt=>{
     let html;
     if(/\.md$/i.test(f.name)&&DT())html=DT().markdownToHtml(txt);
     else if(/\.html?$|\.doc$/i.test(f.name)){const m=txt.match(/<body[^>]*>([\s\S]*)<\/body>/i);html=m?m[1]:txt}
     else html=DT()?DT().textToHtml(txt):'<p>'+esc(txt)+'</p>';
-    body.innerHTML=DT()?DT().sanitizeHtml(html):html;docP().title=f.name.replace(/\.[^.]+$/,'');el('odTitle').value=docP().title;
+    body.innerHTML=DT()?DT().sanitizeHtml(html):'<p>'+esc(txt)+'</p>';docP().title=f.name.replace(/\.[^.]+$/,'').slice(0,300);el('odTitle').value=docP().title;
     docChanged();toast(x().imported)});e.target.value=''};
   const exportHtml=ext=>{const p=docP(),st=docSettings(p);
     const html=DT()?DT().buildExportHtml({title:p.title,bodyHtml:body.innerHTML,header:st.header,footer:st.footer,pageNumbers:st.pageNumbers,margins:st.margins,orientation:st.orientation,lang:L()})
-      :'<!doctype html><html><head><meta charset="utf-8"></head><body>'+body.innerHTML+'</body></html>';
+      :'<!doctype html><html><head><meta charset="utf-8"></head><body>'+(window.LunexiaSecurity?window.LunexiaSecurity.sanitizeHtml(body.innerHTML):esc(body.innerHTML))+'</body></html>';
     download((p.title||'documento')+ext,html,ext==='.doc'?'application/msword':'text/html')};
   el('odExportDoc').onclick=()=>exportHtml('.doc');
   el('odExportHtml').onclick=()=>exportHtml('.html');
@@ -502,6 +506,7 @@ function loadXlsxLib(){
   return new Promise((res,rej)=>{
     const sc=document.createElement('script');
     sc.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+    sc.integrity='sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT';sc.crossOrigin='anonymous';sc.referrerPolicy='no-referrer';
     sc.onload=()=>res(window.XLSX);sc.onerror=rej;document.head.appendChild(sc);
     setTimeout(()=>{if(!window.XLSX)rej(new Error('timeout'))},12000);
   });
@@ -573,16 +578,29 @@ function wireSheet(){
   el('osImport').onclick=()=>el('osFile').click();
   el('osFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
     try{
-      snapshot();
+      if(f.size>10*1024*1024||!/\.(csv|tsv|txt|xlsx|xls)$/i.test(f.name))throw new Error('file');
+      const cellValImp=(v,fromXlsx)=>{let s=String(v).slice(0,5000);
+        if(fromXlsx&&s.startsWith('='))return "'"+s;
+        if(/^\s*[=+\-@]/.test(s)&&!/^=[A-ZÀ-Ú0-9_.,:;()+\-*/%<>=&" ]+$/i.test(s.trim()))return "'"+s.trim();
+        return s;};
+      const checkSize=sheets=>{if(sheets.length>20)throw new Error('sheets');let cells=0;
+        sheets.forEach(aoa=>{if(aoa.length>5000)throw new Error('rows');
+          aoa.forEach(row=>{if(row.length>100)throw new Error('cols');cells+=row.length})});
+        if(cells>200000)throw new Error('cells');};
+      let workbook;
       if(/\.xlsx?$/.test(f.name)){const XLSX=await loadXlsxLib();
         const book=XLSX.read(await f.arrayBuffer());
-        sheetP().workbook={active:0,sheets:book.SheetNames.map(name=>{
-          const t=blankTab(name),aoa=XLSX.utils.sheet_to_json(book.Sheets[name],{header:1,raw:true});
-          aoa.forEach((row,r)=>row.forEach((v,c)=>{if(v!==undefined&&v!=='')t.data[ref(r,c)]=String(v)}));return t})};
-      }else{const rows=SE().parseCSV(await f.text());const t=blankTab(f.name.replace(/\.[^.]+$/,'').slice(0,31)||'Planilha1');
-        rows.forEach((row,r)=>row.forEach((v,c)=>{if(v!=='')t.data[ref(r,c)]=v}));
-        sheetP().workbook={active:0,sheets:[t]}}
-      sheetP().title=f.name.replace(/\.[^.]+$/,'');sheetChanged();renderSheet2();toast(x().imported);
+        const all=book.SheetNames.map(name=>XLSX.utils.sheet_to_json(book.Sheets[name],{header:1,raw:true}));
+        checkSize(all);
+        workbook={active:0,sheets:book.SheetNames.map((name,si)=>{
+          const t=blankTab(String(name).slice(0,31));
+          all[si].forEach((row,r)=>row.forEach((v,c)=>{if(v!==undefined&&v!=='')t.data[ref(r,c)]=cellValImp(v,true)}));return t})};
+      }else{const rows=SE().parseCSV(await f.text());checkSize([rows]);
+        const t=blankTab(f.name.replace(/\.[^.]+$/,'').slice(0,31)||'Planilha1');
+        rows.forEach((row,r)=>row.forEach((v,c)=>{if(v!=='')t.data[ref(r,c)]=cellValImp(v,false)}));
+        workbook={active:0,sheets:[t]}}
+      snapshot();sheetP().workbook=workbook;
+      sheetP().title=f.name.replace(/\.[^.]+$/,'').slice(0,300);sheetChanged();renderSheet2();toast(x().imported);
     }catch(err){toast(x().xlsxFail)}
     e.target.value=''};
   el('osFormula').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();

@@ -1,4 +1,4 @@
-/* Lunexia v128 · LX128-AA-7F3K9 · Criadora: Amanda Ashiley · Todos os direitos reservados. */
+/* Lunexia v129 · LX129-AA-8M4Q2 · Criadora: Amanda Ashiley · Todos os direitos reservados. */
 /* Lunexia — criptografia dos dados do usuário neste aparelho.
    AES-256-GCM autenticado (IV aleatório a cada gravação) para projetos,
    conta, empresas/funcionários, conversas, suporte e dados pessoais.
@@ -196,7 +196,7 @@ function writeEncrypted(logical,value){
 function flushPending(){
  if(flushTimer){clearTimeout(flushTimer);flushTimer=null;}
  var items=Array.from(pending.entries());pending.clear();
- items.forEach(function(item){try{writeEncrypted(item[0],item[1]);}catch(e){errors.push('gravação cifrada falhou: '+item[0]);}});
+ items.forEach(function(item){try{writeEncrypted(item[0],item[1]);}catch(e){errors.push('gravação cifrada falhou');}});
 }
 function storeEncrypted(logical,value,immediate){
  value=String(value);cache.set(logical,value);
@@ -223,15 +223,166 @@ if(window.document)document.addEventListener('visibilitychange',function(){if(do
    cache.set(data.k,data.v);physical.set(data.k,name);
    var expected=physicalName(data.k);
    if(expected!==name)storeEncrypted(data.k,data.v,true);
-  }catch(e){errors.push('registro cifrado não pôde ser aberto: '+name);}
+  }catch(e){errors.push('registro cifrado não pôde ser aberto');}
  });
  names.forEach(function(name){
   if(!isSensitive(name))return;
   var value=rawGet(name);if(value==null)return;
   if(!cache.has(name))cache.set(name,value);
   try{storeEncrypted(name,cache.get(name),true);}
-  catch(e){errors.push('migração não concluída: '+name);}
+  catch(e){errors.push('migração não concluída');}
  });
+})();
+
+
+/* ---------- migração versionada dos dados locais (v129) ----------
+   Roda uma vez, preserva projetos/contas e nunca apaga o original:
+   registro ilegível fica intacto e ganha cópia de quarentena; se algo
+   falhar, a versão não avança e a migração tenta de novo na próxima
+   abertura (todas as etapas são idempotentes). */
+var DATA_VERSION = 2, VERSION_KEY = 'lunexia.dataVersion.v1';
+var migrationStatus = { from: null, to: DATA_VERSION, ok: true, failures: 0 };
+function migStr(v, max) { return typeof v === 'string' ? v.slice(0, max || 500) : ''; }
+function migJson(key, failures) {
+  if (!cache.has(key)) return undefined;
+  try { return JSON.parse(cache.get(key)); }
+  catch (e) {
+    failures.count++;
+    try {
+      var qk = 'lunexia.quarantine.' + key.replace(/[^A-Za-z0-9._-]/g, '_').slice(0, 80) + '.' + Date.now();
+      if (!cache.has(qk)) storeEncrypted(qk, cache.get(key), true);
+    } catch (_e) {}
+    return undefined;
+  }
+}
+function migWrite(key, value, before) {
+  var after = JSON.stringify(value);
+  if (after !== before) storeEncrypted(key, after, true);
+}
+(function migrateData() {
+  if (!expanded) { migrationStatus.ok = false; return; }
+  var current = 1;
+  try { current = Number(cache.get(VERSION_KEY)) || 1; } catch (e) {}
+  migrationStatus.from = current;
+  if (current >= DATA_VERSION) return;
+  var failures = { count: 0 };
+  try {
+    /* Conta: forma dos usuários e expiração da sessão antiga. */
+    var authBefore = cache.get('lunexia.auth.v1');
+    var auth = migJson('lunexia.auth.v1', failures);
+    if (auth && Array.isArray(auth.users)) {
+      auth.users = auth.users.filter(function (u) { return u && typeof u === 'object' && typeof u.id === 'string'; })
+        .slice(0, 50).map(function (u) {
+          u.name = migStr(u.name, 120); u.email = migStr(u.email, 254);
+          u.phone = migStr(u.phone, 24); u.recoveryEmail = migStr(u.recoveryEmail, 254);
+          u.recoveryPhone = migStr(u.recoveryPhone, 24);
+          if (u.picture && !/^https:\/\//.test(String(u.picture))) u.picture = '';
+          return u;
+        });
+      if (auth.session && typeof auth.session === 'object') {
+        var at = Number(auth.session.at) || Date.now();
+        if (!auth.session.expiresAt) auth.session.expiresAt = at + 30 * 24 * 60 * 60 * 1000;
+        if (!auth.session.lastActivity) auth.session.lastActivity = at;
+        if (!auth.session.guest && !auth.users.some(function (u) { return u.id === auth.session.userId; })) {
+          auth.session = null;
+        }
+      } else auth.session = null;
+      migWrite('lunexia.auth.v1', auth, authBefore);
+    }
+    /* Projetos de cada conta/visitante: só tipos e limites, conteúdo fica. */
+    Array.from(cache.keys()).forEach(function (key) {
+      if (key !== 'lunexia.v2' && key.indexOf('lunexia.v2.u.') !== 0) return;
+      var before = cache.get(key), state = migJson(key, failures);
+      if (!state || !Array.isArray(state.projects)) return;
+      state.projects = state.projects.filter(function (pr) { return pr && typeof pr === 'object'; })
+        .map(function (pr) {
+          pr.id = migStr(pr.id, 80) || ('p' + Math.random().toString(36).slice(2, 10));
+          pr.title = migStr(pr.title, 300);
+          pr.type = migStr(pr.type, 30) || 'doc';
+          if (typeof pr.docHtml !== 'string') pr.docHtml = '';
+          if (!Array.isArray(pr.slides)) pr.slides = [];
+          pr.slides = pr.slides.filter(function (s) { return typeof s === 'string'; }).slice(0, 500);
+          pr.slideIndex = Math.max(0, Math.min(Number(pr.slideIndex) || 0, Math.max(0, pr.slides.length - 1)));
+          return pr;
+        });
+      if (!state.settings || typeof state.settings !== 'object') state.settings = {};
+      ['displayName', 'workspaceName', 'bio', 'email'].forEach(function (f) {
+        state.settings[f] = migStr(state.settings[f], f === 'bio' ? 500 : 160);
+      });
+      migWrite(key, state, before);
+    });
+    /* Empresas: limites e e-mails únicos. */
+    var bizBefore = cache.get('lunexia.business.v1');
+    var biz = migJson('lunexia.business.v1', failures);
+    if (biz && typeof biz === 'object') {
+      biz.company = migStr(biz.company, 120); biz.codename = migStr(biz.codename, 60);
+      var seenMail = {};
+      biz.employees = (Array.isArray(biz.employees) ? biz.employees : []).slice(0, 2000)
+        .filter(function (e) { return e && typeof e === 'object'; }).map(function (e) {
+          e.id = migStr(e.id, 80); e.name = migStr(e.name, 120);
+          e.role = migStr(e.role, 80); e.dept = migStr(e.dept, 80);
+          e.email = migStr(e.email, 254).toLowerCase();
+          if (e.email && seenMail[e.email]) e.email = '';
+          if (e.email) seenMail[e.email] = 1;
+          return e;
+        });
+      migWrite('lunexia.business.v1', biz, bizBefore);
+    }
+    /* Notificações, conversas e suporte: forma e limites. */
+    var notifBefore = cache.get('lunexia.notifications.v1');
+    var notifs = migJson('lunexia.notifications.v1', failures);
+    if (Array.isArray(notifs)) {
+      var types = { chat: 1, creation: 1, version: 1, support: 1, lunexia: 1 };
+      notifs = notifs.filter(function (n) { return n && typeof n === 'object'; }).slice(0, 60)
+        .map(function (n) {
+          n.type = types[n.type] ? n.type : 'lunexia';
+          n.title = migStr(n.title, 120); n.body = migStr(n.body, 240);
+          n.at = Number(n.at) || Date.now(); n.read = !!n.read;
+          return n;
+        });
+      migWrite('lunexia.notifications.v1', notifs, notifBefore);
+    }
+    var convBefore = cache.get('lunexia.lunia.conversations.v1');
+    var convs = migJson('lunexia.lunia.conversations.v1', failures);
+    if (Array.isArray(convs)) {
+      convs = convs.filter(function (c) { return c && typeof c === 'object'; }).slice(0, 30)
+        .map(function (c) {
+          c.id = migStr(c.id, 80); c.title = migStr(c.title, 120);
+          c.msgs = (Array.isArray(c.msgs) ? c.msgs : []).slice(0, 200).map(function (m) {
+            return { who: m && m.who === 'user' ? 'user' : 'lunia', text: migStr(m && m.text, 20000) };
+          });
+          return c;
+        });
+      migWrite('lunexia.lunia.conversations.v1', convs, convBefore);
+    }
+    Array.from(cache.keys()).forEach(function (key) {
+      if (key.indexOf('lunexia.support.tickets.') !== 0) return;
+      var before = cache.get(key), tickets = migJson(key, failures);
+      if (!Array.isArray(tickets)) return;
+      tickets = tickets.filter(function (x) { return x && typeof x === 'object'; }).slice(0, 50)
+        .map(function (x) {
+          x.protocol = migStr(x.protocol, 40).replace(/[^A-Za-z0-9-]/g, '');
+          x.subject = migStr(x.subject, 120); x.message = migStr(x.message, 4000);
+          x.name = migStr(x.name, 120); x.email = migStr(x.email, 254);
+          if (x.attachment && !/^data:image\/(png|jpe?g|webp|gif|bmp);base64,/.test(String(x.attachment.dataUrl || ''))) {
+            x.attachment = null;
+          }
+          return x;
+        });
+      migWrite(key, tickets, before);
+    });
+  } catch (e) { failures.count++; }
+  migrationStatus.failures = failures.count;
+  if (failures.count) {
+    migrationStatus.ok = false;
+    errors.push('migração de dados aguardando nova tentativa');
+    if (window.LunexiaSecurity) window.LunexiaSecurity.log('migration_failed');
+    return;
+  }
+  try {
+    storeEncrypted(VERSION_KEY, String(DATA_VERSION), true);
+    if (window.LunexiaSecurity) window.LunexiaSecurity.log('migration_ok');
+  } catch (e) { migrationStatus.ok = false; }
 })();
 
 function virtualKeys(){
@@ -295,8 +446,19 @@ window.LunexiaSecureStorage={
  isSensitive:isSensitive,
  flush:flushPending,
  raw:function(key){flushPending();key=String(key);return isSensitive(key)?rawGet(physical.get(key)||physicalName(key)):rawGet(key);},
+ validateImport:function(key,value){
+  key=String(key);value=String(value);
+  if(key===KEY_NAME||key.indexOf(PREFIX)===0)return false;
+  if(key!=='userName'&&!/^lunexia\.[A-Za-z0-9._-]{1,180}$/.test(key))return false;
+  if(value.length>4000000)return false;
+  if(isSensitive(key)&&value.indexOf(MAGIC)===0){
+   try{return decryptEnvelope(value).k===key;}catch(e){return false;}
+  }
+  return true;
+ },
  importRaw:function(key,value){
   key=String(key);value=String(value);
+  if(!window.LunexiaSecureStorage.validateImport(key,value))throw new Error('backup inválido');
   if(isSensitive(key)&&value.indexOf(MAGIC)===0){
    var data=decryptEnvelope(value);
    if(data.k!==key)throw new Error('backup de outra chave');
@@ -305,6 +467,6 @@ window.LunexiaSecureStorage={
   }
   api.setItem(key,value);
  },
- status:function(){return{algorithm:'AES-256-GCM',protectedRecords:cache.size,errors:errors.slice()};}
+ status:function(){return{algorithm:'AES-256-GCM',protectedRecords:cache.size,dataVersion:DATA_VERSION,migration:migrationStatus,errors:errors.slice()};}
 };
 })();

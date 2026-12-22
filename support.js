@@ -68,8 +68,21 @@ function account(){
   name:u.name||settings.displayName||'',email:u.email||settings.email||''};
 }
 function storageKey(){return 'lunexia.support.tickets.'+account().id;}
+var TICKET_TYPES=['error','improvement','complaint','praise','other'];
 function readTickets(){try{var v=JSON.parse(localStorage.getItem(storageKey())||'[]');
- return Array.isArray(v)?v:[];}catch(e){return[];}}
+ if(!Array.isArray(v))return[];
+ return v.filter(function(x){return x&&typeof x==='object'}).slice(0,50).map(function(x){
+  x.protocol=String(x.protocol||'').replace(/[^A-Za-z0-9-]/g,'').slice(0,40);
+  x.type=TICKET_TYPES.indexOf(x.type)>=0?x.type:'other';
+  x.subject=String(x.subject||'').slice(0,120);
+  x.message=String(x.message||'').slice(0,4000);
+  x.name=String(x.name||'').slice(0,120);
+  x.email=String(x.email||'').slice(0,254);
+  x.device=String(x.device||'').slice(0,500);
+  x.attachmentName=String(x.attachmentName||'').slice(0,160);
+  x.createdAt=Number(x.createdAt)||Date.now();
+  if(x.attachment&&!/^data:image\/(png|jpe?g|webp|gif|bmp);base64,/.test(String(x.attachment.dataUrl||'')))x.attachment=null;
+  return x;});}catch(e){return[];}}
 function writeTickets(list){try{localStorage.setItem(storageKey(),JSON.stringify(list.slice(0,50)));return true;}
  catch(e){return false;}}
 function deviceInfo(){
@@ -85,7 +98,7 @@ function protocol(){
  catch(e){rand=Math.random().toString(36).slice(2).toUpperCase();}
  return 'LX-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+(rand+'0000').slice(0,6);
 }
-function typeLabel(type){return t()[type]||type;}
+function typeLabel(type){return t()[TICKET_TYPES.indexOf(type)>=0?type:'other']||type;}
 function ticketText(ticket){
  var L=t();
  return L.hello+'\n\n'+L.protocol+': '+ticket.protocol+'\n'+L.type+': '+typeLabel(ticket.type)+
@@ -100,10 +113,10 @@ function mailto(ticket){
 var attachment=null; /* {name,type,size,dataUrl} */
 function values(root){
  return {type:root.querySelector('[data-support-type]').value,
-  subject:root.querySelector('[data-support-subject]').value.trim(),
-  message:root.querySelector('[data-support-message]').value.trim(),
-  name:root.querySelector('[data-support-name]').value.trim(),
-  email:root.querySelector('[data-support-email]').value.trim()};
+  subject:root.querySelector('[data-support-subject]').value.trim().slice(0,120),
+  message:root.querySelector('[data-support-message]').value.trim().slice(0,4000),
+  name:root.querySelector('[data-support-name]').value.trim().slice(0,120),
+  email:root.querySelector('[data-support-email]').value.trim().slice(0,254)};
 }
 function setError(root,key,msg){
  var input=root.querySelector('[data-support-'+key+']');
@@ -118,7 +131,7 @@ function validate(root,focus){
   ['type',v.type?'':L.requiredType],
   ['subject',v.subject.length>=3?'':L.requiredSubject],
   ['message',v.message.length>=10?'':L.requiredMessage],
-  ['email',(!v.email||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email))?'':L.invalidEmail]];
+  ['email',(!v.email||(v.email.length<=254&&/^[^\s@<>()\[\]\\,;:"']+@[^\s@<>()\[\]\\,;:"']+\.[^\s@<>()\[\]\\,;:"']{2,}$/.test(v.email)))?'':L.invalidEmail]];
  checks.forEach(function(c){var good=setError(root,c[0],c[1]);
   if(!good){ok=false;if(!first)first=root.querySelector('[data-support-'+c[0]+']');}});
  if(!ok&&focus&&first)first.focus();
@@ -194,7 +207,7 @@ function download(ticket){
  if(!URL.createObjectURL)return;
  var blob=new Blob([ticketText(ticket)],{type:'text/plain;charset=utf-8'});
  var url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download='lunexia-sac-'+ticket.protocol+'.txt';
+ a.href=url;a.download='lunexia-sac-'+String(ticket.protocol||'').replace(/[^A-Za-z0-9-]/g,'')+'.txt';
  document.body.appendChild(a);a.click();a.remove();
  setTimeout(function(){URL.revokeObjectURL(url);},1000);
 }
@@ -228,7 +241,7 @@ function render(){
   field('email',L.email,'<input id="lxSupport-email" data-support-email type="email" autocomplete="email" maxlength="160" placeholder="'+esc(L.emailPh)+'" aria-describedby="lxSupport-email-help">',L.emailHelp,false)+
   '<div class="field full"><label>'+esc(L.device)+'</label><div class="lx-support-device" data-support-device>'+esc(deviceInfo())+'</div></div>'+
   '<div class="field full"><label for="lxSupport-file">'+esc(L.attach)+'</label>'+
-   '<div class="lx-support-file"><input id="lxSupport-file" data-support-file type="file" accept="image/*" aria-describedby="lxSupport-file-help">'+
+   '<div class="lx-support-file"><input id="lxSupport-file" data-support-file type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" aria-describedby="lxSupport-file-help">'+
    '<img class="lx-support-preview" data-support-preview alt="" hidden>'+
    '<button type="button" class="lx-support-secondary" data-support-remove-file hidden>'+esc(L.remove)+'</button></div>'+
    '<div class="lx-support-help" id="lxSupport-file-help">'+esc(L.attachHelp)+'</div>'+
@@ -277,7 +290,7 @@ function render(){
   var f=file.files&&file.files[0];attachment=null;showAttachment();
   var err=section.querySelector('[data-support-error="file"]');err.textContent='';
   if(!f)return;
-  if(!/^image\//.test(f.type)){err.textContent=t().imageType;file.value='';return;}
+  if(!/^image\/(png|jpeg|webp|gif|bmp)$/.test(f.type)){err.textContent=t().imageType;file.value='';return;}
   if(f.size>MAX_IMAGE){err.textContent=t().imageSize;file.value='';return;}
   var reader=new FileReader();
   reader.onload=function(){attachment={name:f.name,type:f.type,size:f.size,dataUrl:String(reader.result||'')};showAttachment();};

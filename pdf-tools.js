@@ -611,9 +611,9 @@
     if (!mem.pdfFile || !mem.pdfUrl) { box.innerHTML = ''; return; }
     box.innerHTML =
       '<p class="lxpdf-pdfmeta">📄 <strong>' + esc(mem.pdfFile.name) + '</strong> · ' + esc(fmtSize(mem.pdfFile.size)) + '</p>' +
-      '<iframe class="lxpdf-frame" data-lxpdf-frame title="' + esc(mem.pdfFile.name) + '" src="' + mem.pdfUrl + '"></iframe>' +
+      '<iframe class="lxpdf-frame" data-lxpdf-frame referrerpolicy="no-referrer" title="' + esc(mem.pdfFile.name) + '" src="' + mem.pdfUrl + '"></iframe>' +
       '<div class="lxpdf-actions">' +
-      '<a class="lxpdf-btn" data-lxpdf-newtab href="' + mem.pdfUrl + '" target="_blank" rel="noopener">' + esc(x.newTab) + '</a>' +
+      '<a class="lxpdf-btn" data-lxpdf-newtab href="' + mem.pdfUrl + '" target="_blank" rel="noopener noreferrer">' + esc(x.newTab) + '</a>' +
       '<button type="button" class="lxpdf-btn" data-lxpdf-closepdf>' + esc(x.closePdf) + '</button></div>';
     box.querySelector('[data-lxpdf-closepdf]').addEventListener('click', closePdf);
   }
@@ -627,14 +627,20 @@
     var x = t();
     if (!file) return false;
     var isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
-    if (!isPdf) { msg('[data-lxpdf-openmsg]', x.notPdf); return false; }
-    if (mem.pdfUrl) URL.revokeObjectURL(mem.pdfUrl);
-    mem.pdfFile = file;
-    mem.pdfUrl = URL.createObjectURL(file);
-    mem.extracted = '';
-    msg('[data-lxpdf-openmsg]', '');
-    renderViewer(); renderExtracted();
-    return true;
+    if (!isPdf || file.size > 25 * 1024 * 1024) { msg('[data-lxpdf-openmsg]', x.notPdf); return false; }
+    return file.slice(0, 5).arrayBuffer().then(function (buf) {
+      var b = new Uint8Array(buf);
+      if (!(b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46 && b[4] === 0x2d)) {
+        msg('[data-lxpdf-openmsg]', x.notPdf); return false;
+      }
+      if (mem.pdfUrl) URL.revokeObjectURL(mem.pdfUrl);
+      mem.pdfFile = file;
+      mem.pdfUrl = URL.createObjectURL(file);
+      mem.extracted = '';
+      msg('[data-lxpdf-openmsg]', '');
+      renderViewer(); renderExtracted();
+      return true;
+    }).catch(function () { msg('[data-lxpdf-openmsg]', x.notPdf); return false; });
   }
 
   function restoreMem() {

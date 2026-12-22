@@ -32,8 +32,8 @@ var T={
 function lang(){try{var l=(typeof window.lang!=='undefined'&&window.lang)||document.documentElement.lang||'pt';
  return String(l).slice(0,2)==='en'?'en':String(l).slice(0,2)==='es'?'es':'pt';}catch(e){return 'pt';}}
 function t(){return T[lang()];}
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){
- return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function tri(arr){return arr[lang()==='en'?1:lang()==='es'?2:0]||arr[0];}
 
 var panel,menu,pane,dots,current='create';
@@ -45,8 +45,34 @@ function commandEls(){
 /* ---------- tela limpa: saudação, categorias, histórico lateral ---------- */
 var hero,cats,side,histList,currentConv=null,saveTimer=null;
 var CONV_KEY='lunexia.lunia.conversations.v1';
-function loadConvs(){try{var a=JSON.parse(localStorage.getItem(CONV_KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){return[];}}
-function saveConvs(a){try{localStorage.setItem(CONV_KEY,JSON.stringify(a.slice(0,30)));}catch(e){}}
+function convKey(){
+ var u=window.LUNEXIA_USER||{};
+ return CONV_KEY+'.'+String(u.id||u.email||'guest').slice(0,120);
+}
+function normalizeConvs(a){
+ if(!Array.isArray(a))return[];
+ return a.filter(function(c){return c&&typeof c==='object'}).slice(0,30).map(function(c){
+  return {id:String(c.id||'').slice(0,80),title:String(c.title||'').slice(0,120),
+   ts:Number(c.ts)||0,
+   msgs:(Array.isArray(c.msgs)?c.msgs:[]).slice(0,200).map(function(m){
+    return {who:m&&m.who==='user'?'user':'lunia',text:String(m&&m.text||'').slice(0,20000)};})};});
+}
+function loadConvs(){
+ try{
+  var key=convKey(),raw=localStorage.getItem(key);
+  if(raw==null){
+   /* Migra o histórico antigo global para a conta atual, uma vez. */
+   var legacy=localStorage.getItem(CONV_KEY);
+   if(legacy!=null){
+    localStorage.setItem(key,legacy);
+    localStorage.removeItem(CONV_KEY);
+    raw=legacy;
+   }
+  }
+  return normalizeConvs(JSON.parse(raw||'[]'));
+ }catch(e){return[];}
+}
+function saveConvs(a){try{localStorage.setItem(convKey(),JSON.stringify(normalizeConvs(a)));}catch(e){}}
 function syncEmpty(){
  if(!panel)return;
  var log=panel.querySelector('#luniaLog');
@@ -151,20 +177,30 @@ async function unzipText(file,names){
  var eocd=-1;for(var i=buf.length-22;i>=Math.max(0,buf.length-66000);i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}}
  if(eocd<0)throw new Error('zip');
  var count=dv.getUint16(eocd+10,true),off=dv.getUint32(eocd+16,true),out=[];
+ if(count>2000||off>=buf.length)throw new Error('zip');
+ var totalOut=0;
  for(var n=0;n<count;n++){
-  if(dv.getUint32(off,true)!==0x02014b50)break;
+  if(off+46>buf.length||dv.getUint32(off,true)!==0x02014b50)break;
   var method=dv.getUint16(off+10,true),csize=dv.getUint32(off+20,true),
+      usize=dv.getUint32(off+24,true),
       nlen=dv.getUint16(off+28,true),elen=dv.getUint16(off+30,true),clen=dv.getUint16(off+32,true),
       lho=dv.getUint32(off+42,true);
+  if(nlen>1024||off+46+nlen>buf.length)throw new Error('zip');
   var name=new TextDecoder().decode(buf.slice(off+46,off+46+nlen));
   if(names.some(function(x){return name===x||name.indexOf(x)===0;})){
+   if(out.length>=50||csize>8*1024*1024||usize>16*1024*1024)throw new Error('zip-big');
+   if(lho+30>buf.length||dv.getUint32(lho,true)!==0x04034b50)throw new Error('zip');
    var lnlen=dv.getUint16(lho+26,true),lelen=dv.getUint16(lho+28,true),start=lho+30+lnlen+lelen;
+   if(start<0||start+csize>buf.length)throw new Error('zip');
    var data=buf.slice(start,start+csize),bytes;
    if(method===0)bytes=data;
    else if(method===8&&window.DecompressionStream){
     var stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
     bytes=new Uint8Array(await new Response(stream).arrayBuffer());
    } else continue;
+   if(bytes.length>16*1024*1024)throw new Error('zip-big');
+   totalOut+=bytes.length;
+   if(totalOut>32*1024*1024)throw new Error('zip-big');
    out.push(xmlText(new TextDecoder().decode(bytes)));
   }
   off+=46+nlen+elen+clen;
@@ -172,12 +208,13 @@ async function unzipText(file,names){
  return out.join('\n');
 }
 async function readAttachment(file){
- var name=file.name.toLowerCase(),type=file.type||'';
+ var name=String(file.name||'').toLowerCase(),type=file.type||'';
  if(file.size>8*1024*1024)throw new Error('big');
- if(type.indexOf('image/')===0){
+ if(type.indexOf('image/')===0&&!/^image\/(png|jpeg|webp|gif|bmp)$/.test(type))throw new Error('type');
+ if(/^image\/(png|jpeg|webp|gif|bmp)$/.test(type)){
   var url=await new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(fr.result)};fr.onerror=rej;fr.readAsDataURL(file);});
   var dims=await new Promise(function(res){var im=new Image();im.onload=function(){res(im.naturalWidth+'×'+im.naturalHeight)};im.onerror=function(){res('')};im.src=url;});
-  pendingAttach={name:file.name,text:'[Imagem anexada: '+file.name+(dims?', '+dims+' px':'')+']',image:url};
+  pendingAttach={name:String(file.name).slice(0,200),text:'[Imagem anexada: '+String(file.name).slice(0,200)+(dims?', '+dims+' px':'')+']',image:url};
   return pendingAttach;
  }
  var text='';
@@ -185,12 +222,15 @@ async function readAttachment(file){
  else if(/\.xlsx$/.test(name))text=await unzipText(file,['xl/sharedStrings.xml','xl/worksheets/']);
  else if(/\.pptx$/.test(name))text=await unzipText(file,['ppt/slides/']);
  else if(/\.pdf$/.test(name)||type==='application/pdf'){
-  var raw=new TextDecoder('latin1').decode(await file.arrayBuffer()),parts=[];
+  var pdfBuf=await file.arrayBuffer();
+  var head=new Uint8Array(pdfBuf.slice(0,5));
+  if(!(head[0]===0x25&&head[1]===0x50&&head[2]===0x44&&head[3]===0x46&&head[4]===0x2d))throw new Error('pdf');
+  var raw=new TextDecoder('latin1').decode(pdfBuf),parts=[];
   raw.replace(/\((?:\\.|[^\\)]){2,}\)\s*Tj/g,function(m){parts.push(m.slice(1,m.lastIndexOf(')')).replace(/\\([()\\])/g,'$1'));return m;});
   text=parts.join(' ');
   if(!text.trim())text='[PDF anexado: '+file.name+'. Não consegui extrair texto legível deste PDF no navegador.]';
  }
- else if(type.indexOf('text/')===0||/\.(txt|md|csv|tsv|json|xml|html?|css|js|log)$/.test(name))text=await file.text();
+ else if(type.indexOf('text/')===0||/\.(txt|md|csv|tsv|json|xml|html?|css|js|log)$/.test(name))text=await file.slice(0,256*1024).text();
  else text='[Arquivo anexado: '+file.name+' ('+(type||'tipo desconhecido')+', '+Math.max(1,Math.round(file.size/1024))+' KB). Formato sem leitura de texto no navegador.]';
  attachText(file,text);
  return pendingAttach;
@@ -199,7 +239,7 @@ function showAttachChip(form,input){
  var old=form.parentElement.querySelector('.lx-attach-chip');if(old)old.remove();
  if(!pendingAttach)return;
  var chip=document.createElement('div');chip.className='lx-attach-chip';chip.setAttribute('role','status');
- chip.innerHTML=(pendingAttach.image?'<img alt="" src="'+pendingAttach.image+'">':'<span aria-hidden="true">📎</span>')+
+ chip.innerHTML=(pendingAttach.image?'<img alt="" src="'+esc(pendingAttach.image)+'">':'<span aria-hidden="true">📎</span>')+
   '<span class="lx-attach-name"></span><button type="button" aria-label="Remover anexo">×</button>';
  chip.querySelector('.lx-attach-name').textContent=pendingAttach.name+' · lido pela Lunia';
  chip.querySelector('button').addEventListener('click',function(){pendingAttach=null;chip.remove();input.focus();});
@@ -242,13 +282,14 @@ function buildCora(){
    var attach=document.createElement('button');attach.type='button';
    attach.className='lx-attach';attach.dataset.lxAttach='1';attach.textContent='+';
    var file=document.createElement('input');file.type='file';file.hidden=true;
+   file.accept='image/png,image/jpeg,image/webp,image/gif,image/bmp,.pdf,.docx,.xlsx,.pptx,.txt,.md,.csv,.tsv,.json,.xml,.html,.htm,.log';
    file.setAttribute('aria-hidden','true');file.tabIndex=-1;
    attach.addEventListener('click',function(){file.click();});
    file.addEventListener('change',async function(){
     var chosen=file.files&&file.files[0];file.value='';if(!chosen)return;
     attach.disabled=true;attach.textContent='…';
     try{await readAttachment(chosen);showAttachChip(form,input);}
-    catch(e){pendingAttach={name:chosen.name,text:'[Não consegui ler '+chosen.name+' neste navegador.]'};showAttachChip(form,input);}
+    catch(e){if(window.LunexiaSecurity)window.LunexiaSecurity.log('file_rejected');pendingAttach={name:String(chosen.name).slice(0,200),text:'[Não consegui ler este arquivo neste navegador. Tente imagem PNG/JPG, PDF, Word, Excel, PowerPoint ou texto de até 8 MB.]'};showAttachChip(form,input);}
     attach.disabled=false;attach.textContent='+';input.focus();});
    form.insertBefore(attach,input);form.appendChild(file);
   }

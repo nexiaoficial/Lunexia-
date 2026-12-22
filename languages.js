@@ -211,8 +211,8 @@ var REGION_CURRENCY = { BR:'BRL', PT:'EUR', US:'USD', GB:'GBP', ES:'EUR', MX:'MX
 function lsGet(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }
 function lsSet(k,v){ try { localStorage.setItem(k,v); } catch (e) {} }
 function norm(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
-function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){
-  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
 function parseCode(code){
   var parts = String(code||'').trim().replace(/_/g,'-').split('-').filter(Boolean);

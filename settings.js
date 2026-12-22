@@ -1,4 +1,4 @@
-/* Lunexia v128 · LX128-AA-7F3K9 · Amanda Ashiley
+/* Lunexia v129 · LX129-AA-8M4Q2 · Amanda Ashiley
    Configurações completas com identidade lunar própria.
    Preferências locais por conta/aparelho; honesto onde depende do navegador. */
 (function(){
@@ -18,8 +18,15 @@ function prefKey(){return 'lunexia.preferences.'+account().id;}
 var DEFAULTS={theme:'lunar',density:'comfortable',animations:true,fontScale:100,
  contrast:false,strongFocus:false,bigTargets:false,
  reminders:true,sound:false,vibration:true,visitCount:true};
-function prefs(){try{return Object.assign({},DEFAULTS,JSON.parse(localStorage.getItem(prefKey())||'{}'));}
- catch(e){return Object.assign({},DEFAULTS);}}
+function prefs(){var p;
+ try{p=Object.assign({},DEFAULTS,JSON.parse(localStorage.getItem(prefKey())||'{}'));}
+ catch(e){p=Object.assign({},DEFAULTS);}
+ if(!['lunar','aurora','light'].includes(p.theme))p.theme='lunar';
+ if(!['comfortable','compact'].includes(p.density))p.density='comfortable';
+ p.fontScale=Math.max(90,Math.min(130,Number(p.fontScale)||100));
+ ['animations','contrast','strongFocus','bigTargets','reminders','sound','vibration','visitCount']
+  .forEach(function(k){p[k]=typeof p[k]==='boolean'?p[k]:DEFAULTS[k];});
+ return p;}
 function savePrefs(p){try{localStorage.setItem(prefKey(),JSON.stringify(p));}catch(e){}applyPrefs(p);}
 /* Aparência (pedido da Amanda): Lunar é o padrão e segue o aparelho —
    sistema claro vira Claro, sistema escuro vira Aurora, trocando sozinho
@@ -196,8 +203,8 @@ function panelHTML(key){
   row(L('Contagem de visitas neste aparelho','Visit counting on this device','Conteo de visitas en este aparato'),
    L('Sem cookies e sem dados pessoais; números só para a criadora.','No cookies and no personal data; numbers only for the creator.','Sin cookies ni datos personales; números solo para la creadora.'),
    switchPref('visitCount',L('Contagem de visitas','Visit counting','Conteo de visitas')))+
-  '<div class="lx-set-actions"><a class="lx-set-secondary" style="text-decoration:none" href="privacy.html" target="_blank" rel="noopener">'+L('Política de Privacidade','Privacy Policy','Política de Privacidad')+'</a>'+
-  '<a class="lx-set-secondary" style="text-decoration:none" href="terms.html" target="_blank" rel="noopener">'+L('Termos de Serviço','Terms of Service','Términos de Servicio')+'</a></div>';
+  '<div class="lx-set-actions"><a class="lx-set-secondary" style="text-decoration:none" href="privacy.html" target="_blank" rel="noopener noreferrer">'+L('Política de Privacidade','Privacy Policy','Política de Privacidad')+'</a>'+
+  '<a class="lx-set-secondary" style="text-decoration:none" href="terms.html" target="_blank" rel="noopener noreferrer">'+L('Termos de Serviço','Terms of Service','Términos de Servicio')+'</a></div>';
  if(key==='data'){
   var bytes=storageBytes(),pct=Math.min(100,Math.round(bytes/(5*1048576)*100));
   return '<h3>'+L('Dados e armazenamento','Data & storage','Datos y almacenamiento')+'</h3><p>'+
@@ -216,9 +223,9 @@ function panelHTML(key){
    '<input type="file" accept="application/json,.json" data-lx-import></label>'+
    '<button type="button" class="lx-set-secondary" data-lx-clear-cache>'+L('Limpar cache do aplicativo','Clear app cache','Limpiar caché')+'</button>'+
    '<button type="button" class="lx-set-danger" data-lx-reset-prefs>'+L('Restaurar preferências','Reset preferences','Restaurar preferencias')+'</button></div>'+
-   '<p>'+L('Importar substitui os dados locais da Lunexia neste navegador depois da sua confirmação.',
-     'Importing replaces local Lunexia data in this browser after your confirmation.',
-     'Importar reemplaza los datos locales de Lunexia en este navegador tras tu confirmación.')+'</p>';
+   '<p>'+L('Este backup é conferido antes de importar: arquivo inválido não muda nada. Como ele é criptografado para este aparelho/navegador, a restauração funciona aqui; guarde o arquivo em lugar seguro.',
+     'This backup is checked before importing: an invalid file changes nothing. Because it is encrypted for this device/browser, restore works here; keep the file somewhere safe.',
+     'Esta copia se comprueba antes de importar: un archivo inválido no cambia nada. Como está cifrada para este aparato/navegador, la restauración funciona aquí; guarda el archivo en un lugar seguro.')+'</p>';
  }
  if(key==='app'){
   var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
@@ -237,13 +244,13 @@ function panelHTML(key){
   '<p><strong>Lunexia 🌙</strong> · '+L('Uma ideia, uma plataforma. Documentos, planilhas, apresentações, notas, tarefas, formulários, e-mail, banco de dados, design, vídeos e fotos, com a Lunia integrada.',
    'One idea, one platform. Documents, spreadsheets, presentations, notes, tasks, forms, email, database, design, videos and photos, with Lunia built in.',
    'Una idea, una plataforma. Documentos, hojas, presentaciones, notas, tareas, formularios, correo, base de datos, diseño, videos y fotos, con Lunia integrada.')+'</p>'+
-  '<dl class="lx-set-kv"><dt>'+L('Versão','Version','Versión')+'</dt><dd>Lunexia Web · v128</dd>'+
+  '<dl class="lx-set-kv"><dt>'+L('Versão','Version','Versión')+'</dt><dd data-lx-version-tap>Lunexia Web · v129</dd>'+
   '<dt>'+L('Criadora','Creator','Creadora')+'</dt><dd>Amanda Ashiley</dd>'+
   '<dt>'+L('Suporte','Support','Soporte')+'</dt><dd>lunexialunia@gmail.com</dd></dl>'+
   '<p>'+L('© 2026 Lunexia · Criadora: Amanda Ashiley · Todos os direitos reservados. Use somente o endereço oficial: lunexiaoficial.github.io/Lunexia-/','© 2026 Lunexia · Creator: Amanda Ashiley · All rights reserved. Use only the official address: lunexiaoficial.github.io/Lunexia-/','© 2026 Lunexia · Creadora: Amanda Ashiley · Todos los derechos reservados. Usa solo la dirección oficial: lunexiaoficial.github.io/Lunexia-/')+'</p>'+
-  '<div data-lx-creator-slot></div>'+'<div class="lx-set-actions"><button type="button" class="lx-set-secondary" data-lx-tour>'+L('Ver tour de boas-vindas','See welcome tour','Ver tour de bienvenida')+'</button>'+
-  '<a class="lx-set-secondary" style="text-decoration:none" href="privacy.html" target="_blank" rel="noopener">'+L('Privacidade','Privacy','Privacidad')+'</a>'+
-  '<a class="lx-set-secondary" style="text-decoration:none" href="terms.html" target="_blank" rel="noopener">'+L('Termos','Terms','Términos')+'</a></div>';
+  '<div data-lx-creator-slot hidden></div>'+'<div class="lx-set-actions"><button type="button" class="lx-set-secondary" data-lx-tour>'+L('Ver tour de boas-vindas','See welcome tour','Ver tour de bienvenida')+'</button>'+
+  '<a class="lx-set-secondary" style="text-decoration:none" href="privacy.html" target="_blank" rel="noopener noreferrer">'+L('Privacidade','Privacy','Privacidad')+'</a>'+
+  '<a class="lx-set-secondary" style="text-decoration:none" href="terms.html" target="_blank" rel="noopener noreferrer">'+L('Termos','Terms','Términos')+'</a></div>';
 }
 function bindPanel(panel,key){
  panel.querySelectorAll('[data-lx-pref]').forEach(function(input){
@@ -301,23 +308,56 @@ function bindPanel(panel,key){
  });
  var exp=panel.querySelector('[data-lx-export]');
  if(exp)exp.addEventListener('click',function(){
-  var data={app:'Lunexia',exportedAt:new Date().toISOString(),encrypted:'AES-256-GCM',items:{}};
+  var data={app:'Lunexia',backupFormat:2,version:'129',exportedAt:new Date().toISOString(),encrypted:'AES-256-GCM',items:{}};
   try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
-   if(k&&k.indexOf('lunexia')===0)data.items[k]=window.LunexiaSecureStorage?window.LunexiaSecureStorage.raw(k):localStorage.getItem(k);}}catch(e){}
+   /* Nunca exporta a chave do aparelho nem registros internos. */
+   if(!k||k.indexOf('lunexia')!==0)continue;
+   if(k==='lunexia.deviceKey.v1'||k.indexOf('lunexia.enc.v1.')===0||
+      k==='lunexia.attempts.v1'||k==='lunexia.securityLog.v1'||k==='lunexia.errors.v1'||
+      k.indexOf('lunexia.quarantine.')===0)continue;
+   data.items[k]=window.LunexiaSecureStorage?window.LunexiaSecureStorage.raw(k):localStorage.getItem(k);}}catch(e){}
   download('lunexia-backup.json',JSON.stringify(data,null,2),'application/json');
   status(panel,L('Backup exportado. Guarde o arquivo com carinho.','Backup exported. Keep the file safe.','Copia exportada. Guarda el archivo con cariño.'));});
  var imp=panel.querySelector('[data-lx-import]');
  if(imp)imp.addEventListener('change',function(){
   var f=imp.files&&imp.files[0];if(!f)return;
+  var invalid=function(){status(panel,L('Arquivo de backup inválido. Nada foi alterado.','Invalid backup file. Nothing was changed.','Archivo de copia inválido. Nada cambió.'));
+   if(window.LunexiaSecurity)window.LunexiaSecurity.log('import_rejected');};
+  if(f.size>10*1024*1024){invalid();return;}
   f.text().then(function(text){
    var data=JSON.parse(text);
-   if(!data||data.app!=='Lunexia'||!data.items)throw new Error('invalid');
-   if(!confirm(L('Importar este backup e substituir os dados locais da Lunexia?','Import this backup and replace local Lunexia data?','¿Importar esta copia y reemplazar los datos locales de Lunexia?')))return;
-   Object.keys(data.items).forEach(function(k){
-    if(k.indexOf('lunexia')===0){if(window.LunexiaSecureStorage)window.LunexiaSecureStorage.importRaw(k,String(data.items[k]));else localStorage.setItem(k,String(data.items[k]));}});
+   if(!data||data.app!=='Lunexia'||!data.items||typeof data.items!=='object'||Array.isArray(data.items))throw new Error('invalid');
+   var keys=Object.keys(data.items);
+   if(!keys.length||keys.length>200)throw new Error('invalid');
+   var total=0;
+   for(var i=0;i<keys.length;i++){
+    var k=keys[i],v=data.items[k];
+    if(typeof v!=='string')throw new Error('invalid');
+    total+=v.length;if(total>12000000)throw new Error('invalid');
+    if(window.LunexiaSecureStorage&&!window.LunexiaSecureStorage.validateImport(k,v))throw new Error('invalid');
+    if(!window.LunexiaSecureStorage&&k.indexOf('lunexia.')!==0)throw new Error('invalid');
+   }
+   if(!confirm(L('Importar este backup e substituir os dados locais da Lunexia neste aparelho?','Import this backup and replace local Lunexia data on this device?','¿Importar esta copia y reemplazar los datos locales de Lunexia en este aparato?')))return;
+   /* Foto do estado atual para voltar atrás se algo falhar no meio. */
+   var snapshot={};
+   keys.forEach(function(k){snapshot[k]=window.LunexiaSecureStorage?window.LunexiaSecureStorage.raw(k):localStorage.getItem(k);});
+   try{
+    keys.forEach(function(k){
+     if(window.LunexiaSecureStorage)window.LunexiaSecureStorage.importRaw(k,data.items[k]);
+     else localStorage.setItem(k,data.items[k]);});
+   }catch(applyErr){
+    keys.forEach(function(k){
+     try{
+      if(snapshot[k]==null)localStorage.removeItem(k);
+      else if(window.LunexiaSecureStorage)window.LunexiaSecureStorage.importRaw(k,snapshot[k]);
+      else localStorage.setItem(k,snapshot[k]);
+     }catch(e){}});
+    throw applyErr;
+   }
+   if(window.LunexiaSecurity)window.LunexiaSecurity.log('import_ok');
    status(panel,L('Backup importado. Recarregando…','Backup imported. Reloading…','Copia importada. Recargando…'));
    setTimeout(function(){location.reload();},700);
-  }).catch(function(){status(panel,L('Arquivo de backup inválido.','Invalid backup file.','Archivo de copia inválido.'));});});
+  }).catch(invalid);});
  var clear=panel.querySelector('[data-lx-clear-cache]');
  if(clear)clear.addEventListener('click',function(){
   var done=function(){status(panel,L('Cache do aplicativo limpo. Seus projetos locais não foram apagados.','App cache cleared. Your local projects were not deleted.','Caché limpiada. Tus proyectos locales no se borraron.'));};
@@ -338,7 +378,35 @@ function bindPanel(panel,key){
   }).catch(function(){});}
   else status(panel,L('Atualização automática não suportada neste navegador.','Automatic updates are not supported in this browser.','Actualización automática no compatible en este navegador.'));});
  var creatorSlot=panel.querySelector('[data-lx-creator-slot]');
- if(creatorSlot&&window.LunexiaCreatorArea)window.LunexiaCreatorArea.renderInto(creatorSlot);
+ var versionTap=panel.querySelector('[data-lx-version-tap]');
+ if(creatorSlot&&versionTap&&window.LunexiaCreatorArea){
+  /* Entrada escondida: 7 toques seguidos na versão revelam a área;
+     bloquear esconde de novo. Cliente não vê entrada nem dica. */
+  var taps=[];
+  var reveal=function(){
+   creatorSlot.hidden=false;
+   window.LunexiaCreatorArea.renderInto(creatorSlot,{onLock:function(){
+    creatorSlot.hidden=true;creatorSlot.innerHTML='';taps=[];}});
+   creatorSlot.scrollIntoView({block:'nearest',behavior:'smooth'});
+  };
+  versionTap.style.cursor='default';
+  versionTap.addEventListener('click',function(){
+   var now=Date.now();
+   taps=taps.filter(function(x){return now-x<3000;});
+   taps.push(now);
+   if(taps.length>=7){taps=[];reveal();}
+  });
+  window.__lxRevealCreator=reveal;
+  if(!window.__lxCreatorShortcutBound){
+   window.__lxCreatorShortcutBound=true;
+   document.addEventListener('keydown',function(ev){
+    var currentTap=document.querySelector('[data-lx-version-tap]');
+    if(ev.ctrlKey&&ev.altKey&&String(ev.key||'').toLowerCase()==='l'&&currentTap&&document.body.contains(currentTap)&&window.__lxRevealCreator){
+     ev.preventDefault();window.__lxRevealCreator();
+    }
+   });
+  }
+ }
  var tour=panel.querySelector('[data-lx-tour]');
  if(tour)tour.addEventListener('click',function(){
   if(window.lunexiaTour)window.lunexiaTour(true);

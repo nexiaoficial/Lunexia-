@@ -27,7 +27,7 @@ es:{templatesLabel:'Plantillas',presentationLabel:'Presentación',elementsLabel:
 };
 function lang(){var l='';try{l=localStorage.getItem('lunexia.lang')||''}catch(e){}l=String(l).toLowerCase().slice(0,2);if(!X[l])l=String(navigator.language||'pt').toLowerCase().slice(0,2);return X[l]?l:'pt'}
 function t(){return X[lang()]}
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function applyStatic(){
  document.querySelectorAll('[data-x]').forEach(function(el){var v=t()[el.dataset.x];if(v)el.textContent=v});
  document.querySelectorAll('[data-x-aria]').forEach(function(el){var v=t()[el.dataset.xAria];if(v)el.setAttribute('aria-label',v)});

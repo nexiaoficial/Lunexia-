@@ -1,4 +1,4 @@
-/* Lunexia v128 · LX128-AA-7F3K9 · Criadora: Amanda Ashiley · Todos os direitos reservados. */
+/* Lunexia v129 · LX129-AA-8M4Q2 · Criadora: Amanda Ashiley · Todos os direitos reservados. */
 /* Lunexia — Central de Ajuda + suporte rápido de respostas.
    Identidade lunar própria; conteúdo honesto, sem prometer o que a
    plataforma estática ainda não faz. */
@@ -9,8 +9,8 @@ function lang(){var l='';try{l=localStorage.getItem('lunexia.lang')||''}catch(e)
  l=String(l).slice(0,2);return ['pt','en','es'].indexOf(l)>=0?l:'pt';}
 function L(pt,en,es){return lang()==='en'?en:(lang()==='es'?es:pt);}
 function T(arr){return lang()==='en'?arr[1]:(lang()==='es'?arr[2]:arr[0]);}
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){
- return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function icon(name){return window.LunexiaIcons?window.LunexiaIcons.svg(name,'small'):'🌙';}
 function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
 

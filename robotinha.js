@@ -1,4 +1,4 @@
-/* Lunexia v128 · LX128-AA-7F3K9 · Criadora: Amanda Ashiley · Todos os direitos reservados. */
+/* Lunexia v129 · LX129-AA-8M4Q2 · Criadora: Amanda Ashiley · Todos os direitos reservados. */
 /* Lunexia — robotinha/robotinho sem fundo, com opções próprias editáveis.
    Feminino: cores originais (lilás/roxo). Masculino: paleta dourada. */
 (function(){'use strict';if(window.LunexiaRobotinha)return;
@@ -14,11 +14,23 @@ var DEFAULTS={gender:'female',outfit:'dress',color:'#7c3aed',shell:'#ede9fe',
 var PALETTES={
  female:{shell:'#ede9fe',color:'#7c3aed',eyeColor:'#6d28d9',accessory:'moon'},
  male:{shell:'#f7c873',color:'#b45309',eyeColor:'#92400e',accessory:'star'}};
-function read(){try{return Object.assign({},DEFAULTS,JSON.parse(localStorage.getItem(KEY)||'{}'))}
- catch(e){return Object.assign({},DEFAULTS)}}
-function save(v){try{localStorage.setItem(KEY,JSON.stringify(Object.assign(read(),v||{})))}catch(e){}apply()}
+function hex(v,fb){return /^#[0-9a-f]{6}$/i.test(String(v||''))?String(v):fb}
+function clean(v){
+ v=Object.assign({},DEFAULTS,v||{});
+ v.gender=v.gender==='male'?'male':'female';
+ if(!OUTFITS.some(function(o){return o[0]===v.outfit}))v.outfit=DEFAULTS.outfit;
+ var pal=PALETTES[v.gender];
+ v.color=hex(v.color,pal.color);v.shell=hex(v.shell,pal.shell);v.eyeColor=hex(v.eyeColor,pal.eyeColor);
+ if(['moon','star','heart','bow','none'].indexOf(v.accessory)<0)v.accessory=pal.accessory;
+ if(['happy','love','wink','surprised'].indexOf(v.expression)<0)v.expression='happy';
+ if(['lunexia','anime','manga'].indexOf(v.style)<0)v.style='lunexia';
+ return v;
+}
+function read(){try{return clean(JSON.parse(localStorage.getItem(KEY)||'{}'))}
+ catch(e){return clean({})}}
+function save(v){try{localStorage.setItem(KEY,JSON.stringify(clean(Object.assign(read(),v||{}))))}catch(e){}apply()}
 function esc(s){return String(s||'').replace(/[&<>"]/g,'')}
-function svg(v){v=Object.assign(read(),v||{});
+function svg(v){v=clean(Object.assign(read(),v||{}));
  var male=v.gender==='male';
  var c=v.color||(male?PALETTES.male.color:PALETTES.female.color);
  var shell=v.shell||(male?PALETTES.male.shell:PALETTES.female.shell);

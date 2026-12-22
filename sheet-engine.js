@@ -1796,7 +1796,13 @@
         return decimalComma ? s.replace('.', ',') : s;
       }
       if (v instanceof Date) return v.toISOString().slice(0, 10);
-      return String(v);
+      var text = String(v);
+      /* Anti-injeção de fórmula: texto começando com = + - @ não vira
+         fórmula ao abrir o CSV em outra planilha. */
+      if (/^[\t\r ]*[=+\-@]/.test(text) && !/^-?\d+([.,]\d+)?$/.test(text.trim())) {
+        text = "'" + text;
+      }
+      return text;
     }
     return (rows || []).map(function (row) {
       return (row || []).map(function (cell) {

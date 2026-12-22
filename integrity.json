@@ -1,101 +1,185 @@
 {
   "product": "Lunexia",
-  "version": "128",
-  "cache": "lunexia-v128",
-  "build": "LX128-AA-7F3K9",
+  "version": "129",
+  "cache": "lunexia-v129",
+  "build": "LX129-AA-8M4Q2",
   "official_url": "https://lunexiaoficial.github.io/Lunexia-/",
   "creator": "Amanda Ashiley",
   "rights": "© 2026 Lunexia. Todos os direitos reservados.",
-  "generated_at": "2026-12-22T11:17:06-03:00",
+  "generated_at": "2026-12-22T11:38:42-03:00",
   "files": {
     "index.html": {
-      "sha256": "4af49924ba47e6fa54178d96ee3b52368bd09261325d42d644b03af7448b68d6",
-      "bytes": 113612
+      "sha256": "ec3be55773864a48ce045f985d9b9b0f59990087b2a3fc8ff53642b9e82d633f",
+      "bytes": 113550
     },
     "app.html": {
-      "sha256": "90023f5001a82bd806a4f10a62838902d64acf90ae93f90bb223cf1caf4118c2",
-      "bytes": 445054
+      "sha256": "5012bd5c4ce10994f43f6c16e1a50ffa386fdb1c49da0cf34fca95759bca58c8",
+      "bytes": 448218
     },
     "privacy.html": {
-      "sha256": "6bebbfb60e71f2f1a072aef1c068d9a06c49c5d89aae183418c37bd5f43abe3e",
-      "bytes": 11263
+      "sha256": "09a6e90f9b3ded4d744c00c8aeb3371f53a0bb8edbd3459932fb9b94a6393e1c",
+      "bytes": 11183
     },
     "terms.html": {
-      "sha256": "51e0fc61a2eb5d97a47bc1b16f9f895082e6eb828aa3edd37cd1437d284d8c91",
-      "bytes": 8939
+      "sha256": "2bbb2916b3c066e8a2b973d58733ab72498b989afc417e7c0b9865e3a48eb13d",
+      "bytes": 8859
     },
     "image-editor.html": {
-      "sha256": "e7cbde071d9aaa2f4f5f938ce4ada5682ba0cd01e4393683474f816acb0c5bb6",
-      "bytes": 22795
+      "sha256": "bc14d994c02913ff7919d40b1074ed95b3dbc6f4e9c27a9a9893da46609ddf8c",
+      "bytes": 23315
     },
     "security.js": {
-      "sha256": "0579be111dcc21b20067cec810333da289ef8a92d0db8bda51f0a70ad5ca333e",
-      "bytes": 2638
+      "sha256": "a0464b8dbcc90659a6823373442445de1b96a6a6180a49d28cd430f0f4e8bd49",
+      "bytes": 11860
     },
     "creator-area.js": {
-      "sha256": "283516d9a8bcfd382c0d5c28c777452cdf9cd1fe89ab03387672376ffee0da4a",
-      "bytes": 12004
+      "sha256": "8b3eb77d452f50f8e65aba128c44457b28c517ebe5cb7edd5b646407741a821a",
+      "bytes": 14934
     },
     "creator-area.css": {
-      "sha256": "8ba75fdf31667ee23b1e9042102c841a4e1c66c3ca35b5520facb85e0c3e91be",
+      "sha256": "13cd91816e312f19631e795eecd4af31425f1012aa5405bc4a2a6e2dcb9661fc",
       "bytes": 1874
     },
     "sw.js": {
-      "sha256": "ae6f62f215d97d925ec4881d26a0d377ea43a3e214335701cde0d22564053e22",
-      "bytes": 2849
+      "sha256": "f78e3a3d33c5f7e1c2248c57e870f7b7d5b4f221122fbccb7b07489c1746c8c0",
+      "bytes": 2877
     },
     "manifest.json": {
-      "sha256": "8fda2c4dfc6b7f60c4814c827f5b03cd372ea2e8c96418f7b172906ef4f84bac",
+      "sha256": "0466fabe31b27f7ff73826081b05b29f7b097bf7c743245f1d61f0047c073f24",
       "bytes": 1715
     },
     "settings.js": {
-      "sha256": "d9f984491837ca9df122ee6b3943c2a7d543f7e91b86d2bbffe3adf705723449",
-      "bytes": 39092
+      "sha256": "62eb6953777fd0d27e5ba109bd6001c790e190562e1804e27050514ab41194cf",
+      "bytes": 42683
     },
     "settings.css": {
-      "sha256": "a13859d99dc7d69dd92bb3ce722d4ddcc45000db1cb4de1ef921d2b85bc811fd",
+      "sha256": "0036c806beb28c1fcc652d32140c13630735268b0a8dae4213d9acb7e745c4f3",
       "bytes": 14859
     },
     "core.js": {
-      "sha256": "1594d748080d88efeffdb0b06cbcf570c6beace9bb64685e13b93685c42b2728",
-      "bytes": 2106
+      "sha256": "4c220628bb177b6e4469603f7e18edbd97f3a87eefbc5110b354ccf1793d2a5d",
+      "bytes": 2238
     },
     "secure-storage.js": {
-      "sha256": "a6346bf82a2984524dc0f24231032368fb62e3b7c7d5c6e90ea339d5a06d5a19",
-      "bytes": 15187
+      "sha256": "07dde5e4632aba4715c6448154f95cb4ac6b72dcfb200da428f45f2275539556",
+      "bytes": 23242
     },
     "config.js": {
-      "sha256": "48cdbf9c34c21e5b9d344522869b00c8825f2674031b20672eaad913e88312ee",
-      "bytes": 1267
+      "sha256": "8a3ce24a6d8b16afd49285a0f0f336ab6d17ffa7878823d8c3d8b4dcbd515b44",
+      "bytes": 1493
     },
     "home.js": {
-      "sha256": "1733095408966cd2ec20980a3ca978aa89e6cb85db6d16f0c0fa499608ce5572",
+      "sha256": "86b9759f66c4133daab9398fb68233d137e41f6fdc7505f35b37d47385341fb6",
       "bytes": 84376
     },
     "auth.js": {
-      "sha256": "320375264b5d22cde9d9474768ad5391a96bf95210b6d95da8e8f89ffe4998ea",
-      "bytes": 53522
+      "sha256": "54afe4c08da6c5a5c91b8dbee5cbdfa283884ad8242df28a2a02be453d73517f",
+      "bytes": 60503
     },
     "lunia-ai.js": {
-      "sha256": "a693c802219f2290213ae81d631bc6fd55b479cbffd4e5d3b3d8857d4325c5c0",
-      "bytes": 109526
+      "sha256": "0a1a8b8817cc7a108d7f6a6740bad075dc7ecceaad26db009647e7385f15b7de",
+      "bytes": 110780
     },
     "moon-standard.js": {
-      "sha256": "3a95187d31125e03f379342458c5acc79081119786b9fa08c88982df9fcd70c0",
+      "sha256": "bb3125d84ab32fa261f5fab2496b975c8dcf924c7b9e8af8235b97bfb21dfde4",
       "bytes": 100882
     },
     "robotinha.js": {
-      "sha256": "bb9f78e129dd6446c906d19661dfc52dc3720703e60eb1cf92f38d567f3c9ffa",
-      "bytes": 12008
+      "sha256": "c7e0d16e69494a153c9dc660949290e4bdeb49b320aa632766efa7347fbb07b9",
+      "bytes": 12638
     },
     "business.js": {
-      "sha256": "862a17a5ab74fd22aea7ace1ce47cbca50cbf3a6adc2188fae1358f7181689e0",
-      "bytes": 8853
+      "sha256": "8d3a19082f5d17b47de9607b618fe49449eeb0e9f1ef81d4b3a72fafd9a4ba52",
+      "bytes": 9595
     },
     "help.js": {
-      "sha256": "e18431cf71025a021c8b876edb107081cb60e8432b2e22918b033fb5c0508fec",
-      "bytes": 47710
+      "sha256": "0c9855ed8a197b09a4c390059829e7235a72d96aeb4c18b118f17769517da3f4",
+      "bytes": 47723
+    },
+    "doc-tools.js": {
+      "sha256": "469fda165847b4f1f51fd293015fa70123b2d609768b7f6c9a9ab1e14d2d15ee",
+      "bytes": 47134
+    },
+    "sheet-engine.js": {
+      "sha256": "71b11ed3d6d6c32b4a8a80351c609975dc7b73ee5353bd2f1d267947b49de67f",
+      "bytes": 83410
+    },
+    "notifications.js": {
+      "sha256": "2dd74b3aa8a949a53810b09dd953b302721c649688bf67307ecc2ce7f7118168",
+      "bytes": 6260
+    },
+    "visits.js": {
+      "sha256": "cb91b1e62399512085e32364cb1e0c7cadf9255393d21efa214a2b1b3edddbeb",
+      "bytes": 8206
+    },
+    "support.js": {
+      "sha256": "07f3883cdb3bf9932bedb237eeddbb4bc9647a824e66832dbd5a5ca1a331baa9",
+      "bytes": 26598
+    },
+    "templates.js": {
+      "sha256": "bde44db9b356f6be85789faa99deab5fe40eaac2dfc0f196f029d7d15f078e76",
+      "bytes": 16473
+    },
+    "suite.js": {
+      "sha256": "101041210ef1f8957004fb44c3fd1e2294276ff59ee811a2847457329dd15803",
+      "bytes": 72729
+    },
+    "excel.js": {
+      "sha256": "ddce430b2e5e91655b3d35372aa4e71955623fb5507e0afd274c526cdfb7d6d1",
+      "bytes": 156488
+    },
+    "office.js": {
+      "sha256": "bdf9b98bb810e817dcba52a6ac8afafd27b7037476a3c8539c5262417c5c459d",
+      "bytes": 57363
+    },
+    "word-commands.js": {
+      "sha256": "3442e715359bf5a68791d59b0bc8088f6eb1dd22b963b4e2519c35e32b73eaea",
+      "bytes": 315327
+    },
+    "word-fidelity.js": {
+      "sha256": "9d58145462ac1089deb73dced9c869aeaaf94ca5ae3b56b6cf2ff4a102d54fa4",
+      "bytes": 136836
+    },
+    "lunia-support.js": {
+      "sha256": "19fbbc95a7721b72b8cac89c276c2c04816302e677d45b90b7c6935fcd4839f9",
+      "bytes": 28330
+    },
+    "pdf-tools.js": {
+      "sha256": "ee67b1c8e6a8ff739f30aa8aa514735cf564dc07a71276dae7cc04e131033928",
+      "bytes": 42184
+    },
+    "quick-edit.js": {
+      "sha256": "89928805fcbcd4cb9497b60fc64c489b0048bd469bc61df1df7815176ded297f",
+      "bytes": 13712
+    },
+    "character.js": {
+      "sha256": "96c1f9017b9f5c64fcab682b8b7db7d4c19d49b8b425d19478e41d916f4120f7",
+      "bytes": 17442
+    },
+    "delete-files.js": {
+      "sha256": "69d3b65c3c3fbdb24e16b1fb30dcf91abd32eb98c87465588fa118ccd5ca6482",
+      "bytes": 12263
+    },
+    "extras.js": {
+      "sha256": "3e426c4017f93288eb984f9f370732218175e7eb6cbe75e183a657328c9a8070",
+      "bytes": 21864
+    },
+    "languages.js": {
+      "sha256": "76e7adb1fbf13c0cfafede18e7f127d8c4bd67b22664ba83714e9fbb0310fc55",
+      "bytes": 217091
+    },
+    "netlify.toml": {
+      "sha256": "1c7756b13fcec2fe63d052d7d0f269a57ab765ccccb1aee5667627b3eaee7b8f",
+      "bytes": 622
+    },
+    "SECURITY.md": {
+      "sha256": "2b3723458b5e2abae2f2397f8498fc6d1fc7b7d5a4c12ef1aba2c3af71e2fd77",
+      "bytes": 8568
+    },
+    ".well-known/security.txt": {
+      "sha256": "87357b3042065c988e856de48f3cd6cefd490623b1f4dc752091b68cf14c7680",
+      "bytes": 246
     }
   },
-  "note": "Manifesto de integridade dos arquivos principais. Não contém segredos nem dados de usuários."
+  "note": "Hashes SHA-256 dos arquivos principais da v129 para conferência de integridade. Site estático, sem backend; veja SECURITY.md."
 }

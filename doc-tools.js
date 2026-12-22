@@ -103,14 +103,20 @@
     var compact = raw.replace(/[\u0000-\u0020\u007f]/g, '');
     var lower = compact.toLowerCase();
 
+    if (/["'<>\\]/.test(compact)) return null;
     if (opts.image) {
-      if (/^data:image\/(png|jpe?g|gif|webp|bmp|x-icon|vnd\.microsoft\.icon)[;,]/i.test(compact)) return raw;
-      if (/^(https?:)?\/\//i.test(compact)) return raw;
+      if (/^data:image\/(png|jpe?g|gif|webp|bmp);base64,[a-z0-9+/=]+$/i.test(compact)) return compact;
+      if (/^https:\/\//i.test(compact)) return compact;
+      if (/^http:\/\//i.test(compact)) return 'https://' + compact.slice(7);
+      if (/^\/\//.test(compact)) return 'https:' + compact;
       if (/^[a-z][a-z0-9+.-]*:/i.test(compact)) return null; // other schemes
       return raw; // relative path
     }
-    if (/^(https?:|mailto:|tel:)/i.test(compact)) return raw;
-    if (/^(\/\/|#|\/|\.\/|\.\.\/|\?)/.test(compact)) return raw;
+    if (/^https:\/\//i.test(compact)) return compact;
+    if (/^http:\/\//i.test(compact)) return 'https://' + compact.slice(7);
+    if (/^\/\//.test(compact)) return 'https:' + compact;
+    if (/^(mailto:|tel:)/i.test(compact)) return compact;
+    if (/^(#|\/|\.\/|\.\.\/|\?)/.test(compact)) return compact;
     if (/^[a-z][a-z0-9+.-]*:/i.test(compact)) return null; // javascript:, data:, vbscript:, file:, ...
     if (lower.indexOf('javascript:') === 0) return null;
     return raw; // plain relative reference, e.g. "pagina.html"
@@ -229,7 +235,7 @@
     var allowed = TAG_ATTRS[tag] || {};
     var seen = {};
     var out = [];
-    var hasRel = false;
+    var relValue = '';
     var blankTarget = false;
     attrs.forEach(function (attr) {
       var name = attr.name;
@@ -258,12 +264,17 @@
       } else if (name === 'rel') {
         value = value.split(/\s+/).filter(function (r) { return /^[a-z-]+$/i.test(r); }).join(' ');
         if (!value) return;
-        hasRel = true;
+        relValue = value;
       } else if (name === 'contenteditable') {
         value = /^(true|false)$/i.test(value) ? value.toLowerCase() : 'true';
       } else if (/^(colspan|rowspan|span|start|value|width|height|border|cellpadding|cellspacing)$/.test(name)) {
         if (!/^\d{1,4}%?$/.test(value.trim())) return;
         value = value.trim();
+      } else if (name === 'data-video-embed') {
+        if (!/^https:\/\/(www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]+|player\.vimeo\.com\/video\/\d+|[^\s"'<>]+\.(mp4|webm)(\?[^\s"'<>]*)?)$/i.test(value)) return;
+      } else if (name === 'data-video-url') {
+        value = safeUrl(value);
+        if (value == null) return;
       } else if (DATA_ATTRS[name]) {
         if (value.length > 6000 || /[<>]/.test(value)) return;
       } else if (name === 'role') {
@@ -292,7 +303,17 @@
       }
       out.push(' ' + name + '="' + escapeAttr(value) + '"');
     });
-    if (tag === 'a' && blankTarget && !hasRel) out.push(' rel="noopener noreferrer"');
+    if (tag === 'a' && blankTarget) {
+      var relParts = relValue ? relValue.split(' ') : [];
+      if (relParts.indexOf('noopener') < 0) relParts.push('noopener');
+      if (relParts.indexOf('noreferrer') < 0) relParts.push('noreferrer');
+      if (!relValue) out.push(' rel="' + relParts.join(' ') + '"');
+      else {
+        for (var ri = 0; ri < out.length; ri++) {
+          if (out[ri].indexOf(' rel="') === 0) out[ri] = ' rel="' + escapeAttr(relParts.join(' ')) + '"';
+        }
+      }
+    }
     return out.join('');
   }
 

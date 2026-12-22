@@ -334,14 +334,24 @@
     });
   }
   function uid(prefix) {
-    return (prefix || 'w') + '-' + Date.now().toString(36) + '-' +
-      Math.random().toString(36).slice(2, 8);
+    var s = (prefix || 'w') + '-' + Date.now().toString(36) + '-';
+    try {
+      var b = new Uint8Array(8); crypto.getRandomValues(b);
+      b.forEach(function (x) { s += x.toString(36); });
+    } catch (e) { s += Math.random().toString(36).slice(2, 10); }
+    return s;
+  }
+  function validRaster(file) {
+    return file && /^image\/(png|jpeg|webp|gif|bmp)$/.test(file.type || '') &&
+      file.size <= 12 * 1024 * 1024;
   }
   function clamp(n, a, b) { n = Number(n); if (!isFinite(n)) n = a; return Math.min(b, Math.max(a, n)); }
   function DT() { return window.LunexiaDoc || null; }
   function sanitize(html) {
     var d = DT();
-    return d && d.sanitizeHtml ? d.sanitizeHtml(String(html == null ? '' : html)) : String(html == null ? '' : html);
+    if (d && d.sanitizeHtml) return d.sanitizeHtml(String(html == null ? '' : html));
+    if (window.LunexiaSecurity) return window.LunexiaSecurity.sanitizeHtml(html);
+    return '<p>' + escHtml(html == null ? '' : html) + '</p>';
   }
   function toast(msg) {
     var ui = window.LunexiaWordUI;
@@ -370,15 +380,11 @@
   }
   function safeHttpUrl(u) {
     u = String(u || '').trim();
-    if (/^(https?:\/\/|mailto:|tel:|#|\/|\.\/|\.\.\/)/i.test(u)) return u;
-    if (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(u)) return 'https://' + u;
-    return null;
+    if (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(u)) u = 'https://' + u;
+    return window.LunexiaSecurity ? window.LunexiaSecurity.safeUrl(u) : null;
   }
   function safeImageUrl(u) {
-    u = String(u || '').trim();
-    if (/^data:image\/(png|jpe?g|gif|webp|bmp);/i.test(u)) return u;
-    if (/^https?:\/\//i.test(u)) return u;
-    return null;
+    return window.LunexiaSecurity ? window.LunexiaSecurity.safeImageUrl(u) : null;
   }
 
   /* ===================== projeto / estado / migração ===================== */
@@ -1576,6 +1582,13 @@
     for (var i = 0; i < items.length; i++) {
       if (items[i].type && items[i].type.indexOf('image/') === 0) {
         var file = items[i].getAsFile();
+        if (file && !validRaster(file)) {
+          e.preventDefault();
+          toast(L3('Cole uma imagem PNG, JPG, WebP, GIF ou BMP de até 12 MB.',
+            'Paste a PNG, JPG, WebP, GIF or BMP image up to 12 MB.',
+            'Pega una imagen PNG, JPG, WebP, GIF o BMP de hasta 12 MB.'));
+          return;
+        }
         if (file) {
           e.preventDefault();
           readFileAsDataUrl(file).then(function (url) {
@@ -1885,6 +1898,12 @@
   function importFile(file) {
     if (!file) return Promise.resolve(false);
     if (/\.docx$/i.test(file.name)) { toast(t('docxUnsupported')); return Promise.resolve(false); }
+    if (file.size > 5 * 1024 * 1024 || !/\.(txt|md|html?|doc)$/i.test(file.name)) {
+      toast(L3('Importe TXT, MD, HTML ou DOC de até 5 MB.',
+        'Import TXT, MD, HTML or DOC up to 5 MB.',
+        'Importa TXT, MD, HTML o DOC de hasta 5 MB.'));
+      return Promise.resolve(false);
+    }
     return readFileAsText(file).then(function (txt) {
       var html;
       if (/\.md$/i.test(file.name) && DT()) html = DT().markdownToHtml(txt);
@@ -1892,7 +1911,7 @@
         var m = txt.match(/<body[^>]*>([\s\S]*)<\/body>/i);
         html = m ? m[1] : txt;
       } else html = DT() ? DT().textToHtml(txt) : '<p>' + escHtml(txt) + '</p>';
-      createDoc(file.name.replace(/\.[^.]+$/, ''), sanitize(html) || '<p></p>');
+      createDoc(file.name.replace(/\.[^.]+$/, '').slice(0, 300), sanitize(html) || '<p></p>');
       toast(t('done'));
       return true;
     }).catch(function () { toast(t('unsupported')); return false; });
@@ -2238,9 +2257,10 @@
       return navigator.clipboard.read().then(function (items) {
         for (var i = 0; i < items.length; i++) {
           var types = items[i].types || [];
-          var imgType = types.find(function (x) { return x.indexOf('image/') === 0; });
+          var imgType = types.find(function (x) { return /^image\/(png|jpeg|webp|gif|bmp)$/.test(x); });
           if (imgType) {
             return items[i].getType(imgType).then(function (blob) {
+              if (blob.size > 12 * 1024 * 1024) throw new Error('big');
               return readFileAsDataUrl(blob);
             }).then(function (url) {
               insertHtml('<img class="word-obj" data-word-obj="picture" data-obj-id="' + uid('obj') +
@@ -3169,8 +3189,14 @@
     return insertHtml(html, { skipHistory: true });
   };
   H['insert.pictureDevice'] = function () {
-    return pickFile('image/*').then(function (file) {
+    return pickFile('image/png,image/jpeg,image/webp,image/gif,image/bmp').then(function (file) {
       if (!file) return false;
+      if (!validRaster(file)) {
+        toast(L3('Escolha uma imagem PNG, JPG, WebP, GIF ou BMP de até 12 MB.',
+          'Choose a PNG, JPG, WebP, GIF or BMP image up to 12 MB.',
+          'Elige una imagen PNG, JPG, WebP, GIF o BMP de hasta 12 MB.'));
+        return false;
+      }
       return readFileAsDataUrl(file).then(function (url) {
         insertHtml('<img class="word-obj" data-word-obj="picture" data-obj-id="' + uid('obj') +
           '" src="' + url + '" alt="' + escHtml(file.name.replace(/\.[^.]+$/, '')) +
@@ -3216,13 +3242,18 @@
           if (box) box.innerHTML = noteHtml(L3('Buscando…', 'Searching…', 'Buscando…'));
           var api = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*' +
             '&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch=' + encodeURIComponent(q + ' filetype:bitmap') +
-            '&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900';
+            '&prop=imageinfo&iiprop=url|mime|extmetadata&iiurlwidth=900';
           fetch(api).then(function (r) { return r.json(); }).then(function (data) {
             var pages = data && data.query && data.query.pages
               ? Object.values(data.query.pages) : [];
             var imgs = pages.map(function (p) {
               var info = p.imageinfo && p.imageinfo[0];
-              return info ? { title: p.title.replace(/^File:/, ''), thumb: info.thumburl || info.url, url: info.url } : null;
+              if (!info || !/^image\/(jpeg|png|webp|gif)$/.test(info.mime || '')) return null;
+              var thumb = safeImageUrl(info.thumburl || info.url);
+              var url = safeImageUrl(info.url);
+              if (!thumb || !url || thumb.indexOf('https://upload.wikimedia.org/') !== 0 ||
+                  url.indexOf('https://upload.wikimedia.org/') !== 0) return null;
+              return { title: String(p.title || '').replace(/^File:/, '').slice(0, 200), thumb: thumb, url: url };
             }).filter(Boolean);
             if (!box) return;
             if (!imgs.length) { box.innerHTML = noteHtml(t('found', { n: 0 })); return; }
@@ -3710,15 +3741,19 @@
   function downloadEmbedded(id) {
     var item = W().embedded.find(function (x) { return x.id === id; });
     if (!item) { toast(t('unsupported')); return; }
+    if (!/^data:(application\/(octet-stream|pdf|zip|msword|vnd\.openxmlformats-officedocument\.[a-z.]+|vnd\.ms-excel|vnd\.ms-powerpoint)|text\/(plain|csv|markdown)|image\/(png|jpeg|webp|gif|bmp));base64,/i.test(String(item.dataUrl || ''))) {
+      toast(t('unsupported')); return;
+    }
     var a = document.createElement('a');
-    a.href = item.dataUrl; a.download = item.name;
+    a.href = item.dataUrl;
+    a.download = window.LunexiaSecurity ? window.LunexiaSecurity.safeFilename(item.name, 'arquivo') : 'arquivo';
     document.body.appendChild(a); a.click(); a.remove();
   }
   H['insert.object'] = function () {
     return pickFile('').then(function (file) {
       if (!file) return false;
       if (file.size > 2 * 1024 * 1024) { toast(t('fileTooBig')); return false; }
-      if (/^image\//.test(file.type)) {
+      if (/^image\/(png|jpeg|webp|gif|bmp)$/.test(file.type)) {
         return readFileAsDataUrl(file).then(function (url) {
           insertHtml('<img class="word-obj" data-word-obj="picture" data-obj-id="' + uid('obj') +
             '" src="' + url + '" alt="' + escHtml(file.name) + '" style="max-width:100%">');
@@ -3727,7 +3762,7 @@
       }
       return readFileAsDataUrl(file).then(function (url) {
         var id = uid('emb');
-        W().embedded.push({ id: id, name: file.name, type: file.type, size: file.size, dataUrl: url });
+        W().embedded.push({ id: id, name: String(file.name).slice(0, 200), type: file.type, size: file.size, dataUrl: url });
         insertHtml('<p>📎 <a href="#" data-embedded="' + id + '" download="' + escHtml(file.name) + '">' +
           escHtml(file.name) + '</a> <span style="color:#666">(' +
           Math.max(1, Math.round(file.size / 1024)) + ' KB)</span></p>', { track: false });
@@ -5007,6 +5042,7 @@
         } else if (action === 'file') {
           pickFile('.txt,.md,.html,.htm,.doc').then(function (file) {
             if (!file) return;
+            if (file.size > 5 * 1024 * 1024) { toast(t('fileTooBig')); return; }
             readFileAsText(file).then(function (txt) {
               var tpl = document.createElement('template');
               tpl.innerHTML = sanitize(/<body/i.test(txt) ? txt.replace(/[\s\S]*<body[^>]*>/i, '').replace(/<\/body>[\s\S]*/i, '') : txt);
@@ -5038,6 +5074,46 @@
     }
     return Promise.resolve('simple-' + (h1 >>> 0).toString(16) + (h2 >>> 0).toString(16));
   }
+  function b64Of(bytes) {
+    var s = '';
+    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s);
+  }
+  function unb64Of(s) {
+    var bin = atob(s), b = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+    return b;
+  }
+  async function makeProtection(password, mode) {
+    if (!window.crypto || !crypto.subtle) throw new Error('crypto');
+    var salt = new Uint8Array(16);
+    crypto.getRandomValues(salt);
+    var iterations = 600000;
+    var material = await crypto.subtle.importKey('raw',
+      new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+    var bits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', hash: 'SHA-256', salt: salt, iterations: iterations }, material, 256);
+    return { mode: mode, algo: 'PBKDF2-SHA256', iterations: iterations,
+      salt: b64Of(salt), hash: b64Of(new Uint8Array(bits)) };
+  }
+  async function verifyProtection(password, protection) {
+    if (!protection || !protection.hash) return false;
+    if (protection.algo === 'PBKDF2-SHA256') {
+      if (!window.crypto || !crypto.subtle) return false;
+      var material = await crypto.subtle.importKey('raw',
+        new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+      var bits = await crypto.subtle.deriveBits(
+        { name: 'PBKDF2', hash: 'SHA-256', salt: unb64Of(protection.salt),
+          iterations: Number(protection.iterations) || 600000 }, material, 256);
+      var got = new Uint8Array(bits), expected = unb64Of(protection.hash);
+      var diff = got.length ^ expected.length;
+      for (var i = 0; i < Math.min(got.length, expected.length); i++) diff |= got[i] ^ expected[i];
+      return diff === 0;
+    }
+    /* Documentos antigos: SHA-256 de uma rodada ou fallback simples. */
+    var legacy = await hashPassword(password, protection.salt);
+    return legacy === protection.hash;
+  }
   H['review.protect'] = function () {
     var w = W();
     if (w.protection.mode !== 'none') {
@@ -5048,17 +5124,31 @@
               ? L3('somente leitura', 'read-only', 'solo lectura')
               : L3('somente comentários', 'comments only', 'solo comentarios'))) +
           field(L3('Senha', 'Password', 'Contraseña'),
-            '<input class="word-in" type="password" name="password" autocomplete="current-password">'),
+            '<input class="word-in" type="password" name="password" autocomplete="current-password" maxlength="128">'),
         actions: [{ id: 'ok', label: L3('Desproteger', 'Unprotect', 'Desproteger'), primary: true },
           { id: 'cancel', label: t('cancel') }],
         onAction: function (a, values) {
           if (a !== 'ok') return;
-          hashPassword(String(values.password || ''), w.protection.salt).then(function (hash) {
-            if (hash === w.protection.hash) {
+          var sec = window.LunexiaSecurity;
+          var check = sec ? sec.attemptCheck('doc-protect') : { allowed: true };
+          if (!check.allowed) {
+            toast(L3('Muitas tentativas. Aguarde ' + check.waitSeconds + ' segundos.',
+              'Too many attempts. Wait ' + check.waitSeconds + ' seconds.',
+              'Demasiados intentos. Espera ' + check.waitSeconds + ' segundos.'));
+            return;
+          }
+          verifyProtection(String(values.password || '').slice(0, 128), w.protection).then(function (ok) {
+            if (ok) {
+              if (sec) sec.attemptReset('doc-protect');
               w.protection = { mode: 'none', hash: '', salt: '' };
               refresh(); sync(); toast(t('unprotectedMsg'));
-            } else toast(t('wrongPassword'));
-          });
+            } else {
+              var r = sec ? sec.attemptFail('doc-protect') : { waitSeconds: 0 };
+              toast(t('wrongPassword') + (r.waitSeconds
+                ? L3(' Aguarde ' + r.waitSeconds + 's.', ' Wait ' + r.waitSeconds + 's.', ' Espera ' + r.waitSeconds + 's.')
+                : ''));
+            }
+          }).catch(function () { toast(t('unsupported')); });
         }
       });
       return true;
@@ -5070,24 +5160,23 @@
           ['comments', L3('Somente comentários', 'Comments only', 'Solo comentarios')]
         ], 'readonly')) +
         field(L3('Senha local', 'Local password', 'Contraseña local'),
-          '<input class="word-in" type="password" name="password" autocomplete="new-password">') +
-        noteHtml(L3('A senha vira um hash guardado neste aparelho (SHA-256 quando o navegador oferece). É uma trava local, não criptografia do documento: quem tem acesso ao aparelho pode apagar os dados do navegador.',
-          'The password becomes a hash stored on this device (SHA-256 when the browser offers it). It is a local lock, not document encryption: anyone with device access can clear browser data.',
-          'La contraseña se guarda como hash en este aparato (SHA-256 si el navegador lo ofrece). Es un bloqueo local, no cifrado: quien tenga el aparato puede borrar los datos del navegador.')),
+          '<input class="word-in" type="password" name="password" autocomplete="new-password" maxlength="128">') +
+        noteHtml(L3('A senha vira uma proteção forte guardada neste aparelho (PBKDF2). É uma trava local, não criptografia do documento: quem tem acesso ao aparelho pode apagar os dados do navegador.',
+          'The password becomes strong protection stored on this device (PBKDF2). It is a local lock, not document encryption: anyone with device access can clear browser data.',
+          'La contraseña se guarda con protección fuerte en este aparato (PBKDF2). Es un bloqueo local, no cifrado: quien tenga el aparato puede borrar los datos del navegador.')),
       actions: [{ id: 'ok', label: L3('Proteger', 'Protect', 'Proteger'), primary: true },
         { id: 'cancel', label: t('cancel') }],
       onAction: function (a, values) {
         if (a !== 'ok') return;
         var password = String(values.password || '');
-        if (password.length < 4) {
-          toast(L3('Use pelo menos 4 caracteres.', 'Use at least 4 characters.', 'Usa al menos 4 caracteres.'));
+        if (password.length < 8 || password.length > 128) {
+          toast(L3('Use de 8 a 128 caracteres.', 'Use 8 to 128 characters.', 'Usa de 8 a 128 caracteres.'));
           return;
         }
-        var salt = uid('salt');
-        hashPassword(password, salt).then(function (hash) {
-          w.protection = { mode: values.mode, hash: hash, salt: salt };
+        makeProtection(password, values.mode).then(function (protection) {
+          w.protection = protection;
           refresh(); sync(); toast(t('protectedMsg'));
-        });
+        }).catch(function () { toast(t('unsupported')); });
       }
     });
     return true;

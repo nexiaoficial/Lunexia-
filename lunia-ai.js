@@ -1,4 +1,4 @@
-/* Lunexia v128 · LX128-AA-7F3K9 · Criadora: Amanda Ashiley · Todos os direitos reservados. */
+/* Lunexia v129 · LX129-AA-8M4Q2 · Criadora: Amanda Ashiley · Todos os direitos reservados. */
 /* Lunia IA — motor local de intenção, pesquisa pública e geração completa.
    Sem servidor e sem chave: Wikipedia/Wikimedia Commons (CORS) + geração local.
    Não é uma IA generativa de nuvem; quando a pesquisa falha, avisa e não inventa fontes. */
@@ -194,11 +194,24 @@ function fetchJson(url,fetchImpl,timeoutMs){
   if(!f)return Promise.reject(new Error('fetch unavailable'));
   var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
   var timer=ctrl?setTimeout(function(){ctrl.abort()},timeoutMs||9000):null;
-  return f(url,ctrl?{signal:ctrl.signal}:undefined).then(function(r){
+  return f(url,ctrl?{signal:ctrl.signal,referrerPolicy:'strict-origin-when-cross-origin'}:undefined).then(function(r){
     if(timer)clearTimeout(timer);
     if(!r.ok)throw new Error('HTTP '+r.status);
-    return r.json();
+    var len=Number(r.headers&&r.headers.get&&r.headers.get('content-length'));
+    if(len>2000000)throw new Error('response too large');
+    return r.text().then(function(text){
+      if(text.length>2000000)throw new Error('response too large');
+      return JSON.parse(text);
+    });
   }).catch(function(e){if(timer)clearTimeout(timer);throw e});
+}
+function wikiUrl(u,lang){
+  var s=String(u||'');
+  return new RegExp('^https://'+lang+'\\.wikipedia\\.org/[^\\s"<>]+$').test(s)?s:'';
+}
+function uploadUrl(u){
+  var s=String(u||'');
+  return /^https:\/\/upload\.wikimedia\.org\/[^\s"'<>]+$/.test(s)?s:'';
 }
 function parseExtract(extract){
   var sections=[],current={heading:'',paras:[]};
@@ -212,6 +225,8 @@ function parseExtract(extract){
   return sections.filter(function(s){return s.paras.length});
 }
 function wikiSearch(query,lang,fetchImpl){
+  if(!/^[a-z-]{2,12}$/.test(lang))lang='pt';
+  query=String(query||'').slice(0,200);
   var base='https://'+lang+'.wikipedia.org/w/api.php?origin=*&format=json&action=query&generator=search&gsrnamespace=0&gsrlimit=5&prop=pageimages%7Cinfo&inprop=url&pilimit=max&pithumbsize=1000&gsrsearch='+encodeURIComponent(query);
   return fetchJson(base,fetchImpl).then(function(data){
     var pages=data&&data.query&&data.query.pages?Object.values(data.query.pages):[];
@@ -227,9 +242,11 @@ function wikiSearch(query,lang,fetchImpl){
     }));
   }).then(function(pages){
     return pages.filter(function(p){return p.extract&&p.extract.length>200}).map(function(p){
-      return {title:p.title,url:p.fullurl||('https://'+lang+'.wikipedia.org/wiki/'+encodeURIComponent(p.title.replace(/ /g,'_'))),
+      var pageUrl=wikiUrl(p.fullurl,lang)||('https://'+lang+'.wikipedia.org/wiki/'+encodeURIComponent(String(p.title).replace(/ /g,'_')));
+      var thumb=p.thumbnail?uploadUrl(p.thumbnail.source):'';
+      return {title:String(p.title).slice(0,300),url:pageUrl,
         extract:p.extract,sections:parseExtract(p.extract),
-        image:p.thumbnail?{src:p.thumbnail.source,caption:p.title,credit:'Wikimedia / Wikipedia',page:p.fullurl}:null,
+        image:thumb?{src:thumb,caption:String(p.title).slice(0,300),credit:'Wikimedia / Wikipedia',page:pageUrl}:null,
         sourceName:'Wikipedia ('+lang.toUpperCase()+')'};
     });
   });
@@ -250,7 +267,9 @@ function commonsImages(query,fetchImpl,limit){
       var title=String(p.title||'').replace(/^File:/,'').replace(/\.[a-z0-9]+$/i,'').replace(/_/g,' ');
       var artist=cleanCredit(meta.Artist&&meta.Artist.value);
       var license=cleanCredit(meta.LicenseShortName&&meta.LicenseShortName.value);
-      out.push({src:ii.thumburl||ii.url,caption:title,credit:[artist,license].filter(Boolean).join(' · ')||'Wikimedia Commons',page:ii.descriptionurl||''});
+      var src=uploadUrl(ii.thumburl||ii.url);
+      var page=/^https:\/\/commons\.wikimedia\.org\/[^\s"'<>]+$/.test(String(ii.descriptionurl||''))?ii.descriptionurl:'';
+      if(src)out.push({src:src,caption:title.slice(0,300),credit:[artist,license].filter(Boolean).join(' · ')||'Wikimedia Commons',page:page});
     });
     return out.slice(0,limit||4);
   }).catch(function(){return []});
@@ -573,13 +592,22 @@ function summarizeText(text,lang){
   return scored.sort(function(a,b){return b.score-a.score}).slice(0,3).sort(function(a,b){return a.i-b.i}).map(function(x){return x.s}).join(' ');
 }
 function translateText(text,targetLang,fetchImpl){
+  if(['pt','en','es'].indexOf(targetLang)<0)targetLang='pt';
   var source=targetLang==='en'?'pt':targetLang==='es'?'pt':'en';
-  var chunks=[],plain=stripHtml(text);
+  var chunks=[],plain=stripHtml(text).slice(0,20000);
   for(var i=0;i<plain.length;i+=420)chunks.push(plain.slice(i,i+420));
-  return Promise.all(chunks.map(function(c){
+  var parts=new Array(chunks.length),next=0;
+  function worker(){
+    if(next>=chunks.length)return Promise.resolve();
+    var idx=next++,c=chunks[idx];
     var url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(c)+'&langpair='+source+'|'+targetLang;
-    return fetchJson(url,fetchImpl,9000).then(function(d){return d&&d.responseData&&d.responseData.translatedText||c});
-  })).then(function(parts){return parts.join(' ')});
+    return fetchJson(url,fetchImpl,9000)
+      .then(function(d){parts[idx]=d&&d.responseData&&d.responseData.translatedText||c})
+      .catch(function(){parts[idx]=c})
+      .then(worker);
+  }
+  return Promise.all([worker(),worker(),worker(),worker()])
+    .then(function(){return parts.join(' ')});
 }
 function projectText(p){
   if(!p)return '';

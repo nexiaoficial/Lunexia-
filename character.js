@@ -53,6 +53,15 @@ function migrate(raw){
  }
  delete c.skin;delete c.hairStyle;delete c.hairColor;delete c.glasses;
  delete c.background;delete c.useAvatar;
+ c.name=String(c.name||defaultName(c.gender)).replace(/[\u0000-\u001f\u007f]/g,'').slice(0,40);
+ c.phrase=String(c.phrase||'').slice(0,180);
+ if(!['lunexia','anime','manga'].includes(c.style))c.style='lunexia';
+ if(!['happy','love','wink','surprised'].includes(c.expression))c.expression='happy';
+ if(!['moon','star','heart','bow','none'].includes(c.accessory))c.accessory=PALETTES[c.gender].accessory;
+ if(!['warm','professional','playful','calm','teacher'].includes(c.personality))c.personality='warm';
+ ['outfitColor','shell','eyeColor'].forEach(function(k){
+  if(!/^#[0-9a-f]{6}$/i.test(String(c[k]||'')))c[k]=PALETTES[c.gender][k]||DEFAULTS[k];});
+ c.customized=!!c.customized;
  return c;}
 function read(id){
  try{return migrate(JSON.parse(localStorage.getItem(key(id))||'{}'));}
