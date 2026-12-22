@@ -23,15 +23,15 @@ var L={
 pt:{welcome:'Bem-vinda à Lunexia',welcomeBack:'Que bom te ver de novo',tag:'Uma ideia, uma plataforma. Entre para guardar seus documentos e continuar de onde parou.',create:'Criar conta',login:'Entrar',google:'Continuar com Google',phoneLogin:'Entrar com celular',guest:'Explorar como visitante',guestNote:'Visitante não salva na conta: os projetos ficam só neste navegador e podem se perder.',name:'Seu nome',email:'E-mail',phone:'Número de celular',password:'Senha',confirm:'Confirmar senha',show:'Mostrar senha',hide:'Ocultar senha',haveAccount:'Já tenho conta',noAccount:'Ainda não tenho conta',forgot:'Esqueci minha senha',back:'Voltar',enter:'Entrar na Lunexia',switchAccount:'Trocar de conta',logout:'Sair da conta',account:'Minha conta',signedAs:'Você está usando a Lunexia como',guestUser:'Visitante',createTitle:'Criar sua conta',loginTitle:'Entrar na sua conta',byEmail:'E-mail',byPhone:'Celular',strength:'Força da senha',pwHint:'8+ caracteres · maiúscula e minúscula · número · símbolo',pwItems:{min:'8+ caracteres',upper:'maiúscula',lower:'minúscula',digit:'número',special:'símbolo'},pwFix:'Evite espaços, sequências óbvias, repetições e seus dados pessoais.',weak:'Fraca',medium:'Média',strong:'Forte',
 rules:{min:'Mínimo de 8 caracteres',max:'Máximo de 64 caracteres',upper:'Pelo menos 1 letra maiúscula (A-Z)',lower:'Pelo menos 1 letra minúscula (a-z)',digit:'Pelo menos 1 número (0-9)',special:'Pelo menos 1 caractere especial (! @ # $ % ^ & * _ - + = ?)',nospace:'Sem espaços',notIdentity:'Diferente do e-mail, do celular e do seu nome',nosequence:'Sem sequências óbvias (123456, abcdef, qwerty)',norepeat:'Sem caracteres repetidos em sequência (aaa, 111)'},
 err:{name:'Digite seu nome.',email:'Digite um e-mail válido, como voce@email.com.',phone:'Digite um celular válido com DDD, como (11) 98765-4321.',exists:'Já existe uma conta com esse e-mail ou celular. Tente entrar.',notfound:'Não encontramos uma conta com esses dados. Confira ou crie uma conta.',wrong:'Senha incorreta. Confira e tente de novo.',confirm:'As senhas não são iguais. Digite a mesma senha nos dois campos.',password:'A senha ainda não cumpre todas as regras abaixo.',googleMissing:'O login com Google ainda não foi configurado neste site. Falta a Amanda colar o Client ID gratuito do Google no arquivo config.js (passo a passo no relatório). Por enquanto, crie uma conta com e-mail ou celular.',googleFail:'Não foi possível entrar com o Google agora. Tente de novo ou use e-mail/celular.',recovery:'Código de recuperação incorreto. Confira o código que você guardou no cadastro.'},
-recoveryTitle:'Guarde seu código de recuperação',recoveryText:'Como a Lunexia funciona sem servidor, não enviamos e-mail nem SMS. Se esquecer a senha, este código é o único jeito de recuperar a conta neste aparelho. Guarde em um lugar seguro:',recoveryOk:'Guardei, entrar na Lunexia',forgotTitle:'Recuperar senha',forgotText:'Digite seu e-mail ou celular, o código de recuperação que você guardou no cadastro e uma senha nova.',recoveryCode:'Código de recuperação',newPassword:'Nova senha',reset:'Trocar a senha e entrar',localNote:'Sua conta e seus documentos ficam guardados neste navegador/aparelho. Sem servidor, não há sincronização automática entre aparelhos.',googleNote:'O login com Google usa a tela original do Google e não segue as regras de senha da Lunexia.',orbit:'Documentos · Planilhas · Apresentações · Vídeos · Fotos'},
+recoveryTitle:'Guarde seu código de recuperação',recoveryText:'Para recuperar a senha, use o e-mail ou o celular cadastrado na conta. Como a Lunexia ainda funciona sem servidor, ela não consegue enviar código por e-mail ou SMS; por segurança, confirme também este código guardado. Guarde em um lugar seguro:',recoveryOk:'Guardei, entrar na Lunexia',forgotTitle:'Recuperar senha',forgotText:'Use o e-mail ou o celular cadastrado na conta. Depois confirme o código guardado no cadastro e crie uma senha nova. Sem servidor, a Lunexia ainda não envia código por e-mail ou SMS.',recoveryCode:'Código de recuperação',newPassword:'Nova senha',reset:'Trocar a senha e entrar',localNote:'Sua conta e seus documentos ficam guardados neste navegador/aparelho. Sem servidor, não há sincronização automática entre aparelhos.',googleNote:'O login com Google usa a tela original do Google e não segue as regras de senha da Lunexia.',recoveryContact:'Contato de recuperação',recoveryContactHelp:'Informe também o outro contato: assim você recupera a senha usando seu e-mail ou seu celular cadastrado.',recoveryContactSaved:'Contato de recuperação salvo.',saveRecoveryContact:'Salvar contato de recuperação',orbit:'Documentos · Planilhas · Apresentações · Vídeos · Fotos'},
 en:{welcome:'Welcome to Lunexia',welcomeBack:'Good to see you again',tag:'One idea, one platform. Sign in to keep your documents and pick up where you left off.',create:'Create account',login:'Sign in',google:'Continue with Google',phoneLogin:'Sign in with phone',guest:'Explore as guest',guestNote:'Guests do not save to an account: projects stay only in this browser and may be lost.',name:'Your name',email:'Email',phone:'Mobile number',password:'Password',confirm:'Confirm password',show:'Show password',hide:'Hide password',haveAccount:'I already have an account',noAccount:'I do not have an account yet',forgot:'Forgot my password',back:'Back',enter:'Enter Lunexia',switchAccount:'Switch account',logout:'Sign out',account:'My account',signedAs:'You are using Lunexia as',guestUser:'Guest',createTitle:'Create your account',loginTitle:'Sign in to your account',byEmail:'Email',byPhone:'Phone',strength:'Password strength',pwHint:'8+ characters · upper and lowercase · number · symbol',pwItems:{min:'8+ characters',upper:'uppercase',lower:'lowercase',digit:'number',special:'symbol'},pwFix:'Avoid spaces, obvious sequences, repeats and your personal data.',weak:'Weak',medium:'Medium',strong:'Strong',
 rules:{min:'At least 8 characters',max:'At most 64 characters',upper:'At least 1 uppercase letter (A-Z)',lower:'At least 1 lowercase letter (a-z)',digit:'At least 1 number (0-9)',special:'At least 1 special character (! @ # $ % ^ & * _ - + = ?)',nospace:'No spaces',notIdentity:'Different from your email, phone and name',nosequence:'No obvious sequences (123456, abcdef, qwerty)',norepeat:'No repeated characters in a row (aaa, 111)'},
 err:{name:'Type your name.',email:'Type a valid email, like you@email.com.',phone:'Type a valid mobile number with area code.',exists:'An account with this email or phone already exists. Try signing in.',notfound:'We could not find an account with those details. Check them or create an account.',wrong:'Incorrect password. Check it and try again.',confirm:'Passwords do not match. Type the same password in both fields.',password:'The password does not meet all the rules below yet.',googleMissing:'Google sign-in is not configured on this site yet. The free Google Client ID still needs to be pasted into config.js (steps in the report). For now, create an account with email or phone.',googleFail:'Could not sign in with Google right now. Try again or use email/phone.',recovery:'Incorrect recovery code. Check the code you saved at sign-up.'},
-recoveryTitle:'Save your recovery code',recoveryText:'Lunexia runs without a server, so we cannot send email or SMS. If you forget your password, this code is the only way to recover the account on this device. Keep it somewhere safe:',recoveryOk:'Saved, enter Lunexia',forgotTitle:'Recover password',forgotText:'Type your email or phone, the recovery code you saved at sign-up, and a new password.',recoveryCode:'Recovery code',newPassword:'New password',reset:'Change password and sign in',localNote:'Your account and documents are stored in this browser/device. Without a server there is no automatic sync between devices.',googleNote:'Google sign-in uses Google\u2019s own screen and does not follow Lunexia password rules.',orbit:'Documents · Spreadsheets · Presentations · Videos · Photos'},
+recoveryTitle:'Save your recovery code',recoveryText:'To recover your password, use the email or mobile number registered on the account. Lunexia still runs without a server, so it cannot send a code by email or SMS; for safety, also confirm this saved code. Keep it somewhere safe:',recoveryOk:'Saved, enter Lunexia',forgotTitle:'Recover password',forgotText:'Use the email or mobile number registered on the account. Then confirm the code saved at sign-up and create a new password. Without a server, Lunexia cannot yet send a code by email or SMS.',recoveryCode:'Recovery code',newPassword:'New password',reset:'Change password and sign in',localNote:'Your account and documents are stored in this browser/device. Without a server there is no automatic sync between devices.',googleNote:'Google sign-in uses Google\u2019s own screen and does not follow Lunexia password rules.',recoveryContact:'Recovery contact',recoveryContactHelp:'Also enter the other contact, so you can recover your password using your registered email or mobile number.',recoveryContactSaved:'Recovery contact saved.',saveRecoveryContact:'Save recovery contact',orbit:'Documents · Spreadsheets · Presentations · Videos · Photos'},
 es:{welcome:'Bienvenida a Lunexia',welcomeBack:'Qué bueno verte de nuevo',tag:'Una idea, una plataforma. Entra para guardar tus documentos y seguir donde quedaste.',create:'Crear cuenta',login:'Entrar',google:'Continuar con Google',phoneLogin:'Entrar con celular',guest:'Explorar como visitante',guestNote:'El visitante no guarda en una cuenta: los proyectos quedan solo en este navegador y pueden perderse.',name:'Tu nombre',email:'Correo electrónico',phone:'Número de celular',password:'Contraseña',confirm:'Confirmar contraseña',show:'Mostrar contraseña',hide:'Ocultar contraseña',haveAccount:'Ya tengo cuenta',noAccount:'Todavía no tengo cuenta',forgot:'Olvidé mi contraseña',back:'Volver',enter:'Entrar a Lunexia',switchAccount:'Cambiar de cuenta',logout:'Salir de la cuenta',account:'Mi cuenta',signedAs:'Estás usando Lunexia como',guestUser:'Visitante',createTitle:'Crea tu cuenta',loginTitle:'Entra a tu cuenta',byEmail:'Correo',byPhone:'Celular',strength:'Fuerza de la contraseña',pwHint:'8+ caracteres · mayúscula y minúscula · número · símbolo',pwItems:{min:'8+ caracteres',upper:'mayúscula',lower:'minúscula',digit:'número',special:'símbolo'},pwFix:'Evita espacios, secuencias obvias, repeticiones y tus datos personales.',weak:'Débil',medium:'Media',strong:'Fuerte',
 rules:{min:'Mínimo de 8 caracteres',max:'Máximo de 64 caracteres',upper:'Al menos 1 letra mayúscula (A-Z)',lower:'Al menos 1 letra minúscula (a-z)',digit:'Al menos 1 número (0-9)',special:'Al menos 1 carácter especial (! @ # $ % ^ & * _ - + = ?)',nospace:'Sin espacios',notIdentity:'Distinta del correo, el celular y tu nombre',nosequence:'Sin secuencias obvias (123456, abcdef, qwerty)',norepeat:'Sin caracteres repetidos en secuencia (aaa, 111)'},
 err:{name:'Escribe tu nombre.',email:'Escribe un correo válido, como tu@email.com.',phone:'Escribe un celular válido con código de área.',exists:'Ya existe una cuenta con ese correo o celular. Intenta entrar.',notfound:'No encontramos una cuenta con esos datos. Revísalos o crea una cuenta.',wrong:'Contraseña incorrecta. Revísala e inténtalo de nuevo.',confirm:'Las contraseñas no coinciden. Escribe la misma en ambos campos.',password:'La contraseña aún no cumple todas las reglas de abajo.',googleMissing:'El acceso con Google aún no está configurado en este sitio. Falta pegar el Client ID gratuito de Google en config.js (pasos en el informe). Por ahora, crea una cuenta con correo o celular.',googleFail:'No fue posible entrar con Google ahora. Inténtalo de nuevo o usa correo/celular.',recovery:'Código de recuperación incorrecto. Revisa el código que guardaste al registrarte.'},
-recoveryTitle:'Guarda tu código de recuperación',recoveryText:'Lunexia funciona sin servidor, así que no enviamos correo ni SMS. Si olvidas tu contraseña, este código es la única forma de recuperar la cuenta en este aparato. Guárdalo en un lugar seguro:',recoveryOk:'Guardado, entrar a Lunexia',forgotTitle:'Recuperar contraseña',forgotText:'Escribe tu correo o celular, el código de recuperación que guardaste al registrarte y una contraseña nueva.',recoveryCode:'Código de recuperación',newPassword:'Nueva contraseña',reset:'Cambiar la contraseña y entrar',localNote:'Tu cuenta y tus documentos se guardan en este navegador/aparato. Sin servidor no hay sincronización automática entre aparatos.',googleNote:'El acceso con Google usa la pantalla original de Google y no sigue las reglas de contraseña de Lunexia.',orbit:'Documentos · Hojas de cálculo · Presentaciones · Videos · Fotos'}
+recoveryTitle:'Guarda tu código de recuperación',recoveryText:'Para recuperar tu contraseña, usa el correo o el celular registrado en la cuenta. Lunexia aún funciona sin servidor, así que no puede enviar un código por correo o SMS; por seguridad, confirma también este código guardado. Guárdalo en un lugar seguro:',recoveryOk:'Guardado, entrar a Lunexia',forgotTitle:'Recuperar contraseña',forgotText:'Usa el correo o el celular registrado en la cuenta. Luego confirma el código guardado al registrarte y crea una contraseña nueva. Sin servidor, Lunexia aún no envía código por correo o SMS.',recoveryCode:'Código de recuperación',newPassword:'Nueva contraseña',reset:'Cambiar la contraseña y entrar',localNote:'Tu cuenta y tus documentos se guardan en este navegador/aparato. Sin servidor no hay sincronización automática entre aparatos.',googleNote:'El acceso con Google usa la pantalla original de Google y no sigue las reglas de contraseña de Lunexia.',recoveryContact:'Contacto de recuperación',recoveryContactHelp:'Informa también el otro contacto: así recuperas tu contraseña usando tu correo o tu celular registrado.',recoveryContactSaved:'Contacto de recuperación guardado.',saveRecoveryContact:'Guardar contacto de recuperación',orbit:'Documentos · Hojas de cálculo · Presentaciones · Videos · Fotos'}
 };
 function lang(){var l=lsGet('lunexia.lang')||(navigator.language||'pt').slice(0,2);return L[l]?l:'pt'}
 function t(){return L[lang()]}
@@ -140,6 +140,10 @@ function findUser(identifier){
   var email=normalizeEmail(identifier),phone=normalizePhone(identifier);
   return store.users.find(function(u){return (u.email&&u.email===email)||(u.phone&&u.phone===phone)})||null;
 }
+function findRecoveryUser(identifier){
+  var email=normalizeEmail(identifier),phone=normalizePhone(identifier);
+  return store.users.find(function(u){return (u.email&&u.email===email)||(u.phone&&u.phone===phone)||(u.recoveryEmail&&u.recoveryEmail===email)||(u.recoveryPhone&&u.recoveryPhone===phone)})||null;
+}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
 
 /* Migra os documentos do visitante (chave antiga) para a primeira conta. */
@@ -165,6 +169,8 @@ function createAccount(data){
         password:pwRec,recovery:recRec};
       if(data.email)user.email=normalizeEmail(data.email);
       if(data.phone)user.phone=normalizePhone(data.phone);
+      if(data.recoveryEmail)user.recoveryEmail=normalizeEmail(data.recoveryEmail);
+      if(data.recoveryPhone)user.recoveryPhone=normalizePhone(data.recoveryPhone);
       store.users.push(user);saveStore(store);
       return{user:user,recoveryCode:code};
     });
@@ -299,6 +305,15 @@ function identifierField(id){
   if(isPhone)input.addEventListener('input',function(){input.value=maskPhone(input.value)});
   return{wrap:wrap,input:input};
 }
+function recoveryContactField(){
+  var isPhone=mode==='email'; /* contato oposto ao usado para criar a conta */
+  var wrap=el('<div class="lx-field"><label for="lxRecoveryContact">'+esc(t().recoveryContact)+' — '+esc(isPhone?t().phone:t().email)+'</label>'+
+    '<input id="lxRecoveryContact" type="'+(isPhone?'tel':'email')+'" autocomplete="'+(isPhone?'tel':'email')+'" placeholder="'+(isPhone?'(11) 98765-4321':'voce@email.com')+'">'+
+    '<p class="lx-note">'+esc(t().recoveryContactHelp)+'</p></div>');
+  var input=wrap.querySelector('input');
+  if(isPhone)input.addEventListener('input',function(){input.value=maskPhone(input.value)});
+  return{wrap:wrap,input:input,isPhone:isPhone};
+}
 function modeToggle(onChange){
   var wrap=el('<div class="lx-tabs" role="tablist"><button type="button" role="tab" data-mode="email">'+esc(t().byEmail)+'</button><button type="button" role="tab" data-mode="phone">'+esc(t().byPhone)+'</button></div>');
   function paint(){wrap.querySelectorAll('button').forEach(function(b){var on=b.dataset.mode===mode;b.classList.toggle('active',on);b.setAttribute('aria-selected',on?'true':'false')})}
@@ -399,11 +414,14 @@ function renderSignup(){
   var nameF=el('<div class="lx-field"><label for="lxName">'+esc(t().name)+'</label><input id="lxName" autocomplete="name"></div>');
   form.appendChild(nameF);
   var idHolder=el('<div></div>');form.appendChild(idHolder);
-  var idF=null,pw=null,confirm=null;
-  function identity(){return{name:nameF.querySelector('input').value,email:mode==='email'&&idF?idF.input.value:'',phone:mode==='phone'&&idF?idF.input.value:''}}
+  var recoveryHolder=el('<div></div>');form.appendChild(recoveryHolder);
+  var idF=null,recoveryF=null,pw=null,confirm=null;
+  function identity(){return{name:nameF.querySelector('input').value,email:(mode==='email'&&idF?idF.input.value:(recoveryF&&!recoveryF.isPhone?recoveryF.input.value:'')),phone:(mode==='phone'&&idF?idF.input.value:(recoveryF&&recoveryF.isPhone?recoveryF.input.value:''))}}
   function paintId(){
     idHolder.innerHTML='';idF=identifierField('lxIdentifier');idHolder.appendChild(idF.wrap);
+    recoveryHolder.innerHTML='';recoveryF=recoveryContactField();recoveryHolder.appendChild(recoveryF.wrap);
     idF.input.addEventListener('input',function(){if(pw)pw.validate()});
+    recoveryF.input.addEventListener('input',function(){if(pw)pw.validate()});
   }
   form.insertBefore(modeToggle(paintId),idHolder);
   paintId();
@@ -417,12 +435,16 @@ function renderSignup(){
     if(!name)return fieldError(nameF.querySelector('input'),t().err.name);
     if(mode==='email'&&!validEmail(idF.input.value))return fieldError(idF.input,t().err.email);
     if(mode==='phone'&&!validPhone(idF.input.value))return fieldError(idF.input,t().err.phone);
-    if(findUser(idF.input.value))return fieldError(idF.input,t().err.exists);
+    if(findRecoveryUser(idF.input.value))return fieldError(idF.input,t().err.exists);
+    var recoveryValue=recoveryF?recoveryF.input.value.trim():'';
+    if(recoveryF.isPhone&&!validPhone(recoveryValue))return fieldError(recoveryF.input,t().err.phone);
+    if(!recoveryF.isPhone&&!validEmail(recoveryValue))return fieldError(recoveryF.input,t().err.email);
+    if(recoveryValue&&findRecoveryUser(recoveryValue))return fieldError(recoveryF.input,t().err.exists);
     var r=pw.validate();
     if(!r.ok){notice(box,t().err.password);pw.input.focus();return}
     if(confirm.input.value!==pw.input.value)return fieldError(confirm.input,t().err.confirm);
     submit.disabled=true;
-    createAccount({name:name,provider:mode,email:mode==='email'?idF.input.value:'',phone:mode==='phone'?idF.input.value:'',password:pw.input.value})
+    createAccount({name:name,provider:mode,email:mode==='email'?idF.input.value:'',phone:mode==='phone'?idF.input.value:'',recoveryEmail:recoveryF&&!recoveryF.isPhone?recoveryValue:'',recoveryPhone:recoveryF&&recoveryF.isPhone?recoveryValue:'',password:pw.input.value})
       .then(function(res){renderCharacterStep(res.user,res.recoveryCode)})
       .catch(function(){submit.disabled=false;notice(box,t().err.googleFail)});
   });
@@ -497,13 +519,13 @@ function renderForgot(){
   form.appendChild(modeToggle(paintId));form.appendChild(idHolder);paintId();
   var codeF=el('<div class="lx-field"><label for="lxRecovery">'+esc(t().recoveryCode)+'</label><input id="lxRecovery" autocomplete="off" placeholder="XXXX-XXXX-XXXX"></div>');
   form.appendChild(codeF);
-  function identity(){var u=idF?findUser(idF.input.value):null;return{name:u?u.name:'',email:mode==='email'&&idF?idF.input.value:'',phone:mode==='phone'&&idF?idF.input.value:''}}
+  function identity(){var u=idF?findRecoveryUser(idF.input.value):null;return{name:u?u.name:'',email:u?(u.email||u.recoveryEmail||''):'' ,phone:u?(u.phone||u.recoveryPhone||''):''}}
   var pw=passwordField('lxNewPassword',t().newPassword,identity);form.appendChild(pw.wrap);
   var confirm=simplePasswordField('lxNewConfirm',t().confirm,'new-password');form.appendChild(confirm.wrap);
   var submit=el('<button type="submit" class="lx-btn primary">'+esc(t().reset)+'</button>');form.appendChild(submit);
   form.addEventListener('submit',function(ev){
     ev.preventDefault();
-    var user=findUser(idF.input.value);
+    var user=findRecoveryUser(idF.input.value);
     if(!user||user.provider==='google')return fieldError(idF.input,t().err.notfound);
     var code=codeF.querySelector('input').value.replace(/[^A-Za-z0-9]/g,'').toUpperCase();
     submit.disabled=true;
@@ -542,6 +564,29 @@ function renderAccount(){
     var create=el('<button type="button" class="lx-btn primary">'+esc(t().create)+'</button>');
     create.addEventListener('click',function(){view='signup';renderGate()});box.appendChild(create);
     box.appendChild(el('<p class="lx-note">'+esc(t().guestNote)+'</p>'));
+  }
+  if(user&&user.provider!=='google'){
+    var currentRecovery=user.recoveryEmail||(user.recoveryPhone?maskPhone(user.recoveryPhone):'');
+    var recBox=el('<div class="lx-field"><label for="lxAccountRecovery">'+esc(t().recoveryContact)+'</label>'+
+      '<input id="lxAccountRecovery" autocomplete="email" placeholder="voce@email.com / (11) 98765-4321" value="'+esc(currentRecovery)+'">'+
+      '<p class="lx-note">'+esc(t().recoveryContactHelp)+'</p></div>');
+    box.appendChild(recBox);
+    var saveRec=el('<button type="button" class="lx-btn">'+esc(t().saveRecoveryContact)+'</button>');
+    saveRec.addEventListener('click',function(){
+      var value=recBox.querySelector('input').value.trim();
+      if(!value){delete user.recoveryEmail;delete user.recoveryPhone;saveStore(store);notice(box,t().recoveryContactSaved,'ok');return}
+      var owner=findRecoveryUser(value);
+      if(owner&&owner.id!==user.id)return fieldError(recBox.querySelector('input'),t().err.exists);
+      if(value.indexOf('@')>=0){
+        if(!validEmail(value))return fieldError(recBox.querySelector('input'),t().err.email);
+        user.recoveryEmail=normalizeEmail(value);delete user.recoveryPhone;
+      }else{
+        if(!validPhone(value))return fieldError(recBox.querySelector('input'),t().err.phone);
+        user.recoveryPhone=normalizePhone(value);delete user.recoveryEmail;
+      }
+      saveStore(store);notice(box,t().recoveryContactSaved,'ok');
+    });
+    box.appendChild(saveRec);
   }
   var enter=el('<button type="button" class="lx-btn">'+esc(t().enter)+'</button>');
   enter.addEventListener('click',enterApp);box.appendChild(enter);
@@ -621,7 +666,7 @@ window.LunexiaAuth={
   normalizeEmail:normalizeEmail,validEmail:validEmail,normalizePhone:normalizePhone,
   validPhone:validPhone,maskPhone:maskPhone,decodeJwt:decodeJwt,
   handleGoogleCredential:handleGoogleCredential,createAccount:createAccount,
-  findUser:findUser,currentUser:currentUser,stateKeyFor:stateKeyFor,
+  findUser:findUser,findRecoveryUser:findRecoveryUser,currentUser:currentUser,stateKeyFor:stateKeyFor,
   store:function(){return store},reloadStore:function(){store=loadStore();return store},
   enterApp:enterApp,renderGate:renderGate
 };
