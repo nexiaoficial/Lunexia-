@@ -3,13 +3,32 @@
 Criadora: **Amanda Ashiley**. © 2026 Lunexia · Todos os direitos reservados.
 Endereço oficial: https://lunexiaoficial.github.io/Lunexia-/
 
-A Lunexia é um **site 100% estático** (GitHub Pages), sem servidor, sem banco
-de dados e sem API própria. Contas, projetos e configurações ficam no
-navegador de cada pessoa. Este documento diz, com franqueza, o que está
+A Lunexia é um **site estático** (GitHub Pages) com **nuvem opcional**
+(Firebase Spark/grátis, v130): por padrão contas, projetos e configurações
+ficam no navegador de cada pessoa; quem entra na Nuvem Lunexia sincroniza
+projetos concluídos, rascunhos explicitamente salvos e perfil/configurações
+entre aparelhos. Sem a configuração pública em `config.js`, a nuvem fica
+desligada e nada sai do aparelho. Este documento diz, com franqueza, o que está
 protegido de verdade, o que só existe com um servidor no futuro e como
 recuperar o site se algo der errado.
 
-## O que a v129 protege de verdade
+## Nuvem Firebase (v130)
+
+- Login Google ou e-mail/senha pelo Firebase Authentication; dados no
+  Firestore em `users/{uid}/...`, com regras em `firestore.rules` para cada
+  cliente acessar só os próprios dados. **As regras precisam estar publicadas
+  no Console** antes de ativar a configuração.
+- Local-first: o aparelho grava primeiro; sem internet, a sincronização fica
+  em fila. Conflito entre aparelhos nunca apaga — a versão local vira cópia
+  "(conflito neste aparelho)".
+- Nunca sincroniza: senha local, código de recuperação, chave do aparelho,
+  palavra-chave da criadora. Cota inicial de 20 MB por conta; projeto acima
+  de 8 MB ou acima da cota fica só no aparelho, com aviso na tela.
+- A configuração Web do Firebase em `config.js` é pública por natureza;
+  nenhum segredo administrativo vai para o site. Plano Spark, sem cartão e
+  sem ativar cobrança.
+
+## O que a v129/v130 protege de verdade
 
 - **HTTPS** do GitHub Pages, com `upgrade-insecure-requests` na CSP.
 - **CSP + referrer** nas páginas (`app.html`, `index.html`, `privacy.html`,

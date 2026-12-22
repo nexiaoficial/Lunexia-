@@ -21,3 +21,19 @@ window.LUNEXIA_GOATCOUNTER_CODE = "";
 /* Alternativa: Plausible (plausible.io). Cole o domínio cadastrado;
    as estatísticas ficam no painel do Plausible. */
 window.LUNEXIA_PLAUSIBLE_DOMAIN = "";
+
+/* Nuvem Firebase (grátis/Spark) — configuração PÚBLICA do app Web.
+   Cole aqui o objeto firebaseConfig do Console (apiKey, authDomain,
+   projectId, storageBucket, messagingSenderId, appId). Não é senha:
+   a proteção vem do login + regras do Firestore (firestore.rules).
+   Enquanto estiver null, a nuvem fica desligada e tudo segue local. */
+window.LUNEXIA_FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyAU9T6r1kmH9i0VL9jUioZOAkwa09Bh0m0',
+  authDomain: 'lunexia-518311.firebaseapp.com',
+  projectId: 'lunexia-518311',
+  storageBucket: 'lunexia-518311.firebasestorage.app',
+  messagingSenderId: '315629399259',
+  appId: '1:315629399259:web:831e17665dc8b0e643b0fe'
+};
+/* Cota inicial por conta na nuvem gratuita (20 MB). */
+window.LUNEXIA_CLOUD_QUOTA_BYTES = 20 * 1024 * 1024;

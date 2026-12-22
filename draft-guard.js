@@ -458,7 +458,8 @@ document.addEventListener('click',function(e){
  if(b&&inEditor()){e.preventDefault();e.stopPropagation();finalize()}
 },true);
 buildBar();updateBar();
-window.LunexiaDraftGuard={saveDraft:saveDraft,finalize:finalize,discard:discard,isDirty:isDirty,
+function applyExternal(st){var s=getState();if(!s||!st)return false;s.projects=clone(st.projects||[]);s.settings=clone(st.settings||{});if(st.activeId)s.activeId=st.activeId;seedBaseline();try{localStorage.setItem(window.LUNEXIA_STATE_KEY||'lunexia.v2',JSON.stringify(s))}catch(e){}try{if(typeof renderAll==='function')renderAll();if(typeof applyProfile==='function')applyProfile()}catch(e){}updateBar();return true}
+ window.LunexiaDraftGuard={saveDraft:saveDraft,finalize:finalize,discard:discard,isDirty:isDirty,applyExternal:applyExternal,
  askLeave:askLeave,inEditor:inEditor,hasUnsavedDiff:hasUnsavedDiff,
  baseline:function(){return Array.from(baseline.keys())},updateBar:updateBar};
 window.LunexiaDrafts=window.LunexiaDrafts||{};

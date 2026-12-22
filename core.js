@@ -1,4 +1,4 @@
-/* Lunexia v129 · LX129-AA-8M4Q2 · Criadora: Amanda Ashiley · Todos os direitos reservados. */
+/* Lunexia v130 · LX129-AA-8M4Q2 · Criadora: Amanda Ashiley · Todos os direitos reservados. */
 /* Lunexia core v118 — guarda de erros e estado de conexão.
    Reescrita: nenhum erro de script derruba a tela em silêncio;
    a cliente vê aviso honesto e o erro fica registrado neste aparelho. */
@@ -16,5 +16,5 @@ window.addEventListener('error',function(e){log('error',e.message);warn();});
 window.addEventListener('unhandledrejection',function(e){log('promise',e.reason&&e.reason.message||e.reason);});
 function net(){document.documentElement.dataset.lxOnline=navigator.onLine?'1':'0';}
 window.addEventListener('online',net);window.addEventListener('offline',net);net();
-window.LunexiaCore={version:'129',errors:function(){try{return JSON.parse(localStorage.getItem('lunexia.errors.v1')||'[]')}catch(e){return[]}}};
+window.LunexiaCore={version:'130',errors:function(){try{return JSON.parse(localStorage.getItem('lunexia.errors.v1')||'[]')}catch(e){return[]}}};
 })();

@@ -1,0 +1,47 @@
+rules_version = '2';
+// Lunexia v130 — cada cliente só acessa a própria nuvem.
+// Publicar no Firebase Console > Firestore Database > Regras.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedInAs(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function validProject() {
+      return request.resource.data.schema == 1
+        && request.resource.data.id is string
+        && request.resource.data.id.size() <= 80
+        && request.resource.data.rev is int
+        && request.resource.data.rev > 0
+        && request.resource.data.hash is string
+        && request.resource.data.hash.size() <= 80
+        && request.resource.data.bytes is int
+        && request.resource.data.bytes >= 0
+        && request.resource.data.bytes <= 8388608
+        && request.resource.data.deleted is bool;
+    }
+    match /users/{uid}/projects/{projectId} {
+      allow read, delete: if signedInAs(uid);
+      allow create, update: if signedInAs(uid)
+        && request.resource.data.id == projectId
+        && validProject();
+      match /chunks/{chunkId} {
+        allow read, delete: if signedInAs(uid);
+        allow create, update: if signedInAs(uid)
+          && request.resource.data.i is int
+          && request.resource.data.data is string
+          && request.resource.data.data.size() <= 450000;
+      }
+    }
+    match /users/{uid}/meta/{docId} {
+      allow read, delete: if signedInAs(uid);
+      allow create, update: if signedInAs(uid)
+        && docId == 'profile'
+        && request.resource.data.schema == 1
+        && request.resource.data.payload is string
+        && request.resource.data.payload.size() <= 450000;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

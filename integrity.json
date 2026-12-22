@@ -1,39 +1,39 @@
 {
   "product": "Lunexia",
-  "version": "129",
-  "cache": "lunexia-v129",
-  "build": "LX129-AA-8M4Q2",
+  "version": "130",
+  "cache": "lunexia-v130",
+  "build": "LX130-AA-CLOUD1",
   "official_url": "https://lunexiaoficial.github.io/Lunexia-/",
   "creator": "Amanda Ashiley",
   "rights": "© 2026 Lunexia. Todos os direitos reservados.",
-  "generated_at": "2026-12-22T11:38:42-03:00",
+  "generated_at": "2026-12-22T18:03:00+00:00",
   "files": {
     "index.html": {
-      "sha256": "ec3be55773864a48ce045f985d9b9b0f59990087b2a3fc8ff53642b9e82d633f",
-      "bytes": 113550
+      "sha256": "48d83f09a8565b09688bb6c23cb04577c0bfd4876101feccb7830d81d7cb44b9",
+      "bytes": 113780
     },
     "app.html": {
-      "sha256": "5012bd5c4ce10994f43f6c16e1a50ffa386fdb1c49da0cf34fca95759bca58c8",
-      "bytes": 448218
+      "sha256": "c24a3bcc254094a66639090bb456d46f9c41da2eadb23d274a9098cbb4148050",
+      "bytes": 448540
     },
     "privacy.html": {
-      "sha256": "09a6e90f9b3ded4d744c00c8aeb3371f53a0bb8edbd3459932fb9b94a6393e1c",
-      "bytes": 11183
+      "sha256": "9b3b572f936ea1bd7ce2aff6136f508af063ca1a28a136ce49f08c4a8e49a9c7",
+      "bytes": 12335
     },
     "terms.html": {
-      "sha256": "2bbb2916b3c066e8a2b973d58733ab72498b989afc417e7c0b9865e3a48eb13d",
-      "bytes": 8859
+      "sha256": "ba09e5c63c7e6f3208dc6ee92961b68920258240710d80ec4ea3b39fb67555c6",
+      "bytes": 9609
     },
     "image-editor.html": {
-      "sha256": "bc14d994c02913ff7919d40b1074ed95b3dbc6f4e9c27a9a9893da46609ddf8c",
-      "bytes": 23315
+      "sha256": "54d6e01c5cbd8f59d04d28b87a6b4d6e7e4a022035184185c3c8efb4c18e5491",
+      "bytes": 23545
     },
     "security.js": {
       "sha256": "a0464b8dbcc90659a6823373442445de1b96a6a6180a49d28cd430f0f4e8bd49",
       "bytes": 11860
     },
     "creator-area.js": {
-      "sha256": "8b3eb77d452f50f8e65aba128c44457b28c517ebe5cb7edd5b646407741a821a",
+      "sha256": "3ec7e8c7b357cd715bf6f9e203b086dd2b87825e805b69fabc93d35aa57880f2",
       "bytes": 14934
     },
     "creator-area.css": {
@@ -41,23 +41,23 @@
       "bytes": 1874
     },
     "sw.js": {
-      "sha256": "f78e3a3d33c5f7e1c2248c57e870f7b7d5b4f221122fbccb7b07489c1746c8c0",
-      "bytes": 2877
+      "sha256": "c6af4cc0f5c2e2560783263e1262bd191bef62d1ae5b0c4a217116955509636a",
+      "bytes": 2900
     },
     "manifest.json": {
       "sha256": "0466fabe31b27f7ff73826081b05b29f7b097bf7c743245f1d61f0047c073f24",
       "bytes": 1715
     },
     "settings.js": {
-      "sha256": "62eb6953777fd0d27e5ba109bd6001c790e190562e1804e27050514ab41194cf",
-      "bytes": 42683
+      "sha256": "4fc495b767a25675cb89e8fe2630665a97daceb3fd5870a9674951073843cc8c",
+      "bytes": 42828
     },
     "settings.css": {
       "sha256": "0036c806beb28c1fcc652d32140c13630735268b0a8dae4213d9acb7e745c4f3",
       "bytes": 14859
     },
     "core.js": {
-      "sha256": "4c220628bb177b6e4469603f7e18edbd97f3a87eefbc5110b354ccf1793d2a5d",
+      "sha256": "a1afb858256cfa541634f744b72a183cf7c47efd57610151d5b225eb91fd5389",
       "bytes": 2238
     },
     "secure-storage.js": {
@@ -65,8 +65,8 @@
       "bytes": 23242
     },
     "config.js": {
-      "sha256": "8a3ce24a6d8b16afd49285a0f0f336ab6d17ffa7878823d8c3d8b4dcbd515b44",
-      "bytes": 1493
+      "sha256": "c046b3636bd349dfb3c4c6272885645e93551091d555c0376e29d1c38764094f",
+      "bytes": 2274
     },
     "home.js": {
       "sha256": "86b9759f66c4133daab9398fb68233d137e41f6fdc7505f35b37d47385341fb6",
@@ -105,7 +105,7 @@
       "bytes": 83410
     },
     "notifications.js": {
-      "sha256": "2dd74b3aa8a949a53810b09dd953b302721c649688bf67307ecc2ce7f7118168",
+      "sha256": "ad12140ded246abe48d379f89aaccf6336fb6a29b878172731017f9840a7adb2",
       "bytes": 6260
     },
     "visits.js": {
@@ -173,13 +173,25 @@
       "bytes": 622
     },
     "SECURITY.md": {
-      "sha256": "2b3723458b5e2abae2f2397f8498fc6d1fc7b7d5a4c12ef1aba2c3af71e2fd77",
-      "bytes": 8568
+      "sha256": "5c6c9658fefcbb278abd1c516363e17bfd6639d39143e8c4d505570ad4c0f1b3",
+      "bytes": 9699
     },
     ".well-known/security.txt": {
       "sha256": "87357b3042065c988e856de48f3cd6cefd490623b1f4dc752091b68cf14c7680",
       "bytes": 246
+    },
+    "cloud.js": {
+      "sha256": "00579d59fa1e7697088d75bb5e076472057363834d34fc54d4b10c86dd086bac",
+      "bytes": 30552
+    },
+    "cloud.css": {
+      "sha256": "1000abb9a8bbf83dfb6a97cd7a8489c0b23abcd05a9aa2858e2f441f9b29fcb3",
+      "bytes": 1220
+    },
+    "firestore.rules": {
+      "sha256": "844361fa179b142cf8431ff3514520875f29801979bc5c2f69539f5621622fbc",
+      "bytes": 1771
     }
   },
-  "note": "Hashes SHA-256 dos arquivos principais da v129 para conferência de integridade. Site estático, sem backend; veja SECURITY.md."
+  "note": "Hashes SHA-256 dos arquivos principais da v130 (nuvem Firebase opcional, local-first) para conferência de integridade. Veja SECURITY.md e firestore.rules."
 }

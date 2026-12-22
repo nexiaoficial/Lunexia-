@@ -1,0 +1,10 @@
+/* Lunexia v130 · nuvem Firebase · paleta oficial */
+.lx-cloud{margin:14px 0;padding:16px;border:1px solid rgba(167,139,250,.45);border-radius:18px;background:linear-gradient(145deg,rgba(23,18,51,.96),rgba(76,29,149,.88));color:#fff;box-shadow:0 14px 36px rgba(23,18,51,.28)}
+.lx-cloud h3{margin:0 0 6px;font-size:1.05rem}.lx-cloud p{margin:6px 0;color:#ede9fe;line-height:1.45}
+.lx-cloud .lx-cloud-status{font-weight:700;color:#f5c451}.lx-cloud .lx-cloud-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.lx-cloud button{border:0;border-radius:999px;padding:10px 14px;font-weight:800;cursor:pointer;background:#ede9fe;color:#171233}
+.lx-cloud button.primary{background:#f5c451}.lx-cloud button:disabled{opacity:.55;cursor:wait}
+.lx-cloud form{display:grid;gap:8px;margin-top:12px}.lx-cloud label{font-size:.85rem;font-weight:700}
+.lx-cloud input{width:100%;box-sizing:border-box;border:1px solid rgba(237,233,254,.55);border-radius:12px;padding:11px 12px;background:#fff;color:#171233;font-size:16px}
+.lx-cloud .lx-cloud-error{color:#fecaca}.lx-cloud .lx-cloud-ok{color:#bbf7d0}.lx-cloud small{color:#ddd6fe;line-height:1.4}
+@media(max-width:560px){.lx-cloud{padding:14px}.lx-cloud button{flex:1 1 100%}}
