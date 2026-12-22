@@ -13,17 +13,17 @@ function moonImg(){
 function convert(root){
  if(!root||root.nodeType!==1)return;
  var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
-  if(!/[🌙☾🌜🌛]/.test(n.nodeValue))return NodeFilter.FILTER_REJECT;
+  if(!/[🌙☾🌜🌛]/u.test(n.nodeValue))return NodeFilter.FILTER_REJECT;
   var p=n.parentElement;
   if(!p||p.closest(SKIP))return NodeFilter.FILTER_REJECT;
   return NodeFilter.FILTER_ACCEPT;}});
  var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
  nodes.forEach(function(n){
-  var parts=n.nodeValue.split(/([🌙☾🌜🌛])/);
+  var parts=n.nodeValue.split(/([🌙☾🌜🌛])/u);
   if(parts.length<2)return;
   var frag=document.createDocumentFragment();
   parts.forEach(function(part){
-   if(/^[🌙☾🌜🌛]$/.test(part))frag.appendChild(moonImg());
+   if(/^[🌙☾🌜🌛]$/u.test(part))frag.appendChild(moonImg());
    else if(part)frag.appendChild(document.createTextNode(part));
   });
   n.parentNode.replaceChild(frag,n);

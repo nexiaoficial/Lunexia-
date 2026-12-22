@@ -149,7 +149,7 @@ function applyAvatar(c){
  var img=document.querySelector('.lunia-fab img')||document.querySelector('#luniaOfficialImg');
  var cand=img?img.getAttribute('src')||'':'';if(cand.indexOf('data:image/jpeg')===0)officialSrc=cand;
  var src=(c.customized&&c.useAvatar)?dataUrl(c):officialSrc;
- document.querySelectorAll('#avatarInitial img,.lx-lunia-photo,.lx-show-lunia,.lunia-head img,.lunia-fab img').forEach(function(el){
+ document.querySelectorAll('#avatarInitial img,.lx-lunia-photo,.lx-show-lunia,.lunia-head>img,.lunia-fab img').forEach(function(el){
   if(el.tagName==='IMG'&&src)el.src=src;});
  document.querySelectorAll('.lunia-fab,.lx-lunia-name').forEach(function(el){
   el.setAttribute('aria-label',c.name||'Lunia');});
