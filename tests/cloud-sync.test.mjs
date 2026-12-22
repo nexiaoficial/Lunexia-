@@ -68,12 +68,12 @@ ok('conflito vira cópia, nunca apaga', () => {
 ok('CSP libera Firebase e regras isolam por usuário', () => {
   const app = read('app.html');
   for (const host of ['www.gstatic.com', 'firestore.googleapis.com', 'identitytoolkit.googleapis.com', '*.firebaseapp.com']) assert.ok(app.includes(host), host);
-  assert.ok(app.includes('cloud.js?v=131') && app.includes('cloud.css?v=131'));
+  assert.ok(app.includes('cloud.js?v=132') && app.includes('cloud.css?v=132'));
   const rules = read('firestore.rules');
   assert.ok(rules.includes('request.auth.uid == uid'));
   assert.ok(rules.includes('allow read, write: if false'));
 });
-ok('privacidade e termos falam da nuvem opcional', () => {
+ok('privacidade e termos falam da nuvem automática', () => {
   assert.ok(read('privacy.html').includes('Firebase (Google)'));
   assert.ok(read('terms.html').includes('Firebase/Google'));
   assert.ok(read('config.js').includes('LUNEXIA_FIREBASE_CONFIG'));
@@ -84,13 +84,29 @@ ok('v131: Google nunca falha calado (loading, erro preservado, redirect)', () =>
   const cloud = read('cloud.js'), auth = read('auth.js'), css = read('cloud.css');
   assert.ok(cloud.includes('signInWithRedirect') && cloud.includes('getRedirectResult'));
   assert.ok(cloud.includes('popup-blocked') && cloud.includes('unauthorized-domain'));
-  assert.ok(cloud.includes('pendingMsg') && cloud.includes('Abrindo… aguarde'));
+  assert.ok(cloud.includes('pendingMsg') && cloud.includes('Aguarde um instante'));
   assert.ok(auth.includes('Abrindo o Google') && auth.includes('isDismissedMoment'));
   assert.ok(css.includes('color:#fff!important') && css.includes('#f5c451'));
-  assert.ok(cloud.includes('lx-local-divider') && cloud.includes('anchor.nextSibling'));
+  assert.ok(!cloud.includes('data-cloud-form') && !cloud.includes('Continuar com Google na nuvem'));
   assert.ok(auth.includes('requiredId') && auth.includes('requiredPw'));
   assert.ok(auth.includes("scrollRestoration='manual'") && auth.includes('window.scrollTo(0,0)'));
   assert.ok(!auth.includes('Sem servidor, não há sincronização'));
-  assert.ok(read('sw.js').includes('lunexia-v131'));
+  assert.ok(read('sw.js').includes('lunexia-v132'));
 });
-console.log('v131 ok');
+ok('v132: nuvem automática sem painel na entrada e exclusões em Configurações', () => {
+  const cloud = read('cloud.js'), auth = read('auth.js'), settings = read('settings.js');
+  assert.ok(cloud.includes('nada na entrada/criar/login/recuperar'));
+  assert.ok(cloud.includes('[data-lx-settings-panel="privacy"],[data-lx-settings-panel="account"]'));
+  assert.ok(!cloud.includes('[data-lx-settings-panel="data"]'));
+  assert.ok(auth.includes('cloud.signInGoogle()'));
+  assert.ok(auth.includes('cloud.createOrSignInEmail'));
+  assert.ok(auth.includes('cloud.signInEmail'));
+  assert.ok(auth.includes('cloud.resetPassword'));
+  assert.ok(cloud.includes('Apagar só a nuvem') && cloud.includes('Apagar minha conta inteira'));
+  assert.ok(cloud.includes('strongConfirm') && cloud.includes('reauthenticateWithCredential'));
+  assert.ok(cloud.includes('reauthenticateWithPopup') && cloud.includes('user.delete()'));
+  assert.ok(cloud.includes('syncPaused=true'));
+  assert.ok(settings.includes('Lunexia Web · v132'));
+  assert.ok(!auth.includes('painel Nuvem Lunexia'));
+});
+console.log('v132 ok');

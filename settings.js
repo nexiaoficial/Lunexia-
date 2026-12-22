@@ -148,7 +148,7 @@ function panelHTML(key){
   '<dl class="lx-set-kv"><dt>'+L('Nome','Name','Nombre')+'</dt><dd>'+esc(acc.name||L('Visitante','Guest','Visitante'))+'</dd>'+
   '<dt>E-mail</dt><dd>'+esc(acc.email||L('não informado','not provided','no informado'))+'</dd>'+
   (acc.phone?'<dt>'+L('Celular','Mobile','Celular')+'</dt><dd>'+esc(acc.phone)+'</dd>':'')+
-  '<dt>'+L('Tipo de acesso','Access type','Tipo de acceso')+'</dt><dd>'+(acc.id==='guest'?L('Visitante (só neste navegador)','Guest (this browser only)','Visitante (solo en este navegador)'):L('Conta Lunexia neste aparelho','Lunexia account on this device','Cuenta Lunexia en este aparato'))+'</dd></dl>'+
+  '<dt>'+L('Tipo de acesso','Access type','Tipo de acceso')+'</dt><dd>'+(acc.id==='guest'?L('Visitante (só neste navegador)','Guest (this browser only)','Visitante (solo en este navegador)'):L('Conta Lunexia sincronizada automaticamente','Lunexia account synced automatically','Cuenta Lunexia sincronizada automáticamente'))+'</dd></dl>'+
   '<div data-lx-account-slot></div><div class="lx-set-actions">'+
   '<button type="button" class="primary-btn" data-lx-open-account>'+L('Minha conta / trocar de conta','My account / switch account','Mi cuenta / cambiar de cuenta')+'</button></div>';
  if(key==='language')return '<h3>'+L('Idioma','Language','Idioma')+'</h3><p>'+
@@ -196,9 +196,9 @@ function panelHTML(key){
    row(L('Vibração','Vibration','Vibración'),L('Vibrar no celular quando houver aviso.','Vibrate on mobile alerts.','Vibrar en el celular con avisos.'),switchPref('vibration',L('Vibração','Vibration','Vibración')));
  }
  if(key==='privacy')return '<h3>'+L('Privacidade','Privacy','Privacidad')+'</h3><p>'+
-  L('Seus projetos ficam neste aparelho e, se você ativar a Nuvem Lunexia abaixo, sincronizam entre aparelhos pela sua conta. O contador de visitas só aparece para a criadora.',
-    'Your projects stay on this device and, if you enable Lunexia Cloud below, sync across devices through your account. The visit counter only appears to the creator.',
-    'Tus proyectos quedan en este aparato y, si activas la Nube Lunexia abajo, se sincronizan entre aparatos por tu cuenta. El contador de visitas solo aparece para la creadora.')+'</p>'+
+  L('Sua conta sincroniza automaticamente entre aparelhos. O contador de visitas só aparece para a criadora.',
+    'Your account syncs automatically across devices. The visit counter only appears to the creator.',
+    'Tu cuenta se sincroniza automáticamente entre aparatos. El contador de visitas solo aparece para la creadora.')+'</p>'+
   row(L('Rascunhos','Drafts','Borradores'),L('Só salvam quando você clica em “Salvar rascunho” no editor. Digitar não salva sozinho.','They only save when you tap “Save draft” in the editor. Typing never saves by itself.','Solo se guardan al tocar “Guardar borrador” en el editor. Escribir no guarda solo.'),'<span class="lx-set-value">🌙</span>')+
   row(L('Contagem de visitas neste aparelho','Visit counting on this device','Conteo de visitas en este aparato'),
    L('Sem cookies e sem dados pessoais; números só para a criadora.','No cookies and no personal data; numbers only for the creator.','Sin cookies ni datos personales; números solo para la creadora.'),
@@ -244,7 +244,7 @@ function panelHTML(key){
   '<p><strong>Lunexia 🌙</strong> · '+L('Uma ideia, uma plataforma. Documentos, planilhas, apresentações, notas, tarefas, formulários, e-mail, banco de dados, design, vídeos e fotos, com a Lunia integrada.',
    'One idea, one platform. Documents, spreadsheets, presentations, notes, tasks, forms, email, database, design, videos and photos, with Lunia built in.',
    'Una idea, una plataforma. Documentos, hojas, presentaciones, notas, tareas, formularios, correo, base de datos, diseño, videos y fotos, con Lunia integrada.')+'</p>'+
-  '<dl class="lx-set-kv"><dt>'+L('Versão','Version','Versión')+'</dt><dd data-lx-version-tap>Lunexia Web · v131</dd>'+
+  '<dl class="lx-set-kv"><dt>'+L('Versão','Version','Versión')+'</dt><dd data-lx-version-tap>Lunexia Web · v132</dd>'+
   '<dt>'+L('Criadora','Creator','Creadora')+'</dt><dd>Amanda Ashiley</dd>'+
   '<dt>'+L('Suporte','Support','Soporte')+'</dt><dd>lunexialunia@gmail.com</dd></dl>'+
   '<p>'+L('© 2026 Lunexia · Criadora: Amanda Ashiley · Todos os direitos reservados. Use somente o endereço oficial: lunexiaoficial.github.io/Lunexia-/','© 2026 Lunexia · Creator: Amanda Ashiley · All rights reserved. Use only the official address: lunexiaoficial.github.io/Lunexia-/','© 2026 Lunexia · Creadora: Amanda Ashiley · Todos los derechos reservados. Usa solo la dirección oficial: lunexiaoficial.github.io/Lunexia-/')+'</p>'+
@@ -308,7 +308,7 @@ function bindPanel(panel,key){
  });
  var exp=panel.querySelector('[data-lx-export]');
  if(exp)exp.addEventListener('click',function(){
-  var data={app:'Lunexia',backupFormat:2,version:'129',exportedAt:new Date().toISOString(),encrypted:'AES-256-GCM',items:{}};
+  var data={app:'Lunexia',backupFormat:2,version:'132',exportedAt:new Date().toISOString(),encrypted:'AES-256-GCM',items:{}};
   try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
    /* Nunca exporta a chave do aparelho nem registros internos. */
    if(!k||k.indexOf('lunexia')!==0)continue;

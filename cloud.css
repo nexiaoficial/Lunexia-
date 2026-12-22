@@ -17,3 +17,6 @@
 .lx-cloud small{display:block;color:#e9e4ff!important;line-height:1.45}
 .lx-local-divider{margin:16px 0 4px;font-weight:800;text-align:center;opacity:.92}
 @media(max-width:560px){.lx-cloud{padding:14px}.lx-cloud button{flex:1 1 100%}}
+.lx-cloud-danger{margin-top:14px;padding-top:12px;border-top:1px solid rgba(237,233,254,.35)}
+.lx-cloud button.danger{background:#fecaca;color:#7f1d1d!important}
+.lx-cloud form[hidden]{display:none}

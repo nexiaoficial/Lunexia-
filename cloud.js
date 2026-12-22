@@ -1,4 +1,4 @@
-/* Lunexia v131 · LX131-AA-CLOUD2 · Criadora: Amanda Ashiley · Todos os direitos reservados.
+/* Lunexia v132 · LX132-AA-AUTO · Criadora: Amanda Ashiley · Todos os direitos reservados.
    Nuvem Firebase (Spark/grátis), local-first:
    - o aparelho continua sendo a primeira cópia; sem internet, a fila fica guardada;
    - só sobem projetos concluídos, rascunhos explicitamente salvos (ou já migrados)
@@ -49,7 +49,7 @@ function fmtBytes(n){if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixe
 function setStatus(s,err){lastStatus=s;lastError=err||'';renderPanels()}
 function statusText(){
  if(!validConfig(config))return L('Nuvem ainda não configurada — tudo segue salvo neste aparelho.','Cloud not configured yet — everything stays saved on this device.','Nube aún no configurada — todo sigue guardado en este aparato.');
- if(!fbUser)return L('Entre na nuvem para sincronizar entre aparelhos.','Sign in to the cloud to sync across devices.','Entra en la nube para sincronizar entre aparatos.');
+ if(!fbUser)return L('Sua conta sincroniza automaticamente entre aparelhos.','Your account syncs automatically across devices.','Tu cuenta se sincroniza automáticamente entre aparatos.');
  if(lastStatus==='syncing')return L('Sincronizando…','Syncing…','Sincronizando…');
  if(lastStatus==='offline')return L('Sem internet agora — alterações ficam na fila deste aparelho.','Offline now — changes stay queued on this device.','Sin internet ahora — los cambios quedan en cola en este aparato.');
  if(lastStatus==='conflict')return L('Houve conflito e nenhuma versão foi apagada: criamos uma cópia neste aparelho.','There was a conflict and nothing was deleted: we kept a copy on this device.','Hubo un conflicto y nada se borró: guardamos una copia en este aparato.');
@@ -68,7 +68,11 @@ function initFirebase(){
   auth=window.firebase.auth();db=window.firebase.firestore();
   try{db.enablePersistence({synchronizeTabs:true}).catch(function(){})}catch(e){}
   ready=true;
-  auth.onAuthStateChanged(function(u){fbUser=u||null;renderPanels();if(u)schedule(300);else setStatus('local')});
+  auth.onAuthStateChanged(function(u){fbUser=u||null;
+   var lu=localUser();
+   /* Nunca sincroniza a conta local de uma pessoa na nuvem de outra. */
+   if(u&&lu&&lu.firebaseUid&&lu.firebaseUid!==u.uid){signOutCloud();return}
+   renderPanels();if(u&&lu&&lu.firebaseUid===u.uid)schedule(300);else if(!u)setStatus('local')});
   /* Volta do login por redirecionamento (fallback quando o popup é bloqueado). */
   auth.getRedirectResult().then(function(r){
    if(r&&r.user){pendingMsg=L('Conta da nuvem conectada. Sincronizando seus projetos…','Cloud account connected. Syncing your projects…','Cuenta de la nube conectada. Sincronizando tus proyectos…');pendingOk=true;afterCloudLogin(r.user)}
@@ -76,7 +80,7 @@ function initFirebase(){
   return true;
  }).catch(function(e){setStatus('error',L('Verifique a internet e tente de novo.','Check your connection and try again.','Revisa internet e inténtalo de nuevo.'));return false});
 }
-function linkLocalSession(u){
+function linkLocalSession(u,profile){
  /* Cria/vincula a sessão local à conta da nuvem para o estado abrir na chave certa.
     Nenhuma senha é guardada aqui: quem autentica é o Firebase. */
  try{
@@ -85,18 +89,25 @@ function linkLocalSession(u){
   var email=String(u.email||'').toLowerCase();
   var user=store.users.find(function(x){return x.firebaseUid===u.uid})||store.users.find(function(x){return email&&String(x.email||'').toLowerCase()===email});
   if(!user){user={id:'fb'+u.uid.slice(0,24),provider:'firebase',created:Date.now()};store.users.push(user)}
-  user.firebaseUid=u.uid;user.email=email||user.email||'';user.name=String(u.displayName||user.name||email.split('@')[0]||'Lunexia').slice(0,120);
+  user.firebaseUid=u.uid;user.provider=user.provider||'firebase';
+  if(profile){if(profile.name)user.name=String(profile.name).slice(0,120);if(profile.phone)user.phone=String(profile.phone).slice(0,20);if(profile.recoveryEmail)user.recoveryEmail=String(profile.recoveryEmail).toLowerCase().slice(0,254);if(profile.recoveryPhone)user.recoveryPhone=String(profile.recoveryPhone).slice(0,20)}
+  user.email=email||user.email||'';user.name=String((profile&&profile.name)||u.displayName||user.name||email.split('@')[0]||'Lunexia').slice(0,120);
   if(u.photoURL&&/^https:\/\//.test(u.photoURL))user.picture=String(u.photoURL).slice(0,500);
   var now=Date.now();store.session={userId:user.id,provider:'firebase',at:now,lastActivity:now,expiresAt:now+30*24*60*60*1000};
   localStorage.setItem('lunexia.auth.v1',JSON.stringify(store));
   return user;
  }catch(e){return null}
 }
-function afterCloudLogin(u){
- var before=localId(),linked=linkLocalSession(u);
- var meta=loadMeta();meta.uid=u.uid;meta.email=u.email||'';saveMeta(meta);
- if(linked&&before!==linked.id){location.reload();return}
- schedule(100);
+function afterCloudLogin(u,profile,opts){
+ opts=opts||{};
+ var before=localId(),linked=linkLocalSession(u,profile);
+ /* meta é por conta local: grava já na chave da conta vinculada */
+ var meta={};try{meta=JSON.parse(localStorage.getItem('lunexia.cloud.v1.'+(linked?linked.id:before))||'{}')}catch(e){}
+ meta.known=meta.known||{};meta.queue=meta.queue||[];meta.localOnly=meta.localOnly||[];
+ meta.uid=u.uid;meta.email=u.email||'';meta.syncPaused=false;
+ try{localStorage.setItem('lunexia.cloud.v1.'+(linked?linked.id:before),JSON.stringify(meta))}catch(e){}
+ if(linked&&before!==linked.id&&!opts.noReload){location.reload();return linked}
+ schedule(100);return linked;
 }
 function signInGoogle(){
  return initFirebase().then(function(ok){
@@ -114,10 +125,18 @@ function signInGoogle(){
   });
  }).then(function(r){if(r&&r.user){afterCloudLogin(r.user);return r.user}return null});
 }
-function signInEmail(email,password,create){
- return initFirebase().then(function(ok){if(!ok)throw new Error('config');
+function signInEmail(email,password,create,profile,opts){
+ return initFirebase().then(function(ok){if(!ok)throw{code:'lunexia/cloud-unavailable'};
   return create?auth.createUserWithEmailAndPassword(email,password):auth.signInWithEmailAndPassword(email,password);
- }).then(function(r){afterCloudLogin(r.user);return r.user});
+ }).then(function(r){
+  if(profile&&profile.name&&r.user.updateProfile)r.user.updateProfile({displayName:String(profile.name).slice(0,120)}).catch(function(){});
+  var linked=afterCloudLogin(r.user,profile,opts);r.user.localUser=linked;return r.user});
+}
+/* Cadastro/migração: cria se não existe; se já existe, entra com a mesma senha. */
+function createOrSignInEmail(email,password,profile,opts){
+ return signInEmail(email,password,true,profile,opts).catch(function(e){
+  if(String(e&&e.code||'').indexOf('email-already')>=0)return signInEmail(email,password,false,profile,opts);
+  throw e;});
 }
 function resetPassword(email){return initFirebase().then(function(ok){if(!ok)throw new Error('config');return auth.sendPasswordResetEmail(email)})}
 function signOutCloud(){if(unsub){unsub();unsub=null}return auth?auth.signOut():Promise.resolve()}
@@ -185,6 +204,7 @@ function conflictCopy(st,p){
 }
 function syncNow(forceMigration){
  if(syncing)return Promise.resolve(false);
+ if(loadMeta().syncPaused&&!forceMigration)return Promise.resolve(false);
  if(!validConfig(config)||!fbUser||localId()==='guest')return Promise.resolve(false);
  if(!navigator.onLine){var m0=loadMeta();m0.queue=['sync'];saveMeta(m0);setStatus('offline');return Promise.resolve(false)}
  syncing=true;setStatus('syncing');
@@ -318,80 +338,89 @@ function friendlyError(e){
  if(code.indexOf('email-already')>=0)return L('Este e-mail já tem conta. Toque em Entrar.','This email already has an account. Tap Sign in.','Este correo ya tiene cuenta. Toca Entrar.');
  if(code.indexOf('wrong-password')>=0||code.indexOf('invalid-credential')>=0)return L('E-mail ou senha incorretos.','Incorrect email or password.','Correo o contraseña incorrectos.');
  if(code.indexOf('weak-password')>=0)return L('Senha fraca: use 8+ caracteres com maiúscula, minúscula, número e símbolo.','Weak password: use 8+ characters with upper, lower, number and symbol.','Contraseña débil: usa 8+ caracteres con mayúscula, minúscula, número y símbolo.');
+ if(code.indexOf('requires-recent-login')>=0)return L('Por segurança, confirme sua senha/Google para continuar.','For safety, confirm your password/Google to continue.','Por seguridad, confirma tu contraseña/Google para continuar.');
  if(code.indexOf('network')>=0)return L('Sem internet agora. Tente de novo.','Offline now. Try again.','Sin internet ahora. Inténtalo de nuevo.');
  return L('Não consegui concluir agora. Tente de novo.','Could not finish now. Try again.','No pude terminar ahora. Inténtalo de nuevo.');
 }
+function deleteWord(){return L('APAGAR','DELETE','BORRAR')}
+function strongConfirm(kind){
+ var word=deleteWord();
+ var text=kind==='account'
+  ?L('Apagar minha conta inteira? Isso apaga a conta, os dados sincronizados e a cópia desta conta neste aparelho. Não dá para desfazer. Depois você pode criar outra conta. Digite '+word+' para confirmar:',
+      'Delete my whole account? This deletes the account, synced data and this account’s copy on this device. It cannot be undone. You can create another account afterwards. Type '+word+' to confirm:',
+      '¿Borrar mi cuenta entera? Esto borra la cuenta, los datos sincronizados y la copia de esta cuenta en este aparato. No se puede deshacer. Después puedes crear otra cuenta. Escribe '+word+' para confirmar:')
+  :L('Apagar só a nuvem? Isso apaga os dados sincronizados, mas mantém sua conta e a cópia neste aparelho. A sincronização fica pausada até você tocar em Sincronizar agora. Digite '+word+' para confirmar:',
+      'Delete only the cloud? This deletes synced data but keeps your account and the copy on this device. Sync stays paused until you tap Sync now. Type '+word+' to confirm:',
+      '¿Borrar solo la nube? Esto borra los datos sincronizados, pero mantiene tu cuenta y la copia en este aparato. La sincronización queda pausada hasta tocar Sincronizar ahora. Escribe '+word+' para confirmar:');
+ var typed=prompt(text,'');
+ return typed!==null&&String(typed).trim().toUpperCase()===word;
+}
 function panelHtml(){
  var meta=loadMeta(),used=0;Object.keys(meta.known).forEach(function(id){used+=Number(meta.known[id].bytes)||0});
- var h='<h3>☁️ '+esc(L('Nuvem Lunexia','Lunexia Cloud','Nube Lunexia'))+' <span class="lx-cloud-badge">'+esc(L('recomendado','recommended','recomendado'))+'</span></h3><p class="lx-cloud-status" role="status">'+esc(statusText())+'</p>';
- h+='<p>'+esc(L('Crie num aparelho e continue em outro com a mesma conta. Rascunho só sincroniza depois de “Salvar rascunho”.','Create on one device and continue on another with the same account. Drafts sync only after “Save draft”.','Crea en un aparato y sigue en otro con la misma cuenta. El borrador sincroniza solo tras “Guardar borrador”.'))+'</p>';
- h+='<small>'+esc(L('Limite gratuito inicial: ','Free initial limit: ','Límite gratuito inicial: ')+fmtBytes(quota)+' · '+L('usado nesta conta: ','used in this account: ','usado en esta cuenta: ')+fmtBytes(used)+'. '+L('Vídeo/foto pesada acima do limite fica só neste aparelho, com aviso.','Heavy video/photo above the limit stays only on this device, with a notice.','Video/foto pesada sobre el límite queda solo en este aparato, con aviso.'))+'</small>';
- if(validConfig(config)&&!fbUser){
-  h+='<div class="lx-cloud-actions"><button type="button" class="primary" data-cloud-google>G · '+esc(L('Continuar com Google na nuvem','Continue with Google in the cloud','Continuar con Google en la nube'))+'</button></div>';
-  h+='<form data-cloud-form><label>'+esc(L('E-mail','Email','Correo'))+'<input name="email" type="email" autocomplete="email" required></label>'+
-     '<label>'+esc(L('Senha da nuvem','Cloud password','Contraseña de la nube'))+'<input name="password" type="password" autocomplete="current-password" required minlength="8"></label>'+
-     '<div class="lx-cloud-actions"><button type="submit" class="primary">'+esc(L('Entrar','Sign in','Entrar'))+'</button>'+
-     '<button type="button" data-cloud-create>'+esc(L('Criar conta na nuvem','Create cloud account','Crear cuenta en la nube'))+'</button>'+
-     '<button type="button" data-cloud-reset>'+esc(L('Esqueci a senha','Forgot password','Olvidé la contraseña'))+'</button></div></form>';
- }
+ var lu=localUser();
+ var h='<h3>☁️ '+esc(L('Sua conta','Your account','Tu cuenta'))+'</h3><p class="lx-cloud-status" role="status">'+esc(statusText())+'</p>';
+ h+='<p>'+esc(L('Entrar ou criar conta já sincroniza automaticamente entre celular e computador. Rascunho só sincroniza depois de “Salvar rascunho”.','Signing in or creating an account already syncs automatically between phone and computer. Drafts sync only after “Save draft”.','Entrar o crear cuenta ya sincroniza automáticamente entre celular y computadora. El borrador sincroniza solo tras “Guardar borrador”.'))+'</p>';
+ h+='<small>'+esc(L('Limite gratuito inicial: ','Free initial limit: ','Límite gratuito inicial: ')+fmtBytes(quota)+' · '+L('usado nesta conta: ','used in this account: ','usado en esta cuenta: ')+fmtBytes(used)+'. '+L('Arquivo pesado acima do limite fica só neste aparelho, com aviso.','Heavy files above the limit stay only on this device, with a notice.','Archivo pesado sobre el límite queda solo en este aparato, con aviso.'))+'</small>';
  if(fbUser){
-  h+='<p>'+esc(fbUser.email||'')+'</p><div class="lx-cloud-actions"><button type="button" class="primary" data-cloud-sync>'+esc(L('Sincronizar agora','Sync now','Sincronizar ahora'))+'</button>'+
-     '<button type="button" data-cloud-signout>'+esc(L('Sair da nuvem','Sign out of cloud','Salir de la nube'))+'</button>'+
-     '<button type="button" data-cloud-delete>'+esc(L('Apagar meus dados da nuvem','Delete my cloud data','Borrar mis datos de la nube'))+'</button></div>';
+  h+='<p>'+esc(fbUser.email||'')+'</p><div class="lx-cloud-actions"><button type="button" class="primary" data-cloud-sync>'+esc(L('Sincronizar agora','Sync now','Sincronizar ahora'))+'</button></div>';
+  h+='<div class="lx-cloud-danger"><p><strong>'+esc(L('Apagar só a nuvem','Delete only the cloud','Borrar solo la nube'))+'</strong><br><small>'+esc(L('Apaga os dados sincronizados. Sua conta e a cópia neste aparelho ficam.','Deletes synced data. Your account and the copy on this device stay.','Borra los datos sincronizados. Tu cuenta y la copia en este aparato quedan.'))+'</small></p>'+
+     '<button type="button" data-cloud-delete>'+esc(L('Apagar só a nuvem','Delete only the cloud','Borrar solo la nube'))+'</button></div>';
+  h+='<div class="lx-cloud-danger"><p><strong>'+esc(L('Apagar minha conta inteira','Delete my whole account','Borrar mi cuenta entera'))+'</strong><br><small>'+esc(L('Apaga conta, dados sincronizados e a cópia desta conta neste aparelho. Depois você pode criar outra conta.','Deletes the account, synced data and this account’s copy on this device. You can create another account afterwards.','Borra la cuenta, los datos sincronizados y la copia de esta cuenta en este aparato. Después puedes crear otra cuenta.'))+'</small></p>'+
+     '<form data-cloud-delete-account hidden><label>'+esc(L('Confirme sua senha para apagar a conta','Confirm your password to delete the account','Confirma tu contraseña para borrar la cuenta'))+'<input name="password" type="password" autocomplete="current-password"></label>'+
+     '<div class="lx-cloud-actions"><button type="submit" class="danger">'+esc(L('Confirmar e apagar minha conta','Confirm and delete my account','Confirmar y borrar mi cuenta'))+'</button></div></form>'+
+     '<button type="button" class="danger" data-cloud-delete-account-btn>'+esc(L('Apagar minha conta inteira','Delete my whole account','Borrar mi cuenta entera'))+'</button></div>';
+ }else if(lu){
+  h+='<p><small>'+esc(L('Esta conta antiga ainda não está sincronizando neste aparelho. Saia e entre de novo com Google/e-mail para ativar automaticamente — seus projetos locais não são apagados.','This older account is not syncing on this device yet. Sign out and sign in again with Google/email to activate automatically — your local projects are not deleted.','Esta cuenta antigua aún no sincroniza en este aparato. Sal y entra de nuevo con Google/correo para activarla automáticamente: tus proyectos locales no se borran.'))+'</small></p>';
+  h+='<div class="lx-cloud-danger"><p><strong>'+esc(L('Apagar minha conta inteira','Delete my whole account','Borrar mi cuenta entera'))+'</strong><br><small>'+esc(L('Apaga esta conta e a cópia dela neste aparelho. Depois você pode criar outra conta.','Deletes this account and its copy on this device. You can create another account afterwards.','Borra esta cuenta y su copia en este aparato. Después puedes crear otra cuenta.'))+'</small></p>'+
+     '<button type="button" class="danger" data-local-delete-account>'+esc(L('Apagar minha conta inteira','Delete my whole account','Borrar mi cuenta entera'))+'</button></div>';
  }
  h+='<p class="lx-cloud-msg '+(pendingMsg?(pendingOk?'lx-cloud-ok':'lx-cloud-error'):'')+'" role="alert">'+esc(pendingMsg)+'</p>';
  return h;
 }
 function wirePanel(box){
  function msg(text,ok){pendingMsg=text;pendingOk=!!ok;var el=box.querySelector('.lx-cloud-msg');if(el){el.textContent=text;el.className='lx-cloud-msg '+(ok?'lx-cloud-ok':'lx-cloud-error')}}
- function busy(fn){return function(ev){ev.preventDefault();
+ function busy(fn){return function(ev){if(ev)ev.preventDefault();
   box.querySelectorAll('button').forEach(function(b){b.disabled=true});
-  msg(L('Abrindo… aguarde um instante.','Opening… just a moment.','Abriendo… espera un momento.'),true);
+  msg(L('Aguarde um instante…','Just a moment…','Espera un momento…'),true);
   Promise.resolve().then(fn).then(function(){
-   if(pendingMsg.indexOf('Abrindo')===0||pendingMsg.indexOf('Opening')===0||pendingMsg.indexOf('Abriendo')===0){pendingMsg='';pendingOk=false}
+   if(!pendingMsg||pendingMsg.indexOf('Aguarde')===0||pendingMsg.indexOf('Just a')===0||pendingMsg.indexOf('Espera')===0){pendingMsg='';pendingOk=false}
   }).catch(function(e){msg(friendlyError(e),false)}).then(function(){renderPanels()})}}
- var g=box.querySelector('[data-cloud-google]');if(g)g.addEventListener('click',busy(signInGoogle));
- var form=box.querySelector('[data-cloud-form]');
- if(form){
-  form.addEventListener('submit',busy(function(){return signInEmail(form.email.value.trim(),form.password.value,false)}));
-  box.querySelector('[data-cloud-create]').addEventListener('click',busy(function(){
-   var pw=form.password.value;
-   if(!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,64}$/.test(pw))throw{code:'auth/weak-password'};
-   return signInEmail(form.email.value.trim(),pw,true);
-  }));
-  box.querySelector('[data-cloud-reset]').addEventListener('click',busy(function(){
-   if(!form.email.value.trim())throw{code:'auth/invalid-email'};
-   return resetPassword(form.email.value.trim()).then(function(){msg(L('Enviamos o link de recuperação para seu e-mail.','We sent a recovery link to your email.','Enviamos el enlace de recuperación a tu correo.'),true)});
-  }));
- }
- var s=box.querySelector('[data-cloud-sync]');if(s)s.addEventListener('click',busy(function(){return syncNow(false)}));
- var out=box.querySelector('[data-cloud-signout]');if(out)out.addEventListener('click',busy(signOutCloud));
- var del=box.querySelector('[data-cloud-delete]');if(del)del.addEventListener('click',function(){
-  if(!confirm(L('Apagar todos os seus projetos e perfil da nuvem? Os deste aparelho ficam.','Delete all your cloud projects and profile? Those on this device stay.','¿Borrar todos tus proyectos y perfil de la nube? Los de este aparato quedan.')))return;
-  busy(deleteCloudData)();
+ var sync=box.querySelector('[data-cloud-sync]');
+ if(sync)sync.addEventListener('click',busy(function(){
+  var m=loadMeta();m.syncPaused=false;saveMeta(m);return syncNow(false).then(function(){msg(L('Sincronização concluída.','Sync complete.','Sincronización completa.'),true)});
+ }));
+ var del=box.querySelector('[data-cloud-delete]');
+ if(del)del.addEventListener('click',function(){
+  if(!strongConfirm('cloud'))return;
+  busy(function(){return deleteCloudData().then(function(){msg(L('Nuvem apagada. Sua conta e a cópia neste aparelho ficaram.','Cloud deleted. Your account and the copy on this device stayed.','Nube borrada. Tu cuenta y la copia en este aparato quedaron.'),true)})})();
+ });
+ var delBtn=box.querySelector('[data-cloud-delete-account-btn]');
+ var delForm=box.querySelector('[data-cloud-delete-account]');
+ if(delBtn)delBtn.addEventListener('click',function(){
+  if(!strongConfirm('account'))return;
+  var providers=(fbUser.providerData||[]).map(function(p){return p.providerId});
+  if(providers.indexOf('password')>=0&&delForm){delForm.hidden=false;delBtn.hidden=true;var inp=delForm.querySelector('input');if(inp)inp.focus();return}
+  busy(function(){return deleteAccount('')})();
+ });
+ if(delForm)delForm.addEventListener('submit',busy(function(){
+  return deleteAccount(delForm.password.value);
+ }));
+ var localDel=box.querySelector('[data-local-delete-account]');
+ if(localDel)localDel.addEventListener('click',function(){
+  if(!strongConfirm('account'))return;
+  deleteLocalAccountData();location.reload();
  });
 }
 function renderPanels(){
  document.querySelectorAll('[data-lx-cloud-panel]').forEach(function(box){box.innerHTML=panelHtml();wirePanel(box)});
 }
 function injectPanels(){
- /* Tela de entrada: nuvem primeiro (visível sem rolar), conta local como alternativa clara. */
- var gate=document.querySelector('.lx-gate .lx-view, #lxGate .lx-view');
- if(gate&&!gate.querySelector('[data-lx-cloud-panel]')){
-  var p=document.createElement('section');p.className='lx-cloud';p.dataset.lxCloudPanel='1';
-  var anchor=gate.querySelector('.lx-tag')||gate.querySelector('h2');
-  if(anchor&&anchor.parentElement===gate)gate.insertBefore(p,anchor.nextSibling);else gate.insertBefore(p,gate.firstChild);
-  if(!gate.querySelector('.lx-local-divider')){
-   var d=document.createElement('p');d.className='lx-local-divider';
-   d.textContent=L('Ou use só neste aparelho (conta local, sem sincronizar):','Or use this device only (local account, no sync):','O usa solo este aparato (cuenta local, sin sincronizar):');
-   gate.insertBefore(d,p.nextSibling);
-  }
- }
- /* Configurações: nuvem no topo do painel. */
- document.querySelectorAll('[data-lx-settings-panel="privacy"],[data-lx-settings-panel="account"],[data-lx-settings-panel="data"]').forEach(function(host){
+ /* v132: nada na entrada/criar/login/recuperar. Só Configurações → Conta/Privacidade. */
+ document.querySelectorAll('.lx-gate [data-lx-cloud-panel], #lxGate [data-lx-cloud-panel], .lx-local-divider').forEach(function(el){el.remove()});
+ document.querySelectorAll('[data-lx-settings-panel="privacy"],[data-lx-settings-panel="account"]').forEach(function(host){
   if(!host.querySelector('[data-lx-cloud-panel]')){
    var p=document.createElement('section');p.className='lx-cloud';p.dataset.lxCloudPanel='1';
-   host.insertBefore(p,host.firstChild);
+   host.appendChild(p);
   }
  });
  renderPanels();
@@ -404,7 +433,46 @@ function deleteCloudData(){
    var b=db.batch();cs.forEach(function(c){b.delete(c.ref)});b.delete(doc.ref);return b.commit()})})});
   return chain;
  }).then(function(){return userRef().collection('meta').doc('profile').delete()})
- .then(function(){var m=loadMeta();m.known={};m.profileHash=null;m.profileRev=0;m.migrationApproved=false;m.queue=[];saveMeta(m);setStatus('local');return true});
+ .then(function(){var m=loadMeta();m.known={};m.profileHash=null;m.profileRev=0;m.migrationApproved=false;m.queue=[];m.localOnly=[];m.syncPaused=true;saveMeta(m);setStatus('local');return true});
+}
+function deleteLocalAccountData(){
+ var lu=localUser(),id=lu?String(lu.id):localId();
+ try{
+  var store=JSON.parse(localStorage.getItem('lunexia.auth.v1')||'{"users":[],"session":null}');
+  store.users=(store.users||[]).filter(function(u){return String(u.id)!==id});
+  if(store.session&&String(store.session.userId)===id)store.session=null;
+  localStorage.setItem('lunexia.auth.v1',JSON.stringify(store));
+ }catch(e){}
+ ['lunexia.v2.u.'+id,'lunexia.cloud.v1.'+id,'lunexia.preferences.'+id,'lunexia.aiCharacter.'+id,
+  'lunexia.lang.u.'+id,'lunexia.home.collapsed.'+id,'lunexia.support.tickets.'+id,'lunexia.lunia.prefs.'+id
+ ].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
+ try{sessionStorage.removeItem('lunexia.creatorUnlocked.v1')}catch(e){}
+ return true;
+}
+function reauthenticate(password){
+ if(!fbUser)return Promise.resolve(false);
+ var providers=(fbUser.providerData||[]).map(function(p){return p.providerId});
+ if(providers.indexOf('password')>=0){
+  if(!password)throw{code:'auth/requires-recent-login'};
+  var cred=window.firebase.auth.EmailAuthProvider.credential(fbUser.email,password);
+  return fbUser.reauthenticateWithCredential(cred);
+ }
+ if(providers.indexOf('google.com')>=0){
+  var p=new window.firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account',login_hint:fbUser.email||''});
+  return fbUser.reauthenticateWithPopup(p).catch(function(e){
+   var code=String(e&&e.code||'');
+   if(code.indexOf('popup-blocked')>=0||code.indexOf('operation-not-supported')>=0)return fbUser.reauthenticateWithRedirect(p);
+   throw e;});
+ }
+ return Promise.resolve(true);
+}
+function deleteAccount(password){
+ if(!fbUser){deleteLocalAccountData();location.reload();return Promise.resolve(true)}
+ var user=fbUser;
+ return reauthenticate(password)
+  .then(function(){return deleteCloudData()})
+  .then(function(){return user.delete()})
+  .then(function(){fbUser=null;deleteLocalAccountData();location.reload();return true});
 }
 function observe(){
  var lastHash='';
@@ -426,9 +494,9 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.LunexiaCloud={
- version:'131',configured:function(){return validConfig(config)},user:function(){return fbUser?{uid:fbUser.uid,email:fbUser.email||''}:null},
+ version:'132',configured:function(){return validConfig(config)},user:function(){return fbUser?{uid:fbUser.uid,email:fbUser.email||''}:null},
  status:function(){return{status:lastStatus,error:lastError,configured:validConfig(config),signedIn:!!fbUser,quota:quota}},
- signInGoogle:signInGoogle,signInEmail:signInEmail,resetPassword:resetPassword,signOut:signOutCloud,
+ signInGoogle:signInGoogle,signInEmail:signInEmail,createOrSignInEmail:createOrSignInEmail,resetPassword:resetPassword,signOut:signOutCloud,friendlyError:friendlyError,deleteAccount:deleteAccount,
  syncNow:syncNow,deleteCloudData:deleteCloudData,renderPanels:renderPanels,
  _test:{validConfig:validConfig,stripSecrets:stripSecrets,cleanProject:cleanProject,eligible:eligible,chunksOf:chunksOf,hash:hash,conflictCopy:conflictCopy}
 };
