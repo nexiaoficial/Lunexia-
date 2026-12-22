@@ -1,4 +1,4 @@
-/* Lunexia v136 · LX133-AA-GOOGLE · Criadora: Amanda Ashiley · Todos os direitos reservados.
+/* Lunexia v137 · LX133-AA-GOOGLE · Criadora: Amanda Ashiley · Todos os direitos reservados.
    Nuvem Firebase (Spark/grátis), local-first:
    - o aparelho continua sendo a primeira cópia; sem internet, a fila fica guardada;
    - só sobem projetos concluídos, rascunhos explicitamente salvos (ou já migrados)

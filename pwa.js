@@ -1,4 +1,4 @@
-/* Lunexia v136 PWA — instalar, navegação inferior e atualização automática segura.
+/* Lunexia v137 PWA — instalar, navegação inferior e atualização automática segura.
    Não altera funções existentes; só adiciona instalação e atalhos. */
 (function(){
 'use strict';
@@ -44,7 +44,14 @@ function reloadOnceForVersion(version,manual){
  if(!manual&&!shouldAutoReload(Number(window.LUNEXIA_VERSION)||0,version,g)){showUpdateBanner(version,false);return Promise.resolve(false)}
  if(pendingReloadVersion===version)return Promise.resolve(false);
  pendingReloadVersion=version;markReloadAttempt(version);
- function go(){location.reload()}
+ function go(){
+  var done=false;
+  function nav(){if(done)return;done=true;try{var u=new URL(location.href);u.searchParams.set('lxv',String(version));location.replace(u.toString())}catch(e){location.reload()}}
+  var jobs=[];
+  try{if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(keys){return Promise.all(keys.filter(function(k){return k.indexOf('lunexia-')===0}).map(function(k){return caches.delete(k)}))}))}catch(e){}
+  try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}))}catch(e){}
+  if(jobs.length){Promise.all(jobs).then(nav).catch(nav);setTimeout(nav,2500)}else nav();
+ }
  if(swRegistration&&swRegistration.waiting){
   try{swRegistration.waiting.postMessage({type:'SKIP_WAITING'})}catch(e){}
   return new Promise(function(resolve){setTimeout(function(){go();resolve(true)},1200)});
@@ -54,7 +61,7 @@ function reloadOnceForVersion(version,manual){
 function showUpdateBanner(version,shellOnly){
  if(!document.body||updateShownFor===version)return;
  var guard=readUpdateGuard();
- if(!shellOnly&&guard.version===version&&guard.dismissedAt&&Date.now()-guard.dismissedAt<UPDATE_BANNER_COOLDOWN)return;
+ if(!shellOnly&&guard.version===version&&((guard.dismissedAt&&Date.now()-guard.dismissedAt<UPDATE_BANNER_COOLDOWN)||guard.reloads>=1))return;
  updateShownFor=version;
  var old=document.querySelector('.lx-update-banner');if(old)old.remove();
  var bar=document.createElement('div');bar.className='lx-update-banner';bar.setAttribute('role','status');

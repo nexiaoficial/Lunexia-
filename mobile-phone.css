@@ -500,3 +500,14 @@ html[data-lx-theme="light"] #docs .word-titlebox #odTitle{
   right:calc(14px + var(--safe-right,0px))!important}
  main{padding-bottom:calc(196px + var(--safe-bottom,0px))!important}
 }
+
+/* v137 Amanda: Documentos/Planilhas utilizáveis no celular */
+@media (max-width:760px){
+ .word-ribbon,.xl-ribbon{overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+ .word-ribbon .word-panel,.xl-panel{min-width:max-content}
+ .word-ribbon button,.xl-ribbon button,.toolbar button{min-width:44px;min-height:44px}
+ .word-header,.xl-head{flex-wrap:wrap;gap:8px}
+ .lunia-fab{right:12px!important;bottom:calc(92px + env(safe-area-inset-bottom))!important;max-width:calc(100vw - 24px)}
+ .toast{left:12px!important;right:12px!important;white-space:normal!important;text-overflow:clip!important}
+ .word-page-wrap,.xl-grid-wrap{overflow:auto!important;-webkit-overflow-scrolling:touch}
+}
