@@ -235,3 +235,16 @@ html[data-lx-theme] .lx-gate .lx-hero-text{color:#fff!important}
  .lx-eye-spark-a,.lx-eye-spark-b,.lx-eye.is-visible .lx-eye-ball,.lx-eye.is-visible .lx-eye-iris,.lx-pw-item.ok i{animation:none!important}
  .lx-eye-lid,.lx-eye-box,.lx-pw-item,.lx-pw-item i{transition:none!important}
 }
+
+/* v112: olhinho nunca sai do quadradinho — o clique não pode cancelar o
+   translateY(-50%) (motion.css button:active) nem a pálpebra passar do topo. */
+.lx-eye{contain:paint;isolation:isolate}
+.lx-eye:active{transform:translateY(-50%) scale(.96)}
+.lx-eye-box{max-width:38px;max-height:38px;flex:none}
+.lx-eye-svg{max-width:34px;max-height:34px;flex:none}
+.lx-eye:hover .lx-eye-lid,.lx-eye:focus-visible .lx-eye-lid{transform:translateY(-2px)}
+.lx-eye.is-visible .lx-eye-lid,
+.lx-eye.is-visible:hover .lx-eye-lid,
+.lx-eye.is-visible:focus-visible .lx-eye-lid{transform:translateY(-9px)}
+.lx-eye:hover .lx-eye-box,.lx-eye:focus-visible .lx-eye-box{
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -8px 14px rgba(7,13,36,.5),inset 0 0 0 2px rgba(247,185,85,.45)}
