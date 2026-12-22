@@ -1,3 +1,4 @@
+/* Lunexia v128 · LX128-AA-7F3K9 · Criadora: Amanda Ashiley · Todos os direitos reservados. */
 /* Lunexia core v118 — guarda de erros e estado de conexão.
    Reescrita: nenhum erro de script derruba a tela em silêncio;
    a cliente vê aviso honesto e o erro fica registrado neste aparelho. */

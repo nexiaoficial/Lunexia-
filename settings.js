@@ -1,4 +1,5 @@
-/* Lunexia — Configurações completas com identidade lunar própria.
+/* Lunexia v128 · LX128-AA-7F3K9 · Amanda Ashiley
+   Configurações completas com identidade lunar própria.
    Preferências locais por conta/aparelho; honesto onde depende do navegador. */
 (function(){
 'use strict';
@@ -236,11 +237,11 @@ function panelHTML(key){
   '<p><strong>Lunexia 🌙</strong> · '+L('Uma ideia, uma plataforma. Documentos, planilhas, apresentações, notas, tarefas, formulários, e-mail, banco de dados, design, vídeos e fotos, com a Lunia integrada.',
    'One idea, one platform. Documents, spreadsheets, presentations, notes, tasks, forms, email, database, design, videos and photos, with Lunia built in.',
    'Una idea, una plataforma. Documentos, hojas, presentaciones, notas, tareas, formularios, correo, base de datos, diseño, videos y fotos, con Lunia integrada.')+'</p>'+
-  '<dl class="lx-set-kv"><dt>'+L('Versão','Version','Versión')+'</dt><dd>Lunexia Web · v127</dd>'+
+  '<dl class="lx-set-kv"><dt>'+L('Versão','Version','Versión')+'</dt><dd>Lunexia Web · v128</dd>'+
   '<dt>'+L('Criadora','Creator','Creadora')+'</dt><dd>Amanda Ashiley</dd>'+
   '<dt>'+L('Suporte','Support','Soporte')+'</dt><dd>lunexialunia@gmail.com</dd></dl>'+
   '<p>'+L('© 2026 Lunexia · Criadora: Amanda Ashiley · Todos os direitos reservados. Use somente o endereço oficial: lunexiaoficial.github.io/Lunexia-/','© 2026 Lunexia · Creator: Amanda Ashiley · All rights reserved. Use only the official address: lunexiaoficial.github.io/Lunexia-/','© 2026 Lunexia · Creadora: Amanda Ashiley · Todos los derechos reservados. Usa solo la dirección oficial: lunexiaoficial.github.io/Lunexia-/')+'</p>'+
-  '<div class="lx-set-actions"><button type="button" class="lx-set-secondary" data-lx-tour>'+L('Ver tour de boas-vindas','See welcome tour','Ver tour de bienvenida')+'</button>'+
+  '<div data-lx-creator-slot></div>'+'<div class="lx-set-actions"><button type="button" class="lx-set-secondary" data-lx-tour>'+L('Ver tour de boas-vindas','See welcome tour','Ver tour de bienvenida')+'</button>'+
   '<a class="lx-set-secondary" style="text-decoration:none" href="privacy.html" target="_blank" rel="noopener">'+L('Privacidade','Privacy','Privacidad')+'</a>'+
   '<a class="lx-set-secondary" style="text-decoration:none" href="terms.html" target="_blank" rel="noopener">'+L('Termos','Terms','Términos')+'</a></div>';
 }
@@ -336,6 +337,8 @@ function bindPanel(panel,key){
    status(panel,L('Verificação de atualização feita. Recarregue para aplicar, se houver novidade.','Update check done. Reload to apply, if there is anything new.','Verificación hecha. Recarga para aplicar, si hay novedades.'));
   }).catch(function(){});}
   else status(panel,L('Atualização automática não suportada neste navegador.','Automatic updates are not supported in this browser.','Actualización automática no compatible en este navegador.'));});
+ var creatorSlot=panel.querySelector('[data-lx-creator-slot]');
+ if(creatorSlot&&window.LunexiaCreatorArea)window.LunexiaCreatorArea.renderInto(creatorSlot);
  var tour=panel.querySelector('[data-lx-tour]');
  if(tour)tour.addEventListener('click',function(){
   if(window.lunexiaTour)window.lunexiaTour(true);

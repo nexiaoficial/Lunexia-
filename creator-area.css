@@ -1,0 +1,18 @@
+/* Lunexia v128 · Área da criadora · Amanda Ashiley · LX128-AA-7F3K9 */
+.lx-creator{margin-top:18px;padding:18px;border-radius:18px;border:1px solid rgba(247,200,115,.55);background:linear-gradient(145deg,rgba(124,108,255,.14),rgba(247,200,115,.08));box-sizing:border-box;max-width:100%}
+.lx-creator-head{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.lx-creator-head>span{flex:0 0 auto;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:1.5rem;background:radial-gradient(circle at 35% 30%,#fff7d6,#f7c873 42%,#7c6cff 82%)}
+.lx-creator-head h4{margin:0;font-size:1.12rem}
+.lx-creator-head p{margin:2px 0 0;color:var(--lx-muted,#cbd5e1);line-height:1.45}
+.lx-creator p{line-height:1.55;overflow-wrap:anywhere}
+.lx-creator form{display:grid;gap:12px;margin-top:14px}
+.lx-creator-field{display:grid;gap:6px;font-weight:750}
+.lx-creator-field input{width:100%;box-sizing:border-box;min-height:50px;border-radius:13px;border:1px solid rgba(196,181,253,.55);background:var(--lx-surface,rgba(15,23,42,.88));color:var(--lx-text,#fff);padding:11px 13px;font:inherit;font-size:16px}
+.lx-creator form .primary-btn{min-height:50px}
+.lx-creator-note{font-size:.94rem;color:var(--lx-muted,#cbd5e1)}
+.lx-creator-status{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(34,197,94,.13);border:1px solid rgba(134,239,172,.4);line-height:1.5}
+.lx-creator-status[hidden]{display:none}
+.lx-creator-change{margin-top:16px}
+.lx-creator-change summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+@media(max-width:480px){.lx-creator{padding:15px}.lx-creator-head{align-items:flex-start}}
+.lx-creator .lx-set-actions a{min-height:48px;border-radius:13px;padding:11px 15px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}

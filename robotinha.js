@@ -1,3 +1,4 @@
+/* Lunexia v128 · LX128-AA-7F3K9 · Criadora: Amanda Ashiley · Todos os direitos reservados. */
 /* Lunexia — robotinha/robotinho sem fundo, com opções próprias editáveis.
    Feminino: cores originais (lilás/roxo). Masculino: paleta dourada. */
 (function(){'use strict';if(window.LunexiaRobotinha)return;

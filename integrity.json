@@ -1,59 +1,100 @@
 {
   "product": "Lunexia",
-  "version": "127",
-  "cache": "lunexia-v127",
+  "version": "128",
+  "cache": "lunexia-v128",
+  "build": "LX128-AA-7F3K9",
   "official_url": "https://lunexiaoficial.github.io/Lunexia-/",
   "creator": "Amanda Ashiley",
   "rights": "© 2026 Lunexia. Todos os direitos reservados.",
-  "generated_at": "2026-12-22T11:05:13-03:00",
+  "generated_at": "2026-12-22T11:17:06-03:00",
   "files": {
     "index.html": {
-      "sha256": "cd4637e9d286bcedbacdd615031add7feba4d698e97f05142a028575dec5e968",
-      "bytes": 113559
+      "sha256": "4af49924ba47e6fa54178d96ee3b52368bd09261325d42d644b03af7448b68d6",
+      "bytes": 113612
     },
     "app.html": {
-      "sha256": "b5bef085a9bd6f201f896d11502329ddeaac8a84439820698a5fe588d731e8e5",
-      "bytes": 444895
+      "sha256": "90023f5001a82bd806a4f10a62838902d64acf90ae93f90bb223cf1caf4118c2",
+      "bytes": 445054
     },
     "privacy.html": {
-      "sha256": "ba64f381dd60664de35aa5989b50e43708729407926a5a9fcd6fbd9e9de9cbf2",
-      "bytes": 11210
+      "sha256": "6bebbfb60e71f2f1a072aef1c068d9a06c49c5d89aae183418c37bd5f43abe3e",
+      "bytes": 11263
     },
     "terms.html": {
-      "sha256": "c9be5cfd26c0d247f45cab3e4bafa367f112df03ba64f529e6de5922640026e1",
-      "bytes": 8886
+      "sha256": "51e0fc61a2eb5d97a47bc1b16f9f895082e6eb828aa3edd37cd1437d284d8c91",
+      "bytes": 8939
     },
     "image-editor.html": {
-      "sha256": "d447442597eb5b6894dd4186d50623bd89649487d82403e1f3ff7e015e65de3c",
-      "bytes": 22742
+      "sha256": "e7cbde071d9aaa2f4f5f938ce4ada5682ba0cd01e4393683474f816acb0c5bb6",
+      "bytes": 22795
     },
     "security.js": {
-      "sha256": "7d064483015b5131d8fa3268210339bd8d5763ab35f87933c24548c414428e3f",
-      "bytes": 2597
+      "sha256": "0579be111dcc21b20067cec810333da289ef8a92d0db8bda51f0a70ad5ca333e",
+      "bytes": 2638
+    },
+    "creator-area.js": {
+      "sha256": "283516d9a8bcfd382c0d5c28c777452cdf9cd1fe89ab03387672376ffee0da4a",
+      "bytes": 12004
+    },
+    "creator-area.css": {
+      "sha256": "8ba75fdf31667ee23b1e9042102c841a4e1c66c3ca35b5520facb85e0c3e91be",
+      "bytes": 1874
     },
     "sw.js": {
-      "sha256": "858619cd3e54ec5c8d2d83c39a1552af97886fce1b32c78bc04ec64b61d65277",
-      "bytes": 2757
+      "sha256": "ae6f62f215d97d925ec4881d26a0d377ea43a3e214335701cde0d22564053e22",
+      "bytes": 2849
     },
     "manifest.json": {
-      "sha256": "d3d39350561a68a463636426b2919fd252112df65daf51e009e2519b786dfbcc",
+      "sha256": "8fda2c4dfc6b7f60c4814c827f5b03cd372ea2e8c96418f7b172906ef4f84bac",
       "bytes": 1715
     },
     "settings.js": {
-      "sha256": "89714585c417a8e1985a6468b7e0e4e44aca404328dbbf9a2178a2ae52cff971",
-      "bytes": 38859
+      "sha256": "d9f984491837ca9df122ee6b3943c2a7d543f7e91b86d2bbffe3adf705723449",
+      "bytes": 39092
+    },
+    "settings.css": {
+      "sha256": "a13859d99dc7d69dd92bb3ce722d4ddcc45000db1cb4de1ef921d2b85bc811fd",
+      "bytes": 14859
     },
     "core.js": {
-      "sha256": "7d975c11981be087d1875e8f5e39b211f18524daf0eb82ea3ef5b6479159c146",
-      "bytes": 2008
+      "sha256": "1594d748080d88efeffdb0b06cbcf570c6beace9bb64685e13b93685c42b2728",
+      "bytes": 2106
     },
     "secure-storage.js": {
-      "sha256": "2656c6dd54097f62a710a27b5ed1d3fcea108eca864cdf79804a761aacf67e0e",
-      "bytes": 15089
+      "sha256": "a6346bf82a2984524dc0f24231032368fb62e3b7c7d5c6e90ea339d5a06d5a19",
+      "bytes": 15187
     },
     "config.js": {
       "sha256": "48cdbf9c34c21e5b9d344522869b00c8825f2674031b20672eaad913e88312ee",
       "bytes": 1267
+    },
+    "home.js": {
+      "sha256": "1733095408966cd2ec20980a3ca978aa89e6cb85db6d16f0c0fa499608ce5572",
+      "bytes": 84376
+    },
+    "auth.js": {
+      "sha256": "320375264b5d22cde9d9474768ad5391a96bf95210b6d95da8e8f89ffe4998ea",
+      "bytes": 53522
+    },
+    "lunia-ai.js": {
+      "sha256": "a693c802219f2290213ae81d631bc6fd55b479cbffd4e5d3b3d8857d4325c5c0",
+      "bytes": 109526
+    },
+    "moon-standard.js": {
+      "sha256": "3a95187d31125e03f379342458c5acc79081119786b9fa08c88982df9fcd70c0",
+      "bytes": 100882
+    },
+    "robotinha.js": {
+      "sha256": "bb9f78e129dd6446c906d19661dfc52dc3720703e60eb1cf92f38d567f3c9ffa",
+      "bytes": 12008
+    },
+    "business.js": {
+      "sha256": "862a17a5ab74fd22aea7ace1ce47cbca50cbf3a6adc2188fae1358f7181689e0",
+      "bytes": 8853
+    },
+    "help.js": {
+      "sha256": "e18431cf71025a021c8b876edb107081cb60e8432b2e22918b033fb5c0508fec",
+      "bytes": 47710
     }
   },
   "note": "Manifesto de integridade dos arquivos principais. Não contém segredos nem dados de usuários."

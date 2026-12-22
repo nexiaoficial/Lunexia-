@@ -1,4 +1,4 @@
-/* Lunexia — proteção de origem e incorporação (v127).
+/* Lunexia v128 · LX128-AA-7F3K9 · Amanda Ashiley — proteção de origem e incorporação (v128).
    Não é anti-roubo absoluto: impede uso embutido em outro site e avisa
    quando uma cópia é aberta fora do endereço oficial. */
 (function(){'use strict';
@@ -26,5 +26,5 @@
  if(!official&&!local){
   cover('Este não é o endereço oficial','Esta cópia da Lunexia foi aberta fora do endereço oficial. Para proteger sua conta e seus projetos, use somente a Lunexia oficial.');
  }
- window.LunexiaSecurity={version:'127',official:official,local:local,officialUrl:OFFICIAL};
+ window.LunexiaSecurity={version:'128',official:official,local:local,officialUrl:OFFICIAL};
 })();

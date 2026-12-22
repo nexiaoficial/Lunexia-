@@ -1,3 +1,4 @@
+/* Lunexia v128 · LX128-AA-7F3K9 · Criadora: Amanda Ashiley · Todos os direitos reservados. */
 /* Lunia IA — motor local de intenção, pesquisa pública e geração completa.
    Sem servidor e sem chave: Wikipedia/Wikimedia Commons (CORS) + geração local.
    Não é uma IA generativa de nuvem; quando a pesquisa falha, avisa e não inventa fontes. */

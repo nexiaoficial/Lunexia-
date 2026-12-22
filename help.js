@@ -1,3 +1,4 @@
+/* Lunexia v128 · LX128-AA-7F3K9 · Criadora: Amanda Ashiley · Todos os direitos reservados. */
 /* Lunexia — Central de Ajuda + suporte rápido de respostas.
    Identidade lunar própria; conteúdo honesto, sem prometer o que a
    plataforma estática ainda não faz. */

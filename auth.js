@@ -1,3 +1,4 @@
+/* Lunexia v128 · LX128-AA-7F3K9 · Criadora: Amanda Ashiley · Todos os direitos reservados. */
 /* Lunexia — abertura e autenticação (site estático, sem servidor).
    Contas locais por e-mail/celular com senha em hash PBKDF2 (WebCrypto) + salt,
    login com Google via Google Identity Services (Client ID em config.js),

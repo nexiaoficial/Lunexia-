@@ -1,3 +1,4 @@
+/* Lunexia v128 · LX128-AA-7F3K9 · Criadora: Amanda Ashiley · Todos os direitos reservados. */
 /* Lunexia — criptografia dos dados do usuário neste aparelho.
    AES-256-GCM autenticado (IV aleatório a cada gravação) para projetos,
    conta, empresas/funcionários, conversas, suporte e dados pessoais.
