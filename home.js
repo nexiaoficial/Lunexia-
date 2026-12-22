@@ -740,19 +740,18 @@ function renderTopbar(){
  var right=bar.querySelector('.lx-top-right');
  if(!right){
   right=document.createElement('div');right.className='lx-top-right';
-  right.innerHTML='<span class="lx-top-logo">'+officialLunia('lx-lunia-official top')+
-   '<span class="lx-top-brand">Lunexia<span>.</span></span></span>'+
-   '<button type="button" class="lx-profile-btn" data-lx-profile aria-haspopup="menu" aria-expanded="false"></button>';
+  right.innerHTML='<span class="lx-top-logo">'+
+   '<span class="lx-top-brand" aria-label="Lunexia">Lunexia<span>.</span></span></span>'+
+   '<button type="button" class="lx-profile-btn lx-top-arrow" data-lx-profile aria-haspopup="menu" aria-expanded="false"></button>';
   bar.appendChild(right);
   right.querySelector('[data-lx-profile]').addEventListener('click',function(e){
    toggleProfileMenu(e.currentTarget);});
  }
  var btn=right.querySelector('[data-lx-profile]');
  btn.setAttribute('aria-label',L.profile+(info.name?': '+info.name:''));
- btn.innerHTML=info.pic
-  ? '<img src="'+esc(info.pic)+'" alt="">'
-  : officialLunia('lx-lunia-official profile');
- var logoImg=right.querySelector('.lx-top-logo');if(logoImg&&!logoImg.querySelector('img.lx-lunia-official'))logoImg.innerHTML=officialLunia('lx-lunia-official top')+'<span class="lx-top-brand">Lunexia<span>.</span></span>';
+ btn.classList.add('lx-top-arrow');
+ btn.innerHTML='<svg class="lx-top-arrow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ var logoImg=right.querySelector('.lx-top-logo');if(logoImg)logoImg.innerHTML='<span class="lx-top-brand" aria-label="Lunexia">Lunexia<span>.</span></span>';
  var brand=right.querySelector('.lx-top-brand');
  if(brand)brand.innerHTML='Lunexia<span>.</span>';
  var create=document.querySelector('[data-lx-create]');
