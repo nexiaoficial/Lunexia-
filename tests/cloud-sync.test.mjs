@@ -68,7 +68,7 @@ ok('conflito vira cópia, nunca apaga', () => {
 ok('CSP libera Firebase e regras isolam por usuário', () => {
   const app = read('app.html');
   for (const host of ['www.gstatic.com', 'firestore.googleapis.com', 'identitytoolkit.googleapis.com', '*.firebaseapp.com']) assert.ok(app.includes(host), host);
-  assert.ok(app.includes('cloud.js?v=137') && app.includes('cloud.css?v=137'));
+  assert.ok(app.includes('cloud.js?v=138') && app.includes('cloud.css?v=138'));
   const rules = read('firestore.rules');
   assert.ok(rules.includes('request.auth.uid == uid'));
   assert.ok(rules.includes('allow read, write: if false'));
@@ -91,7 +91,7 @@ ok('v131: Google nunca falha calado (loading, erro preservado, redirect)', () =>
   assert.ok(auth.includes('requiredId') && auth.includes('requiredPw'));
   assert.ok(auth.includes("scrollRestoration='manual'") && auth.includes('window.scrollTo(0,0)'));
   assert.ok(!auth.includes('Sem servidor, não há sincronização'));
-  assert.ok(read('sw.js').includes('lunexia-v137'));
+  assert.ok(read('sw.js').includes('lunexia-v138'));
 });
 ok('v132: nuvem automática sem painel na entrada e exclusões em Configurações', () => {
   const cloud = read('cloud.js'), auth = read('auth.js'), settings = read('settings.js');
@@ -106,13 +106,13 @@ ok('v132: nuvem automática sem painel na entrada e exclusões em Configuraçõe
   assert.ok(cloud.includes('strongConfirm') && cloud.includes('reauthenticateWithCredential'));
   assert.ok(cloud.includes('reauthenticateWithPopup') && cloud.includes('user.delete()'));
   assert.ok(cloud.includes('syncPaused=true'));
-  assert.ok(settings.includes('Lunexia Web · v137'));
+  assert.ok(settings.includes('Lunexia Web · v138'));
   assert.ok(!auth.includes('painel Nuvem Lunexia'));
 });
 console.log('v132 ok');
-ok('v137: Google mobile/app e atualização automática segura', () => {
+ok('v138 base: Google mobile/app e atualização automática segura', () => {
   const cloud = read('cloud.js'), pwa = read('pwa.js'), version = JSON.parse(read('version.json'));
-  assert.equal(version.version, 137);
+  assert.equal(version.version, 138);
   assert.equal(version.minAndroidShell, '2.0');
   assert.ok(cloud.includes('android-shell-old') && cloud.includes('google-ready-retry'));
   assert.ok(cloud.includes('missing-initial-state') && cloud.includes('internal-error'));
@@ -128,10 +128,10 @@ ok('v137: Google mobile/app e atualização automática segura', () => {
   assert.ok(security.includes("host === 'lunexia.pages.dev'"));
   assert.ok(!security.includes("endsWith('.pages.dev')"));
 });
-console.log('v137 base ok');
-ok('v137: loop de atualização travado (mismatch/focus/controllerchange)', () => {
+console.log('v138 base ok');
+ok('v138 base: loop de atualização travado (mismatch/focus/controllerchange)', () => {
   const pwa = read('pwa.js'), sw = read('sw.js'), extras = read('extras.js'), config = read('config.js');
-  assert.ok(config.includes('LUNEXIA_VERSION = 137'));
+  assert.ok(config.includes('LUNEXIA_VERSION = 138'));
   assert.ok(pwa.includes('UPDATE_CHECK_COOLDOWN=5*60*1000'));
   assert.ok(pwa.includes('UPDATE_BANNER_COOLDOWN=6*60*60*1000'));
   assert.ok(pwa.includes('updateCheckInFlight'));
@@ -155,6 +155,32 @@ ok('v137: loop de atualização travado (mismatch/focus/controllerchange)', () =
   assert.equal(should(136,135,{version:135,reloads:0}),false);
   assert.equal(should(134,135,{version:0,reloads:0}),true);
   assert.equal(should(134,135,{version:135,reloads:1}),false);
-  assert.equal(should(135,136,{version:135,reloads:1}),true);
+  assert.equal(should(137,138,{version:137,reloads:1}),true);
 });
-console.log('v137 ok');
+console.log('v138 base ok');
+ok('v138: entrada/cadastro sem pane (Google fallback, rolagem, som, senha)', () => {
+  const auth = read('auth.js'), cloud = read('cloud.js'), css = read('auth.css'), pwa = read('pwa.js');
+  // Google: internal-error cai para redirect; fallback Chrome claro na tela.
+  assert.ok(cloud.includes('signInGoogleRedirect') && cloud.includes('internal-error'));
+  assert.ok(cloud.includes('gateGoogleErrorCode'));
+  assert.ok(auth.includes('embeddedBrowser') && auth.includes('showGoogleFallback'));
+  assert.ok(auth.includes('Abrir no Chrome') && auth.includes('intent://'));
+  assert.ok(!auth.includes('LunexiaApp/') || auth.includes("if(/LunexiaApp\\//.test(ua))return false"));
+  // Cadastro: Google presente, abre no e-mail, regras da senha sempre visíveis.
+  assert.ok((auth.match(/startGoogle\(box\)/g) || []).length >= 3);
+  assert.ok(auth.includes("mode='email';view='signup'"));
+  assert.ok(auth.includes("hint.style.display='';strengthBox.style.display='';"));
+  assert.ok(!auth.includes("hint.style.display=typing?'':'none'"));
+  // Rolagem única/sem corte/sem sobreposição.
+  assert.ok(css.includes('html.lx-gated,html.lx-gated body{overflow:hidden!important'));
+  assert.ok(css.includes('.lx-gate.show{display:block}'));
+  assert.ok(css.includes('.lx-view>form+.lx-btn{margin-top:12px}'));
+  assert.ok(auth.includes("card.querySelector('.lx-body input"));
+  assert.ok(pwa.includes("view!=='home'&&view!=='signup'"));
+  assert.ok(pwa.includes('card.insertBefore(box,body)'));
+  // Vídeo: som coerente, preferência e ponto preservados, poster anti-preto.
+  assert.ok(auth.includes("mute.setAttribute('aria-pressed',String(!video.muted))"));
+  assert.ok(auth.includes('gateVideoState') && auth.includes('lunexia.gateVideoMuted'));
+  assert.ok(auth.includes('lunexia-apresentacao-poster.jpg'));
+});
+console.log('v138 ok');

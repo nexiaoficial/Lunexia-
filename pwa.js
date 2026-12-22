@@ -1,4 +1,4 @@
-/* Lunexia v137 PWA — instalar, navegação inferior e atualização automática segura.
+/* Lunexia v138 PWA — instalar, navegação inferior e atualização automática segura.
    Não altera funções existentes; só adiciona instalação e atalhos. */
 (function(){
 'use strict';
@@ -136,10 +136,17 @@ function installBox(){
 }
 function paintGate(){
  document.querySelectorAll('#lxGate .lx-card').forEach(function(card){
+  /* Amanda: instalar só na abertura/criar conta — não em Entrar/recuperar. */
+  var view=card.getAttribute('data-lx-view')||'home';
+  if(view!=='home'&&view!=='signup')return;
   if(card.querySelector('.lx-install-box'))return;
   var box=installBox();if(!box)return;
-  var lang=card.querySelector('.lx-lang');
-  if(lang)card.insertBefore(box,lang);else card.appendChild(box);
+  /* v138: logo depois do hero, visível sem caçar rolagem (antes ficava
+     no fim do cartão, cortado abaixo da dobra). */
+  var hero=card.querySelector('.lx-hero'),body=card.querySelector('.lx-body');
+  if(body)card.insertBefore(box,body);
+  else if(hero&&hero.nextSibling)card.insertBefore(box,hero.nextSibling);
+  else card.appendChild(box);
  });
 }
 

@@ -1,4 +1,4 @@
-/* Lunexia v137 · LX129-AA-8M4Q2 · Criadora: Amanda Ashiley · Todos os direitos reservados. */
+/* Lunexia v138 · LX129-AA-8M4Q2 · Criadora: Amanda Ashiley · Todos os direitos reservados. */
 /* Lunexia — abertura e autenticação (site estático, sem servidor).
    Contas locais por e-mail/celular com senha em hash PBKDF2 (WebCrypto) + salt,
    login com Google via Google Identity Services (Client ID em config.js),
@@ -323,7 +323,7 @@ function wireEye(input,eye){
 
 function passwordField(id,label,identityFn){
   var wrap=el('<div class="lx-field lx-pw-field"><label for="'+id+'">'+esc(label)+'</label>'+
-    '<div class="lx-pw-row"><input id="'+id+'" type="password" maxlength="64" autocomplete="new-password" maxlength="64" aria-describedby="'+id+'-rules '+id+'-strength">'+
+    '<div class="lx-pw-row"><input id="'+id+'" type="password" maxlength="64" autocomplete="new-password" aria-describedby="'+id+'-rules '+id+'-strength">'+
     eyeButton()+'</div>'+
     '<div class="lx-strength" id="'+id+'-strength"><span class="lx-strength-label">'+esc(t().strength)+':</span><span class="lx-meter"><i></i><img class="lx-strength-moon" alt="" aria-hidden="true"></span><strong class="lx-strength-name"></strong></div>'+
     '<p class="lx-pw-hint" id="'+id+'-rules" aria-label="'+esc(t().pwHint)+'">'+['min','upper','lower','digit','special'].map(function(k){return '<span class="lx-pw-item" data-pw="'+k+'"><i aria-hidden="true">○</i>'+esc(t().pwItems[k])+'</span>'}).join('')+'</p><p class="lx-pw-fix" aria-live="polite"></p></div>');
@@ -346,7 +346,12 @@ function passwordField(id,label,identityFn){
     moon.className='lx-strength-moon '+r.strength;
     sName.textContent=input.value?t()[r.strength]:'';
     hint.querySelectorAll('.lx-pw-item').forEach(function(item){var on=!!input.value&&!!c[item.dataset.pw];item.classList.toggle('ok',on);item.querySelector('i').textContent=on?'✓':'○'});
-    var typing=!!input.value;hint.style.display=typing?'':'none';strengthBox.style.display=typing?'':'none';fix.textContent=(typing&&hiddenBad)?t().pwFix:'';
+    var typing=!!input.value;
+    /* v138: regras e força visíveis antes de focar/digitar, para a cliente
+       saber o que a senha pede sem precisar errar primeiro. */
+    hint.style.display='';strengthBox.style.display='';
+    if(!typing)sName.textContent='';
+    fix.textContent=(typing&&hiddenBad)?t().pwFix:'';
     return r;
   }
   input.addEventListener('input',update);update();
@@ -386,32 +391,48 @@ function modeToggle(onChange){
 }
 
 var gateVideoUrl=null;
+/* v138: o cartão é remontado ao trocar Entrar/Cadastro; som, pausa e ponto
+   do vídeo sobrevivem à troca em vez de voltar ao início/mudo. */
+var gateVideoState={muted:true,time:0,userPaused:false};
+try{gateVideoState.muted=localStorage.getItem('lunexia.gateVideoMuted')!=='0'}catch(e){}
 function wireGateVideo(card){
   var video=card.querySelector('.lx-gate-video');if(!video)return;
   var progress=card.querySelector('.lx-gate-progress');
   var mute=card.querySelector('.lx-gate-mute');
-  video.muted=true;video.defaultMuted=true;video.autoplay=true;video.setAttribute('autoplay','');video.setAttribute('webkit-playsinline','');var userPaused=false;
+  video.muted=gateVideoState.muted;video.defaultMuted=true;video.autoplay=true;video.setAttribute('autoplay','');video.setAttribute('webkit-playsinline','');
+  var userPaused=gateVideoState.userPaused;
+  function saveState(){gateVideoState.muted=video.muted;gateVideoState.userPaused=userPaused;
+    if(video.duration&&isFinite(video.currentTime))gateVideoState.time=video.currentTime;
+    try{localStorage.setItem('lunexia.gateVideoMuted',video.muted?'1':'0')}catch(e){}}
+  function restoreTime(){if(gateVideoState.time>0&&video.duration&&Math.abs(video.currentTime-gateVideoState.time)>1.5){
+    try{video.currentTime=Math.min(gateVideoState.time,Math.max(0,video.duration-0.25))}catch(e){}}}
   function ui(){mute.innerHTML=video.muted
     ?'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="#fff" stroke="none"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg>'
     :'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="#fff" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
-    mute.setAttribute('aria-pressed',String(video.muted));
+    /* aria-pressed = som ligado (antes marcava o contrário do ícone/rótulo). */
+    mute.setAttribute('aria-pressed',String(!video.muted));
     var l=video.muted?'Ativar som do vídeo':'Silenciar vídeo';
-    mute.setAttribute('aria-label',l);mute.title=l;}
-  function play(){if(userPaused||document.hidden)return;video.muted=video.muted;var pr=video.play();if(pr&&pr.catch)pr.catch(function(){setTimeout(play,600);});}
-  ['loadedmetadata','loadeddata','canplay','canplaythrough'].forEach(function(ev){video.addEventListener(ev,play);});
-  video.addEventListener('pause',function(){if(!userPaused&&!document.hidden&&document.body.contains(video))setTimeout(play,250);});
+    mute.setAttribute('aria-label',l);mute.title=l;saveState();}
+  function play(){if(userPaused||document.hidden)return;restoreTime();var pr=video.play();
+    if(pr&&pr.catch)pr.catch(function(){
+      /* Autoplay com som pode ser recusado ao remontar a tela: volta ao mudo
+         (estado coerente no botão) em vez de travar num quadro preto. */
+      if(!video.muted){video.muted=true;ui()}
+      setTimeout(play,600);});}
+  ['loadedmetadata','loadeddata','canplay','canplaythrough'].forEach(function(ev){video.addEventListener(ev,function(){restoreTime();play()});});
+  video.addEventListener('pause',function(){saveState();if(!userPaused&&!document.hidden&&document.body.contains(video))setTimeout(play,250);});
   ['stalled','waiting','suspend'].forEach(function(ev){video.addEventListener(ev,function(){setTimeout(play,500);});});
   document.addEventListener('visibilitychange',function(){if(!document.hidden)play();});
   mute.addEventListener('click',function(ev){ev.stopPropagation();
-    video.muted=!video.muted;ui();userPaused=false;play();});
+    video.muted=!video.muted;userPaused=false;ui();play();});
   /* Som só muda no botão de mutar: tocar/rolar na tela nunca desmuta. */
   video.addEventListener('click',function(){
-    if(video.paused){userPaused=false;play();}else{userPaused=true;video.pause();}});
-  video.addEventListener('timeupdate',function(){
+    if(video.paused){userPaused=false;saveState();play();}else{userPaused=true;saveState();video.pause();}});
+  video.addEventListener('timeupdate',function(){saveState();
     if(video.duration&&document.activeElement!==progress)
       progress.value=String(Math.round(video.currentTime/video.duration*1000));});
   progress.addEventListener('input',function(){
-    if(video.duration)video.currentTime=Number(progress.value)/1000*video.duration;});
+    if(video.duration){video.currentTime=Number(progress.value)/1000*video.duration;saveState();}});
   ui();
   if(video.getAttribute('src')){play();return;}
   if(window.LUNEXIA_PRESENTATION_VIDEO){video.src=window.LUNEXIA_PRESENTATION_VIDEO;play();return;}
@@ -428,13 +449,13 @@ function wireGateVideo(card){
 
 function gateShell(inner,title){
   gate.innerHTML='';
-  var card=el('<div class="lx-card" role="dialog" aria-modal="true" aria-label="'+esc(title||t().welcome)+'"></div>');
+  var card=el('<div class="lx-card" data-lx-view="'+esc(view)+'" role="dialog" aria-modal="true" aria-label="'+esc(title||t().welcome)+'"></div>');
   var orbit=['doc','sheet','slides','video','photo','notes'].map(function(e,i){return '<span class="lx-orbit-icon" style="--i:'+i+'">'+(window.LunexiaIcons?window.LunexiaIcons.svg(e,'orbit'):'')+'</span>'}).join('');
   card.innerHTML='<div class="lx-hero"><div class="lx-moon-wrap">'+orbit+'<img class="lx-lunia" alt="Lunia" src="'+luniaImg()+'"></div>'+
     '<div class="lx-hero-text"><h1>Lunexia<span>.</span></h1><p class="lx-orbit-text">'+esc(t().orbit)+'</p></div>'+
-    '<figure class="lx-gate-player"><video class="lx-gate-video" autoplay muted loop playsinline webkit-playsinline preload="auto" aria-label="Vídeo de boas-vindas da Lunexia"></video>'+
+    '<figure class="lx-gate-player"><video class="lx-gate-video" autoplay muted loop playsinline webkit-playsinline preload="auto" poster="lunexia-apresentacao-poster.jpg" aria-label="Vídeo de boas-vindas da Lunexia"></video>'+
     '<figcaption class="lx-gate-controls"><input type="range" class="lx-gate-progress" min="0" max="1000" value="0" aria-label="Progresso do vídeo">'+
-    '<button type="button" class="lx-gate-mute" aria-pressed="true" aria-label="Ativar som do vídeo" title="Ativar som"></button></figcaption></figure></div>';
+    '<button type="button" class="lx-gate-mute" aria-pressed="false" aria-label="Ativar som do vídeo" title="Ativar som do vídeo"></button></figcaption></figure></div>';
   wireGateVideo(card);
   var body=el('<div class="lx-body"></div>');body.appendChild(inner);card.appendChild(body);
   var langRow=el('<div class="lx-lang"><label class="sr-only" for="lxLang">Idioma</label><select id="lxLang" aria-label="Idioma"><option value="pt">🇧🇷 Português</option><option value="en">🇺🇸 English</option><option value="es">🇪🇸 Español</option></select></div>');
@@ -442,21 +463,70 @@ function gateShell(inner,title){
   langRow.querySelector('select').addEventListener('change',function(e){lsSet('lunexia.lang',e.target.value);renderGate()});
   card.appendChild(langRow);
   gate.appendChild(card);
-  var first=card.querySelector('input,button:not(.lx-eye)');
-  if(first)setTimeout(function(){try{first.focus()}catch(e){}},60);
+  gate.scrollTop=0;
+  /* Nunca focar a barra do vídeo: isso rolava a tela e escondia o começo. */
+  var first=card.querySelector('.lx-body input:not([type="range"]),.lx-body button:not(.lx-eye)');
+  if(first)setTimeout(function(){try{first.focus({preventScroll:true})}catch(e){}},60);
 }
 function notice(box,msg,kind){
   var n=box.querySelector('.lx-notice');
   if(!n){n=el('<p class="lx-notice" role="alert"></p>');box.prepend(n)}
   n.textContent=msg;n.className='lx-notice '+(kind||'error');n.style.display=msg?'block':'none';
 }
+/* v138: navegador embutido (Instagram/Facebook/WebView genérica) costuma
+   recusar o Google. Em vez de erro seco, oferece abrir no Chrome. O app
+   oficial Lunexia (LunexiaApp/) não entra aqui: ele tem fluxo próprio. */
+function embeddedBrowser(){
+  var ua=String(navigator.userAgent||'');
+  if(/LunexiaApp\//.test(ua))return false;
+  return /;\s*wv\)|Instagram|FBAN|FBAV|FB_IAB|Line\/|MicroMessenger|Snapchat|TikTok|musical_ly/i.test(ua);
+}
+function googleFallbackText(){
+  return lang()==='en'
+    ?{title:'Google may not open inside this browser.',body:'Open Lunexia in Chrome and tap “Continue with Google” there — your account and projects stay the same.',chrome:'Open in Chrome',copy:'Copy link',copied:'Link copied. Paste it in Chrome.',retry:'Try redirect here'}
+    :(lang()==='es'
+      ?{title:'Google puede no abrir dentro de este navegador.',body:'Abre Lunexia en Chrome y toca “Continuar con Google” allí: tu cuenta y tus proyectos son los mismos.',chrome:'Abrir en Chrome',copy:'Copiar enlace',copied:'Enlace copiado. Pégalo en Chrome.',retry:'Intentar redirección aquí'}
+      :{title:'O Google pode não abrir dentro deste navegador.',body:'Abra a Lunexia no Chrome e toque em “Continuar com Google” lá — sua conta e seus projetos são os mesmos.',chrome:'Abrir no Chrome',copy:'Copiar link',copied:'Link copiado. Cole no Chrome.',retry:'Tentar redirecionar aqui'});
+}
+function showGoogleFallback(box){
+  if(!box||box.querySelector('.lx-google-fallback'))return;
+  var tx=googleFallbackText();
+  var panel=el('<div class="lx-google-fallback" role="status"><strong>'+esc(tx.title)+'</strong><p>'+esc(tx.body)+'</p>'+
+    '<div class="lx-google-fallback-actions">'+
+    '<a class="lx-btn primary lx-google-chrome" target="_blank" rel="noopener noreferrer">'+esc(tx.chrome)+'</a>'+
+    '<button type="button" class="lx-btn lx-google-copy">'+esc(tx.copy)+'</button>'+
+    '<button type="button" class="lx-link lx-google-retry">'+esc(tx.retry)+'</button>'+
+    '</div></div>');
+  var url=location.href.split('#')[0];
+  var chrome=panel.querySelector('.lx-google-chrome');
+  /* Android: intent abre o Chrome de verdade a partir do navegador embutido. */
+  if(/Android/i.test(navigator.userAgent)&&/^https:/.test(url)){
+    chrome.href='intent://'+url.replace(/^https:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url)+';end';
+    chrome.removeAttribute('target');
+  }else chrome.href=url;
+  panel.querySelector('.lx-google-copy').addEventListener('click',function(){
+    var done=function(){notice(box,tx.copied,'ok')};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done,function(){window.prompt(tx.copy,url)});
+    else window.prompt(tx.copy,url);
+  });
+  panel.querySelector('.lx-google-retry').addEventListener('click',function(){
+    var cloud=cloudApi();
+    if(cloud&&cloud.signInGoogleRedirect){notice(box,lang()==='en'?'Redirecting to Google…':(lang()==='es'?'Redirigiendo a Google…':'Redirecionando para o Google…'),'ok');
+      cloud.signInGoogleRedirect().catch(function(e){notice(box,cloudErr(e))});}
+    else startGoogle(box,true);
+  });
+  var anchor=box.querySelector('.lx-notice');
+  if(anchor&&anchor.nextSibling)box.insertBefore(panel,anchor.nextSibling);
+  else box.appendChild(panel);
+  try{panel.scrollIntoView({block:'center'})}catch(e){}
+}
 function renderHome(){
   var box=el('<div class="lx-view"></div>');
   box.innerHTML='<h2>'+esc(t().welcome)+'</h2><p class="lx-tag">'+esc(t().tag)+'</p>';
   var actions=el('<div class="lx-actions"></div>');
   function btn(label,cls,fn){var b=el('<button type="button" class="lx-btn '+cls+'">'+esc(label)+'</button>');b.addEventListener('click',fn);actions.appendChild(b);return b}
-  btn(t().create,'primary',function(){view='signup';renderGate()});
-  btn(t().login,'',function(){view='login';renderGate()});
+  btn(t().create,'primary',function(){mode='email';view='signup';renderGate()});
+  btn(t().login,'',function(){mode='email';view='login';renderGate()});
   var googleBtn=btn('G  '+t().google,'google',function(){startGoogle(box)});
   googleBtn.id='lxGoogleBtn';
   btn('📱 '+t().phoneLogin,'',function(){mode='phone';view='login';renderGate()});
@@ -535,6 +605,10 @@ function renderSignup(){
       .catch(function(){submit.disabled=false;notice(box,t().err.crypto)});
   });
   box.appendChild(form);
+  /* v138: cadastro também oferece Google (antes só Entrar/início tinham). */
+  var googleBtn=el('<button type="button" class="lx-btn google">G  '+esc(t().google)+'</button>');
+  googleBtn.addEventListener('click',function(){startGoogle(box)});box.appendChild(googleBtn);
+  box.appendChild(el('<p class="lx-note">'+esc(t().googleNote)+'</p>'));
   var alt=el('<button type="button" class="lx-link">'+esc(t().haveAccount)+'</button>');
   alt.addEventListener('click',function(){view='login';renderGate()});box.appendChild(alt);
   var back=el('<button type="button" class="lx-link">← '+esc(t().back)+'</button>');
@@ -645,7 +719,9 @@ function renderLogin(){
   var forgot=el('<button type="button" class="lx-link">'+esc(t().forgot)+'</button>');
   forgot.addEventListener('click',function(){view='forgot';renderGate()});box.appendChild(forgot);
   var alt=el('<button type="button" class="lx-link">'+esc(t().noAccount)+'</button>');
-  alt.addEventListener('click',function(){view='signup';renderGate()});box.appendChild(alt);
+  /* Cadastro abre no e-mail mesmo vindo do login por celular; a aba Celular
+     continua ali para quem quiser criar com o número. */
+  alt.addEventListener('click',function(){mode='email';view='signup';renderGate()});box.appendChild(alt);
   var back=el('<button type="button" class="lx-link">← '+esc(t().back)+'</button>');
   back.addEventListener('click',function(){view='home';renderGate()});box.appendChild(back);
   gateShell(box,t().loginTitle);
@@ -803,11 +879,20 @@ function enterApp(){
     }
   }catch(e){}
 }
-function startGoogle(box){
+function startGoogle(box,forceTry){
   var cloud=cloudApi();
+  if(embeddedBrowser()&&!forceTry){
+    notice(box,googleFallbackText().title);
+    showGoogleFallback(box);
+    return;
+  }
   if(cloud){
     notice(box,lang()==='en'?'Opening Google… choose your account in the Google window.':(lang()==='es'?'Abriendo Google… elige tu cuenta en la ventana de Google.':'Abrindo o Google… escolha sua conta na janela do Google.'),'ok');
-    cloud.signInGoogle().catch(function(e){notice(box,cloudErr(e))});
+    cloud.signInGoogle().catch(function(e){
+      notice(box,cloudErr(e));
+      var code=String(e&&e.code||'');
+      if(/internal-error|missing-initial-state|unauthorized-domain|operation-not-supported|web-storage-unsupported|popup-blocked/.test(code))showGoogleFallback(box);
+    });
     return;
   }
   var clientId=window.LUNEXIA_GOOGLE_CLIENT_ID||'';
@@ -858,7 +943,10 @@ function initGate(){
     try{var gv=sessionStorage.getItem('lunexia.gateView');sessionStorage.removeItem('lunexia.gateView');
       if(gv==='login')view='login';}catch(e){}
     renderGate();
-    try{var ge=sessionStorage.getItem('lunexia.gateGoogleError');if(ge){sessionStorage.removeItem('lunexia.gateGoogleError');var gbox=gate.querySelector('.lx-view');if(gbox)notice(gbox,ge)}}catch(e){}
+    try{var ge=sessionStorage.getItem('lunexia.gateGoogleError');var gec=sessionStorage.getItem('lunexia.gateGoogleErrorCode')||'';
+      sessionStorage.removeItem('lunexia.gateGoogleError');sessionStorage.removeItem('lunexia.gateGoogleErrorCode');
+      if(ge){var gbox=gate.querySelector('.lx-view');if(gbox){notice(gbox,ge);
+        if(/internal-error|missing-initial-state|unauthorized-domain|operation-not-supported|web-storage-unsupported/.test(gec))showGoogleFallback(gbox);}}}catch(e){}
     try{var gn=sessionStorage.getItem('lunexia.gateNotice');sessionStorage.removeItem('lunexia.gateNotice');
       if(gn){var box=gate.querySelector('.lx-view');
         if(box)notice(box,gn==='idle'?t().err.sessionIdle:t().err.sessionExpired);}}catch(e){}

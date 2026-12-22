@@ -253,3 +253,36 @@ html[data-lx-theme] .lx-gate .lx-hero-text{color:#fff!important}
 .lx-pw-row input[type="password"]::-ms-reveal,
 .lx-pw-row input[type="password"]::-ms-clear{display:none!important;width:0;height:0}
 .lx-pw-row input::-webkit-credentials-auto-fill-button{visibility:hidden;pointer-events:none;position:absolute;right:0}
+
+/* v138 entrada/cadastro: uma rolagem só, sem corte e sem sobreposição.
+   - html/body travados enquanto o portão está aberto (mata a 2ª barra);
+   - cartão em bloco (grid centrado cortava o topo quando mais alto que a tela);
+   - respiro entre Entrar e Google; painel de fallback do Google. */
+html.lx-gated,html.lx-gated body{overflow:hidden!important;height:100dvh}
+.lx-gate{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;-webkit-overflow-scrolling:touch}
+.lx-gate.show{display:block}
+.lx-card{margin:0 auto}
+.lx-view>.lx-btn,.lx-view>form+.lx-btn{margin-top:12px}
+.lx-view .lx-btn{position:relative}
+.lx-google-fallback{margin:0 0 14px;padding:14px;border-radius:16px;text-align:left;
+ background:rgba(247,185,85,.1);border:1px solid rgba(247,185,85,.55);color:inherit}
+.lx-google-fallback strong{display:block;margin:0 0 6px}
+.lx-google-fallback p{margin:0 0 12px;line-height:1.5;opacity:.92}
+.lx-google-fallback-actions{display:grid;gap:10px}
+.lx-google-fallback-actions .lx-btn{display:grid;place-items:center;text-decoration:none;margin-top:0}
+.lx-google-fallback-actions .lx-link{margin-top:0}
+html[data-lx-theme="light"] .lx-google-fallback{background:rgba(247,185,85,.16);color:#17203a}
+/* Instalar logo depois do hero (antes nascia cortado abaixo da dobra) */
+.lx-card>.lx-install-box{margin:14px auto 4px;max-width:520px}
+/* Celular: hero mais baixo para as ações aparecerem sem caçar rolagem */
+@media(max-width:760px){
+ .lx-card{padding:18px 16px 16px}
+ .lx-card .lx-hero{gap:6px;padding:16px 14px 14px}
+ .lx-moon-wrap{width:96px;height:96px}
+ .lx-lunia{width:82px;height:82px}
+ .lx-orbit-icon{display:none}
+ .lx-hero h1{font-size:1.7rem}
+ .lx-gate-player{width:100%;margin-top:8px}
+ .lx-gate-video{max-height:200px}
+ .lx-body h2{margin-top:12px}
+}
