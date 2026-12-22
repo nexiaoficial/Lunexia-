@@ -668,6 +668,6 @@ window.LunexiaAuth={
   handleGoogleCredential:handleGoogleCredential,createAccount:createAccount,
   findUser:findUser,findRecoveryUser:findRecoveryUser,currentUser:currentUser,stateKeyFor:stateKeyFor,
   store:function(){return store},reloadStore:function(){store=loadStore();return store},
-  enterApp:enterApp,renderGate:renderGate
+  enterApp:enterApp,renderGate:renderGate,signOut:function(){clearTimeout(welcomeTimer);store.session=null;saveStore(store);view='home';renderGate();},switchAccount:function(){clearTimeout(welcomeTimer);store.session=null;saveStore(store);view='login';renderGate();}
 };
 })();

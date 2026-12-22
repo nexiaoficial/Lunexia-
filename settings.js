@@ -403,9 +403,12 @@ function render(keepKey,force){
  var back=hub.querySelector('[data-lx-settings-back]');
  if(back)back.addEventListener('click',function(){setMode('list');
   hub.scrollIntoView&&hub.scrollIntoView({block:'start',behavior:'instant'});});
- hub.querySelectorAll('[data-lx-switch-account],[data-lx-logout]').forEach(function(btn){
+ hub.querySelectorAll('[data-lx-switch-account]').forEach(function(btn){
   btn.addEventListener('click',function(){
-   var av=document.querySelector('#avatarInitial');if(av)av.click();});});
+   if(window.LunexiaAuth&&window.LunexiaAuth.switchAccount)window.LunexiaAuth.switchAccount();});});
+ hub.querySelectorAll('[data-lx-logout]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+   if(window.LunexiaAuth&&window.LunexiaAuth.signOut)window.LunexiaAuth.signOut();});});
  if(activeKey==='help')hub.dataset.lxMode='detail';
  var search=hub.querySelector('[data-lx-settings-search]');
  search.addEventListener('input',function(){
