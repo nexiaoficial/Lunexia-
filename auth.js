@@ -320,6 +320,8 @@ function wireGateVideo(card){
     mute.setAttribute('aria-label',l);mute.title=l;}
   function play(){if(userPaused||document.hidden)return;video.muted=video.muted;var pr=video.play();if(pr&&pr.catch)pr.catch(function(){setTimeout(play,600);});}
   ['loadedmetadata','loadeddata','canplay','canplaythrough'].forEach(function(ev){video.addEventListener(ev,play);});
+  video.addEventListener('pause',function(){if(!userPaused&&!document.hidden&&document.body.contains(video))setTimeout(play,250);});
+  ['stalled','waiting','suspend'].forEach(function(ev){video.addEventListener(ev,function(){setTimeout(play,500);});});
   document.addEventListener('visibilitychange',function(){if(!document.hidden)play();});
   mute.addEventListener('click',function(ev){ev.stopPropagation();
     video.muted=!video.muted;ui();userPaused=false;play();});
@@ -340,7 +342,7 @@ function wireGateVideo(card){
    .then(function(b64){var bin=atob(b64.replace(/\s+/g,''));
      var bytes=new Uint8Array(bin.length);
      for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-     gateVideoUrl=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
+     gateVideoUrl=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));window.LUNEXIA_PRESENTATION_VIDEO=gateVideoUrl;
      if(document.body.contains(video)){video.src=gateVideoUrl;play();}})
    .catch(function(){});
 }

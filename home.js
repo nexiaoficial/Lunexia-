@@ -377,14 +377,14 @@ function lxLoadPresentationVideo(){
   var bin=atob(b64.replace(/\s+/g,''));
   var bytes=new Uint8Array(bin.length);
   for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-  return URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
+  var url=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));window.LUNEXIA_PRESENTATION_VIDEO=url;return url;
  }).catch(function(){return '';});
  return lxVideoLoading;
 }
 function renderShowcase(){
  var home=document.querySelector('#home');if(!home)return;
  var old=document.querySelector('#lxShowcase');
- if(old&&old.dataset.lxVideoReady==='1'){home.appendChild(old);return;}
+ if(old&&old.dataset.lxVideoReady==='1'){var ov=old.querySelector('video');if(ov&&ov.__lxTryPlay)ov.__lxTryPlay();return;}
  if(old)old.remove();
  var sec=document.createElement('section');sec.id='lxShowcase';sec.className='lx-showcase';
  sec.setAttribute('aria-label','Apresentação Lunexia');
@@ -429,7 +429,16 @@ function renderShowcase(){
   var label=video.muted?'Ativar som do vídeo':'Silenciar vídeo';
   muteBtn.setAttribute('aria-label',label);muteBtn.title=label;
  }
+ function secVisible(){
+  /* Não confiar só no IntersectionObserver: no app ele pode ficar com
+     estado antigo (vídeo travado mesmo visível na tela). Mede na hora. */
+  if(!document.body.contains(sec))return false;
+  var r=sec.getBoundingClientRect();
+  return r.width>0&&r.height>0&&r.bottom>0&&r.top<window.innerHeight&&
+   getComputedStyle(sec).display!=='none'&&getComputedStyle(sec).visibility!=='hidden';
+ }
  function tryPlay(){
+  visible=secVisible();
   if(userPaused||!visible||!video.src||document.hidden)return;
   var pr=video.play();if(pr&&pr.catch)pr.catch(function(){setTimeout(tryPlay,600);});
  }
@@ -458,9 +467,22 @@ function renderShowcase(){
   new IntersectionObserver(function(entries){
    visible=!!entries[0].isIntersecting;
    if(visible)tryPlay();else video.pause();
-  },{threshold:0.2}).observe(sec);
+  },{threshold:0.01}).observe(sec);
  }
  ['loadedmetadata','loadeddata','canplay','canplaythrough'].forEach(function(ev){video.addEventListener(ev,tryPlay);});
+ video.__lxTryPlay=tryPlay;
+ /* App Android: mover/reordenar a home ou economia de bateria pode pausar
+    o vídeo sozinho. Se não foi a cliente que pausou, retoma. */
+ video.addEventListener('pause',function(){if(!userPaused&&!document.hidden)setTimeout(tryPlay,250);});
+ ['stalled','waiting','suspend'].forEach(function(ev){video.addEventListener(ev,function(){setTimeout(tryPlay,500);});});
+ var lastT=-1,stalls=0;
+ setInterval(function(){
+  if(!document.body.contains(sec)||userPaused||document.hidden||!video.src)return;
+  if(video.paused){tryPlay();return;}
+  if(Math.abs(video.currentTime-lastT)<0.05){stalls++;if(stalls>=2){stalls=0;try{video.currentTime=Math.min(video.currentTime+0.05,(video.duration||1)-0.1);}catch(e){}tryPlay();}}
+  else stalls=0;
+  lastT=video.currentTime;
+ },2000);
  document.addEventListener('visibilitychange',function(){if(!document.hidden)tryPlay();});
  sec.dataset.lxVideoReady='1';
  setMuteUI();
@@ -476,9 +498,12 @@ function orderHome(){
  var home=document.querySelector('#home');if(!home)return;
  /* 4 blocos: pedir/buscar (hero) → criar rápido → continuar → modelos por objetivo
     → novidades/atalhos → dica → rodapé */
- ['.hero','#lxExamples','#lxShowcase','#suiteSection','#lxContinue','#lxHomeFoot','#lxGoals','#lpPlus','#lunexiaExtras'].forEach(function(sel){
-  var el=home.querySelector(sel);if(el)home.appendChild(el);
- });
+ var seq=['.hero','#lxExamples','#lxShowcase','#suiteSection','#lxContinue','#lxHomeFoot','#lxGoals','#lpPlus','#lunexiaExtras']
+  .map(function(sel){return home.querySelector(sel);}).filter(Boolean);
+ var ordered=true;
+ for(var i=1;i<seq.length;i++){if(!(seq[i-1].compareDocumentPosition(seq[i])&Node.DOCUMENT_POSITION_FOLLOWING)){ordered=false;break;}}
+ if(!ordered)seq.forEach(function(el){home.appendChild(el);});
+ var sv=home.querySelector('#lxShowcase video');if(sv&&sv.__lxTryPlay)sv.__lxTryPlay();
 }
 function collapseKey(){var u=window.LUNEXIA_USER;
  return 'lunexia.home.collapsed.'+(u&&u.id?u.id:'guest');}

@@ -248,3 +248,9 @@ html[data-lx-theme] .lx-gate .lx-hero-text{color:#fff!important}
 .lx-eye.is-visible:focus-visible .lx-eye-lid{transform:translateY(-9px)}
 .lx-eye:hover .lx-eye-box,.lx-eye:focus-visible .lx-eye-box{
  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -8px 14px rgba(7,13,36,.5),inset 0 0 0 2px rgba(247,185,85,.45)}
+
+/* v113: sem olhinho duplicado — esconde o botão nativo de mostrar senha
+   do navegador (Edge/IE ::-ms-reveal); fica só o olhinho Lunexia. */
+.lx-pw-row input[type="password"]::-ms-reveal,
+.lx-pw-row input[type="password"]::-ms-clear{display:none!important;width:0;height:0}
+.lx-pw-row input::-webkit-credentials-auto-fill-button{visibility:hidden;pointer-events:none;position:absolute;right:0}
