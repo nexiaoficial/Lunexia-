@@ -55,7 +55,7 @@ function sections(){return [
  {key:'account',group:'account',icon:'lunia',title:L('Editar perfil / Administrar conta','Edit profile / Manage account','Editar perfil / Administrar cuenta')},
  {key:'language',group:'prefs',icon:'search',title:L('Idioma do aplicativo','App language','Idioma de la aplicación')},
  {key:'appearance',group:'prefs',icon:'design',title:L('Aparência','Appearance','Apariencia')},
- {key:'lunia',group:'prefs',icon:'lunia',title:L('Lunia / minha IA','Lunia / my AI','Lunia / mi IA')},
+ {key:'lunia',group:'prefs',icon:'lunia',title:L('Robotinha','Robotinha','Robotita')},
  {key:'accessibility',group:'prefs',icon:'photo',title:L('Acessibilidade','Accessibility','Accesibilidad')},
  {key:'notifications',group:'prefs',icon:'email',title:L('Notificações','Notifications','Notificaciones')},
  {key:'help',group:'feedback',icon:'search',title:L('Central de Ajuda','Help Center','Centro de Ayuda')},
@@ -87,7 +87,8 @@ function navHTML(){
   var v=sectionValue(s.key);
   html+='<button type="button" role="tab" data-lx-settings-tab="'+s.key+
    '" aria-selected="'+(s.key===activeKey)+'" aria-controls="lx-panel-'+s.key+'">'+
-   '<span class="lx-set-icon" aria-hidden="true">'+icon(s.icon)+'</span>'+
+   '<span class="lx-set-icon" aria-hidden="true">'+(s.key==='lunia'&&window.LunexiaRobotinha?
+    '<img class="lx-set-robotinha" src="'+window.LunexiaRobotinha.dataUrl()+'" alt="">':icon(s.icon))+'</span>'+
    '<span class="lx-set-title">'+esc(s.title)+'</span>'+
    (v?'<span class="lx-set-value">'+esc(v)+'</span>':'')+
    '<span class="lx-set-chev" aria-hidden="true">›</span></button>';
@@ -159,10 +160,10 @@ function panelHTML(key){
    selectPref('density',[['comfortable',L('Confortável','Comfortable','Cómoda')],['compact',L('Compacta','Compact','Compacta')]]))+
   row(L('Animações','Animations','Animaciones'),L('Movimentos suaves da lua, órbitas e transições.','Smooth moon, orbit and transition motion.','Movimientos suaves de la luna, órbitas y transiciones.'),
    switchPref('animations',L('Animações','Animations','Animaciones')));
- if(key==='lunia')return '<h3>'+L('Personagem da minha IA','My AI character','Personaje de mi IA')+'</h3><p>'+
-  L('Crie um personagem original para representar sua IA, do seu jeito. Você pode editar quando quiser.',
-    'Create an original character to represent your AI, your way. Edit it anytime.',
-    'Crea un personaje original para representar tu IA, a tu manera. Edítalo cuando quieras.')+
+ if(key==='lunia')return '<h3>'+L('Robotinha','Robotinha','Robotita')+'</h3><p>'+
+  L('A robotinha no lugar da personagem da IA: feminina nas cores originais ou masculino na paleta dourada, sem fundo e com opções só dela — roupa, cores, acessório e expressão.',
+    'The little robot instead of the AI character: female in the original colors or male in the golden palette, transparent and with her own options — outfit, colors, accessory and expression.',
+    'La robotita en lugar del personaje de la IA: femenina en los colores originales o masculino en la paleta dorada, sin fondo y con opciones propias.')+
   '</p><div data-lx-character-slot></div>';
  if(key==='accessibility')return '<h3>'+L('Acessibilidade','Accessibility','Accesibilidad')+'</h3><p>'+
   L('Ajustes para enxergar, tocar e navegar com conforto em qualquer aparelho.','Adjustments to see, tap and navigate comfortably on any device.','Ajustes para ver, tocar y navegar con comodidad en cualquier aparato.')+'</p>'+

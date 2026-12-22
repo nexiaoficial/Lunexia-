@@ -153,3 +153,5 @@ html[data-lx-theme="light"] .bottom-nav{background:rgba(243,239,255,.97)!importa
 html[data-lx-theme="light"] .bottom-nav button{color:#3d3663!important}
 html[data-lx-theme="light"] .bottom-nav button.active{
  background:linear-gradient(135deg,rgba(79,70,229,.22),rgba(124,58,237,.14))!important;color:#312e81!important}
+
+.lx-settings-nav .lx-set-robotinha{width:30px;height:30px;object-fit:contain;background:transparent}

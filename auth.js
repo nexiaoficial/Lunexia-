@@ -463,7 +463,7 @@ function renderRobotinhaStep(user,code){
     ?'Our little robot welcomes you'+(first?', '+first:'')+'! She will be with you while you create on Lunexia. You can create your own AI character later in Settings / Lunia.'
     :(lang()==='es'
       ?'¡Nuestra robotita te da la bienvenida'+(first?', '+first:'')+'! Te acompañará mientras creas en Lunexia. Puedes crear el personaje de tu IA después en Configuración / Lunia.'
-      :'A nossa robotinha te recebe'+(first?', '+first:'')+'! Ela vai te acompanhar enquanto você cria na Lunexia. Você pode criar o personagem da sua IA depois em Configurações / Lunia.');
+      :'A nossa robotinha te recebe'+(first?', '+first:'')+'! Ela vai te acompanhar enquanto você cria na Lunexia. Você pode editar a robotinha depois em Configurações / Robotinha.');
   var btn=lang()==='en'?'Continue':(lang()==='es'?'Continuar':'Continuar');
   box.innerHTML='<h2>🌙 '+esc(title)+'</h2>'+
     '<img class="lx-robotinha-img" src="robotinha.svg?v=122" alt="Robotinha da Lunexia acenando olá">'+

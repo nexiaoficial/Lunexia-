@@ -85,6 +85,8 @@ function createModule(type){
 function officialLunia(cls){var a=document.querySelector('.lunia-fab img')||document.querySelector('#luniaOfficialImg');
  var src=a?a.getAttribute('src'):'';
  return src?'<img class="'+(cls||'lx-lunia-official')+'" src="'+src+'" alt="Lunia oficial">':icon('lunia','small');}
+function robotinhaThumb(cls){var src=window.LunexiaRobotinha?window.LunexiaRobotinha.dataUrl():'';
+ return src?'<img class="'+(cls||'lx-lunia-official')+'" src="'+src+'" alt="Robotinha" style="background:transparent;object-fit:contain">':icon('lunia','small');}
 function askLunia(text){
  var input=document.querySelector('#aiPrompt');
  if(input&&text){input.value=text;}
@@ -788,7 +790,7 @@ function toggleProfileMenu(anchor){
  menu.id='lxProfileMenu';menu.className='lx-profile-menu';menu.setAttribute('role','menu');
  menu.innerHTML='<strong>'+esc(info.name||L.account)+'</strong>'+
   '<button type="button" role="menuitem" data-pm="account">'+officialLunia('lx-lunia-official small')+esc(L.myAccount)+'</button>'+
-  '<button type="button" role="menuitem" data-pm="myai">'+officialLunia('lx-lunia-official small')+esc(lang()==='en'?'Create / edit my AI':lang()==='es'?'Crear / editar mi IA':'Criar / editar minha IA')+'</button>'+
+  '<button type="button" role="menuitem" data-pm="myai">'+robotinhaThumb('lx-lunia-official small')+esc(lang()==='en'?'Create / edit Robotinha':lang()==='es'?'Crear / editar Robotita':'Criar / editar robotinha')+'</button>'+
   '<button type="button" role="menuitem" data-pm="settings">'+icon('settings','small')+esc(L.settings)+'</button>'+
   '<button type="button" role="menuitem" data-pm="logout">'+icon('home','small')+esc(L.logout)+'</button>';
  document.body.appendChild(menu);
