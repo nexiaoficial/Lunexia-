@@ -50,13 +50,13 @@ function idbBackup(){
   if(!('indexedDB' in window))return;
   try{
     var key=window.LUNEXIA_STATE_KEY||'lunexia.v2';
-    var raw=localStorage.getItem(key);if(!raw)return;
+    var raw=window.LunexiaSecureStorage?window.LunexiaSecureStorage.raw(key):localStorage.getItem(key);if(!raw)return;
     var req=indexedDB.open('lunexia-backup',1);
     req.onupgradeneeded=function(){req.result.createObjectStore('states')};
     req.onsuccess=function(){
       try{
         var tx=req.result.transaction('states','readwrite');
-        tx.objectStore('states').put({at:Date.now(),state:raw},key);
+        tx.objectStore('states').put({at:Date.now(),state:raw,encrypted:!!window.LunexiaSecureStorage},key);
       }catch(e){}
     };
   }catch(e){}

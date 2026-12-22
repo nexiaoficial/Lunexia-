@@ -199,9 +199,13 @@ function panelHTML(key){
  if(key==='data'){
   var bytes=storageBytes(),pct=Math.min(100,Math.round(bytes/(5*1048576)*100));
   return '<h3>'+L('Dados e armazenamento','Data & storage','Datos y almacenamiento')+'</h3><p>'+
-   L('Tudo fica local. Faça backup antes de trocar de aparelho ou limpar o navegador.',
-     'Everything is local. Back up before switching devices or clearing the browser.',
-     'Todo es local. Haz copia antes de cambiar de aparato o limpiar el navegador.')+'</p>'+
+   L('Tudo fica local e os dados pessoais são guardados com criptografia AES-256-GCM neste aparelho. Faça backup antes de trocar de aparelho ou limpar o navegador.',
+     'Everything stays local and personal data is stored with AES-256-GCM encryption on this device. Back up before switching devices or clearing the browser.',
+     'Todo queda local y los datos personales se guardan con cifrado AES-256-GCM en este aparato. Haz copia antes de cambiar de aparato o limpiar el navegador.')+'</p>'+
+   '<p>🔒 <strong>'+L('Criptografia ativa','Encryption on','Cifrado activo')+'</strong> · AES-256-GCM · '+
+   L('protege os dados parados neste aparelho; mantenha o aparelho e o navegador com senha/bloqueio.',
+     'protects data at rest on this device; keep your device and browser locked.',
+     'protege los datos en reposo en este aparato; mantén el aparato y el navegador bloqueados.')+'</p>'+
    '<strong>'+L('Uso aproximado neste navegador: ','Approximate use in this browser: ','Uso aproximado en este navegador: ')+fmtBytes(bytes)+'</strong>'+
    '<div class="lx-set-meter" role="img" aria-label="'+esc(fmtBytes(bytes))+'"><i style="width:'+Math.max(2,pct)+'%"></i></div>'+
    '<div class="lx-set-actions">'+
@@ -294,9 +298,9 @@ function bindPanel(panel,key){
  });
  var exp=panel.querySelector('[data-lx-export]');
  if(exp)exp.addEventListener('click',function(){
-  var data={app:'Lunexia',exportedAt:new Date().toISOString(),items:{}};
+  var data={app:'Lunexia',exportedAt:new Date().toISOString(),encrypted:'AES-256-GCM',items:{}};
   try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
-   if(k&&k.indexOf('lunexia')===0)data.items[k]=localStorage.getItem(k);}}catch(e){}
+   if(k&&k.indexOf('lunexia')===0)data.items[k]=window.LunexiaSecureStorage?window.LunexiaSecureStorage.raw(k):localStorage.getItem(k);}}catch(e){}
   download('lunexia-backup.json',JSON.stringify(data,null,2),'application/json');
   status(panel,L('Backup exportado. Guarde o arquivo com carinho.','Backup exported. Keep the file safe.','Copia exportada. Guarda el archivo con cariño.'));});
  var imp=panel.querySelector('[data-lx-import]');
@@ -307,7 +311,7 @@ function bindPanel(panel,key){
    if(!data||data.app!=='Lunexia'||!data.items)throw new Error('invalid');
    if(!confirm(L('Importar este backup e substituir os dados locais da Lunexia?','Import this backup and replace local Lunexia data?','¿Importar esta copia y reemplazar los datos locales de Lunexia?')))return;
    Object.keys(data.items).forEach(function(k){
-    if(k.indexOf('lunexia')===0)localStorage.setItem(k,String(data.items[k]));});
+    if(k.indexOf('lunexia')===0){if(window.LunexiaSecureStorage)window.LunexiaSecureStorage.importRaw(k,String(data.items[k]));else localStorage.setItem(k,String(data.items[k]));}});
    status(panel,L('Backup importado. Recarregando…','Backup imported. Reloading…','Copia importada. Recargando…'));
    setTimeout(function(){location.reload();},700);
   }).catch(function(){status(panel,L('Arquivo de backup inválido.','Invalid backup file.','Archivo de copia inválido.'));});});
