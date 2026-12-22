@@ -61,9 +61,15 @@ html.lx-gated .app,html.lx-gated .lunia-fab,html.lx-gated .lunia-panel,html.lx-g
 .lx-eye{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:12px;
  background:transparent;font-size:19px;cursor:pointer}
 .lx-eye:hover{background:rgba(124,108,255,.18)}
-.lx-strength{display:flex;align-items:center;gap:9px;margin:10px 2px 4px;font-size:.88rem;color:#b9c6e4}
-.lx-meter{flex:1;height:8px;border-radius:999px;background:rgba(148,163,184,.25);overflow:hidden}
-.lx-meter i{display:block;height:100%;width:0;border-radius:999px;transition:width .35s cubic-bezier(.2,.9,.3,1.2),background .3s}
+.lx-strength{display:flex;align-items:center;gap:10px;margin:14px 2px 6px;font-size:.88rem;color:inherit}
+.lx-pw-hint{margin:4px 2px 0;font-size:.82rem;line-height:1.35;color:inherit;opacity:.72}
+.lx-pw-fix{margin:3px 2px 0;font-size:.82rem;line-height:1.35;color:#fda4af}.lx-pw-fix:empty{display:none}
+.lx-meter{position:relative;flex:1;height:10px;margin:0 14px 0 2px;border-radius:999px;background:rgba(148,163,184,.25)}
+.lx-strength-moon{position:absolute;top:50%;left:0;width:34px;height:34px;object-fit:contain;border-radius:50%;background:radial-gradient(circle at 50% 45%,#3b2a6d,#0b1030 72%);border:1px solid rgba(247,185,85,.8);box-shadow:0 2px 10px rgba(11,16,48,.45);pointer-events:none;transform:translate(-50%,-50%) scale(.55);transition:left .35s cubic-bezier(.2,.9,.3,1.2),transform .35s cubic-bezier(.2,.9,.3,1.2),filter .3s;filter:drop-shadow(0 0 5px rgba(247,185,85,.75))}
+.lx-strength-moon.weak{filter:drop-shadow(0 0 5px rgba(249,115,22,.9))}
+.lx-strength-moon.medium{filter:drop-shadow(0 0 8px rgba(247,185,85,.95))}
+.lx-strength-moon.strong{filter:drop-shadow(0 0 13px rgba(74,222,128,.95))}
+.lx-meter i{display:block;height:100%;width:0;border-radius:999px;transition:width .35s cubic-bezier(.2,.9,.3,1.2),background .3s;box-shadow:0 0 10px rgba(247,185,85,.35)}
 .lx-meter i.weak{background:linear-gradient(90deg,#ef4444,#f97316)}
 .lx-meter i.medium{background:linear-gradient(90deg,#f59e0b,#f7b955)}
 .lx-meter i.strong{background:linear-gradient(90deg,#22c55e,#4dd4c5)}
