@@ -1,4 +1,4 @@
-/* Lunexia v129 · LX129-AA-8M4Q2 · Criadora: Amanda Ashiley · Todos os direitos reservados. */
+/* Lunexia v133 · LX129-AA-8M4Q2 · Criadora: Amanda Ashiley · Todos os direitos reservados. */
 /* Lunexia — abertura e autenticação (site estático, sem servidor).
    Contas locais por e-mail/celular com senha em hash PBKDF2 (WebCrypto) + salt,
    login com Google via Google Identity Services (Client ID em config.js),
@@ -858,6 +858,7 @@ function initGate(){
     try{var gv=sessionStorage.getItem('lunexia.gateView');sessionStorage.removeItem('lunexia.gateView');
       if(gv==='login')view='login';}catch(e){}
     renderGate();
+    try{var ge=sessionStorage.getItem('lunexia.gateGoogleError');if(ge){sessionStorage.removeItem('lunexia.gateGoogleError');var gbox=gate.querySelector('.lx-view');if(gbox)notice(gbox,ge)}}catch(e){}
     try{var gn=sessionStorage.getItem('lunexia.gateNotice');sessionStorage.removeItem('lunexia.gateNotice');
       if(gn){var box=gate.querySelector('.lx-view');
         if(box)notice(box,gn==='idle'?t().err.sessionIdle:t().err.sessionExpired);}}catch(e){}

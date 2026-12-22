@@ -152,3 +152,9 @@ Sem backend, a Lunexia **não** anuncia nem simula:
 
 Escreva para **lunexialunia@gmail.com** com o que você encontrou, sem
 incluir senha de ninguém. Também há `/.well-known/security.txt`.
+
+## Atualização automática v133
+
+- Site/PWA: verifica `version.json` e o service worker ao abrir, voltar ao foco, reconectar e de hora em hora. Sem edição aberta, recarrega sozinho na versão nova; com rascunho/edição não salva, mostra aviso e só recarrega após confirmação.
+- App Android: o shell carrega o site ao vivo, então conteúdo/funções do site atualizam sem APK novo. Mudança do próprio shell (ex.: login Google no WebView) exige APK novo instalado por cima; fora da Play Store não há atualização silenciosa do APK — o site avisa quando o shell está abaixo do mínimo (`minAndroidShell`).
+- Login Google: Chrome/PWA usa popup aberto no toque; app Android 2.0+ usa redirect na mesma janela e libera somente o domínio Firebase Auth da Lunexia e as telas do Google. Shell antigo recebe aviso claro para atualizar ou usar e-mail/celular/Chrome.

@@ -1,4 +1,4 @@
-/* Lunexia PWA — instalar aplicativo + navegação inferior no celular.
+/* Lunexia v133 PWA — instalar, navegação inferior e atualização automática segura.
    Não altera funções existentes; só adiciona instalação e atalhos. */
 (function(){
 'use strict';
@@ -9,6 +9,53 @@ var LABELS={
 };
 function lang(){var l='';try{l=localStorage.getItem('lunexia.lang')||''}catch(e){} l=String(l).toLowerCase().slice(0,2); if(!LABELS[l])l=String(navigator.language||'pt').toLowerCase().slice(0,2); return LABELS[l]?l:'pt'}
 var t=function(){return LABELS[lang()]};
+var UPDATE_LABELS={
+ pt:{ready:'Nova versão da Lunexia pronta.',reload:'Atualizar agora',later:'Depois',dirty:'Há edição não salva. Salve o rascunho ou confirme recarregar e perder só esta edição aberta.',shell:'Atualize o aplicativo Lunexia: esta versão antiga do app pode bloquear o login com Google. Instale o APK novo por cima; seus dados ficam.'},
+ en:{ready:'A new Lunexia version is ready.',reload:'Update now',later:'Later',dirty:'There is an unsaved edit. Save the draft or confirm reloading and losing only this open edit.',shell:'Update the Lunexia app: this old app version may block Google sign-in. Install the new APK over it; your data stays.'},
+ es:{ready:'Nueva versión de Lunexia lista.',reload:'Actualizar ahora',later:'Después',dirty:'Hay una edición sin guardar. Guarda el borrador o confirma recargar y perder solo esta edición abierta.',shell:'Actualiza la aplicación Lunexia: esta versión antigua puede bloquear el acceso con Google. Instala el APK nuevo encima; tus datos quedan.'}
+};
+function ut(){return UPDATE_LABELS[lang()]}
+function shellVersion(){var m=String(navigator.userAgent||'').match(/LunexiaApp\/(\d+)\.(\d+)/);return m?Number(m[1])*100+Number(m[2]):0}
+function isDirty(){try{return !!(window.LunexiaDraftGuard&&window.LunexiaDraftGuard.isDirty&&window.LunexiaDraftGuard.isDirty())}catch(e){return false}}
+var updateShownFor=0;
+function showUpdateBanner(version,shellOnly){
+ if(!document.body||updateShownFor===version)return;updateShownFor=version;
+ var old=document.querySelector('.lx-update-banner');if(old)old.remove();
+ var bar=document.createElement('div');bar.className='lx-update-banner';bar.setAttribute('role','status');
+ bar.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:100001;max-width:560px;margin:auto;background:linear-gradient(135deg,#17113d,#3b1d7a);color:#fff;border:1px solid #f5c451;border-radius:16px;padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,.45);font:600 14px system-ui,sans-serif';
+ var msg=document.createElement('div');msg.textContent=shellOnly?ut().shell:ut().ready;bar.appendChild(msg);
+ var row=document.createElement('div');row.style.cssText='display:flex;gap:8px;margin-top:10px;flex-wrap:wrap';
+ if(!shellOnly){
+  var go=document.createElement('button');go.type='button';go.textContent=ut().reload;
+  go.style.cssText='background:#f5c451;color:#17113d;border:0;border-radius:999px;padding:9px 16px;font-weight:800';
+  go.addEventListener('click',function(){
+   if(isDirty()&&!window.confirm(ut().dirty))return;
+   try{sessionStorage.setItem('lunexia.updatedTo',String(version))}catch(e){}
+   location.reload();
+  });row.appendChild(go);
+ }
+ var later=document.createElement('button');later.type='button';later.textContent=ut().later;
+ later.style.cssText='background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:9px 16px;font-weight:700';
+ later.addEventListener('click',function(){bar.remove();updateShownFor=0});
+ row.appendChild(later);bar.appendChild(row);document.body.appendChild(bar);
+}
+function checkVersion(){
+ if(location.protocol.indexOf('http')!==0)return;
+ fetch('version.json?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){
+  if(!v)return;
+  var minShell=String(v.minAndroidShell||'2.0').split('.');var minNum=Number(minShell[0])*100+Number(minShell[1]||0);
+  if(shellVersion()>0&&shellVersion()<minNum){showUpdateBanner('shell'+minNum,true);return}
+  var remote=Number(v.version)||0,local=Number(window.LUNEXIA_VERSION)||0;
+  if(remote>local){
+   if(isDirty()){showUpdateBanner(remote,false)}
+   else{
+    var already='';try{already=sessionStorage.getItem('lunexia.updatedTo')||''}catch(e){}
+    if(already!==String(remote)){try{sessionStorage.setItem('lunexia.updatedTo',String(remote))}catch(e){}location.reload()}
+    else showUpdateBanner(remote,false);
+   }
+  }
+ }).catch(function(){});
+}
 var standalone=window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
 var deferred=null;
 
@@ -94,8 +141,21 @@ window.addEventListener('storage',function(e){if(e.key==='lunexia.lang')relabel(
 
 function init(){makeBottomNav();paintGate();relabel();[600,1800,3400].forEach(function(ms){setTimeout(function(){paintGate();relabel()},ms)});window.addEventListener('resize',relabel);if(window.MutationObserver){new MutationObserver(paintGate).observe(document.body,{childList:true,subtree:true})}
  if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
-  navigator.serviceWorker.register('sw.js').then(function(reg){if(reg&&reg.update)reg.update().catch(function(){})}).catch(function(){});
- }
+  navigator.serviceWorker.register('sw.js').then(function(reg){
+   function upd(){if(reg&&reg.update)reg.update().catch(function(){});checkVersion()}
+   upd();setInterval(upd,60*60*1000);
+   document.addEventListener('visibilitychange',function(){if(!document.hidden)upd()});
+   window.addEventListener('focus',upd);window.addEventListener('online',upd);
+   if(reg)reg.addEventListener('updatefound',function(){
+    var nw=reg.installing;if(!nw)return;
+    nw.addEventListener('statechange',function(){if(nw.state==='installed'&&navigator.serviceWorker.controller)checkVersion()});
+   });
+  }).catch(function(){checkVersion()});
+  var refreshing=false;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+   if(refreshing||isDirty())return;refreshing=true;location.reload();
+  });
+ }else{checkVersion();setInterval(checkVersion,60*60*1000)}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

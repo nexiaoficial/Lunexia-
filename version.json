@@ -1,0 +1,8 @@
+{
+  "product": "Lunexia",
+  "version": 133,
+  "cache": "lunexia-v133",
+  "minAndroidShell": "2.0",
+  "androidShell": "2.0",
+  "note": "Site/PWA atualiza automaticamente; APK fora da Play precisa instalar o novo arquivo por cima quando o shell mudar."
+}

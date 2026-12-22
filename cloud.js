@@ -1,4 +1,4 @@
-/* Lunexia v132 · LX132-AA-AUTO · Criadora: Amanda Ashiley · Todos os direitos reservados.
+/* Lunexia v133 · LX133-AA-GOOGLE · Criadora: Amanda Ashiley · Todos os direitos reservados.
    Nuvem Firebase (Spark/grátis), local-first:
    - o aparelho continua sendo a primeira cópia; sem internet, a fila fica guardada;
    - só sobem projetos concluídos, rascunhos explicitamente salvos (ou já migrados)
@@ -10,7 +10,7 @@
 var SDK='10.14.1',CHUNK=420000,MAX_PROJECT=8*1024*1024;
 var config=window.LUNEXIA_FIREBASE_CONFIG||null;
 var quota=Number(window.LUNEXIA_CLOUD_QUOTA_BYTES)||20*1024*1024;
-var auth=null,db=null,fbUser=null,ready=false,syncing=false,lastStatus='local',lastError='',timer=null,unsub=null,pendingMsg='',pendingOk=false;
+var auth=null,db=null,fbUser=null,ready=false,initPromise=null,redirectPending=false,syncing=false,lastStatus='local',lastError='',timer=null,unsub=null,pendingMsg='',pendingOk=false;
 function clone(o){try{return JSON.parse(JSON.stringify(o))}catch(e){return null}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function lang(){var l='';try{l=localStorage.getItem('lunexia.lang')||''}catch(e){}l=String(l).slice(0,2);return['pt','en','es'].indexOf(l)>=0?l:'pt'}
@@ -61,11 +61,13 @@ function loadScript(src){return new Promise(function(res,rej){var s=document.cre
 function initFirebase(){
  if(!validConfig(config))return Promise.resolve(false);
  if(ready)return Promise.resolve(true);
+ if(initPromise)return initPromise;
  var base='https://www.gstatic.com/firebasejs/'+SDK+'/';
- return loadScript(base+'firebase-app-compat.js').then(function(){return loadScript(base+'firebase-auth-compat.js')})
+ initPromise=loadScript(base+'firebase-app-compat.js').then(function(){return loadScript(base+'firebase-auth-compat.js')})
  .then(function(){return loadScript(base+'firebase-firestore-compat.js')}).then(function(){
   if(!window.firebase.apps.length)window.firebase.initializeApp(config);
   auth=window.firebase.auth();db=window.firebase.firestore();
+  try{auth.setPersistence(window.firebase.auth.Auth.Persistence.LOCAL).catch(function(){})}catch(e){}
   try{db.enablePersistence({synchronizeTabs:true}).catch(function(){})}catch(e){}
   ready=true;
   auth.onAuthStateChanged(function(u){fbUser=u||null;
@@ -74,12 +76,18 @@ function initFirebase(){
    if(u&&lu&&lu.firebaseUid&&lu.firebaseUid!==u.uid){signOutCloud();return}
    renderPanels();if(u&&lu&&lu.firebaseUid===u.uid)schedule(300);else if(!u)setStatus('local')});
   /* Volta do login por redirecionamento (fallback quando o popup é bloqueado). */
+  var wasRedirect=false;try{wasRedirect=sessionStorage.getItem('lunexia.googleRedirect')==='1';sessionStorage.removeItem('lunexia.googleRedirect')}catch(e){}
   auth.getRedirectResult().then(function(r){
    if(r&&r.user){pendingMsg=L('Conta da nuvem conectada. Sincronizando seus projetos…','Cloud account connected. Syncing your projects…','Cuenta de la nube conectada. Sincronizando tus proyectos…');pendingOk=true;afterCloudLogin(r.user)}
-  }).catch(function(e){pendingMsg=friendlyError(e);pendingOk=false;setStatus('error',pendingMsg);renderPanels()});
+   else if(wasRedirect&&!auth.currentUser){pendingMsg=friendlyError({code:'auth/missing-initial-state'});pendingOk=false;try{sessionStorage.setItem('lunexia.gateGoogleError',pendingMsg)}catch(e){}setStatus('error',pendingMsg);renderPanels();showGateError(pendingMsg)}
+  }).catch(function(e){pendingMsg=friendlyError(e);pendingOk=false;try{sessionStorage.setItem('lunexia.gateGoogleError',pendingMsg)}catch(x){}setStatus('error',pendingMsg);renderPanels();showGateError(pendingMsg)});
   return true;
- }).catch(function(e){setStatus('error',L('Verifique a internet e tente de novo.','Check your connection and try again.','Revisa internet e inténtalo de nuevo.'));return false});
+ }).catch(function(e){initPromise=null;setStatus('error',L('Verifique a internet e tente de novo.','Check your connection and try again.','Revisa internet e inténtalo de nuevo.'));return false});
+ return initPromise;
 }
+function androidShellVersion(){var m=String(navigator.userAgent||'').match(/LunexiaApp\/(\d+)\.(\d+)/);return m?Number(m[1])*100+Number(m[2]):0}
+function isAndroidWebView(){var ua=String(navigator.userAgent||'');return /LunexiaApp\//.test(ua)||(/Android/i.test(ua)&&/;\s*wv\)/i.test(ua))}
+function googleProvider(){var p=new window.firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return p}
 function linkLocalSession(u,profile){
  /* Cria/vincula a sessão local à conta da nuvem para o estado abrir na chave certa.
     Nenhuma senha é guardada aqui: quem autentica é o Firebase. */
@@ -109,21 +117,44 @@ function afterCloudLogin(u,profile,opts){
  if(linked&&before!==linked.id&&!opts.noReload){location.reload();return linked}
  schedule(100);return linked;
 }
+function showGateError(text){
+ var box=document.querySelector('#lxGate .lx-view');if(!box)return;
+ var n=box.querySelector('.lx-notice');
+ if(!n){n=document.createElement('div');n.className='lx-notice';n.setAttribute('role','alert');box.insertBefore(n,box.firstChild)}
+ n.textContent=text;n.classList.remove('ok');try{n.scrollIntoView({block:'center'})}catch(e){}
+}
 function signInGoogle(){
- return initFirebase().then(function(ok){
-  if(!ok)throw{code:'lunexia/cloud-unavailable'};
-  var p=new window.firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
-  return auth.signInWithPopup(p).catch(function(e){
-   var code=String(e&&e.code||'');
-   /* Popup bloqueado/sem suporte (app/WebView): redireciona em vez de falhar calado. */
-   if(code.indexOf('popup-blocked')>=0||code.indexOf('operation-not-supported')>=0||code.indexOf('web-storage-unsupported')>=0){
-    pendingMsg=L('A janela do Google foi bloqueada aqui. Redirecionando para entrar com Google…','The Google window was blocked here. Redirecting to sign in with Google…','La ventana de Google fue bloqueada aquí. Redirigiendo para entrar con Google…');
-    pendingOk=true;renderPanels();
-    return auth.signInWithRedirect(p).then(function(){return null});
-   }
-   throw e;
+ /* Shell Android antigo bloqueava o domínio do Firebase Auth: avisa claro. */
+ if(androidShellVersion()>0&&androidShellVersion()<200){
+  return Promise.reject({code:'lunexia/android-shell-old'});
+ }
+ if(!ready||!auth){
+  /* Não abrir popup depois de espera assíncrona: o Android bloqueia porque
+     o toque já "venceu". Prepara agora e pede um novo toque. */
+  return initFirebase().then(function(ok){
+   if(!ok)throw{code:'lunexia/cloud-unavailable'};
+   throw{code:'lunexia/google-ready-retry'};
   });
- }).then(function(r){if(r&&r.user){afterCloudLogin(r.user);return r.user}return null});
+ }
+ var p=googleProvider();
+ /* Dentro do app Android (WebView novo) redirect na mesma janela é o fluxo
+    confiável; no Chrome/PWA, popup síncrono no toque evita perder estado. */
+ if(isAndroidWebView()){
+  try{sessionStorage.setItem('lunexia.googleRedirect','1')}catch(e){}
+  return auth.signInWithRedirect(p).then(function(){return null});
+ }
+ return auth.signInWithPopup(p).then(function(r){
+  if(r&&r.user){afterCloudLogin(r.user);return r.user}return null;
+ }).catch(function(e){
+  var code=String(e&&e.code||'');
+  if(code.indexOf('popup-blocked')>=0||code.indexOf('operation-not-supported')>=0||code.indexOf('web-storage-unsupported')>=0){
+   try{sessionStorage.setItem('lunexia.googleRedirect','1')}catch(x){}
+   pendingMsg=L('A janela do Google foi bloqueada aqui. Redirecionando para entrar com Google…','The Google window was blocked here. Redirecting to sign in with Google…','La ventana de Google fue bloqueada aquí. Redirigiendo para entrar con Google…');
+   pendingOk=true;renderPanels();
+   return auth.signInWithRedirect(p).then(function(){return null});
+  }
+  throw e;
+ });
 }
 function signInEmail(email,password,create,profile,opts){
  return initFirebase().then(function(ok){if(!ok)throw{code:'lunexia/cloud-unavailable'};
@@ -339,6 +370,13 @@ function friendlyError(e){
  if(code.indexOf('wrong-password')>=0||code.indexOf('invalid-credential')>=0)return L('E-mail ou senha incorretos.','Incorrect email or password.','Correo o contraseña incorrectos.');
  if(code.indexOf('weak-password')>=0)return L('Senha fraca: use 8+ caracteres com maiúscula, minúscula, número e símbolo.','Weak password: use 8+ characters with upper, lower, number and symbol.','Contraseña débil: usa 8+ caracteres con mayúscula, minúscula, número y símbolo.');
  if(code.indexOf('requires-recent-login')>=0)return L('Por segurança, confirme sua senha/Google para continuar.','For safety, confirm your password/Google to continue.','Por seguridad, confirma tu contraseña/Google para continuar.');
+ if(code.indexOf('android-shell-old')>=0)return L('Atualize o aplicativo Lunexia para entrar com Google dentro do app. Por enquanto, entre com e-mail/celular aqui ou abra a Lunexia no Chrome.','Update the Lunexia app to sign in with Google inside the app. For now, sign in with email/phone here or open Lunexia in Chrome.','Actualiza la aplicación Lunexia para entrar con Google dentro de la app. Por ahora, entra con correo/celular aquí o abre Lunexia en Chrome.');
+ if(code.indexOf('google-ready-retry')>=0)return L('Google preparado. Toque de novo em “Continuar com Google”.','Google is ready. Tap “Continue with Google” again.','Google preparado. Toca de nuevo “Continuar con Google”.');
+ if(code.indexOf('missing-initial-state')>=0)return L('O navegador perdeu o retorno do Google (cookies/armazenamento bloqueados). Toque de novo; se repetir, abra a Lunexia no Chrome sem aba anônima.','The browser lost the Google return (blocked cookies/storage). Tap again; if it repeats, open Lunexia in Chrome without an incognito tab.','El navegador perdió el retorno de Google (cookies/almacenamiento bloqueados). Toca de nuevo; si se repite, abre Lunexia en Chrome sin pestaña incógnita.');
+ if(code.indexOf('internal-error')>=0)return L('O Google recusou abrir dentro deste navegador/app. Toque de novo; se repetir, atualize o app ou abra a Lunexia no Chrome.','Google refused to open inside this browser/app. Tap again; if it repeats, update the app or open Lunexia in Chrome.','Google se negó a abrir dentro de este navegador/app. Toca de nuevo; si se repite, actualiza la app o abre Lunexia en Chrome.');
+ if(code.indexOf('operation-not-allowed')>=0)return L('Login com Google ainda não liberado na configuração da Lunexia. Avise o suporte.','Google sign-in is not enabled in Lunexia settings yet. Please tell support.','El acceso con Google aún no está liberado en la configuración de Lunexia. Avisa al soporte.');
+ if(code.indexOf('invalid-api-key')>=0||code.indexOf('app-not-authorized')>=0||code.indexOf('invalid-credential')>=0&&false)return L('Configuração do Google da Lunexia precisa de ajuste. Avise o suporte.','Lunexia Google settings need adjustment. Please tell support.','La configuración de Google de Lunexia necesita ajuste. Avisa al soporte.');
+ if(code.indexOf('too-many-requests')>=0)return L('Muitas tentativas agora. Aguarde alguns minutos e tente de novo.','Too many attempts now. Wait a few minutes and try again.','Demasiados intentos ahora. Espera unos minutos e inténtalo de nuevo.');
  if(code.indexOf('network')>=0)return L('Sem internet agora. Tente de novo.','Offline now. Try again.','Sin internet ahora. Inténtalo de nuevo.');
  return L('Não consegui concluir agora. Tente de novo.','Could not finish now. Try again.','No pude terminar ahora. Inténtalo de nuevo.');
 }
@@ -459,6 +497,7 @@ function reauthenticate(password){
  }
  if(providers.indexOf('google.com')>=0){
   var p=new window.firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account',login_hint:fbUser.email||''});
+  if(isAndroidWebView()){try{sessionStorage.setItem('lunexia.googleRedirect','1')}catch(e){}return fbUser.reauthenticateWithRedirect(p)}
   return fbUser.reauthenticateWithPopup(p).catch(function(e){
    var code=String(e&&e.code||'');
    if(code.indexOf('popup-blocked')>=0||code.indexOf('operation-not-supported')>=0)return fbUser.reauthenticateWithRedirect(p);
@@ -494,10 +533,10 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.LunexiaCloud={
- version:'132',configured:function(){return validConfig(config)},user:function(){return fbUser?{uid:fbUser.uid,email:fbUser.email||''}:null},
+ version:'133',configured:function(){return validConfig(config)},user:function(){return fbUser?{uid:fbUser.uid,email:fbUser.email||''}:null},
  status:function(){return{status:lastStatus,error:lastError,configured:validConfig(config),signedIn:!!fbUser,quota:quota}},
  signInGoogle:signInGoogle,signInEmail:signInEmail,createOrSignInEmail:createOrSignInEmail,resetPassword:resetPassword,signOut:signOutCloud,friendlyError:friendlyError,deleteAccount:deleteAccount,
  syncNow:syncNow,deleteCloudData:deleteCloudData,renderPanels:renderPanels,
- _test:{validConfig:validConfig,stripSecrets:stripSecrets,cleanProject:cleanProject,eligible:eligible,chunksOf:chunksOf,hash:hash,conflictCopy:conflictCopy}
+ _test:{validConfig:validConfig,friendlyError:friendlyError,androidShellVersion:androidShellVersion,isAndroidWebView:isAndroidWebView,stripSecrets:stripSecrets,cleanProject:cleanProject,eligible:eligible,chunksOf:chunksOf,hash:hash,conflictCopy:conflictCopy}
 };
 })();
