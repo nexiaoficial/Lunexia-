@@ -213,7 +213,7 @@ function passwordField(id,label,identityFn){
     '<div class="lx-strength" id="'+id+'-strength"><span class="lx-strength-label">'+esc(t().strength)+':</span><span class="lx-meter"><i></i><img class="lx-strength-moon" alt="" aria-hidden="true"></span><strong class="lx-strength-name"></strong></div>'+
     '<p class="lx-pw-hint" id="'+id+'-rules">'+esc(t().pwHint)+'</p><p class="lx-pw-fix" aria-live="polite"></p></div>');
   var input=wrap.querySelector('input'),eye=wrap.querySelector('.lx-eye');
-  var meter=wrap.querySelector('.lx-meter i'),moon=wrap.querySelector('.lx-strength-moon'),sName=wrap.querySelector('.lx-strength-name'),fix=wrap.querySelector('.lx-pw-fix');
+  var hint=wrap.querySelector('.lx-pw-hint'),strengthBox=wrap.querySelector('.lx-strength'),meter=wrap.querySelector('.lx-meter i'),moon=wrap.querySelector('.lx-strength-moon'),sName=wrap.querySelector('.lx-strength-name'),fix=wrap.querySelector('.lx-pw-fix');
   function setMoon(){if(window.LunexiaMoon&&window.LunexiaMoon.src&&!moon.getAttribute('src'))moon.src=window.LunexiaMoon.src}
   setMoon();setTimeout(setMoon,350);setTimeout(setMoon,1200);
   function update(){
@@ -230,7 +230,7 @@ function passwordField(id,label,identityFn){
     moon.style.transform='translate(-50%,-50%) scale('+(0.55+pct/100*0.8).toFixed(2)+')';
     moon.className='lx-strength-moon '+r.strength;
     sName.textContent=input.value?t()[r.strength]:'';
-    fix.textContent=(input.value&&hiddenBad)?t().pwFix:'';
+    var typing=!!input.value;hint.style.display=typing?'':'none';strengthBox.style.display=typing?'':'none';fix.textContent=(typing&&hiddenBad)?t().pwFix:'';
     return r;
   }
   input.addEventListener('input',update);update();
