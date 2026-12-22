@@ -442,8 +442,20 @@ function open(key){
  var hub=document.querySelector('#lxSettingsHub');
  if(hub)hub.scrollIntoView&&hub.scrollIntoView({block:'start',behavior:'instant'});
 }
+function reminderBanner(){
+ try{var p=prefs();if(!p.reminders)return;
+  if(sessionStorage.getItem('lunexia.reminder.shown'))return;
+  var n=0;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i)||'';
+   if(/project|draft|task|nota/i.test(k))n++;}
+  if(!n||!document.body)return;sessionStorage.setItem('lunexia.reminder.shown','1');
+  var d=document.createElement('div');d.id='lxReminderBanner';d.setAttribute('role','status');
+  d.style.cssText='position:fixed;left:12px;right:12px;top:12px;z-index:99998;background:#171233;color:#fff;border:1px solid #f5c451;border-radius:14px;padding:11px 14px;font:14px system-ui;box-shadow:0 8px 30px rgba(0,0,0,.35)';
+  d.innerHTML='🌙 '+L('Você tem projetos e rascunhos esperando por você neste aparelho.','You have projects and drafts waiting on this device.','Tienes proyectos y borradores esperándote en este aparato.')+' <button type="button" aria-label="Fechar" style="float:right;background:transparent;color:#fff;border:0;font-size:16px;cursor:pointer">✕</button>';
+  d.querySelector('button').onclick=function(){d.remove()};document.body.appendChild(d);
+  if(p.vibration&&navigator.vibrate)navigator.vibrate(60);
+  setTimeout(function(){if(d.parentNode)d.remove()},9000);}catch(e){}}
 function init(){
- applyPrefs();render();
+ applyPrefs();render();setTimeout(reminderBanner,1800);
  /* Lunar acompanha o claro/escuro do aparelho em tempo real. */
  try{
   var mq=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)');

@@ -53,6 +53,9 @@
   function record(now) {
     var s = read();
     var counted = false;
+    try{for(var i=0;i<localStorage.length;i++){var pk=localStorage.key(i);
+      if(pk&&pk.indexOf('lunexia.preferences.')===0){var pp=JSON.parse(localStorage.getItem(pk)||'{}');
+        if(pp.visitCount===false)return {visits:s.visits,uniqueDays:s.days.length,perDay:s.perDay||{},firstAt:s.firstAt,counted:false,disabled:true};}}}catch(e){}
     try {
       if (!sessionStorage.getItem(SESSION_KEY)) {
         sessionStorage.setItem(SESSION_KEY, '1');
