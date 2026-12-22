@@ -494,3 +494,9 @@ html[data-lx-theme="light"] #docs .word-titlebox #odTitle{
 @media (max-width:820px),(pointer:coarse) and (max-width:1100px) and (max-aspect-ratio:13/20){
  #docs .word-pane .word-btn .word-btn-label{display:none!important}
 }
+/* v117 final: fab acima da barra inferior, com respiro; conteúdo reserva o espaço dela */
+@media (max-width:820px),(pointer:coarse) and (max-width:1100px) and (max-aspect-ratio:13/20){
+ .lunia-fab{bottom:calc(104px + var(--safe-bottom,0px))!important;
+  right:calc(14px + var(--safe-right,0px))!important}
+ main{padding-bottom:calc(196px + var(--safe-bottom,0px))!important}
+}

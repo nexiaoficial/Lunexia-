@@ -779,3 +779,40 @@ html[data-lx-theme="light"] .topbar .lx-top-brand{
  .bottom-nav .bn-label{line-height:1.05;white-space:nowrap}
  html[data-lx-theme="light"] .bottom-nav button.bn-lunia .bn-label{color:#7c2d12}
 }
+/* v117 — Olá com nome do proprietário + botão flutuante animado sem cobrir a barra/fim do conteúdo */
+#appTitle{overflow:hidden;text-overflow:ellipsis;max-width:min(38vw,320px)}
+.lunia-fab{animation:lxFabFloat 3.2s ease-in-out infinite;will-change:transform;
+ box-shadow:0 16px 38px rgba(124,58,237,.48),0 0 0 2px rgba(247,200,115,.55),0 0 24px rgba(168,85,247,.45)}
+.lunia-fab::after{content:"";position:absolute;inset:-7px;border-radius:50%;pointer-events:none;
+ border:2px solid rgba(247,200,115,.65);animation:lxFabRing 2.6s ease-out infinite}
+.lunia-fab img{animation:lxFabBob 3.2s ease-in-out infinite}
+@keyframes lxFabFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes lxFabBob{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes lxFabRing{0%{opacity:.75;transform:scale(.92)}70%{opacity:0;transform:scale(1.22)}100%{opacity:0;transform:scale(1.22)}}
+@media (max-width:820px),(pointer:coarse) and (max-width:1100px) and (max-aspect-ratio:13/20){
+ .lunia-fab{right:calc(14px + var(--safe-right,0px))!important;
+  bottom:calc(104px + var(--safe-bottom,0px))!important}
+ main{padding-bottom:calc(196px + var(--safe-bottom,0px))!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .lunia-fab,.lunia-fab::after,.lunia-fab img{animation:none!important}
+}
+/* v117 — IA criada pelo cliente no canto superior direito */
+.lx-top-client-ai{position:relative;width:46px;height:46px;flex:0 0 46px;padding:2px;border-radius:50%;
+ overflow:visible;cursor:pointer;background:linear-gradient(145deg,#1e1b4b,#7c3aed 58%,#c4b5fd);
+ border:2px solid rgba(247,200,115,.95);box-shadow:0 8px 22px rgba(124,58,237,.42),0 0 16px rgba(247,200,115,.28)}
+.lx-top-client-ai img{width:100%;height:100%;display:block;border-radius:50%;object-fit:cover;background:#171239}
+.lx-top-client-ai.is-empty::after{content:"+";position:absolute;right:-3px;bottom:-3px;width:17px;height:17px;
+ display:grid;place-items:center;border-radius:50%;font-size:13px;font-weight:900;line-height:1;color:#241d5e;
+ background:linear-gradient(145deg,#fde68a,#f7c873);border:1.5px solid #fff7e0}
+.lx-top-client-ai:hover,.lx-top-client-ai:focus-visible{outline:none;border-color:#fde68a;
+ box-shadow:0 0 0 3px rgba(247,200,115,.3),0 10px 24px rgba(124,58,237,.45)}
+@media(max-width:760px){.lx-top-client-ai{width:42px;height:42px;flex-basis:42px}}
+@media(max-width:380px){.lx-top-client-ai{width:38px;height:38px;flex-basis:38px}}
+@media (max-width:820px),(pointer:coarse) and (max-width:1100px) and (max-aspect-ratio:13/20){
+ .topbar .lx-top-logo{display:inline-flex!important}
+ .topbar .lx-top-brand{display:inline-block!important;font-size:1rem;white-space:nowrap}
+ .lx-top-right{gap:7px!important}
+ .lx-create-top{padding:0 13px!important}
+ #appTitle{font-size:1.18rem;max-width:31vw}
+}

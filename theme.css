@@ -665,3 +665,19 @@ html[data-lx-theme] :is(.fid-menu-sep,.word-menu-sep,.xl-menu .xl-sep){
 html[data-lx-theme] :is(.toast,.word-toast){
  background:var(--lx-modal-bg)!important;color:var(--lx-modal-ink)!important;
  border:1px solid var(--lx-modal-line)!important;opacity:1!important}
+
+/* v117 final (depois das regras ampliadas): topo cabe e fab não encosta na barra */
+@media (max-width:820px),(pointer:coarse) and (max-width:1100px) and (max-aspect-ratio:13/20){
+ .lunia-fab{bottom:calc(max(108px,19vw) + var(--safe-bottom,0px))!important}
+}
+@media(max-width:560px){
+ .topbar{gap:6px!important}
+ #appTitle{font-size:1rem!important;max-width:25vw!important}
+ .lx-top-right{gap:4px!important}
+ .lx-create-top{padding:0 9px!important;font-size:.9rem!important;min-height:40px!important}
+ .lx-top-client-ai{width:36px!important;height:36px!important;flex-basis:36px!important}
+ .topbar .lx-top-brand{font-size:.86rem!important}
+ .lx-top-right .lx-profile-btn.lx-top-arrow{width:36px!important;height:36px!important;flex-basis:36px!important}
+ .lunia-fab{width:54px!important;height:54px!important;bottom:calc(108px + var(--safe-bottom,0px))!important}
+ .lunia-fab img{width:46px!important;height:46px!important}
+}

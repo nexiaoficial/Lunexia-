@@ -1051,18 +1051,18 @@
 <link rel="stylesheet" href="languages.css">
 <link rel="stylesheet" href="responsive-all.css">
 <link rel="stylesheet" href="icons.css">
-<link rel="stylesheet" href="home.css?v=115">
+<link rel="stylesheet" href="home.css?v=117">
 <link rel="stylesheet" href="support.css?v=40">
 <link rel="stylesheet" href="settings.css?v=43">
 <link rel="stylesheet" href="help.css?v=84">
 <link rel="stylesheet" href="character.css?v=112">
-<link rel="stylesheet" href="mobile-phone.css?v=83">
+<link rel="stylesheet" href="mobile-phone.css?v=117">
 <link rel="stylesheet" href="studio-gallery.css?v=40">
 <link rel="stylesheet" href="pdf-tools.css?v=40">
   <link rel="stylesheet" href="draft-guard.css?v=84">
 <link rel="stylesheet" href="delete-files.css?v=84">
 <link rel="stylesheet" href="lunia-support.css?v=56">
-<link rel="stylesheet" href="theme.css?v=85">
+<link rel="stylesheet" href="theme.css?v=117">
 <link rel="stylesheet" href="quick-edit.css?v=81">
 <link rel="stylesheet" href="correcao-geral.css?v=92">
 <link rel="stylesheet" href="moon-standard.css?v=106">
@@ -1492,7 +1492,7 @@ window.deleteProject=id=>{state.projects=state.projects.filter(x=>x.id!==id);if(
 function newProject(){showView('home');toggleLunia(true)}
 function saveCurrent(notify){const p=active();if(p){if(p.type==='doc')p.docHtml=docEditor.innerHTML;if(p.type==='slides')p.slides[p.slideIndex]=slideCanvas.innerHTML;p.updated=Date.now()}persist();if(notify)showToast(t().saved)}
 function saveSettings(){state.settings={displayName:$('#displayName').value.trim(),workspaceName:$('#workspaceName').value.trim(),bio:$('#bio').value.trim(),email:state.settings.email||''};persist();applyProfile();showToast(t().saved)}
-function applyProfile(){const n=state.settings.displayName;$('#appTitle').textContent=n?`${t().hello.replace('👋','')} ${n.split(' ')[0]}! 👋`:t().hello;$('#displayName').value=n||'';$('#workspaceName').value=state.settings.workspaceName||'Lunexia Studio';$('#bio').value=state.settings.bio||''}
+function applyProfile(){const n=state.settings.displayName;$('#appTitle').textContent=n?`${t().hello.replace('👋','').replace(/[!¡]+\s*$/,'')}, ${n.trim().split(/\s+/)[0]}!`:t().hello;$('#displayName').value=n||'';$('#workspaceName').value=state.settings.workspaceName||'Lunexia Studio';$('#bio').value=state.settings.bio||''}
 function openLogin(){$('#loginName').value=state.settings.displayName||'';$('#loginEmail').value=state.settings.email||'';$('#loginModal').classList.add('show');$('#loginName').focus()}
 function closeLogin(){$('#loginModal').classList.remove('show')}
 function saveLocalAccount(){const email=$('#loginEmail').value.trim();if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return showToast('Email inválido / Invalid email');state.settings.displayName=$('#loginName').value.trim();state.settings.email=email;persist();applyProfile();closeLogin();showToast(t().saved)}
@@ -1576,13 +1576,13 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 <script src="motion.js?v=108" defer></script>
 <script src="lunia-ai.js?v=84" defer></script>
 <script src="business.js?v=105" defer></script>
-<script src="home.js?v=115" defer></script>
+<script src="home.js?v=117" defer></script>
 <script src="support.js?v=40" defer></script>
 <script src="help.js?v=84" defer></script>
 <script src="settings.js?v=108" defer></script>
 <script src="studio-gallery.js?v=47" defer></script>
 <script src="pdf-tools.js?v=40" defer></script>
-<script src="character.js?v=116" defer></script>
+<script src="character.js?v=117" defer></script>
 <script src="draft-guard.js?v=84" defer></script>
 <script src="delete-files.js?v=84" defer></script>
 <script src="lunia-support.js?v=56" defer></script>

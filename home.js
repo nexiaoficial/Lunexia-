@@ -736,7 +736,9 @@ function renderTopbar(){
  var bar=document.querySelector('.topbar');if(!bar)return;
  var L=t(),info=profileInfo();
  var title=document.querySelector('#appTitle');
- if(title)title.textContent=L.hello;
+ if(title){var owner=(info.name||'').trim().split(/\s+/)[0];
+  title.textContent=owner?L.hello.replace(/[!¡]+$/,'')+', '+owner+'!':L.hello;
+  title.title=info.name||'';}
  var right=bar.querySelector('.lx-top-right');
  if(!right){
   right=document.createElement('div');right.className='lx-top-right';
@@ -751,6 +753,30 @@ function renderTopbar(){
  btn.setAttribute('aria-label',L.profile+(info.name?': '+info.name:''));
  btn.classList.add('lx-top-arrow');
  btn.innerHTML='<svg class="lx-top-arrow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ var clientAi=right.querySelector('.lx-top-client-ai');
+ if(!clientAi){
+  clientAi=document.createElement('button');clientAi.type='button';
+  clientAi.className='lx-top-client-ai';clientAi.innerHTML='<img alt="">';
+  clientAi.addEventListener('click',function(){
+   if(window.LunexiaSettings&&window.LunexiaSettings.open)window.LunexiaSettings.open('lunia');
+   else if(window.showView)window.showView('settings');});
+  right.insertBefore(clientAi,right.firstChild);
+ }
+ var character=null;
+ try{character=window.LunexiaCharacter&&window.LunexiaCharacter.read?window.LunexiaCharacter.read():null;}catch(e){}
+ var aiImg=clientAi.querySelector('img');
+ if(character&&character.customized&&window.LunexiaCharacter.dataUrl){
+  aiImg.src=window.LunexiaCharacter.dataUrl(character);
+  clientAi.classList.add('is-custom');clientAi.classList.remove('is-empty');
+  clientAi.title=character.name||'Minha IA';
+  clientAi.setAttribute('aria-label',(lang()==='en'?'My AI: ':lang()==='es'?'Mi IA: ':'Minha IA: ')+(character.name||'Lunia'));
+ }else{
+  var fabImg=document.querySelector('.lunia-fab img');
+  if(fabImg&&fabImg.getAttribute('src'))aiImg.src=fabImg.getAttribute('src');
+  clientAi.classList.remove('is-custom');clientAi.classList.add('is-empty');
+  clientAi.title=lang()==='en'?'Create my AI':lang()==='es'?'Crear mi IA':'Criar minha IA';
+  clientAi.setAttribute('aria-label',clientAi.title);
+ }
  var logoImg=right.querySelector('.lx-top-logo');if(logoImg)logoImg.innerHTML='<span class="lx-top-brand" aria-label="Lunexia">Lunexia<span>.</span></span>';
  var brand=right.querySelector('.lx-top-brand');
  if(brand)brand.innerHTML='Lunexia<span>.</span>';
@@ -807,6 +833,7 @@ function init(){
  /* extras/platform-plus podem renderizar depois: reaplica sem loop pesado */
  [400,1200,2600].forEach(function(ms){setTimeout(refresh,ms);});
  [700,1800,3400].forEach(function(ms){setTimeout(moveSupportIntoGuide,ms);});
+ document.addEventListener('lunexia:characterchange',function(){renderTopbar();});
  document.addEventListener('change',function(e){
   if(e.target&&e.target.id==='langSelect')setTimeout(refresh,80);});
  document.addEventListener('click',function(e){
