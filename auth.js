@@ -20,15 +20,15 @@ try{document.documentElement.classList.add('lx-gated')}catch(e){}
 
 /* ---------------- i18n ---------------- */
 var L={
-pt:{welcome:'Bem-vinda à Lunexia',welcomeBack:'Que bom te ver de novo',tag:'Uma ideia, uma plataforma. Entre para guardar seus documentos e continuar de onde parou.',create:'Criar conta',login:'Entrar',google:'Continuar com Google',phoneLogin:'Entrar com celular',guest:'Explorar como visitante',guestNote:'Visitante não salva na conta: os projetos ficam só neste navegador e podem se perder.',name:'Seu nome',email:'E-mail',phone:'Número de celular',password:'Senha',confirm:'Confirmar senha',show:'Mostrar senha',hide:'Ocultar senha',haveAccount:'Já tenho conta',noAccount:'Ainda não tenho conta',forgot:'Esqueci minha senha',back:'Voltar',enter:'Entrar na Lunexia',switchAccount:'Trocar de conta',logout:'Sair da conta',account:'Minha conta',signedAs:'Você está usando a Lunexia como',guestUser:'Visitante',createTitle:'Criar sua conta',loginTitle:'Entrar na sua conta',byEmail:'E-mail',byPhone:'Celular',strength:'Força da senha',pwHint:'8+ caracteres · maiúscula e minúscula · número · símbolo',pwFix:'Evite espaços, sequências óbvias, repetições e seus dados pessoais.',weak:'Fraca',medium:'Média',strong:'Forte',
+pt:{welcome:'Bem-vinda à Lunexia',welcomeBack:'Que bom te ver de novo',tag:'Uma ideia, uma plataforma. Entre para guardar seus documentos e continuar de onde parou.',create:'Criar conta',login:'Entrar',google:'Continuar com Google',phoneLogin:'Entrar com celular',guest:'Explorar como visitante',guestNote:'Visitante não salva na conta: os projetos ficam só neste navegador e podem se perder.',name:'Seu nome',email:'E-mail',phone:'Número de celular',password:'Senha',confirm:'Confirmar senha',show:'Mostrar senha',hide:'Ocultar senha',haveAccount:'Já tenho conta',noAccount:'Ainda não tenho conta',forgot:'Esqueci minha senha',back:'Voltar',enter:'Entrar na Lunexia',switchAccount:'Trocar de conta',logout:'Sair da conta',account:'Minha conta',signedAs:'Você está usando a Lunexia como',guestUser:'Visitante',createTitle:'Criar sua conta',loginTitle:'Entrar na sua conta',byEmail:'E-mail',byPhone:'Celular',strength:'Força da senha',pwHint:'8+ caracteres · maiúscula e minúscula · número · símbolo',pwItems:{min:'8+ caracteres',upper:'maiúscula',lower:'minúscula',digit:'número',special:'símbolo'},pwFix:'Evite espaços, sequências óbvias, repetições e seus dados pessoais.',weak:'Fraca',medium:'Média',strong:'Forte',
 rules:{min:'Mínimo de 8 caracteres',max:'Máximo de 64 caracteres',upper:'Pelo menos 1 letra maiúscula (A-Z)',lower:'Pelo menos 1 letra minúscula (a-z)',digit:'Pelo menos 1 número (0-9)',special:'Pelo menos 1 caractere especial (! @ # $ % ^ & * _ - + = ?)',nospace:'Sem espaços',notIdentity:'Diferente do e-mail, do celular e do seu nome',nosequence:'Sem sequências óbvias (123456, abcdef, qwerty)',norepeat:'Sem caracteres repetidos em sequência (aaa, 111)'},
 err:{name:'Digite seu nome.',email:'Digite um e-mail válido, como voce@email.com.',phone:'Digite um celular válido com DDD, como (11) 98765-4321.',exists:'Já existe uma conta com esse e-mail ou celular. Tente entrar.',notfound:'Não encontramos uma conta com esses dados. Confira ou crie uma conta.',wrong:'Senha incorreta. Confira e tente de novo.',confirm:'As senhas não são iguais. Digite a mesma senha nos dois campos.',password:'A senha ainda não cumpre todas as regras abaixo.',googleMissing:'O login com Google ainda não foi configurado neste site. Falta a Amanda colar o Client ID gratuito do Google no arquivo config.js (passo a passo no relatório). Por enquanto, crie uma conta com e-mail ou celular.',googleFail:'Não foi possível entrar com o Google agora. Tente de novo ou use e-mail/celular.',recovery:'Código de recuperação incorreto. Confira o código que você guardou no cadastro.'},
 recoveryTitle:'Guarde seu código de recuperação',recoveryText:'Como a Lunexia funciona sem servidor, não enviamos e-mail nem SMS. Se esquecer a senha, este código é o único jeito de recuperar a conta neste aparelho. Guarde em um lugar seguro:',recoveryOk:'Guardei, entrar na Lunexia',forgotTitle:'Recuperar senha',forgotText:'Digite seu e-mail ou celular, o código de recuperação que você guardou no cadastro e uma senha nova.',recoveryCode:'Código de recuperação',newPassword:'Nova senha',reset:'Trocar a senha e entrar',localNote:'Sua conta e seus documentos ficam guardados neste navegador/aparelho. Sem servidor, não há sincronização automática entre aparelhos.',googleNote:'O login com Google usa a tela original do Google e não segue as regras de senha da Lunexia.',orbit:'Documentos · Planilhas · Apresentações · Vídeos · Fotos'},
-en:{welcome:'Welcome to Lunexia',welcomeBack:'Good to see you again',tag:'One idea, one platform. Sign in to keep your documents and pick up where you left off.',create:'Create account',login:'Sign in',google:'Continue with Google',phoneLogin:'Sign in with phone',guest:'Explore as guest',guestNote:'Guests do not save to an account: projects stay only in this browser and may be lost.',name:'Your name',email:'Email',phone:'Mobile number',password:'Password',confirm:'Confirm password',show:'Show password',hide:'Hide password',haveAccount:'I already have an account',noAccount:'I do not have an account yet',forgot:'Forgot my password',back:'Back',enter:'Enter Lunexia',switchAccount:'Switch account',logout:'Sign out',account:'My account',signedAs:'You are using Lunexia as',guestUser:'Guest',createTitle:'Create your account',loginTitle:'Sign in to your account',byEmail:'Email',byPhone:'Phone',strength:'Password strength',pwHint:'8+ characters · upper and lowercase · number · symbol',pwFix:'Avoid spaces, obvious sequences, repeats and your personal data.',weak:'Weak',medium:'Medium',strong:'Strong',
+en:{welcome:'Welcome to Lunexia',welcomeBack:'Good to see you again',tag:'One idea, one platform. Sign in to keep your documents and pick up where you left off.',create:'Create account',login:'Sign in',google:'Continue with Google',phoneLogin:'Sign in with phone',guest:'Explore as guest',guestNote:'Guests do not save to an account: projects stay only in this browser and may be lost.',name:'Your name',email:'Email',phone:'Mobile number',password:'Password',confirm:'Confirm password',show:'Show password',hide:'Hide password',haveAccount:'I already have an account',noAccount:'I do not have an account yet',forgot:'Forgot my password',back:'Back',enter:'Enter Lunexia',switchAccount:'Switch account',logout:'Sign out',account:'My account',signedAs:'You are using Lunexia as',guestUser:'Guest',createTitle:'Create your account',loginTitle:'Sign in to your account',byEmail:'Email',byPhone:'Phone',strength:'Password strength',pwHint:'8+ characters · upper and lowercase · number · symbol',pwItems:{min:'8+ characters',upper:'uppercase',lower:'lowercase',digit:'number',special:'symbol'},pwFix:'Avoid spaces, obvious sequences, repeats and your personal data.',weak:'Weak',medium:'Medium',strong:'Strong',
 rules:{min:'At least 8 characters',max:'At most 64 characters',upper:'At least 1 uppercase letter (A-Z)',lower:'At least 1 lowercase letter (a-z)',digit:'At least 1 number (0-9)',special:'At least 1 special character (! @ # $ % ^ & * _ - + = ?)',nospace:'No spaces',notIdentity:'Different from your email, phone and name',nosequence:'No obvious sequences (123456, abcdef, qwerty)',norepeat:'No repeated characters in a row (aaa, 111)'},
 err:{name:'Type your name.',email:'Type a valid email, like you@email.com.',phone:'Type a valid mobile number with area code.',exists:'An account with this email or phone already exists. Try signing in.',notfound:'We could not find an account with those details. Check them or create an account.',wrong:'Incorrect password. Check it and try again.',confirm:'Passwords do not match. Type the same password in both fields.',password:'The password does not meet all the rules below yet.',googleMissing:'Google sign-in is not configured on this site yet. The free Google Client ID still needs to be pasted into config.js (steps in the report). For now, create an account with email or phone.',googleFail:'Could not sign in with Google right now. Try again or use email/phone.',recovery:'Incorrect recovery code. Check the code you saved at sign-up.'},
 recoveryTitle:'Save your recovery code',recoveryText:'Lunexia runs without a server, so we cannot send email or SMS. If you forget your password, this code is the only way to recover the account on this device. Keep it somewhere safe:',recoveryOk:'Saved, enter Lunexia',forgotTitle:'Recover password',forgotText:'Type your email or phone, the recovery code you saved at sign-up, and a new password.',recoveryCode:'Recovery code',newPassword:'New password',reset:'Change password and sign in',localNote:'Your account and documents are stored in this browser/device. Without a server there is no automatic sync between devices.',googleNote:'Google sign-in uses Google\u2019s own screen and does not follow Lunexia password rules.',orbit:'Documents · Spreadsheets · Presentations · Videos · Photos'},
-es:{welcome:'Bienvenida a Lunexia',welcomeBack:'Qué bueno verte de nuevo',tag:'Una idea, una plataforma. Entra para guardar tus documentos y seguir donde quedaste.',create:'Crear cuenta',login:'Entrar',google:'Continuar con Google',phoneLogin:'Entrar con celular',guest:'Explorar como visitante',guestNote:'El visitante no guarda en una cuenta: los proyectos quedan solo en este navegador y pueden perderse.',name:'Tu nombre',email:'Correo electrónico',phone:'Número de celular',password:'Contraseña',confirm:'Confirmar contraseña',show:'Mostrar contraseña',hide:'Ocultar contraseña',haveAccount:'Ya tengo cuenta',noAccount:'Todavía no tengo cuenta',forgot:'Olvidé mi contraseña',back:'Volver',enter:'Entrar a Lunexia',switchAccount:'Cambiar de cuenta',logout:'Salir de la cuenta',account:'Mi cuenta',signedAs:'Estás usando Lunexia como',guestUser:'Visitante',createTitle:'Crea tu cuenta',loginTitle:'Entra a tu cuenta',byEmail:'Correo',byPhone:'Celular',strength:'Fuerza de la contraseña',pwHint:'8+ caracteres · mayúscula y minúscula · número · símbolo',pwFix:'Evita espacios, secuencias obvias, repeticiones y tus datos personales.',weak:'Débil',medium:'Media',strong:'Fuerte',
+es:{welcome:'Bienvenida a Lunexia',welcomeBack:'Qué bueno verte de nuevo',tag:'Una idea, una plataforma. Entra para guardar tus documentos y seguir donde quedaste.',create:'Crear cuenta',login:'Entrar',google:'Continuar con Google',phoneLogin:'Entrar con celular',guest:'Explorar como visitante',guestNote:'El visitante no guarda en una cuenta: los proyectos quedan solo en este navegador y pueden perderse.',name:'Tu nombre',email:'Correo electrónico',phone:'Número de celular',password:'Contraseña',confirm:'Confirmar contraseña',show:'Mostrar contraseña',hide:'Ocultar contraseña',haveAccount:'Ya tengo cuenta',noAccount:'Todavía no tengo cuenta',forgot:'Olvidé mi contraseña',back:'Volver',enter:'Entrar a Lunexia',switchAccount:'Cambiar de cuenta',logout:'Salir de la cuenta',account:'Mi cuenta',signedAs:'Estás usando Lunexia como',guestUser:'Visitante',createTitle:'Crea tu cuenta',loginTitle:'Entra a tu cuenta',byEmail:'Correo',byPhone:'Celular',strength:'Fuerza de la contraseña',pwHint:'8+ caracteres · mayúscula y minúscula · número · símbolo',pwItems:{min:'8+ caracteres',upper:'mayúscula',lower:'minúscula',digit:'número',special:'símbolo'},pwFix:'Evita espacios, secuencias obvias, repeticiones y tus datos personales.',weak:'Débil',medium:'Media',strong:'Fuerte',
 rules:{min:'Mínimo de 8 caracteres',max:'Máximo de 64 caracteres',upper:'Al menos 1 letra mayúscula (A-Z)',lower:'Al menos 1 letra minúscula (a-z)',digit:'Al menos 1 número (0-9)',special:'Al menos 1 carácter especial (! @ # $ % ^ & * _ - + = ?)',nospace:'Sin espacios',notIdentity:'Distinta del correo, el celular y tu nombre',nosequence:'Sin secuencias obvias (123456, abcdef, qwerty)',norepeat:'Sin caracteres repetidos en secuencia (aaa, 111)'},
 err:{name:'Escribe tu nombre.',email:'Escribe un correo válido, como tu@email.com.',phone:'Escribe un celular válido con código de área.',exists:'Ya existe una cuenta con ese correo o celular. Intenta entrar.',notfound:'No encontramos una cuenta con esos datos. Revísalos o crea una cuenta.',wrong:'Contraseña incorrecta. Revísala e inténtalo de nuevo.',confirm:'Las contraseñas no coinciden. Escribe la misma en ambos campos.',password:'La contraseña aún no cumple todas las reglas de abajo.',googleMissing:'El acceso con Google aún no está configurado en este sitio. Falta pegar el Client ID gratuito de Google en config.js (pasos en el informe). Por ahora, crea una cuenta con correo o celular.',googleFail:'No fue posible entrar con Google ahora. Inténtalo de nuevo o usa correo/celular.',recovery:'Código de recuperación incorrecto. Revisa el código que guardaste al registrarte.'},
 recoveryTitle:'Guarda tu código de recuperación',recoveryText:'Lunexia funciona sin servidor, así que no enviamos correo ni SMS. Si olvidas tu contraseña, este código es la única forma de recuperar la cuenta en este aparato. Guárdalo en un lugar seguro:',recoveryOk:'Guardado, entrar a Lunexia',forgotTitle:'Recuperar contraseña',forgotText:'Escribe tu correo o celular, el código de recuperación que guardaste al registrarte y una contraseña nueva.',recoveryCode:'Código de recuperación',newPassword:'Nueva contraseña',reset:'Cambiar la contraseña y entrar',localNote:'Tu cuenta y tus documentos se guardan en este navegador/aparato. Sin servidor no hay sincronización automática entre aparatos.',googleNote:'El acceso con Google usa la pantalla original de Google y no sigue las reglas de contraseña de Lunexia.',orbit:'Documentos · Hojas de cálculo · Presentaciones · Videos · Fotos'}
@@ -206,12 +206,57 @@ function fieldError(input,msg){
   input.setAttribute('aria-invalid',msg?'true':'false');
   if(msg)input.focus();
 }
+
+/* Olhinho Lunexia: vetor em alta qualidade (marinho → roxo → lilás → lua
+   dourada), animado e sempre contido no quadradinho do botão. Fechado com a
+   lua quando a senha está oculta; abre, pisca e olha ao redor ao mostrar. */
+var eyeSeq=0;
+function eyeButton(){
+  var u='lxEye'+(++eyeSeq);
+  return '<button type="button" class="lx-eye" aria-label="'+esc(t().show)+'" aria-pressed="false">'+
+   '<span class="lx-eye-box" aria-hidden="true"><svg class="lx-eye-svg" viewBox="0 0 48 48" focusable="false">'+
+   '<defs>'+
+   '<linearGradient id="'+u+'lid" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1030"/><stop offset=".55" stop-color="#4f46e5"/><stop offset="1" stop-color="#a855f7"/></linearGradient>'+
+   '<radialGradient id="'+u+'iris" cx=".38" cy=".34" r=".85"><stop offset="0" stop-color="#d8ccff"/><stop offset=".42" stop-color="#7c6cff"/><stop offset=".78" stop-color="#312e81"/><stop offset="1" stop-color="#0b1030"/></radialGradient>'+
+   '<linearGradient id="'+u+'gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9b8"/><stop offset=".55" stop-color="#f7b955"/><stop offset="1" stop-color="#d97706"/></linearGradient>'+
+   '<clipPath id="'+u+'clip"><path d="M5 24C12 13 19 9 24 9C29 9 36 13 43 24C36 35 29 39 24 39C19 39 12 35 5 24Z"/></clipPath>'+
+   '</defs>'+
+   '<path class="lx-eye-spark lx-eye-spark-a" d="M39 5l1.1 2.9L43 9l-2.9 1.1L39 13l-1.1-2.9L35 9l2.9-1.1Z" fill="url(#'+u+'gold)"/>'+
+   '<path class="lx-eye-spark lx-eye-spark-b" d="M8.5 35l.8 2.1L11.4 38l-2.1.9-.8 2.1-.9-2.1L5.5 38l2.1-.9Z" fill="#d8ccff"/>'+
+   '<g clip-path="url(#'+u+'clip)">'+
+   '<rect x="4" y="8" width="40" height="32" fill="#f3efff"/>'+
+   '<g class="lx-eye-ball"><g class="lx-eye-iris">'+
+   '<circle cx="24" cy="24" r="9" fill="url(#'+u+'iris)"/>'+
+   '<circle cx="24" cy="24" r="9" fill="none" stroke="url(#'+u+'gold)" stroke-width="1.4"/>'+
+   '<circle cx="24" cy="24" r="4.1" fill="#070d24"/>'+
+   '<path d="M27.6 20.2a4.6 4.6 0 1 0 2.6 5.8 5.6 5.6 0 1 1-2.6-5.8Z" fill="url(#'+u+'gold)"/>'+
+   '<circle cx="20.8" cy="20.6" r="1.7" fill="#fff"/>'+
+   '</g></g>'+
+   '<g class="lx-eye-lid"><path d="M4 24C11 12.5 18.5 8.5 24 8.5C29.5 8.5 37 12.5 44 24C37 28.6 30.5 30.4 24 30.4C17.5 30.4 11 28.6 4 24Z" fill="url(#'+u+'lid)"/>'+
+   '<path class="lx-eye-moon" d="M27.8 16.4a6.4 6.4 0 1 0 3.7 8.2 7.8 7.8 0 1 1-3.7-8.2Z" fill="url(#'+u+'gold)"/>'+
+   '<path d="M14.5 28.2l-1.8 3M24 30.2v3.4M33.5 28.2l1.8 3" fill="none" stroke="url(#'+u+'gold)" stroke-width="1.9" stroke-linecap="round"/></g>'+
+   '</g>'+
+   '<path d="M5 24C12 13 19 9 24 9C29 9 36 13 43 24C36 35 29 39 24 39C19 39 12 35 5 24Z" fill="none" stroke="url(#'+u+'gold)" stroke-width="2.1" stroke-linejoin="round"/>'+
+   '<path class="lx-eye-lashes" d="M13.5 14.8L11 11.4M24 10.2V6.4M34.5 14.8L37 11.4" fill="none" stroke="#a855f7" stroke-width="2" stroke-linecap="round"/>'+
+   '</svg></span></button>';
+}
+function wireEye(input,eye){
+  eye.addEventListener('click',function(){
+    var show=input.type==='password';
+    input.type=show?'text':'password';
+    eye.classList.toggle('is-visible',show);
+    eye.setAttribute('aria-pressed',show?'true':'false');
+    eye.setAttribute('aria-label',show?t().hide:t().show);
+    input.focus();
+  });
+}
+
 function passwordField(id,label,identityFn){
   var wrap=el('<div class="lx-field lx-pw-field"><label for="'+id+'">'+esc(label)+'</label>'+
     '<div class="lx-pw-row"><input id="'+id+'" type="password" autocomplete="new-password" maxlength="64" aria-describedby="'+id+'-rules '+id+'-strength">'+
-    '<button type="button" class="lx-eye" aria-label="'+esc(t().show)+'">👁</button></div>'+
+    eyeButton()+'</div>'+
     '<div class="lx-strength" id="'+id+'-strength"><span class="lx-strength-label">'+esc(t().strength)+':</span><span class="lx-meter"><i></i><img class="lx-strength-moon" alt="" aria-hidden="true"></span><strong class="lx-strength-name"></strong></div>'+
-    '<p class="lx-pw-hint" id="'+id+'-rules">'+esc(t().pwHint)+'</p><p class="lx-pw-fix" aria-live="polite"></p></div>');
+    '<p class="lx-pw-hint" id="'+id+'-rules" aria-label="'+esc(t().pwHint)+'">'+['min','upper','lower','digit','special'].map(function(k){return '<span class="lx-pw-item" data-pw="'+k+'"><i aria-hidden="true">○</i>'+esc(t().pwItems[k])+'</span>'}).join('')+'</p><p class="lx-pw-fix" aria-live="polite"></p></div>');
   var input=wrap.querySelector('input'),eye=wrap.querySelector('.lx-eye');
   var hint=wrap.querySelector('.lx-pw-hint'),strengthBox=wrap.querySelector('.lx-strength'),meter=wrap.querySelector('.lx-meter i'),moon=wrap.querySelector('.lx-strength-moon'),sName=wrap.querySelector('.lx-strength-name'),fix=wrap.querySelector('.lx-pw-fix');
   function setMoon(){if(window.LunexiaMoon&&window.LunexiaMoon.src&&!moon.getAttribute('src'))moon.src=window.LunexiaMoon.src}
@@ -230,25 +275,20 @@ function passwordField(id,label,identityFn){
     moon.style.transform='translate(-50%,-50%) scale('+(0.55+pct/100*0.8).toFixed(2)+')';
     moon.className='lx-strength-moon '+r.strength;
     sName.textContent=input.value?t()[r.strength]:'';
+    hint.querySelectorAll('.lx-pw-item').forEach(function(item){var on=!!input.value&&!!c[item.dataset.pw];item.classList.toggle('ok',on);item.querySelector('i').textContent=on?'✓':'○'});
     var typing=!!input.value;hint.style.display=typing?'':'none';strengthBox.style.display=typing?'':'none';fix.textContent=(typing&&hiddenBad)?t().pwFix:'';
     return r;
   }
   input.addEventListener('input',update);update();
-  eye.addEventListener('click',function(){
-    var show=input.type==='password';
-    input.type=show?'text':'password';
-    eye.textContent=show?'🙈':'👁';
-    eye.setAttribute('aria-label',show?t().hide:t().show);
-    input.focus();
-  });
+  wireEye(input,eye);
   return{wrap:wrap,input:input,validate:update};
 }
 function simplePasswordField(id,label,autocomplete){
   var wrap=el('<div class="lx-field lx-pw-field"><label for="'+id+'">'+esc(label)+'</label>'+
     '<div class="lx-pw-row"><input id="'+id+'" type="password" autocomplete="'+(autocomplete||'current-password')+'">'+
-    '<button type="button" class="lx-eye" aria-label="'+esc(t().show)+'">👁</button></div></div>');
+    eyeButton()+'</div></div>');
   var input=wrap.querySelector('input'),eye=wrap.querySelector('.lx-eye');
-  eye.addEventListener('click',function(){var show=input.type==='password';input.type=show?'text':'password';eye.textContent=show?'🙈':'👁';eye.setAttribute('aria-label',show?t().hide:t().show);input.focus()});
+  wireEye(input,eye);
   return{wrap:wrap,input:input};
 }
 function identifierField(id){
