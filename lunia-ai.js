@@ -837,9 +837,90 @@ function answerHelp(id,lang){
   sayRich(text,btn?[btn]:[]);
   return true;
 }
+
+/* ---------- comandos da professora (v139) ----------
+   /plano /objetivos /sequencia /atividade /avaliacao /adaptar
+   Geram documento preenchido e aberto na tela, em linguagem simples.
+   BNCC: só afirma código quando é o exemplo conhecido (frações, 6º ano);
+   nos outros temas deixa o campo para a professora conferir — sem inventar. */
+var TEACHER_COMMANDS=['plano','objetivos','sequencia','atividade','avaliacao','adaptar'];
+function parseTeacherCommand(q){
+  var raw=String(q||'').trim();
+  var m=/^\/(plano|objetivos|sequencia|sequência|atividade|avaliacao|avaliação|adaptar)\b\s*:?\s*(.*)$/i.exec(raw);
+  if(!m)return null;
+  var cmd=norm(m[1]);
+  var rest=(m[2]||'').trim();
+  var ano='',duracao='';
+  var anoM=/\b(\d{1,2})\s*[ºo°]?\s*ano\b/i.exec(rest);
+  if(anoM)ano=anoM[1]+'º ano';
+  var durM=/\b(\d{1,3})\s*(min|minutos|aulas?|horas?|h)\b/i.exec(rest);
+  if(durM)duracao=durM[1]+' '+durM[2];
+  var tema=rest
+    .replace(/^(crie|criar|cria|faca|faça|faz|monte|monta|gere|gera|elabore|quero|preciso de|me ajuda a|ajuda a)\s+/i,'')
+    .replace(/^(um|uma)\s+(plano de aula|plano|objetivos|sequencia|sequência|atividade|avaliacao|avaliação)\s+/i,'')
+    .replace(/^(sobre|de|do|da|para|pra)\s+/i,'')
+    .replace(/\bpara\s+(o\s+|a\s+)?\d{1,2}\s*[ºo°]?\s*ano\b/i,'')
+    .replace(/\b\d{1,2}\s*[ºo°]?\s*ano\b/i,'')
+    .replace(/,?\s*\bcom\s+(objetivos|bncc|etapas|atividades|avaliacao|avaliação)[\s\S]*$/i,'')
+    .replace(/[,;]+/g,' ')
+    .replace(/\s+/g,' ').replace(/^[,.\-–—:; ]+|[,.\-–—:; ]+$/g,'');
+  return {command:cmd,rest:rest,tema:cap(tema),ano:ano,duracao:duracao};
+}
+function teacherBncc(tc){
+  var n=norm(tc.tema+' '+tc.rest);
+  if(/fraco/.test(n)&&/6/.test(tc.ano+tc.rest))
+    return {codigo:'EF06MA07',texto:'Compreender, comparar e ordenar frações associadas às ideias de partes de inteiros e resultado de divisão, identificando frações equivalentes.'};
+  return {codigo:'[conferir código na BNCC]',texto:'Desenvolver, no tema “'+tc.tema+'”, a habilidade da BNCC correspondente ao '+(tc.ano||'ano da turma')+' — confira o código oficial e ajuste esta frase.'};
+}
+function teacherTitle(tc){
+  var base={plano:'Plano de aula',objetivos:'Objetivos de aprendizagem',sequencia:'Sequência da aula',atividade:'Atividade',avaliacao:'Avaliação',adaptar:'Aula adaptada'}[tc.command];
+  return base+' — '+tc.tema+(tc.ano?' ('+tc.ano+')':'');
+}
+function buildTeacherDocument(tc){
+  var bncc=teacherBncc(tc),tema=esc(tc.tema),ano=esc(tc.ano||'[ano/turma]'),dur=esc(tc.duracao||'50 minutos');
+  var cab='<h1>'+esc(teacherTitle(tc))+'</h1>'
+    +'<p><strong>Tema:</strong> '+tema+'<br><strong>Turma:</strong> '+ano+'<br><strong>Duração:</strong> '+dur+'</p>'
+    +'<h2>BNCC</h2><p><strong>'+esc(bncc.codigo)+'</strong> — '+esc(bncc.texto)+'</p>';
+  var objetivos='<h2>Objetivos</h2><p>Ao final da aula, o aluno vai conseguir:</p><ul>'
+    +'<li>Explicar com as próprias palavras o que é '+tema+'.</li>'
+    +'<li>Resolver situações simples envolvendo '+tema+', mostrando o raciocínio.</li>'
+    +'<li>Relacionar '+tema+' com exemplos do dia a dia.</li></ul>';
+  var sequencia='<h2>Sequência da aula</h2><ol>'
+    +'<li><strong>Abertura (5 min):</strong> pergunta do dia a dia ligada a '+tema+' para despertar curiosidade.</li>'
+    +'<li><strong>Explicação (15 min):</strong> apresentar o conceito com exemplos no quadro, do mais simples ao mais completo.</li>'
+    +'<li><strong>Prática guiada (15 min):</strong> resolver 2 ou 3 exemplos junto com a turma.</li>'
+    +'<li><strong>Prática em duplas (10 min):</strong> atividade curta em duplas, circulando pela sala.</li>'
+    +'<li><strong>Fechamento (5 min):</strong> retomar os objetivos e uma pergunta de saída.</li></ol>';
+  var atividade='<h2>Atividade</h2><ol>'
+    +'<li>Explique '+tema+' com um exemplo do seu dia a dia.</li>'
+    +'<li>Resolva: [questão 1 sobre '+tema+', nível fácil].</li>'
+    +'<li>Resolva: [questão 2 sobre '+tema+', nível médio].</li>'
+    +'<li>Desafio: crie uma situação-problema usando '+tema+' e troque com um colega.</li></ol>'
+    +'<p><em>Edite as questões com os números e exemplos da sua turma.</em></p>';
+  var avaliacao='<h2>Avaliação</h2><ul>'
+    +'<li><strong>Durante a aula:</strong> observar participação e respostas na prática guiada.</li>'
+    +'<li><strong>Atividade:</strong> conferir se o aluno explica o raciocínio, não só o resultado.</li>'
+    +'<li><strong>Pergunta de saída:</strong> “O que você aprendeu hoje sobre '+tema+'?”</li>'
+    +'<li><strong>Critério:</strong> atingiu o objetivo se explicar e resolver situações simples de '+tema+' com autonomia.</li></ul>';
+  var adaptar='<h2>Adaptações</h2><ul>'
+    +'<li><strong>Quem precisa de apoio:</strong> exemplos com desenhos e materiais concretos, passos menores, mais tempo e leitura em voz alta das questões.</li>'
+    +'<li><strong>Quem já avançou:</strong> desafio extra criando problemas para os colegas e explicando a solução.</li>'
+    +'<li><strong>Inclusão:</strong> fonte maior, contraste alto, instruções curtas e uma de cada vez.</li></ul>';
+  var fecho='<p><em>Feito com a Lunia na Lunexia 🌙 Edite livremente. Outros comandos: /plano, /objetivos, /sequencia, /atividade, /avaliacao e /adaptar.</em></p>';
+  var corpo={plano:objetivos+sequencia+atividade+avaliacao,
+    objetivos:objetivos,
+    sequencia:sequencia,
+    atividade:atividade,
+    avaliacao:avaliacao,
+    adaptar:objetivos+adaptar+atividade}[tc.command]||objetivos;
+  return cab+corpo+fecho;
+}
+
 function classifyPrompt(q,langOverride){
   var raw=String(q||'').trim(),n=fixTypos(norm(raw));
   var lang=detectPromptLang(raw,langOverride||currentLang());
+  var tc0=parseTeacherCommand(raw);
+  if(tc0)return{kind:'teacher',teacher:tc0,lang:'pt'};
   var formats=detectFormats(raw);
   var isQuestion=/\?/.test(raw)||/^(como|onde|quando|por ?que|o que|quem|qual|posso|consigo|da pra|how|where|when|why|what|who|can i|donde|cuando|que es|quien|puedo)\b/.test(n);
   var createVerb=/\b(faca|criar|crie|cria|monte|monta|gere|gera|quero|preciso|make|create|build|haz|crea|quiero|necesito)\b/.test(n);
@@ -1111,6 +1192,21 @@ function handlePrompt(prompt,opts){
   var cls=classifyPrompt(q,opts.lang);
   intent.lang=cls.lang||intent.lang;L=S(intent.lang);
   var name=userName();
+  if(cls.kind==='teacher'){
+    var tc=cls.teacher;
+    if(!tc.tema){
+      sayRich('Claro, professora! 🌙 Me diz o tema assim: “/'+tc.command+' frações para o 6º ano”. Ou toca num exemplo:',
+        [{label:'/'+tc.command+' frações para o 6º ano',action:'teacher-example',onClick:function(){handlePrompt('/'+tc.command+' frações para o 6º ano',{fromQuick:true})}}]);
+      return Promise.resolve({kind:'teacher',ok:false,command:tc.command});
+    }
+    var proj=null;
+    try{proj=createProject('doc',teacherTitle(tc),{docHtml:buildTeacherDocument(tc),docSettings:{preset:'padrao'}})}catch(e){proj=null}
+    if(!proj){say('Não consegui montar agora, professora. Tenta de novo em instantes 🌙');return Promise.resolve({kind:'teacher',ok:false})}
+    try{var stT=typeof state!=='undefined'?state:global.state;if(stT)stT.activeId=proj.id}catch(e){}
+    openProjectView(proj);rememberProject(proj,null);renderContextualSuggestions();
+    converseDone('Pronto, professora! Montei “'+proj.title+'” já preenchido e abri pra você editar. 🌙','pt');
+    return Promise.resolve({kind:'teacher',ok:true,command:tc.command,project:proj});
+  }
   if(cls.kind==='name'){
     saveContext({name:cls.name});
     say(intent.lang==='en'?'Lovely to meet you, '+cls.name+'! 🌙 I saved your name only on this device. What shall we create?'
@@ -1289,7 +1385,7 @@ var api={version:VERSION,parseIntent:parseIntent,searchQueries:searchQueries,res
   contextualSuggestions:contextualSuggestions,handlePrompt:handlePrompt,init:init,_parseExtract:parseExtract,_bestSections:bestSections,
   classifyPrompt:classifyPrompt,askClarify:askClarify,answerHelp:answerHelp,openArea:openArea,sayRich:sayRich,
   userName:userName,greetingText:greetingText,applyRename:applyRename,applyAddPart:applyAddPart,fixTypos:fixTypos,
-  shortTitle:shortTitle,isGradesSheet:isGradesSheet,detectPromptLang:detectPromptLang};
+  shortTitle:shortTitle,parseTeacherCommand:parseTeacherCommand,buildTeacherDocument:buildTeacherDocument,teacherTitle:teacherTitle,TEACHER_COMMANDS:TEACHER_COMMANDS,isGradesSheet:isGradesSheet,detectPromptLang:detectPromptLang};
 global.LuniaAI=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 if(typeof document!=='undefined'){

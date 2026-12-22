@@ -1,4 +1,4 @@
-/* Lunexia v138 PWA — instalar, navegação inferior e atualização automática segura.
+/* Lunexia v139 PWA — instalar, navegação inferior e atualização automática segura.
    Não altera funções existentes; só adiciona instalação e atalhos. */
 (function(){
 'use strict';
@@ -141,7 +141,7 @@ function paintGate(){
   if(view!=='home'&&view!=='signup')return;
   if(card.querySelector('.lx-install-box'))return;
   var box=installBox();if(!box)return;
-  /* v138: logo depois do hero, visível sem caçar rolagem (antes ficava
+  /* v139: logo depois do hero, visível sem caçar rolagem (antes ficava
      no fim do cartão, cortado abaixo da dobra). */
   var hero=card.querySelector('.lx-hero'),body=card.querySelector('.lx-body');
   if(body)card.insertBefore(box,body);
