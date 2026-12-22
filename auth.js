@@ -445,7 +445,7 @@ function renderSignup(){
     if(confirm.input.value!==pw.input.value)return fieldError(confirm.input,t().err.confirm);
     submit.disabled=true;
     createAccount({name:name,provider:mode,email:mode==='email'?idF.input.value:'',phone:mode==='phone'?idF.input.value:'',recoveryEmail:recoveryF&&!recoveryF.isPhone?recoveryValue:'',recoveryPhone:recoveryF&&recoveryF.isPhone?recoveryValue:'',password:pw.input.value})
-      .then(function(res){renderCharacterStep(res.user,res.recoveryCode)})
+      .then(function(res){renderRobotinhaStep(res.user,res.recoveryCode)})
       .catch(function(){submit.disabled=false;notice(box,t().err.googleFail)});
   });
   box.appendChild(form);
@@ -455,21 +455,23 @@ function renderSignup(){
   back.addEventListener('click',function(){view='home';renderGate()});box.appendChild(back);
   gateShell(box,t().createTitle);
 }
-function renderCharacterStep(user,code){
-  if(!window.LunexiaCharacter||!window.LunexiaCharacter.renderInto){
-    renderRecovery(user,code);return;
-  }
-  var box=el('<div class="lx-view lx-character-signup"></div>');
-  box.innerHTML='<h2>🌙 '+(lang()==='en'?'Create your AI character':(lang()==='es'?'Crea el personaje de tu IA':'Crie o personagem da sua IA'))+'</h2>'+
-    '<p class="lx-tag">'+(lang()==='en'?'Optional: give your AI a name, look and personality. You can skip and edit later in Settings / Lunia.':
-      (lang()==='es'?'Opcional: dale a tu IA un nombre, visual y personalidad. Puedes saltar y editar luego en Configuración / Lunia.':
-      'Opcional: dê nome, visual e personalidade à sua IA. Você pode pular e editar depois em Configurações / Lunia.'))+'</p>'+
-    '<div data-lx-signup-character></div>';
-  gateShell(box,lang()==='en'?'Your AI character':'Personagem da sua IA');
-  window.LunexiaCharacter.renderInto(box.querySelector('[data-lx-signup-character]'),{
-    signup:true,accountId:user.id,
-    onDone:function(){renderRecovery(user,code);}
-  });
+function renderRobotinhaStep(user,code){
+  var first=String(user&&user.name||'').trim().split(/\s+/)[0]||'';
+  var box=el('<div class="lx-view lx-robotinha-signup"></div>');
+  var title=lang()==='en'?'Account created!':(lang()==='es'?'¡Cuenta creada!':'Conta criada!');
+  var text=lang()==='en'
+    ?'Our little robot welcomes you'+(first?', '+first:'')+'! She will be with you while you create on Lunexia. You can create your own AI character later in Settings / Lunia.'
+    :(lang()==='es'
+      ?'¡Nuestra robotita te da la bienvenida'+(first?', '+first:'')+'! Te acompañará mientras creas en Lunexia. Puedes crear el personaje de tu IA después en Configuración / Lunia.'
+      :'A nossa robotinha te recebe'+(first?', '+first:'')+'! Ela vai te acompanhar enquanto você cria na Lunexia. Você pode criar o personagem da sua IA depois em Configurações / Lunia.');
+  var btn=lang()==='en'?'Continue':(lang()==='es'?'Continuar':'Continuar');
+  box.innerHTML='<h2>🌙 '+esc(title)+'</h2>'+
+    '<img class="lx-robotinha-img" src="robotinha.svg?v=121" alt="Robotinha da Lunexia acenando olá">'+
+    '<p class="lx-tag">'+esc(text)+'</p>';
+  var ok=el('<button type="button" class="lx-btn primary">'+esc(btn)+'</button>');
+  ok.addEventListener('click',function(){renderRecovery(user,code)});
+  box.appendChild(ok);
+  gateShell(box,title);
 }
 function renderRecovery(user,code){
   var box=el('<div class="lx-view"></div>');
