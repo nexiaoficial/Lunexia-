@@ -15,8 +15,8 @@ function account(){var u=window.LUNEXIA_USER||{};
   email:u.email||st.email||'',phone:u.phone||'',picture:u.picture||''};}
 function prefKey(){return 'lunexia.preferences.'+account().id;}
 var DEFAULTS={theme:'lunar',density:'comfortable',animations:true,fontScale:100,
- contrast:false,strongFocus:false,bigTargets:false,notifications:false,
- reminders:true,sound:false,vibration:true,visitCount:true,autosave:true};
+ contrast:false,strongFocus:false,bigTargets:false,
+ reminders:true,sound:false,vibration:true,visitCount:true};
 function prefs(){try{return Object.assign({},DEFAULTS,JSON.parse(localStorage.getItem(prefKey())||'{}'));}
  catch(e){return Object.assign({},DEFAULTS);}}
 function savePrefs(p){try{localStorage.setItem(prefKey(),JSON.stringify(p));}catch(e){}applyPrefs(p);}

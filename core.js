@@ -15,5 +15,5 @@ window.addEventListener('error',function(e){log('error',e.message);warn();});
 window.addEventListener('unhandledrejection',function(e){log('promise',e.reason&&e.reason.message||e.reason);});
 function net(){document.documentElement.dataset.lxOnline=navigator.onLine?'1':'0';}
 window.addEventListener('online',net);window.addEventListener('offline',net);net();
-window.LunexiaCore={version:'118',errors:function(){try{return JSON.parse(localStorage.getItem('lunexia.errors.v1')||'[]')}catch(e){return[]}}};
+window.LunexiaCore={version:'119',errors:function(){try{return JSON.parse(localStorage.getItem('lunexia.errors.v1')||'[]')}catch(e){return[]}}};
 })();

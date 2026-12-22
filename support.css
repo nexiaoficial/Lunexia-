@@ -36,3 +36,14 @@
 @media(min-width:1920px){.lx-support{font-size:1.08rem}}
 @media(prefers-reduced-motion:reduce){.lx-support *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 @media(forced-colors:active){.lx-support input,.lx-support select,.lx-support textarea,.lx-support-ticket{border:1px solid CanvasText}}
+
+/* Tema Claro: textos legíveis (v119) */
+html[data-lx-theme="light"] .lx-support-head p,html[data-lx-theme="light"] .lx-support-help,html[data-lx-theme="light"] .lx-support-count,html[data-lx-theme="light"] .lx-support-empty{color:#3b3763}
+html[data-lx-theme="light"] .lx-support input,html[data-lx-theme="light"] .lx-support select,html[data-lx-theme="light"] .lx-support textarea{background:#fff;color:#171233;border-color:rgba(109,92,255,.45)}
+html[data-lx-theme="light"] .lx-support-device,html[data-lx-theme="light"] .lx-support-ticket{background:rgba(109,92,255,.07);color:#241a4d;border-color:rgba(109,92,255,.3)}
+html[data-lx-theme="light"] .lx-support-ticket p{color:#241a4d}
+html[data-lx-theme="light"] .lx-support-secondary{color:#3b2a8f}
+html[data-lx-theme="light"] .lx-support-danger{color:#9f1239;border-color:rgba(190,18,60,.45)}
+html[data-lx-theme="light"] .lx-support-error{color:#9f1239}
+html[data-lx-theme="light"] .lx-support-protocol{color:#92400e}
+html[data-lx-theme="light"] .lx-support-history{border-top-color:rgba(109,92,255,.3)}

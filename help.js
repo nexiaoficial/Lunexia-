@@ -295,7 +295,7 @@ var currentId='ia-disponibilidade';
 var openCats={ai:true};
 function byId(id){for(var i=0;i<ARTICLES.length;i++)if(ARTICLES[i].id===id)return ARTICLES[i];return null;}
 function deepLink(id){
- return location.origin+location.pathname+'#ajuda/'+id;
+ return location.origin+location.pathname+'?ajuda='+encodeURIComponent(id);
 }
 function feedbackStore(){
  try{return JSON.parse(localStorage.getItem('lunexia.help.feedback')||'{}');}catch(e){return {};}

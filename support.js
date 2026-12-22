@@ -128,6 +128,12 @@ function status(root,msg){
  var el=root.querySelector('[data-support-status]');
  el.textContent=msg;el.hidden=false;
 }
+function buildTicket(root){
+ var v=validate(root,true);if(!v)return null;
+ return {protocol:protocol(),type:v.type,subject:v.subject,message:v.message,
+  name:v.name,email:v.email,device:deviceInfo(),createdAt:Date.now(),
+  attachmentName:attachment?attachment.name:'',
+  attachment:attachment&&attachment.dataUrl?{name:attachment.name,type:attachment.type,dataUrl:attachment.dataUrl}:null};}
 function saveTicket(root){
  var v=validate(root,true);if(!v)return null;
  var ticket={protocol:protocol(),type:v.type,subject:v.subject,message:v.message,
@@ -167,6 +173,7 @@ function renderHistory(root){
    if(ticket)copyText(root,ticketText(ticket));});});
  host.querySelectorAll('[data-support-delete]').forEach(function(b){
   b.addEventListener('click',function(){
+   if(!confirm(t().delete+'?'))return;
    writeTickets(readTickets().filter(function(x){return x.protocol!==b.dataset.supportDelete;}));
    renderHistory(root);status(root,t().deleted);});});
 }
@@ -288,10 +295,10 @@ function render(){
   var ticket=saveTicket(section);if(ticket)status(section,t().saved+ticket.protocol+'.');
  });
  section.querySelector('[data-support-copy]').addEventListener('click',function(){
-  var ticket=saveTicket(section);if(ticket){copyText(section,ticketText(ticket));}
+  var ticket=buildTicket(section);if(ticket){copyText(section,ticketText(ticket));}
  });
  section.querySelector('[data-support-download]').addEventListener('click',function(){
-  var ticket=saveTicket(section);if(ticket){download(ticket);status(section,t().saved+ticket.protocol+'.');}
+  var ticket=buildTicket(section);if(ticket){download(ticket);status(section,t().copied);}
  });
  section.querySelector('[data-support-clear]').addEventListener('click',function(){
   section.querySelector('[data-support-form]').reset();attachment=null;showAttachment();updateCount();
