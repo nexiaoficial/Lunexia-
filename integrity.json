@@ -1,0 +1,60 @@
+{
+  "product": "Lunexia",
+  "version": "127",
+  "cache": "lunexia-v127",
+  "official_url": "https://lunexiaoficial.github.io/Lunexia-/",
+  "creator": "Amanda Ashiley",
+  "rights": "© 2026 Lunexia. Todos os direitos reservados.",
+  "generated_at": "2026-12-22T11:05:13-03:00",
+  "files": {
+    "index.html": {
+      "sha256": "cd4637e9d286bcedbacdd615031add7feba4d698e97f05142a028575dec5e968",
+      "bytes": 113559
+    },
+    "app.html": {
+      "sha256": "b5bef085a9bd6f201f896d11502329ddeaac8a84439820698a5fe588d731e8e5",
+      "bytes": 444895
+    },
+    "privacy.html": {
+      "sha256": "ba64f381dd60664de35aa5989b50e43708729407926a5a9fcd6fbd9e9de9cbf2",
+      "bytes": 11210
+    },
+    "terms.html": {
+      "sha256": "c9be5cfd26c0d247f45cab3e4bafa367f112df03ba64f529e6de5922640026e1",
+      "bytes": 8886
+    },
+    "image-editor.html": {
+      "sha256": "d447442597eb5b6894dd4186d50623bd89649487d82403e1f3ff7e015e65de3c",
+      "bytes": 22742
+    },
+    "security.js": {
+      "sha256": "7d064483015b5131d8fa3268210339bd8d5763ab35f87933c24548c414428e3f",
+      "bytes": 2597
+    },
+    "sw.js": {
+      "sha256": "858619cd3e54ec5c8d2d83c39a1552af97886fce1b32c78bc04ec64b61d65277",
+      "bytes": 2757
+    },
+    "manifest.json": {
+      "sha256": "d3d39350561a68a463636426b2919fd252112df65daf51e009e2519b786dfbcc",
+      "bytes": 1715
+    },
+    "settings.js": {
+      "sha256": "89714585c417a8e1985a6468b7e0e4e44aca404328dbbf9a2178a2ae52cff971",
+      "bytes": 38859
+    },
+    "core.js": {
+      "sha256": "7d975c11981be087d1875e8f5e39b211f18524daf0eb82ea3ef5b6479159c146",
+      "bytes": 2008
+    },
+    "secure-storage.js": {
+      "sha256": "2656c6dd54097f62a710a27b5ed1d3fcea108eca864cdf79804a761aacf67e0e",
+      "bytes": 15089
+    },
+    "config.js": {
+      "sha256": "48cdbf9c34c21e5b9d344522869b00c8825f2674031b20672eaad913e88312ee",
+      "bytes": 1267
+    }
+  },
+  "note": "Manifesto de integridade dos arquivos principais. Não contém segredos nem dados de usuários."
+}

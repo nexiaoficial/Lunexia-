@@ -236,9 +236,10 @@ function panelHTML(key){
   '<p><strong>Lunexia 🌙</strong> · '+L('Uma ideia, uma plataforma. Documentos, planilhas, apresentações, notas, tarefas, formulários, e-mail, banco de dados, design, vídeos e fotos, com a Lunia integrada.',
    'One idea, one platform. Documents, spreadsheets, presentations, notes, tasks, forms, email, database, design, videos and photos, with Lunia built in.',
    'Una idea, una plataforma. Documentos, hojas, presentaciones, notas, tareas, formularios, correo, base de datos, diseño, videos y fotos, con Lunia integrada.')+'</p>'+
-  '<dl class="lx-set-kv"><dt>'+L('Versão','Version','Versión')+'</dt><dd>Lunexia Web · 2026.12</dd>'+
+  '<dl class="lx-set-kv"><dt>'+L('Versão','Version','Versión')+'</dt><dd>Lunexia Web · v127</dd>'+
   '<dt>'+L('Criadora','Creator','Creadora')+'</dt><dd>Amanda Ashiley</dd>'+
   '<dt>'+L('Suporte','Support','Soporte')+'</dt><dd>lunexialunia@gmail.com</dd></dl>'+
+  '<p>'+L('© 2026 Lunexia · Criadora: Amanda Ashiley · Todos os direitos reservados. Use somente o endereço oficial: lunexiaoficial.github.io/Lunexia-/','© 2026 Lunexia · Creator: Amanda Ashiley · All rights reserved. Use only the official address: lunexiaoficial.github.io/Lunexia-/','© 2026 Lunexia · Creadora: Amanda Ashiley · Todos los derechos reservados. Usa solo la dirección oficial: lunexiaoficial.github.io/Lunexia-/')+'</p>'+
   '<div class="lx-set-actions"><button type="button" class="lx-set-secondary" data-lx-tour>'+L('Ver tour de boas-vindas','See welcome tour','Ver tour de bienvenida')+'</button>'+
   '<a class="lx-set-secondary" style="text-decoration:none" href="privacy.html" target="_blank" rel="noopener">'+L('Privacidade','Privacy','Privacidad')+'</a>'+
   '<a class="lx-set-secondary" style="text-decoration:none" href="terms.html" target="_blank" rel="noopener">'+L('Termos','Terms','Términos')+'</a></div>';
