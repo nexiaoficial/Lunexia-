@@ -837,3 +837,6 @@ html[data-lx-theme="light"] .topbar .lx-top-brand .lx-brand-letter{
 .lx-top-client-ai img{transition:transform .25s ease}
 @media(prefers-reduced-motion:reduce){
  .topbar .lx-top-brand .lx-brand-letter,.topbar .lx-top-brand .lx-brand-dot,.brand-text{animation:none}}
+
+.lx-nav-sub-hint{margin:2px 4px 4px;font-size:.82rem;font-weight:800;opacity:.85}
+.lx-nav-sub-item:first-of-type{border-color:#f7c873;font-weight:900}

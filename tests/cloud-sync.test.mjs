@@ -1,0 +1,96 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const root = new URL('../', import.meta.url);
+const read = (name) => fs.readFileSync(new URL(name, root), 'utf8');
+let passed = 0;
+const ok = (name, fn) => { fn(); passed++; console.log('ok -', name); };
+
+// Carrega cloud.js com DOM mínimo: sem config, nada de Firebase é buscado.
+const store = new Map();
+const sandbox = {
+  console, setTimeout, clearTimeout, setInterval: () => 0, Promise, JSON, Math, Date,
+  navigator: { onLine: true },
+  localStorage: {
+    getItem: (k) => store.has(k) ? store.get(k) : null,
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: (k) => store.delete(k),
+  },
+  document: {
+    readyState: 'complete', hidden: false, body: { appendChild() {} },
+    querySelector: () => null, querySelectorAll: () => [],
+    createElement: () => ({ style: {}, dataset: {}, setAttribute() {}, querySelector: () => null }),
+    addEventListener() {},
+  },
+};
+sandbox.window = sandbox;
+sandbox.window.addEventListener = () => {};
+sandbox.window.LUNEXIA_FIREBASE_CONFIG = null;
+vm.runInNewContext(read('cloud.js'), sandbox);
+const T = sandbox.window.LunexiaCloud._test;
+
+ok('sem config a nuvem fica desligada e local segue', () => {
+  assert.equal(sandbox.window.LunexiaCloud.configured(), false);
+  assert.equal(sandbox.window.LunexiaCloud.status().signedIn, false);
+});
+ok('config pública válida é reconhecida, inválida não', () => {
+  assert.equal(T.validConfig({ apiKey: 'AIzaSyA123456789012345678901234567890', projectId: 'lunexia-518311', authDomain: 'lunexia-518311.firebaseapp.com', appId: '1:123:web:abc' }), true);
+  assert.equal(T.validConfig(null), false);
+  assert.equal(T.validConfig({ apiKey: 'x' }), false);
+});
+ok('segredos nunca sobem', () => {
+  const clean = T.cleanProject({ id: 'p1', title: 'Doc', status: 'done', password: 'x', recovery: 'y', deviceKey: 'z', keyword: 'k', docHtml: '<p>oi</p>', nested: { token: 't', keep: 1 } });
+  const s = JSON.stringify(clean);
+  for (const bad of ['password', 'recovery', 'deviceKey', 'keyword', 'token']) assert.ok(!s.includes(bad), bad);
+  assert.ok(s.includes('oi'));
+});
+ok('rascunho só sincroniza explicitamente salvo/concluído/migrado', () => {
+  const meta = { known: {}, migrationApproved: false };
+  assert.equal(T.eligible({ id: 'a', status: 'draft' }, meta), false);
+  assert.equal(T.eligible({ id: 'a', status: 'draft', _explicitSaved: true }, meta), true);
+  assert.equal(T.eligible({ id: 'a', status: 'done' }, meta), true);
+  assert.equal(T.eligible({ id: 'a', status: 'draft', _ephemeral: true, _explicitSaved: true }, meta), false);
+});
+ok('projeto grande é dividido em partes do Firestore', () => {
+  const parts = T.chunksOf('x'.repeat(900000));
+  assert.ok(parts.length >= 3);
+  assert.equal(parts.join('').length, 900000);
+  assert.ok(parts.every((p) => p.length <= 450000));
+});
+ok('conflito vira cópia, nunca apaga', () => {
+  const st = { projects: [{ id: 'p1', title: 'Meu doc', status: 'done' }] };
+  const copy = T.conflictCopy(st, st.projects[0]);
+  assert.equal(st.projects.length, 2);
+  assert.notEqual(copy.id, 'p1');
+  assert.match(copy.title, /conflito/);
+});
+ok('CSP libera Firebase e regras isolam por usuário', () => {
+  const app = read('app.html');
+  for (const host of ['www.gstatic.com', 'firestore.googleapis.com', 'identitytoolkit.googleapis.com', '*.firebaseapp.com']) assert.ok(app.includes(host), host);
+  assert.ok(app.includes('cloud.js?v=131') && app.includes('cloud.css?v=131'));
+  const rules = read('firestore.rules');
+  assert.ok(rules.includes('request.auth.uid == uid'));
+  assert.ok(rules.includes('allow read, write: if false'));
+});
+ok('privacidade e termos falam da nuvem opcional', () => {
+  assert.ok(read('privacy.html').includes('Firebase (Google)'));
+  assert.ok(read('terms.html').includes('Firebase/Google'));
+  assert.ok(read('config.js').includes('LUNEXIA_FIREBASE_CONFIG'));
+});
+console.log(`\n${passed} testes da nuvem passaram`);
+
+ok('v131: Google nunca falha calado (loading, erro preservado, redirect)', () => {
+  const cloud = read('cloud.js'), auth = read('auth.js'), css = read('cloud.css');
+  assert.ok(cloud.includes('signInWithRedirect') && cloud.includes('getRedirectResult'));
+  assert.ok(cloud.includes('popup-blocked') && cloud.includes('unauthorized-domain'));
+  assert.ok(cloud.includes('pendingMsg') && cloud.includes('Abrindo… aguarde'));
+  assert.ok(auth.includes('Abrindo o Google') && auth.includes('isDismissedMoment'));
+  assert.ok(css.includes('color:#fff!important') && css.includes('#f5c451'));
+  assert.ok(cloud.includes('lx-local-divider') && cloud.includes('anchor.nextSibling'));
+  assert.ok(auth.includes('requiredId') && auth.includes('requiredPw'));
+  assert.ok(auth.includes("scrollRestoration='manual'") && auth.includes('window.scrollTo(0,0)'));
+  assert.ok(!auth.includes('Sem servidor, não há sincronização'));
+  assert.ok(read('sw.js').includes('lunexia-v131'));
+});
+console.log('v131 ok');

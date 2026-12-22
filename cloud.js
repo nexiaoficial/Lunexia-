@@ -1,4 +1,4 @@
-/* Lunexia v130 · LX130-AA-CLOUD1 · Criadora: Amanda Ashiley · Todos os direitos reservados.
+/* Lunexia v131 · LX131-AA-CLOUD2 · Criadora: Amanda Ashiley · Todos os direitos reservados.
    Nuvem Firebase (Spark/grátis), local-first:
    - o aparelho continua sendo a primeira cópia; sem internet, a fila fica guardada;
    - só sobem projetos concluídos, rascunhos explicitamente salvos (ou já migrados)
@@ -10,7 +10,7 @@
 var SDK='10.14.1',CHUNK=420000,MAX_PROJECT=8*1024*1024;
 var config=window.LUNEXIA_FIREBASE_CONFIG||null;
 var quota=Number(window.LUNEXIA_CLOUD_QUOTA_BYTES)||20*1024*1024;
-var auth=null,db=null,fbUser=null,ready=false,syncing=false,lastStatus='local',lastError='',timer=null,unsub=null;
+var auth=null,db=null,fbUser=null,ready=false,syncing=false,lastStatus='local',lastError='',timer=null,unsub=null,pendingMsg='',pendingOk=false;
 function clone(o){try{return JSON.parse(JSON.stringify(o))}catch(e){return null}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function lang(){var l='';try{l=localStorage.getItem('lunexia.lang')||''}catch(e){}l=String(l).slice(0,2);return['pt','en','es'].indexOf(l)>=0?l:'pt'}
@@ -69,6 +69,10 @@ function initFirebase(){
   try{db.enablePersistence({synchronizeTabs:true}).catch(function(){})}catch(e){}
   ready=true;
   auth.onAuthStateChanged(function(u){fbUser=u||null;renderPanels();if(u)schedule(300);else setStatus('local')});
+  /* Volta do login por redirecionamento (fallback quando o popup é bloqueado). */
+  auth.getRedirectResult().then(function(r){
+   if(r&&r.user){pendingMsg=L('Conta da nuvem conectada. Sincronizando seus projetos…','Cloud account connected. Syncing your projects…','Cuenta de la nube conectada. Sincronizando tus proyectos…');pendingOk=true;afterCloudLogin(r.user)}
+  }).catch(function(e){pendingMsg=friendlyError(e);pendingOk=false;setStatus('error',pendingMsg);renderPanels()});
   return true;
  }).catch(function(e){setStatus('error',L('Verifique a internet e tente de novo.','Check your connection and try again.','Revisa internet e inténtalo de nuevo.'));return false});
 }
@@ -94,7 +98,22 @@ function afterCloudLogin(u){
  if(linked&&before!==linked.id){location.reload();return}
  schedule(100);
 }
-function signInGoogle(){return initFirebase().then(function(ok){if(!ok)throw new Error('config');var p=new window.firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return auth.signInWithPopup(p)}).then(function(r){afterCloudLogin(r.user);return r.user})}
+function signInGoogle(){
+ return initFirebase().then(function(ok){
+  if(!ok)throw{code:'lunexia/cloud-unavailable'};
+  var p=new window.firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+  return auth.signInWithPopup(p).catch(function(e){
+   var code=String(e&&e.code||'');
+   /* Popup bloqueado/sem suporte (app/WebView): redireciona em vez de falhar calado. */
+   if(code.indexOf('popup-blocked')>=0||code.indexOf('operation-not-supported')>=0||code.indexOf('web-storage-unsupported')>=0){
+    pendingMsg=L('A janela do Google foi bloqueada aqui. Redirecionando para entrar com Google…','The Google window was blocked here. Redirecting to sign in with Google…','La ventana de Google fue bloqueada aquí. Redirigiendo para entrar con Google…');
+    pendingOk=true;renderPanels();
+    return auth.signInWithRedirect(p).then(function(){return null});
+   }
+   throw e;
+  });
+ }).then(function(r){if(r&&r.user){afterCloudLogin(r.user);return r.user}return null});
+}
 function signInEmail(email,password,create){
  return initFirebase().then(function(ok){if(!ok)throw new Error('config');
   return create?auth.createUserWithEmailAndPassword(email,password):auth.signInWithEmailAndPassword(email,password);
@@ -291,6 +310,10 @@ function schedule(ms){clearTimeout(timer);timer=setTimeout(function(){syncNow(fa
 
 function friendlyError(e){
  var code=String(e&&e.code||'');
+ if(code.indexOf('cloud-unavailable')>=0)return L('Não consegui carregar a nuvem agora. Confira a internet e toque de novo.','Could not load the cloud now. Check your connection and tap again.','No pude cargar la nube ahora. Revisa internet y toca de nuevo.');
+ if(code.indexOf('popup-blocked')>=0)return L('A janela do Google foi bloqueada pelo navegador. Permita janelas pop-up para a Lunexia ou toque de novo para redirecionar.','The Google window was blocked by the browser. Allow pop-ups for Lunexia or tap again to redirect.','La ventana de Google fue bloqueada por el navegador. Permite ventanas emergentes para Lunexia o toca de nuevo para redirigir.');
+ if(code.indexOf('cancelled-popup')>=0)return L('Entrada com Google cancelada. Toque de novo quando quiser.','Google sign-in cancelled. Tap again whenever you like.','Entrada con Google cancelada. Toca de nuevo cuando quieras.');
+ if(code.indexOf('unauthorized-domain')>=0)return L('Este endereço ainda não foi liberado para login Google na nuvem. Avise o suporte da Lunexia.','This address is not yet allowed for Google cloud sign-in. Please tell Lunexia support.','Esta dirección aún no está liberada para entrar con Google en la nube. Avisa al soporte de Lunexia.');
  if(code.indexOf('popup-closed')>=0)return L('Janela do Google fechada antes de concluir.','Google window closed before finishing.','Ventana de Google cerrada antes de terminar.');
  if(code.indexOf('email-already')>=0)return L('Este e-mail já tem conta. Toque em Entrar.','This email already has an account. Tap Sign in.','Este correo ya tiene cuenta. Toca Entrar.');
  if(code.indexOf('wrong-password')>=0||code.indexOf('invalid-credential')>=0)return L('E-mail ou senha incorretos.','Incorrect email or password.','Correo o contraseña incorrectos.');
@@ -300,7 +323,7 @@ function friendlyError(e){
 }
 function panelHtml(){
  var meta=loadMeta(),used=0;Object.keys(meta.known).forEach(function(id){used+=Number(meta.known[id].bytes)||0});
- var h='<h3>☁️ '+esc(L('Nuvem Lunexia','Lunexia Cloud','Nube Lunexia'))+'</h3><p class="lx-cloud-status" role="status">'+esc(statusText())+'</p>';
+ var h='<h3>☁️ '+esc(L('Nuvem Lunexia','Lunexia Cloud','Nube Lunexia'))+' <span class="lx-cloud-badge">'+esc(L('recomendado','recommended','recomendado'))+'</span></h3><p class="lx-cloud-status" role="status">'+esc(statusText())+'</p>';
  h+='<p>'+esc(L('Crie num aparelho e continue em outro com a mesma conta. Rascunho só sincroniza depois de “Salvar rascunho”.','Create on one device and continue on another with the same account. Drafts sync only after “Save draft”.','Crea en un aparato y sigue en otro con la misma cuenta. El borrador sincroniza solo tras “Guardar borrador”.'))+'</p>';
  h+='<small>'+esc(L('Limite gratuito inicial: ','Free initial limit: ','Límite gratuito inicial: ')+fmtBytes(quota)+' · '+L('usado nesta conta: ','used in this account: ','usado en esta cuenta: ')+fmtBytes(used)+'. '+L('Vídeo/foto pesada acima do limite fica só neste aparelho, com aviso.','Heavy video/photo above the limit stays only on this device, with a notice.','Video/foto pesada sobre el límite queda solo en este aparato, con aviso.'))+'</small>';
  if(validConfig(config)&&!fbUser){
@@ -316,13 +339,17 @@ function panelHtml(){
      '<button type="button" data-cloud-signout>'+esc(L('Sair da nuvem','Sign out of cloud','Salir de la nube'))+'</button>'+
      '<button type="button" data-cloud-delete>'+esc(L('Apagar meus dados da nuvem','Delete my cloud data','Borrar mis datos de la nube'))+'</button></div>';
  }
- h+='<p class="lx-cloud-msg" role="alert"></p>';
+ h+='<p class="lx-cloud-msg '+(pendingMsg?(pendingOk?'lx-cloud-ok':'lx-cloud-error'):'')+'" role="alert">'+esc(pendingMsg)+'</p>';
  return h;
 }
 function wirePanel(box){
- function msg(text,ok){var el=box.querySelector('.lx-cloud-msg');if(el){el.textContent=text;el.className='lx-cloud-msg '+(ok?'lx-cloud-ok':'lx-cloud-error')}}
- function busy(fn){return function(ev){ev.preventDefault();box.querySelectorAll('button').forEach(function(b){b.disabled=true});
-  Promise.resolve().then(fn).catch(function(e){msg(friendlyError(e),false)}).then(function(){renderPanels()})}}
+ function msg(text,ok){pendingMsg=text;pendingOk=!!ok;var el=box.querySelector('.lx-cloud-msg');if(el){el.textContent=text;el.className='lx-cloud-msg '+(ok?'lx-cloud-ok':'lx-cloud-error')}}
+ function busy(fn){return function(ev){ev.preventDefault();
+  box.querySelectorAll('button').forEach(function(b){b.disabled=true});
+  msg(L('Abrindo… aguarde um instante.','Opening… just a moment.','Abriendo… espera un momento.'),true);
+  Promise.resolve().then(fn).then(function(){
+   if(pendingMsg.indexOf('Abrindo')===0||pendingMsg.indexOf('Opening')===0||pendingMsg.indexOf('Abriendo')===0){pendingMsg='';pendingOk=false}
+  }).catch(function(e){msg(friendlyError(e),false)}).then(function(){renderPanels()})}}
  var g=box.querySelector('[data-cloud-google]');if(g)g.addEventListener('click',busy(signInGoogle));
  var form=box.querySelector('[data-cloud-form]');
  if(form){
@@ -348,15 +375,23 @@ function renderPanels(){
  document.querySelectorAll('[data-lx-cloud-panel]').forEach(function(box){box.innerHTML=panelHtml();wirePanel(box)});
 }
 function injectPanels(){
- /* Tela de entrada: painel logo abaixo das ações, sem esconder o modo local. */
+ /* Tela de entrada: nuvem primeiro (visível sem rolar), conta local como alternativa clara. */
  var gate=document.querySelector('.lx-gate .lx-view, #lxGate .lx-view');
  if(gate&&!gate.querySelector('[data-lx-cloud-panel]')){
-  var p=document.createElement('section');p.className='lx-cloud';p.dataset.lxCloudPanel='1';gate.appendChild(p);
+  var p=document.createElement('section');p.className='lx-cloud';p.dataset.lxCloudPanel='1';
+  var anchor=gate.querySelector('.lx-tag')||gate.querySelector('h2');
+  if(anchor&&anchor.parentElement===gate)gate.insertBefore(p,anchor.nextSibling);else gate.insertBefore(p,gate.firstChild);
+  if(!gate.querySelector('.lx-local-divider')){
+   var d=document.createElement('p');d.className='lx-local-divider';
+   d.textContent=L('Ou use só neste aparelho (conta local, sem sincronizar):','Or use this device only (local account, no sync):','O usa solo este aparato (cuenta local, sin sincronizar):');
+   gate.insertBefore(d,p.nextSibling);
+  }
  }
- /* Configurações: qualquer painel aberto ganha a nuvem no fim. */
+ /* Configurações: nuvem no topo do painel. */
  document.querySelectorAll('[data-lx-settings-panel="privacy"],[data-lx-settings-panel="account"],[data-lx-settings-panel="data"]').forEach(function(host){
   if(!host.querySelector('[data-lx-cloud-panel]')){
-   var p=document.createElement('section');p.className='lx-cloud';p.dataset.lxCloudPanel='1';host.appendChild(p);
+   var p=document.createElement('section');p.className='lx-cloud';p.dataset.lxCloudPanel='1';
+   host.insertBefore(p,host.firstChild);
   }
  });
  renderPanels();
@@ -391,7 +426,7 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.LunexiaCloud={
- version:'130',configured:function(){return validConfig(config)},user:function(){return fbUser?{uid:fbUser.uid,email:fbUser.email||''}:null},
+ version:'131',configured:function(){return validConfig(config)},user:function(){return fbUser?{uid:fbUser.uid,email:fbUser.email||''}:null},
  status:function(){return{status:lastStatus,error:lastError,configured:validConfig(config),signedIn:!!fbUser,quota:quota}},
  signInGoogle:signInGoogle,signInEmail:signInEmail,resetPassword:resetPassword,signOut:signOutCloud,
  syncNow:syncNow,deleteCloudData:deleteCloudData,renderPanels:renderPanels,

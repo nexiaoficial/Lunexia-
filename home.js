@@ -909,7 +909,9 @@ else init();
    b.dataset.lxSub='1';
    var panel=document.createElement('div');
    panel.className='lx-nav-sub';panel.hidden=true;
-   panel.innerHTML=SUB[view].map(function(it){
+   b.setAttribute('aria-haspopup','true');b.setAttribute('aria-expanded','false');
+   b.title=(view==='docs'?'Toque para ver as opções de Documentos':'Toque para ver as opções');
+   panel.innerHTML='<p class="lx-nav-sub-hint">Escolha uma opção:</p>'+SUB[view].map(function(it){
     return '<button type="button" class="lx-nav-sub-item" data-lx-sub-action="'+window.LunexiaHome.esc(it[1])+'">'+window.LunexiaHome.esc(it[0])+'</button>';
    }).join('');
    b.after(panel);

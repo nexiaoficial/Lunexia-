@@ -1,19 +1,19 @@
 {
   "product": "Lunexia",
-  "version": "130",
-  "cache": "lunexia-v130",
-  "build": "LX130-AA-CLOUD1",
+  "version": "131",
+  "cache": "lunexia-v131",
+  "build": "LX131-AA-CLOUD2",
   "official_url": "https://lunexiaoficial.github.io/Lunexia-/",
   "creator": "Amanda Ashiley",
   "rights": "© 2026 Lunexia. Todos os direitos reservados.",
-  "generated_at": "2026-12-22T18:03:00+00:00",
+  "generated_at": "2026-12-22T18:12:22+00:00",
   "files": {
     "index.html": {
-      "sha256": "48d83f09a8565b09688bb6c23cb04577c0bfd4876101feccb7830d81d7cb44b9",
+      "sha256": "718b482e2f4f3fc935b9ade1969188102869e671169733eac91075deeecd3772",
       "bytes": 113780
     },
     "app.html": {
-      "sha256": "c24a3bcc254094a66639090bb456d46f9c41da2eadb23d274a9098cbb4148050",
+      "sha256": "8f25d7185c4fdb94044e314f0d16dadd6f077f2441a6f9cba4ac64afe09ec73d",
       "bytes": 448540
     },
     "privacy.html": {
@@ -33,7 +33,7 @@
       "bytes": 11860
     },
     "creator-area.js": {
-      "sha256": "3ec7e8c7b357cd715bf6f9e203b086dd2b87825e805b69fabc93d35aa57880f2",
+      "sha256": "767646bb31c34c82839f2ff5c43905fd267e47bca5208b90091a5ea995b2e291",
       "bytes": 14934
     },
     "creator-area.css": {
@@ -41,7 +41,7 @@
       "bytes": 1874
     },
     "sw.js": {
-      "sha256": "c6af4cc0f5c2e2560783263e1262bd191bef62d1ae5b0c4a217116955509636a",
+      "sha256": "b18daca400cf4bde281174910c910b19d78100e440452cfef8e01ecf8390e79a",
       "bytes": 2900
     },
     "manifest.json": {
@@ -49,7 +49,7 @@
       "bytes": 1715
     },
     "settings.js": {
-      "sha256": "4fc495b767a25675cb89e8fe2630665a97daceb3fd5870a9674951073843cc8c",
+      "sha256": "a83e8f96bcb6665e87fcbe21af82b1aca50c8b55f7798b971a9b3c7e07fde42e",
       "bytes": 42828
     },
     "settings.css": {
@@ -69,16 +69,16 @@
       "bytes": 2274
     },
     "home.js": {
-      "sha256": "86b9759f66c4133daab9398fb68233d137e41f6fdc7505f35b37d47385341fb6",
-      "bytes": 84376
+      "sha256": "64c1e99a5301177079410bd82c233efef41f156f6aa5accb11cba61cc258cae1",
+      "bytes": 84613
     },
     "auth.js": {
-      "sha256": "54afe4c08da6c5a5c91b8dbee5cbdfa283884ad8242df28a2a02be453d73517f",
-      "bytes": 60503
+      "sha256": "03e19478a783f351f8f124489cf37dced41f106db217fd6a082acbed2617eebe",
+      "bytes": 63285
     },
     "lunia-ai.js": {
-      "sha256": "0a1a8b8817cc7a108d7f6a6740bad075dc7ecceaad26db009647e7385f15b7de",
-      "bytes": 110780
+      "sha256": "3e63005728d01cd5d61777338dd4457d8f664770b69dcbbaffe8453572572793",
+      "bytes": 110862
     },
     "moon-standard.js": {
       "sha256": "bb3125d84ab32fa261f5fab2496b975c8dcf924c7b9e8af8235b97bfb21dfde4",
@@ -93,8 +93,8 @@
       "bytes": 9595
     },
     "help.js": {
-      "sha256": "0c9855ed8a197b09a4c390059829e7235a72d96aeb4c18b118f17769517da3f4",
-      "bytes": 47723
+      "sha256": "18a4cc5b47d3bc2855802ee57e770b2ebd53ef0c867fc7b49cde84be4f5ead46",
+      "bytes": 47820
     },
     "doc-tools.js": {
       "sha256": "469fda165847b4f1f51fd293015fa70123b2d609768b7f6c9a9ab1e14d2d15ee",
@@ -181,12 +181,12 @@
       "bytes": 246
     },
     "cloud.js": {
-      "sha256": "00579d59fa1e7697088d75bb5e076472057363834d34fc54d4b10c86dd086bac",
-      "bytes": 30552
+      "sha256": "d66afbed7e1afdfde7f09dafa45018c5760ddfd0e8beafb10406df42e9586c48",
+      "bytes": 34045
     },
     "cloud.css": {
-      "sha256": "1000abb9a8bbf83dfb6a97cd7a8489c0b23abcd05a9aa2858e2f441f9b29fcb3",
-      "bytes": 1220
+      "sha256": "1e8de0dcb0334ba66ea419bea1b2ad601fdff569d84f1c97b49fea4f534ba43e",
+      "bytes": 1758
     },
     "firestore.rules": {
       "sha256": "844361fa179b142cf8431ff3514520875f29801979bc5c2f69539f5621622fbc",
