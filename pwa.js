@@ -1,4 +1,4 @@
-/* Lunexia v135 PWA — instalar, navegação inferior e atualização automática segura.
+/* Lunexia v136 PWA — instalar, navegação inferior e atualização automática segura.
    Não altera funções existentes; só adiciona instalação e atalhos. */
 (function(){
 'use strict';
@@ -10,9 +10,9 @@ var LABELS={
 function lang(){var l='';try{l=localStorage.getItem('lunexia.lang')||''}catch(e){} l=String(l).toLowerCase().slice(0,2); if(!LABELS[l])l=String(navigator.language||'pt').toLowerCase().slice(0,2); return LABELS[l]?l:'pt'}
 var t=function(){return LABELS[lang()]};
 var UPDATE_LABELS={
- pt:{ready:'Nova versão da Lunexia pronta.',reload:'Atualizar agora',later:'Depois',dirty:'Há edição não salva. Salve o rascunho ou confirme recarregar e perder só esta edição aberta.',shell:'Atualize o aplicativo Lunexia: esta versão antiga do app pode bloquear o login com Google. Instale o APK novo por cima; seus dados ficam.'},
- en:{ready:'A new Lunexia version is ready.',reload:'Update now',later:'Later',dirty:'There is an unsaved edit. Save the draft or confirm reloading and losing only this open edit.',shell:'Update the Lunexia app: this old app version may block Google sign-in. Install the new APK over it; your data stays.'},
- es:{ready:'Nueva versión de Lunexia lista.',reload:'Actualizar ahora',later:'Después',dirty:'Hay una edición sin guardar. Guarda el borrador o confirma recargar y perder solo esta edición abierta.',shell:'Actualiza la aplicación Lunexia: esta versión antigua puede bloquear el acceso con Google. Instala el APK nuevo encima; tus datos quedan.'}
+ pt:{ready:'Nova versão da Lunexia pronta.',updating:'Atualizando a Lunexia…',reload:'Atualizar agora',later:'Depois',dirty:'Há edição não salva. Salve o rascunho ou confirme recarregar e perder só esta edição aberta.',shell:'Atualize o aplicativo Lunexia: esta versão antiga do app pode bloquear o login com Google. Instale o APK novo por cima; seus dados ficam.'},
+ en:{ready:'A new Lunexia version is ready.',updating:'Updating Lunexia…',reload:'Update now',later:'Later',dirty:'There is an unsaved edit. Save the draft or confirm reloading and losing only this open edit.',shell:'Update the Lunexia app: this old app version may block Google sign-in. Install the new APK over it; your data stays.'},
+ es:{ready:'Nueva versión de Lunexia lista.',updating:'Actualizando Lunexia…',reload:'Actualizar ahora',later:'Después',dirty:'Hay una edición sin guardar. Guarda el borrador o confirma recargar y perder solo esta edición abierta.',shell:'Actualiza la aplicación Lunexia: esta versión antigua puede bloquear el acceso con Google. Instala el APK nuevo encima; tus datos quedan.'}
 };
 function ut(){return UPDATE_LABELS[lang()]}
 function shellVersion(){var m=String(navigator.userAgent||'').match(/LunexiaApp\/(\d+)\.(\d+)/);return m?Number(m[1])*100+Number(m[2]):0}
@@ -66,6 +66,10 @@ function showUpdateBanner(version,shellOnly){
   go.style.cssText='background:#f5c451;color:#17113d;border:0;border-radius:999px;padding:9px 16px;font-weight:800';
   go.addEventListener('click',function(){
    if(isDirty()&&!window.confirm(ut().dirty))return;
+   bar.remove();updateShownFor=0;
+   var toast=document.createElement('div');toast.className='lx-updating-toast';toast.setAttribute('role','status');
+   toast.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:100001;max-width:560px;margin:auto;background:linear-gradient(135deg,#17113d,#3b1d7a);color:#fff;border:1px solid #f5c451;border-radius:16px;padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,.45);font:600 14px system-ui,sans-serif;text-align:center';
+   toast.textContent='🌙 '+ut().updating;document.body.appendChild(toast);
    reloadOnceForVersion(version,true);
   });row.appendChild(go);
  }
@@ -179,7 +183,7 @@ document.addEventListener('lunexia:langchange',function(){setTimeout(relabel,0)}
 window.addEventListener('lunexia:langchange',function(){setTimeout(relabel,0)});
 window.addEventListener('storage',function(e){if(e.key==='lunexia.lang')relabel()});
 
-function init(){makeBottomNav();paintGate();relabel();[600,1800,3400].forEach(function(ms){setTimeout(function(){paintGate();relabel()},ms)});window.addEventListener('resize',relabel);if(window.MutationObserver){new MutationObserver(paintGate).observe(document.body,{childList:true,subtree:true})}
+function init(){makeBottomNav();paintGate();relabel();[600,1800,3400].forEach(function(ms){setTimeout(function(){paintGate();relabel()},ms)});window.addEventListener('resize',relabel);if(window.MutationObserver){var gateMo=new MutationObserver(function(){paintGate();if(!document.querySelector('#lxGate'))gateMo.disconnect()});gateMo.observe(document.body,{childList:true,subtree:true});setTimeout(function(){gateMo.disconnect()},30000)}
  if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   navigator.serviceWorker.register('sw.js').then(function(reg){swRegistration=reg;
    function upd(force){if(!force&&Date.now()-lastUpdateCheck<UPDATE_CHECK_COOLDOWN)return;if(reg&&reg.update)reg.update().catch(function(){});checkVersion(force)}
