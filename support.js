@@ -145,6 +145,7 @@ function saveTicket(root){
   ticket.attachment=null;list[0]=ticket;writeTickets(list);
  }
  renderHistory(root);
+ try{if(window.LunexiaNotify)window.LunexiaNotify('support','Chamado '+ticket.protocol+' registrado. A resposta do suporte aparecerá aqui e no seu e-mail.','Suporte Lunexia')}catch(e){}
  return ticket;
 }
 function renderHistory(root){

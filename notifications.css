@@ -1,0 +1,15 @@
+.lx-notif-btn{position:relative!important;display:inline-flex!important;align-items:center;justify-content:center;width:46px;height:46px;padding:0!important;border-radius:999px!important;background:linear-gradient(135deg,#1b2450,#5b3ea8 60%,#a78bfa)!important;border:1px solid rgba(245,197,66,.65)!important;box-shadow:0 6px 18px rgba(91,62,168,.45)}
+.lx-bell{font-size:21px;line-height:1;filter:drop-shadow(0 0 6px rgba(245,197,66,.8))}
+.lx-notif-badge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#f5c542;color:#241a00;font:700 12px/20px system-ui;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.lx-notif-panel{position:fixed;top:76px;right:14px;z-index:9999;width:min(380px,calc(100vw - 28px));max-height:min(70vh,560px);overflow:auto;border-radius:20px;padding:14px;background:linear-gradient(160deg,#141b3d,#2a1e5c);color:#f4f1ff;border:1px solid rgba(167,139,250,.55);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.lx-notif-panel header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.lx-notif-panel header button{background:rgba(255,255,255,.1);color:inherit;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 10px;cursor:pointer}
+.lx-notif-item{display:flex;gap:10px;padding:11px;border-radius:14px;cursor:pointer;background:rgba(255,255,255,.05);margin-bottom:8px}
+.lx-notif-item.unread{background:rgba(245,197,66,.14);outline:1px solid rgba(245,197,66,.4)}
+.lx-notif-item p{margin:3px 0;color:#d9d2ff;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.lx-notif-item small{color:#b7aee0}.lx-notif-ico{font-size:20px}.lx-notif-empty{color:#d9d2ff}
+.lx-notif-panel footer{color:#b7aee0;font-size:12px;line-height:1.45;padding-top:4px}
+@media(max-width:560px){.lx-notif-panel{top:68px;right:8px}.lx-notif-btn{width:42px;height:42px}}
+.lx-notif-panel,.lx-notif-panel strong{color:#f4f1ff!important}
+.lx-notif-item p{color:#e6e0ff!important}
+.lx-notif-panel header strong{color:#f5c542!important}

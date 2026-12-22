@@ -1,0 +1,13 @@
+.lx-robotinha-img{background:transparent!important}
+.lx-robot-editor{margin-top:18px;padding:16px;border-radius:20px;border:1px solid rgba(167,139,250,.55);background:linear-gradient(160deg,rgba(27,36,80,.92),rgba(91,62,168,.85));color:#f4f1ff!important}
+.lx-robot-editor h3{color:#f5c542!important;margin:0 0 6px}.lx-robot-editor p{color:#e6e0ff!important;margin:0 0 12px}
+.lx-robot-preview{display:flex;justify-content:center;padding:12px;border-radius:16px;background:repeating-conic-gradient(rgba(255,255,255,.16) 0 25%,rgba(255,255,255,.05) 0 50%) 0 0/24px 24px}
+.lx-robot-preview img{width:min(240px,70vw);height:auto;background:transparent}
+.lx-robot-outfits{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.lx-robot-outfits button{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:9px 13px;cursor:pointer}
+.lx-robot-outfits button.is-selected{background:#f5c542;color:#241a00;font-weight:700;border-color:#f5c542}
+.lx-robot-colors{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-bottom:14px}
+.lx-robot-colors button{width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.6);cursor:pointer;padding:0}
+.lx-robot-colors button.is-selected{outline:3px solid #f5c542;outline-offset:2px}
+.lx-robot-colors input{width:44px;height:36px;border:0;background:transparent;cursor:pointer}
+.lx-robot-download{background:linear-gradient(135deg,#f5c542,#f59e0b);color:#241a00;font-weight:700;border:0;border-radius:999px;padding:11px 16px;cursor:pointer}
