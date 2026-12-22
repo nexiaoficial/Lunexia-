@@ -732,6 +732,7 @@ function profileInfo(){
  var pic=(u&&u.picture)||'';
  return {name:name,pic:pic,initial:name?name.trim().charAt(0).toUpperCase():'🌙'};
 }
+function lxBrandLetters(){return 'Lunexia'.split('').map(function(ch,i){return '<span class="lx-brand-letter" style="animation-delay:'+(i*0.12)+'s">'+ch+'</span>';}).join('')+'<span class="lx-brand-dot">.</span>';}
 function renderTopbar(){
  var bar=document.querySelector('.topbar');if(!bar)return;
  var L=t(),info=profileInfo();
@@ -743,7 +744,7 @@ function renderTopbar(){
  if(!right){
   right=document.createElement('div');right.className='lx-top-right';
   right.innerHTML='<span class="lx-top-logo">'+
-   '<span class="lx-top-brand" aria-label="Lunexia">Lunexia<span>.</span></span></span>'+
+   '<span class="lx-top-brand" aria-label="Lunexia">'+lxBrandLetters()+'</span></span>'+
    '<button type="button" class="lx-profile-btn lx-top-arrow" data-lx-profile aria-haspopup="menu" aria-expanded="false"></button>';
   bar.appendChild(right);
   right.querySelector('[data-lx-profile]').addEventListener('click',function(e){
@@ -757,29 +758,22 @@ function renderTopbar(){
  if(!clientAi){
   clientAi=document.createElement('button');clientAi.type='button';
   clientAi.className='lx-top-client-ai';clientAi.innerHTML='<img alt="">';
-  clientAi.addEventListener('click',function(){
-   if(window.LunexiaSettings&&window.LunexiaSettings.open)window.LunexiaSettings.open('lunia');
-   else if(window.showView)window.showView('settings');});
+  clientAi.setAttribute('aria-haspopup','menu');clientAi.setAttribute('aria-expanded','false');
+  clientAi.addEventListener('click',function(e){toggleProfileMenu(e.currentTarget);});
   right.insertBefore(clientAi,right.firstChild);
  }
- var character=null;
- try{character=window.LunexiaCharacter&&window.LunexiaCharacter.read?window.LunexiaCharacter.read():null;}catch(e){}
+ /* IA oficial: a boneca Modelo 2 colocada no site/aplicativo (Amanda 21/12).
+    O personagem criado pela cliente fica no criador, sem trocar a IA oficial. */
  var aiImg=clientAi.querySelector('img');
- if(character&&character.customized&&window.LunexiaCharacter.dataUrl){
-  aiImg.src=window.LunexiaCharacter.dataUrl(character);
-  clientAi.classList.add('is-custom');clientAi.classList.remove('is-empty');
-  clientAi.title=character.name||'Minha IA';
-  clientAi.setAttribute('aria-label',(lang()==='en'?'My AI: ':lang()==='es'?'Mi IA: ':'Minha IA: ')+(character.name||'Lunia'));
- }else{
-  var fabImg=document.querySelector('.lunia-fab img');
-  if(fabImg&&fabImg.getAttribute('src'))aiImg.src=fabImg.getAttribute('src');
-  clientAi.classList.remove('is-custom');clientAi.classList.add('is-empty');
-  clientAi.title=lang()==='en'?'Create my AI':lang()==='es'?'Crear mi IA':'Criar minha IA';
-  clientAi.setAttribute('aria-label',clientAi.title);
- }
- var logoImg=right.querySelector('.lx-top-logo');if(logoImg)logoImg.innerHTML='<span class="lx-top-brand" aria-label="Lunexia">Lunexia<span>.</span></span>';
+ var fabImg=document.querySelector('.lunia-fab img')||document.querySelector('#luniaOfficialImg');
+ if(fabImg&&fabImg.getAttribute('src'))aiImg.src=fabImg.getAttribute('src');
+ aiImg.alt='Lunia';
+ clientAi.classList.remove('is-custom','is-empty');clientAi.classList.add('is-official');
+ clientAi.title=lang()==='en'?'Lunia — account options':lang()==='es'?'Lunia — opciones de la cuenta':'Lunia — opções da conta';
+ clientAi.setAttribute('aria-label',clientAi.title);
+ var logoImg=right.querySelector('.lx-top-logo');if(logoImg)logoImg.innerHTML='<span class="lx-top-brand" aria-label="Lunexia">'+lxBrandLetters()+'</span>';
  var brand=right.querySelector('.lx-top-brand');
- if(brand)brand.innerHTML='Lunexia<span>.</span>';
+ if(brand&&!brand.querySelector('.lx-brand-letter'))brand.innerHTML=lxBrandLetters();
  var create=document.querySelector('[data-lx-create]');
  if(create&&create.parentElement!==right){
   create.classList.add('lx-create-top');
@@ -794,8 +788,9 @@ function toggleProfileMenu(anchor){
  menu.id='lxProfileMenu';menu.className='lx-profile-menu';menu.setAttribute('role','menu');
  menu.innerHTML='<strong>'+esc(info.name||L.account)+'</strong>'+
   '<button type="button" role="menuitem" data-pm="account">'+officialLunia('lx-lunia-official small')+esc(L.myAccount)+'</button>'+
+  '<button type="button" role="menuitem" data-pm="myai">'+officialLunia('lx-lunia-official small')+esc(lang()==='en'?'Create / edit my AI':lang()==='es'?'Crear / editar mi IA':'Criar / editar minha IA')+'</button>'+
   '<button type="button" role="menuitem" data-pm="settings">'+icon('settings','small')+esc(L.settings)+'</button>'+
-  '<button type="button" role="menuitem" data-pm="account">'+icon('home','small')+esc(L.logout)+'</button>';
+  '<button type="button" role="menuitem" data-pm="logout">'+icon('home','small')+esc(L.logout)+'</button>';
  document.body.appendChild(menu);
  anchor.setAttribute('aria-expanded','true');
  var r=anchor.getBoundingClientRect();
@@ -805,6 +800,8 @@ function toggleProfileMenu(anchor){
   b.addEventListener('click',function(){menu.remove();
    anchor.setAttribute('aria-expanded','false');
    if(b.dataset.pm==='settings'){if(window.showView)window.showView('settings');}
+   else if(b.dataset.pm==='myai'){if(window.LunexiaSettings&&window.LunexiaSettings.open)window.LunexiaSettings.open('lunia');else if(window.showView)window.showView('settings');}
+   else if(b.dataset.pm==='logout'){if(window.LunexiaAuth&&window.LunexiaAuth.signOut)window.LunexiaAuth.signOut();}
    else{var av=document.querySelector('#avatarInitial');if(av)av.click();}
   });});
  setTimeout(function(){document.addEventListener('click',function close(e){

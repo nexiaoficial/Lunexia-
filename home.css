@@ -816,3 +816,24 @@ html[data-lx-theme="light"] .topbar .lx-top-brand{
  .lx-create-top{padding:0 13px!important}
  #appTitle{font-size:1.18rem;max-width:31vw}
 }
+
+/* ===== v122: nome Lunexia animado (letras em onda + brilho na paleta) ===== */
+.topbar .lx-top-brand .lx-brand-letter{display:inline-block;
+ background:linear-gradient(100deg,#8fb7ff 0%,#7c6cff 30%,#d8b4fe 55%,#f7c873 80%,#8fb7ff 100%);
+ background-size:220% 100%;-webkit-background-clip:text;background-clip:text;
+ color:transparent;-webkit-text-fill-color:transparent;
+ animation:lx-brand-shine 5.5s ease-in-out infinite,lx-brand-wave 2.8s ease-in-out infinite}
+.topbar .lx-top-brand .lx-brand-dot{display:inline-block;color:#f7c873;-webkit-text-fill-color:#f7c873;
+ animation:lx-brand-dot 2.8s ease-in-out infinite}
+@keyframes lx-brand-wave{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes lx-brand-dot{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.45);opacity:1}}
+html[data-lx-theme="light"] .topbar .lx-top-brand .lx-brand-letter{
+ background-image:linear-gradient(100deg,#172554 0%,#6d28d9 34%,#a855f7 58%,#b45309 82%,#172554 100%)}
+.brand-text{background:linear-gradient(100deg,#8fb7ff,#7c6cff 30%,#d8b4fe 55%,#f7c873 80%,#8fb7ff);
+ background-size:220% 100%;-webkit-background-clip:text;background-clip:text;
+ color:transparent;-webkit-text-fill-color:transparent;animation:lx-brand-shine 5.5s ease-in-out infinite}
+.lx-top-client-ai.is-official{cursor:pointer}
+.lx-top-client-ai.is-official:hover img{transform:scale(1.06)}
+.lx-top-client-ai img{transition:transform .25s ease}
+@media(prefers-reduced-motion:reduce){
+ .topbar .lx-top-brand .lx-brand-letter,.topbar .lx-top-brand .lx-brand-dot,.brand-text{animation:none}}
