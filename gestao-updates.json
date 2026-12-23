@@ -5,20 +5,20 @@
     "equipe": {
       "versionCode": 27,
       "versionName": "2.7",
-      "contentVersion": 4,
+      "contentVersion": 5,
       "contentUrl": "https://lunexia.pages.dev/gestao/equipe/",
-      "contentHash": "a703da90274196ff2c2a5594432c79c53bbd0e7f6e71a0c0ad0e6cd9f2623b58",
+      "contentHash": "2377ec158fb99de3d0baef1c141b0ab3e74ad6ff36d024a90383f5d054d7edbc",
       "downloadUrl": "https://muse.ai/files/1588312574358297/2198758327507779/upv92nbakqe7knlqxaxbmyht/Equipe-Lunexia-v2.7.apk",
-      "notes": "Grupo completo estilo WhatsApp adaptado Lunexia: dados do grupo, participantes/admins, perfil, mídia, temporárias, tranca, favoritos, silenciar, bloquear, enquete e anexo. Funcionários respondem conforme a chefe fala, só nome e resposta humanizada. Atualizar agora, sem baixar outra versão."
+      "notes": "Lunia gerente cursada 🎓 no perfil. Atualizar agora."
     },
     "orcamentos": {
       "versionCode": 25,
       "versionName": "2.5",
-      "contentVersion": 4,
+      "contentVersion": 5,
       "contentUrl": "https://lunexia.pages.dev/gestao/orcamentos/",
-      "contentHash": "8b0ecf090f67add36c5c12d8dcad7620484418c8a024e14fde5d7c27720e1a72",
+      "contentHash": "2a74e7283896002b3b16b88c4dbdd11e5ee4e9a409e4cd6286ef5fc12261364e",
       "downloadUrl": "https://muse.ai/files/1588312574358297/1836400280985873/pyhmfwl0u86cy6q5c1tim7ao/Orcamentos-Lunexia-v2.5.apk",
-      "notes": "Grupo completo estilo WhatsApp adaptado Lunexia: dados do grupo, participantes/admins, perfil, mídia, temporárias, tranca, favoritos, silenciar, bloquear, enquete e anexo. Funcionários respondem conforme a chefe fala, só nome e resposta humanizada. Atualizar agora, sem baixar outra versão."
+      "notes": "Lunia gerente cursada 🎓 no perfil. Atualizar agora."
     }
   }
 }

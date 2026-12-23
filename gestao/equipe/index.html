@@ -94,7 +94,7 @@ body.modal-open{overflow:hidden}
 
 <header><img src="confraternizacao-equipe.jpg" alt="Amanda e Lunia com toda a equipe Lunexia em confraternização" style="width:100%;max-height:280px;object-fit:cover;border-radius:22px;border:2px solid #ffd76a">
 <h1>Equipe Lunexia <span class="small">v2.7</span></h1><div class="sub">Time de Agentes · Lunia com Amanda · funciona offline</div>
-<div class="hier"><span class="pill gold">👑 Amanda · Chefe/dona</span><span class="pill">🌙 Lunia · Gerente</span><span class="pill">24 funcionários · 10 setores</span></div></header>
+<div class="hier"><span class="pill gold">👑 Amanda · Chefe/dona</span><span class="pill">🌙 Lunia · Gerente cursada 🎓</span><span class="pill">24 funcionários · 10 setores</span></div></header>
 <main>
 <section id="equipe" class="tab on">
  <div class="card"><h3>⚡ Atalhos</h3>
@@ -123,7 +123,7 @@ body.modal-open{overflow:hidden}
 
 <section id="aprovacoes" class="tab">
  <h2>💡 Caixa de ideias da equipe</h2>
- <p class="muted">Ideias dos funcionários: primeiro passam pela Lunia gerente; as escaladas chegam para você, chefe, com notificação.</p>
+ <p class="muted">Ideias dos funcionários: primeiro passam pela Lunia gerente cursada 🎓; as escaladas chegam para você, chefe, com notificação.</p>
  <div id="ideias"></div>
  <h2>✅ Aprovações</h2>
  <p class="muted">Marque o que já decidiu. Fica salvo neste celular.</p>
@@ -316,7 +316,7 @@ function vidaDe(nome){
 }
 function vidaTexto(f){const v=vidaDe(f[0]);
  return `🌅 Vida simulada no app: personalidade ${v.personalidade} · humor ${v.humor} · energia ${v.energia}% · hobby: ${v.hobby} · ${v.familia} · aniversário ${v.aniversario}${v.anivHoje?' 🎂 HOJE!':''} · rotina: ${v.rotina}`;}
-const LUNIA=["Lunia","Gerente da equipe","Gerência","faces/lunia.jpg","Coordena os 25 agentes para a chefe Amanda."];
+const LUNIA=["Lunia","Gerente cursada 🎓 da equipe","Gerência","faces/lunia.jpg","Coordena os 25 agentes para a chefe Amanda."];
 const TODOS=[LUNIA,...FUNCIONARIOS];
 const byName=n=>TODOS.find(f=>f[0]===n);
 const KEY='equipe-lunexia-v2';
@@ -431,7 +431,7 @@ const IDEIAS={
 function resposta(f,txt){
  const t=txt.toLowerCase();
  const ideia=IDEIAS[f[2]]||IDEIAS['Gerência'];
- if(/ideia|melhor|sugest/.test(t))return `💡 Minha ideia de melhoria (${f[1]}): ${ideia}\n\nSe aprovar, eu registro na caixa de ideias para a Lunia gerente avaliar — ou escalo direto para você, chefe. É só tocar nos botões acima do chat.`;
+ if(/ideia|melhor|sugest/.test(t))return `💡 Minha ideia de melhoria (${f[1]}): ${ideia}\n\nSe aprovar, eu registro na caixa de ideias para a Lunia gerente cursada 🎓 avaliar — ou escalo direto para você, chefe. É só tocar nos botões acima do chat.`;
  if(/problema|trav|erro|bug|falha/.test(t))return `⚠️ Na minha área (${f[2]}), o ponto de atenção hoje: ${f[4]} Se algo travar, me conta o que você viu na tela que eu registro, priorizo e levo para a gerente com o passo a passo do erro. Nada de fingir que está pronto sem prova no seu celular.`;
  if(/relat|resumo|status|andamento/.test(t))return `📊 Relatório — ${f[0]} (${f[1]}):\n• Foco: ${f[4]}\n• Situação: ${empState(f[0]).status}\n• Próximo passo: ${ideia}\n• Preciso da chefe: só se houver decisão nova, gasto ou modelo visual para aprovar.`;
  if(/fez|hoje|trabalh/.test(t))return `✅ Hoje eu cuidei da minha frente: ${f[4]} A gerente Lunia consolida tudo no fechamento das 22h. Se quiser, peço um relatório completo agora.`;
@@ -474,7 +474,7 @@ function registrarIdeia(f,origem){
 function enviarIdeiaGerente(){if(!curChat)return;const f=byName(curChat);
  if(f[0]==='Lunia'){toast('Você já está falando com a gerente 🌙');return}
  registrarIdeia(f,'gerente');
- pushMsg(curChat,'func','💡 Ideia enviada para a Lunia gerente avaliar. Ela consolida e leva para você o que valer a pena, chefe.');
+ pushMsg(curChat,'func','💡 Ideia enviada para a Lunia gerente cursada 🎓 avaliar. Ela consolida e leva para você o que valer a pena, chefe.');
  renderMsgs();toast('Ideia na caixa da gerente 💡')}
 function escalarChefe(){if(!curChat)return;const f=byName(curChat);
  registrarIdeia(f,'chefe');

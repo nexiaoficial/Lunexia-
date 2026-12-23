@@ -83,11 +83,11 @@ body.modal-open{overflow:hidden}
 
 <header><img src="logo-orcamentos.jpg" alt="Orçamentos Lunexia" style="width:96px;height:96px;border-radius:24px;border:2px solid #f5c542;float:right;margin-left:12px">
 <h1><span class="moon">🌙</span> Orçamentos Lunexia <span class="small">v2.5</span></h1>
-<div class="sub">Amanda chefe · Lunia gerente · equipe de orçamentos trabalhando<br>Offline · dados neste celular (nuvem opcional em Ajustes)</div></header>
+<div class="sub">Amanda chefe · Lunia gerente cursada 🎓 · equipe de orçamentos trabalhando<br>Offline · dados neste celular (nuvem opcional em Ajustes)</div></header>
 <main>
 <section id="tab-empresas">
- <div class="card" style="padding:10px"><img src="amanda-com-equipe-orcamentos.jpg" alt="Amanda chefe com Lunia gerente e a equipe de Orçamentos Lunexia" style="width:100%;height:auto;display:block;border-radius:16px;border:2px solid #f5c542">
- <p class="sub" style="margin:8px 4px 2px">👑 Amanda chefe/dona · 🌙 Lunia gerente · equipe de Orçamentos</p></div>
+ <div class="card" style="padding:10px"><img src="amanda-com-equipe-orcamentos.jpg" alt="Amanda chefe com Lunia gerente cursada 🎓 e a equipe de Orçamentos Lunexia" style="width:100%;height:auto;display:block;border-radius:16px;border:2px solid #f5c542">
+ <p class="sub" style="margin:8px 4px 2px">👑 Amanda chefe/dona · 🌙 Lunia gerente cursada 🎓 · equipe de Orçamentos</p></div>
  <div class="grid">
   <div class="card"><div class="lbl">Empresas no funil</div><div class="big" id="st-total">–</div></div>
   <div class="card"><div class="lbl">Retorno vencido/hoje</div><div class="big" id="st-due">–</div></div>
@@ -163,8 +163,8 @@ body.modal-open{overflow:hidden}
 
 <section id="tab-equipe" class="hidden">
  <div class="card"><h3>👑 Equipe elite de Orçamentos</h3>
- <img src="amanda-com-equipe-orcamentos.jpg" alt="Amanda chefe com Lunia gerente e os cinco especialistas" style="width:100%;height:auto;border-radius:18px;border:2px solid #f5c542;margin:8px 0 12px">
- <p class="sub">Amanda chefe/dona → Lunia gerente → 5 especialistas</p>
+ <img src="amanda-com-equipe-orcamentos.jpg" alt="Amanda chefe com Lunia gerente cursada 🎓 e os cinco especialistas" style="width:100%;height:auto;border-radius:18px;border:2px solid #f5c542;margin:8px 0 12px">
+ <p class="sub">Amanda chefe/dona → Lunia gerente cursada 🎓 → 5 especialistas</p>
  <div id="team"></div></div>
  <div class="card"><h3>Agenda de retornos</h3><div id="agenda"></div>
  <button class="sec" onclick="lembretesRetorno()">🔔 Ativar lembretes de retorno</button></div>
@@ -297,7 +297,7 @@ const SEED=[
  {id:6,nome:'SOFT Contabilidade',status:'Convite de teste enviado',fone:'',func:'',envio:'2026-12-21',retorno:'2026-12-28',obs:'Convite de teste enviado em 21/12.',hist:[]},
  {id:7,nome:'SKEMA Business School (BH)',status:'Convite de teste enviado',fone:'',func:'',envio:'2026-12-21',retorno:'2026-12-28',obs:'Convite de teste enviado em 21/12. Tom educação/comunidade.',hist:[]}
 ];
-const TEAM=[["Lunia","Gerente da equipe","logo-orcamentos.jpg","Coordena os especialistas para a chefe Amanda."],
+const TEAM=[["Lunia","Gerente cursada 🎓 da equipe","logo-orcamentos.jpg","Coordena os especialistas para a chefe Amanda."],
 ["Nia Santos","Analista de Orçamentos","faces/f15.jpg","Calcula só pela tabela oficial."],
 ["Mei Chen","Precificador","faces/f16.jpg","Proposta clara, curta e honesta."],
 ["Lucas Ferreira","Follow-up/Retornos","faces/f17.jpg","Status, próximo passo e retorno."],
@@ -486,7 +486,7 @@ function registrarIdeia(f,origem){const ideia={id:'i'+Date.now(),autor:f[0],func
 function enviarIdeiaGerente(){if(!curChat)return;const f=byName(curChat);
  if(f[0]==='Lunia')return toast('Você já está falando com a gerente 🌙');
  registrarIdeia(f,'gerente');
- pushMsg(curChat,'func','💡 Ideia enviada para a Lunia gerente avaliar.');renderMsgs();toast('Ideia na caixa da gerente 💡')}
+ pushMsg(curChat,'func','💡 Ideia enviada para a Lunia gerente cursada 🎓 avaliar.');renderMsgs();toast('Ideia na caixa da gerente 💡')}
 function escalarChefe(){if(!curChat)return;const f=byName(curChat);
  registrarIdeia(f,'chefe');
  pushMsg(curChat,'func','👑 Escalado direto para você, chefe Amanda. Está na caixa de ideias aguardando decisão.');
