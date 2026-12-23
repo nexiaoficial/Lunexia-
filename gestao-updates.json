@@ -1,10 +1,10 @@
 {
   "apps": {
     "equipe": {
-      "downloadUrl": "https://muse.ai/files/1588312574358297/29595049280147475/3znm4yhfd3frnx363279ksoh/Equipe-Lunexia-v2.3.apk",
-      "notes": "Ícone novo com a foto de confraternização da equipe. Instala por cima mantendo os dados.",
-      "versionCode": 23,
-      "versionName": "2.3"
+      "downloadUrl": "https://muse.ai/files/1588312574358297/2310996663624142/kb9uguknsaj261473na06mvn/Equipe-Lunexia-v2.4.apk",
+      "notes": "Grupo Família Lunexia estilo WhatsApp: tela opaca sem texto vazando, responder citando, reagir, fixar, editar/apagar, busca, foto/áudio simulados, online/digitando/visto, @menções, memória da conversa, emoções, conversas paralelas, vida comum e personalidades. Instala por cima mantendo os dados.",
+      "versionCode": 24,
+      "versionName": "2.4"
     },
     "orcamentos": {
       "downloadUrl": "https://muse.ai/files/1588312574358297/3012650162436441/aqvqjhh2s2ok083n2ac2zut6/Orcamentos-Lunexia-v2.2.apk",
