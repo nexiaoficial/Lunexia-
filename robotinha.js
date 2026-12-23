@@ -10,7 +10,7 @@ var OUTFITS=[['dress','Vestido orbital'],['gown','Vestido de gala'],['top','Blus
  ['uniform','Uniforme Lunexia']];
 var COLORS=['#7c3aed','#4f46e5','#db2777','#0ea5e9','#f59e0b','#d97706','#10b981','#1e293b','#f8fafc'];
 var DEFAULTS={gender:'female',outfit:'dress',color:'#7c3aed',shell:'#ede9fe',
- eyeColor:'#6d28d9',accessory:'moon',expression:'happy',style:'lunexia'};
+ eyeColor:'#6d28d9',accessory:'moon',expression:'happy',style:'lunexia',emotion:'alegria'};
 var PALETTES={
  female:{shell:'#ede9fe',color:'#7c3aed',eyeColor:'#6d28d9',accessory:'moon'},
  male:{shell:'#f7c873',color:'#b45309',eyeColor:'#92400e',accessory:'star'}};
@@ -23,6 +23,7 @@ function clean(v){
  v.color=hex(v.color,pal.color);v.shell=hex(v.shell,pal.shell);v.eyeColor=hex(v.eyeColor,pal.eyeColor);
  if(['moon','star','heart','bow','none'].indexOf(v.accessory)<0)v.accessory=pal.accessory;
  if(['happy','love','wink','surprised'].indexOf(v.expression)<0)v.expression='happy';
+ if(!/^[a-z]+$/.test(String(v.emotion||'')))v.emotion='alegria';
  if(['lunexia','anime','manga'].indexOf(v.style)<0)v.style='lunexia';
  return v;
 }
@@ -79,7 +80,9 @@ function svg(v){v=clean(Object.assign(read(),v||{}));
  +'<path d="M282 282q46 14 58 52" fill="none" stroke="'+arm+'" stroke-width="24" stroke-linecap="round"/><circle cx="344" cy="340" r="17" fill="'+shell+'" stroke="'+dark+'" stroke-width="5"/>'
  +body+bowtie+fx+'</svg>';}
 function dataUrl(v){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(v))}
-function apply(){var src=dataUrl();document.querySelectorAll('.lx-robotinha-img,[data-lx-robotinha]').forEach(function(img){img.src=src;img.style.background='transparent'});}
+var EMOTION_FILES={alegria:'01.jpg',inspiracao:'02.jpg',orgulho:'03.jpg',confianca:'04.jpg',diversao:'05.jpg',empolgacao:'06.jpg',criatividade:'07.jpg',seguranca:'08.jpg',calma:'09.jpg',comemoracao:'10.jpg',carinho:'11.jpg',concentracao:'12.jpg'};
+function emotionSrc(v){v=clean(Object.assign(read(),v||{}));return (window.LUNEXIA_EMOTION_IMAGES||{})[v.emotion]||''}
+function apply(){var src=emotionSrc();document.querySelectorAll('.lx-robotinha-img,[data-lx-robotinha]').forEach(function(img){img.src=src;img.style.background='transparent'});}
 function editor(host){if(!host||host.querySelector('.lx-robot-editor'))return;var v=read();
  var box=document.createElement('section');box.className='lx-robot-editor';
  box.innerHTML='<h3>🤖 Robotinha</h3><p>Feminina nas cores originais ou masculino na paleta dourada, sem fundo.</p>'
@@ -103,7 +106,7 @@ function editor(host){if(!host||host.querySelector('.lx-robot-editor'))return;va
  box.querySelector('[data-robot-custom]').addEventListener('input',function(e){v.color=e.target.value;save(v)});
  box.querySelector('.lx-robot-download').onclick=function(){var a=document.createElement('a');a.href=dataUrl(v);a.download='robotinha-lunexia-sem-fundo.svg';a.click()};}
 function init(){apply();}
-window.LunexiaRobotinha={svg:svg,dataUrl:dataUrl,editor:editor,read:read,save:save,
+window.LunexiaRobotinha={svg:svg,dataUrl:dataUrl,emotionSrc:emotionSrc,editor:editor,read:read,save:save,
  defaults:DEFAULTS,palettes:PALETTES,outfits:OUTFITS};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

@@ -19,7 +19,24 @@ var PALETTES={
 var DEFAULTS={name:'Robotinha',gender:'female',style:'lunexia',outfit:'dress',
  outfitColor:PALETTES.female.outfitColor,shell:PALETTES.female.shell,
  eyeColor:PALETTES.female.eyeColor,accessory:'moon',expression:'happy',
- personality:'warm',phrase:'',customized:false};
+ personality:'warm',phrase:'',emotion:'alegria',customized:false};
+
+var EMOTIONS=[
+ ['alegria','01.jpg','Alegria acolhedora','Warm joy','Alegría acogedora','happy'],
+ ['inspiracao','02.jpg','Inspiração','Inspiration','Inspiración','surprised'],
+ ['orgulho','03.jpg','Orgulho','Pride','Orgullo','happy'],
+ ['confianca','04.jpg','Confiança','Confidence','Confianza','happy'],
+ ['diversao','05.jpg','Diversão','Fun','Diversión','wink'],
+ ['empolgacao','06.jpg','Empolgação','Excitement','Entusiasmo','happy'],
+ ['criatividade','07.jpg','Criatividade','Creativity','Creatividad','happy'],
+ ['seguranca','08.jpg','Segurança ao apresentar','Presenting with confidence','Seguridad al presentar','happy'],
+ ['calma','09.jpg','Calma','Calm','Calma','happy'],
+ ['comemoracao','10.jpg','Comemoração','Celebration','Celebración','love'],
+ ['carinho','11.jpg','Carinho e acolhimento','Care and welcome','Cariño y acogida','love'],
+ ['concentracao','12.jpg','Concentração','Focus','Concentración','happy']];
+function emotionOf(id){return EMOTIONS.find(function(e){return e[0]===id;})||EMOTIONS[0];}
+function emotionName(e){return lang()==='en'?e[3]:(lang()==='es'?e[4]:e[2]);}
+function emotionSrc(id){return (window.LUNEXIA_EMOTION_IMAGES||{})[emotionOf(id)[0]]||'';}
 function defaultName(gender){return gender==='male'?'Robotinho':'Robotinha';}
 function outfitList(gender){
  var female=[
@@ -57,6 +74,7 @@ function migrate(raw){
  c.phrase=String(c.phrase||'').slice(0,180);
  if(!['lunexia','anime','manga'].includes(c.style))c.style='lunexia';
  if(!['happy','love','wink','surprised'].includes(c.expression))c.expression='happy';
+ c.emotion=emotionOf(c.emotion)[0];
  if(!['moon','star','heart','bow','none'].includes(c.accessory))c.accessory=PALETTES[c.gender].accessory;
  if(!['warm','professional','playful','calm','teacher'].includes(c.personality))c.personality='warm';
  ['outfitColor','shell','eyeColor'].forEach(function(k){
@@ -68,7 +86,7 @@ function read(id){
  catch(e){return migrate({});}}
 function robotData(c){return {gender:c.gender,outfit:c.outfit,color:c.outfitColor,
  shell:c.shell,eyeColor:c.eyeColor,accessory:c.accessory,
- expression:c.expression,style:c.style};}
+ expression:c.expression,style:c.style,emotion:c.emotion};}
 function save(data,id){
  data=migrate(data);data.customized=true;
  try{localStorage.setItem(key(id),JSON.stringify(data));}catch(e){}
@@ -133,6 +151,9 @@ function renderInto(host,opts){
    ['happy',L('Feliz','Happy','Feliz')],['love',L('Apaixonada','In love','Enamorada')],
    ['wink',L('Piscando','Winking','Guiñando')],['surprised',L('Surpresa','Surprised','Sorprendida')]],
    c.expression)+'</select>')+
+  field(L('Emoção da robotinha — toque para escolher','Little robot emotion — tap to choose','Emoción de la robotita — toca para elegir'),
+   '<input type="hidden" data-char="emotion" value="'+esc(c.emotion)+'"><div class="lx-emotion-grid" role="radiogroup" aria-label="'+esc(L('Emoções da robotinha','Little robot emotions','Emociones de la robotita'))+'">'+
+   EMOTIONS.map(function(e){return '<button type="button" role="radio" aria-checked="'+(c.emotion===e[0])+'" data-emotion="'+e[0]+'" class="lx-emotion-card'+(c.emotion===e[0]?' is-selected':'')+'"><img src="'+emotionSrc(e[0])+'" alt="" loading="lazy"><span>'+esc(emotionName(e))+'</span></button>';}).join('')+'</div>',true)+
   field(L('Roupa','Outfit','Ropa'),
    '<select data-char="outfit">'+options(outfitList(c.gender),c.outfit)+'</select>',true)+
   field(L('Cor da roupa','Outfit color','Color de la ropa'),
@@ -182,10 +203,10 @@ function renderInto(host,opts){
    btn.classList.toggle('is-selected',data[btn.dataset.swatchTarget]===btn.dataset.swatch);});}
  function preview(){
   var data=current();
-  host.querySelector('[data-char-stage]').innerHTML=svg(data);
+  host.querySelector('[data-char-stage]').innerHTML='<img class="lx-emotion-preview" src="'+emotionSrc(data.emotion)+'" alt="'+esc(emotionName(emotionOf(data.emotion)))+'">';
   host.querySelector('[data-char-name]').textContent=data.name;
   host.querySelector('[data-char-personality]').textContent=
-   personalityLabel(data.personality)+(data.phrase?' · “'+data.phrase+'”':'');
+   emotionName(emotionOf(data.emotion))+' · '+personalityLabel(data.personality)+(data.phrase?' · “'+data.phrase+'”':'');
   var saveBtn=host.querySelector('[data-char-save]');
   if(saveBtn&&!opts.signup)saveBtn.textContent=data.gender==='male'?
    L('Salvar robotinho','Save little robot','Guardar robotito'):
@@ -198,6 +219,13 @@ function renderInto(host,opts){
  host.querySelectorAll('[data-swatch]').forEach(function(btn){
   btn.addEventListener('click',function(){
    input(btn.dataset.swatchTarget).value=btn.dataset.swatch;preview();});});
+ host.querySelectorAll('[data-emotion]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+   input('emotion').value=btn.dataset.emotion;
+   input('expression').value=emotionOf(btn.dataset.emotion)[5];
+   host.querySelectorAll('[data-emotion]').forEach(function(x){
+    var on=x===btn;x.classList.toggle('is-selected',on);x.setAttribute('aria-checked',on);});
+   preview();status(L('Emoção escolhida: ','Emotion chosen: ','Emoción elegida: ')+emotionName(emotionOf(btn.dataset.emotion))+L('. Toque em Salvar robotinha para guardar.','. Tap Save little robot to keep it.','. Toca Guardar robotita para guardarla.'));});});
  input('gender').addEventListener('change',function(){
   var gender=input('gender').value,p=PALETTES[gender];
   var outfitSel=input('outfit'),oldOutfit=outfitSel.value;
@@ -247,7 +275,7 @@ function renderInto(host,opts){
   input('gender').dispatchEvent(new Event('change'));
   var values={
    style:pick(['lunexia','anime','manga']),
-   expression:pick(['happy','love','wink','surprised']),
+   emotion:pick(EMOTIONS.map(function(e){return e[0];})),expression:pick(['happy','love','wink','surprised']),
    outfit:pick(outfitList(gender).map(function(o){return o[0];})),
    outfitColor:gender==='male'?pick(['#b45309','#d97706','#92400e','#1e293b','#7c2d12']):
     pick(['#7c3aed','#4f46e5','#db2777','#0ea5e9','#9333ea']),
@@ -258,7 +286,7 @@ function renderInto(host,opts){
    accessory:gender==='male'?pick(['star','moon','none']):pick(['moon','heart','bow','star']),
    personality:pick(['warm','professional','playful','calm','teacher'])};
   Object.keys(values).forEach(function(k){if(input(k))input(k).value=values[k];});
-  preview();status(L('Novo visual sorteado. Salve se amar. ✨','New look rolled. Save it if you love it. ✨','Nuevo visual sorteado. Guárdalo si te encanta. ✨'));
+  host.querySelectorAll('[data-emotion]').forEach(function(x){var on=x.dataset.emotion===input('emotion').value;x.classList.toggle('is-selected',on);x.setAttribute('aria-checked',on);});preview();status(L('Novo visual sorteado. Salve se amar. ✨','New look rolled. Save it if you love it. ✨','Nuevo visual sorteado. Guárdalo si te encanta. ✨'));
  });
  host.querySelector('[data-char-restore]').addEventListener('click',function(){
   try{localStorage.removeItem(key(id));}catch(e){}
@@ -275,7 +303,7 @@ function init(){
  applyAvatar(read());
  [700,1800,3400].forEach(function(ms){setTimeout(function(){applyAvatar(read());},ms);});
 }
-window.LunexiaCharacter={renderInto:renderInto,read:read,save:save,svg:svg,
+window.LunexiaCharacter={renderInto:renderInto,read:read,save:save,svg:svg,emotions:EMOTIONS,emotionSrc:emotionSrc,
  dataUrl:dataUrl,applyAvatar:applyAvatar,defaults:DEFAULTS,palettes:PALETTES};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
 else init();

@@ -25,3 +25,10 @@
 .lx-character-form .lx-skin.is-selected{border-color:#f7c873;outline:3px solid rgba(247,200,115,.65);outline-offset:2px;transform:scale(1.08)}
 
 .lx-character-actions{padding-bottom:76px}
+.lx-emotion-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lx-emotion-card{padding:6px;border-radius:16px;border:2px solid rgba(196,181,253,.35);background:rgba(255,255,255,.08);color:inherit;font:inherit;font-weight:750;cursor:pointer;min-height:48px}
+.lx-emotion-card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:11px;margin-bottom:6px}
+.lx-emotion-card span{display:block;font-size:.86rem;line-height:1.2}
+.lx-emotion-card.is-selected{border-color:#f5c542;outline:3px solid rgba(245,197,66,.55);background:rgba(245,197,66,.16)}
+.lx-emotion-preview{display:block;width:100%;height:auto}
+@media(max-width:560px){.lx-emotion-grid{grid-template-columns:repeat(2,1fr)}}
