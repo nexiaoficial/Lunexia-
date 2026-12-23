@@ -5,20 +5,20 @@
     "equipe": {
       "versionCode": 27,
       "versionName": "2.7",
-      "contentVersion": 1,
+      "contentVersion": 2,
       "contentUrl": "https://lunexia.pages.dev/gestao/equipe/",
-      "contentHash": "6bea919092478571806ed0b882778e4e4c51863abb04e889818d23f4bb97256a",
+      "contentHash": "9289c204f827e32646bddc966b9e599906be0c700ae0db9c801470dedac3f47b",
       "downloadUrl": "https://muse.ai/files/1588312574358297/2198758327507779/upv92nbakqe7knlqxaxbmyht/Equipe-Lunexia-v2.7.apk",
-      "notes": "Última instalação por cima: depois, Atualizar agora atualiza sozinho, sem baixar outra versão, mantendo dados."
+      "notes": "Funcionários com vida humana completa: trabalho, metas, pedidos, reuniões com a chefe, espírito de equipe, sentimentos e memória. Toque em Atualizar agora — atualiza aqui mesmo, sem baixar outra versão, mantendo seus dados."
     },
     "orcamentos": {
       "versionCode": 25,
       "versionName": "2.5",
-      "contentVersion": 1,
+      "contentVersion": 2,
       "contentUrl": "https://lunexia.pages.dev/gestao/orcamentos/",
-      "contentHash": "23bade13700700204c2ff5ac961b1d240d58bf3800ec307a0d3b575a2c822cca",
+      "contentHash": "74ee2078f7d2fdce2008183d65b547b170dfe4247d952287bc33d89806e700a2",
       "downloadUrl": "https://muse.ai/files/1588312574358297/1836400280985873/pyhmfwl0u86cy6q5c1tim7ao/Orcamentos-Lunexia-v2.5.apk",
-      "notes": "Última instalação por cima: depois, Atualizar agora atualiza sozinho, sem baixar outra versão, mantendo dados."
+      "notes": "Funcionários com vida humana completa: trabalho, metas, pedidos, reuniões com a chefe, espírito de equipe, sentimentos e memória. Toque em Atualizar agora — atualiza aqui mesmo, sem baixar outra versão, mantendo seus dados."
     }
   }
 }
