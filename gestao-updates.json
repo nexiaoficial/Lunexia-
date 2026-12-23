@@ -1,16 +1,16 @@
 {
   "apps": {
     "equipe": {
-      "downloadUrl": "https://muse.ai/files/1588312574358297/2310996663624142/kb9uguknsaj261473na06mvn/Equipe-Lunexia-v2.4.apk",
-      "notes": "Grupo Família Lunexia estilo WhatsApp: tela opaca sem texto vazando, responder citando, reagir, fixar, editar/apagar, busca, foto/áudio simulados, online/digitando/visto, @menções, memória da conversa, emoções, conversas paralelas, vida comum e personalidades. Instala por cima mantendo os dados.",
-      "versionCode": 24,
-      "versionName": "2.4"
+      "downloadUrl": "https://muse.ai/files/1588312574358297/1475538744792059/bqj5dqdkm6cj9z9falpihuzu/Equipe-Lunexia-v2.5.apk",
+      "notes": "Grupo Família Lunexia estilo WhatsApp, conversas paralelas, vida comum e personalidades; ícone foto de confraternização; versão sincronizada (sem aviso repetido). Instala por cima mantendo os dados.",
+      "versionCode": 25,
+      "versionName": "2.5"
     },
     "orcamentos": {
-      "downloadUrl": "https://muse.ai/files/1588312574358297/3012650162436441/aqvqjhh2s2ok083n2ac2zut6/Orcamentos-Lunexia-v2.2.apk",
-      "notes": "Ícone novo com a foto da Amanda e a equipe de orçamentos. Instala por cima mantendo os dados.",
-      "versionCode": 22,
-      "versionName": "2.2"
+      "downloadUrl": "https://muse.ai/files/1588312574358297/1521113830208520/5jfn8lnzhau8l9n2sjaogioo/Orcamentos-Lunexia-v2.3.apk",
+      "notes": "Novo grupo Família Orçamentos estilo WhatsApp: responder citando, reagir, fixar, editar/apagar, busca, foto/áudio simulados, online/digitando/visto, @menções, conversas paralelas e vida comum dos especialistas; ícone foto da Amanda com a equipe. Instala por cima mantendo os dados.",
+      "versionCode": 23,
+      "versionName": "2.3"
     }
   },
   "note": "Manifesto de atualização dos apps Equipe e Orçamentos. Publicar na raiz do site (gestao-updates.json); a cada nova versão dos apps, atualizar versionCode/versionName/notes/downloadUrl aqui e republicar. downloadUrl é link temporário: renovar a cada versão.",
