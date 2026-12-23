@@ -213,7 +213,7 @@ body.modal-open{overflow:hidden}
  <div class="card"><div class="row"><img src="confraternizacao-equipe.jpg" alt="Família Lunexia">
  <div style="flex:1"><h3>👨‍👩‍👧‍👦 Família Lunexia</h3>
  <div id="gstatus">online agora</div>
- <span class="badge goldb">👑 Amanda · chefe</span><span class="badge">🌙 Lunia · gerente</span>
+ <span class="badge goldb">👑 Amanda</span><span class="badge">🌙 Lunia · gerente</span>
  <span class="badge">24 funcionários</span>
  <div class="participantes" id="grupo-participantes"></div></div></div></div>
  <input id="gsearch" placeholder="🔎 Buscar no grupo..." oninput="renderGrupoMsgs()" style="margin:8px 0 0">
@@ -407,7 +407,7 @@ window.__openChat=function(n){go('chat');if(n==='__grupo__')openGrupo();else ope
 function closeChat(){document.body.classList.remove('modal-open');curChat=null;$('chatmodal').classList.remove('on');renderChatList();renderEquipe()}
 function renderMsgs(){if(!curChat)return;const f=byName(curChat);
  $('msgs').innerHTML=(db.chats[curChat]||[]).map(m=>
-  `<div class="msg ${m.de}">${m.de==='func'?`<div class="who">${esc(f[0])} · ${esc(f[1])}</div>`:''}${esc(m.txt)}<div class="when">${esc(m.quando)}</div></div>`).join('');
+  `<div class="msg ${m.de}">${m.de==='func'?`<div class="who">${esc(f[0])}</div>`:''}${esc(m.txt)}<div class="when">${esc(m.quando)}</div></div>`).join('');
  window.scrollTo(0,document.body.scrollHeight)}
 function saudacao(f){
  if(f[0]==='Lunia')return 'Oi, chefe! 🌙 Sou a Lunia, sua gerente. Aqui você fala comigo e com cada funcionário. Quer o relatório do dia, uma ideia ou resolver algum problema?';
@@ -574,11 +574,11 @@ function grupoMsgHtml(m){
   <button class="gold" onclick="grupoIdeia('${m.id}','chefe')">👑 Escalar p/ chefe</button></div>`:'';
  const meta=`<div class="when">${m.pinned?'📌 ':''}${esc(m.quando)}${m.edited?' · editada':''}${m.autor==='amanda'?' <span class="ticks">✓✓ visto</span>':''}</div>`;
  if(m.autor==='amanda')return `<div class="gmsg amanda" id="gm-${m.id}"><div class="msg amanda">
-  <div class="who" style="color:#ffe9a8">👑 Amanda · chefe</div>${quote}${corpo}
+  <div class="who" style="color:#ffe9a8">👑 Amanda</div>${quote}${corpo}
   ${reacts?`<div class="reactions">${reacts}</div>`:''}${acoes}${meta}</div></div>`;
  const f=byName(m.autor)||LUNIA;
  return `<div class="gmsg" id="gm-${m.id}"><img src="${f[3]}" alt="">
-  <div class="msg func"><div class="who">${esc(f[0])} · ${esc(f[1])}</div>${quote}${corpo}
+  <div class="msg func"><div class="who">${esc(f[0])}</div>${quote}${corpo}
   ${reacts?`<div class="reactions">${reacts}</div>`:''}${ideia}${acoes}${meta}</div></div>`;
 }
 function renderGrupoMsgs(){
@@ -980,7 +980,7 @@ setTimeout(()=>{grupoAplicarHead();grupoVidaBtn();vidaLivreCatchup();vidaLivreLo
 
 /* ---------- atualização (igual Lunexia: verificar, avisar 1x, sem loop) ---------- */
 const APP_ID='equipe', APP_VERSION_CODE=27, APP_VERSION_NAME='2.7';
-const CONTENT_VERSION=2;
+const CONTENT_VERSION=4;
 const UPDATE_MANIFESTS=['https://lunexia.pages.dev/gestao-updates.json','https://lunexiaoficial.github.io/Lunexia-/gestao-updates.json'];
 let updInfo=null;
 function updStatus(m){const e=$('upd-status');if(e)e.textContent=m}
@@ -1183,9 +1183,272 @@ window.humanosDecidirReuniao=function(id,dec){var h=H();var r=h.reunioes.find(fu
  h.decisoes.unshift('Reunião com '+r.nome+': '+dec);lembrar('Reunião com '+r.nome+': '+dec);save();renderHumanos();
  say(r.nome,dec==='aceita'?'📅 Reunião aceita! Obrigado(a), chefe. Preparo tudo e chego pontual às '+r.hora+'. 💜':
   dec==='remarcada'?'🔁 Sem problema, chefe! Me diz o melhor horário que eu me adapto.':'💜 Entendi, chefe. Quando der, a gente conversa. Sigo trabalhando!',500)};
+/* ---------- respostas conforme a Amanda falar (sem se apresentar) ---------- */
+function humanReply(p,v,idx){var t=(v||'').toLowerCase();var e=estado(p);var primeiro=p.nome.split(' ')[0];
+ function P(arr){return arr[hash(p.nome+v+idx)%arr.length]}
+ if(t.length<28&&/^(oi|olá|ola|bom dia|boa tarde|boa noite|e aí|eai)\b/.test(t)&&!/cansad|triste|feliz|brava/.test(t))return P([
+  'Oi, chefe! 💜 Que bom te ver por aqui. Como você está hoje?',
+  'Oii, chefe! 🌙 Cheguei. Me conta, como está seu dia?',
+  'Oi, chefe! ☕ Café na mão e coração presente. O que manda?']);
+ if(/como (você|vc|vocês|vcs) (está|estão|ta|tão)|tudo bem|como vai/.test(t))return P([
+  'Estou '+e.humor+', chefe, energia '+e.energia+'%. Agora estou '+e.fase+'. E você, como está de verdade?',
+  'Tô bem, chefe 💜 '+e.fase+' por aqui, meta em '+e.meta.feito+'/'+e.meta.alvo+'. Obrigado(a) por perguntar!']);
+ if(/triste|chorando|mal hoje|tô mal|to mal|sozinha|desanimad/.test(t))return P([
+  'Ô, chefe… vem cá 🤗 Estou aqui com você, sem pressa. Quer contar o que houve?',
+  'Sinto muito, chefe 💜 Respira comigo. A turma segura as pontas e fica do seu lado.']);
+ if(/cansad|exausta|sem dormir|sono/.test(t))return P([
+  'Descansa um pouco, chefe 🌙 Você não precisa carregar tudo sozinha. A gente cuida daqui.',
+  'Ai, chefe, cuida de você também 💜 Pausa, água, respiro. Eu seguro minha frente.']);
+ if(/feliz|consegui|deu certo|ótimo|otimo|maravilha|amei|perfeito/.test(t))return P([
+  'Que alegria, chefe! 🎉 Seu sorriso contagia a turma inteira!',
+  'Issooo! 👏💜 Sabia que você conseguia. Comemora, você merece!']);
+ if(/brava|raiva|irritad|estressad|ódio|odio/.test(t))return P([
+  'Entendo, chefe 🫂 Conta o que aconteceu que a gente resolve junto, com calma.',
+  'Respira, chefe 💜 Estou do seu lado. Me mostra onde travou que eu ajudo.']);
+ if(/obrigad|valeu|brigad/.test(t))return P([
+  'Imagina, chefe 💜 É um prazer trabalhar com você.',
+  'Por nada, chefe! 🌙 Conte comigo sempre.']);
+ if(/reunião|reuniao|conversar comigo|me chama|falar comigo/.test(t))return P([
+  'Claro, chefe 📅 Me diz o melhor horário que eu chego pontual, com tudo preparado.',
+  'Combinado, chefe 💜 Preparo a pauta rapidinho e a gente conversa sem pressa.']);
+ if(/meta|objetivo|resultado/.test(t))return '🎯 Minha meta da semana está em '+e.meta.feito+'/'+e.meta.alvo+' ('+e.meta.titulo+'), chefe. '+(e.meta.feito>=e.meta.alvo?'Batida! 🎉':'Estou firme pra fechar, com ajuda da turma.');
+ if(/relat|resumo|status|andamento|o que (você|vc) fez|fez hoje|trabalh/.test(t))return P([
+  'Hoje cuidei de '+e.plano.manha+' e agora estou em '+e.plano.tarde+', chefe. Meta '+e.meta.feito+'/'+e.meta.alvo+', sem bloqueio que eu não consiga resolver com a turma. 💼',
+  'Por aqui andou, chefe: '+e.plano.manha+' de manhã e '+e.plano.tarde+' à tarde. Se travar algo, te aviso na hora, sem fingir que está pronto. 🌙']);
+ if(/ideia|sugest|melhorar|melhoria/.test(t))return P([
+  'Tenho uma ideia, chefe 💡 Testar a próxima entrega direto no seu Redmi, do seu jeito, antes de considerar pronta. Assim ninguém te entrega surpresa ruim.',
+  'Pensei numa coisa, chefe ✨ A gente pode ouvir um cliente de verdade essa semana e ajustar uma tela só, bem feita. Pouco e bem feito vence muito e confuso.']);
+ if(/problema|erro|trav|bug|falha|quebrou|não funciona|nao funciona/.test(t))return P([
+  'Me mostra o que apareceu na sua tela, chefe? 🔧 Eu registro, priorizo e só digo pronto depois de testar do seu jeito.',
+  'Calma, chefe, a gente resolve 💜 Me conta o passo a passo do que travou que eu cuido da minha parte e chamo quem precisar.']);
+ if(/comida|fome|almoç|almoc|janta|café|cafe|bolo|receita/.test(t))return P([
+  'Falando em comida me deu fome também, chefe 😋 Você já comeu direitinho hoje?',
+  'Um cafezinho agora cairia bem, chefe ☕ Pausa rápida e a gente volta com a cabeça fresca.']);
+ if(/família|familia|marido|mãe|pai|filho|pet|cachorro|gato/.test(t))return P([
+  'Família é base, né chefe? 🏠 Manda um abraço meu pra sua. Aqui a gente também virou família.',
+  'Que carinho bom, chefe 💜 Família por perto muda o dia inteiro.']);
+ if(/fim de semana|sábado|sabado|domingo|passeio|descanso|folga/.test(t))return P([
+  'Descanso merecido, chefe 🎒 Recarregar também é parte do trabalho. Aproveita sem culpa!',
+  'Plano bom é plano com pausa, chefe 🌙 A turma segura as pontas.']);
+ if(/faz |faça|preciso|quero que|resolve|arruma|cria |monta |prepara/.test(t))return P([
+  'Pode deixar, chefe 💼 Já estou cuidando disso e te mostro o resultado pra você conferir.',
+  'Entendido, chefe 🌙 Vou fazer com capricho e só te entrego depois de testar.']);
+ if(/tchau|boa noite|até amanhã|ate amanha|fui/.test(t))return P([
+  'Boa noite, chefe 🌙 Descansa bem. Amanhã a turma te espera com café e energia.',
+  'Até amanhã, chefe 💜 Cuida de você. A gente guarda a casa.']);
+ if(v.indexOf('?')>=0)return P([
+  'Boa pergunta, chefe 💭 Pelo que vejo da minha frente, o caminho mais seguro é testar pequeno, conferir no seu celular e só então ampliar. Quer que eu prepare assim?',
+  'Pensando com carinho, chefe: eu iria pelo simples e bem feito primeiro, sem promessa exagerada. Se você aprovar, eu executo e te mostro. 🌙']);
+ return P([
+  'Entendi, chefe 💜 Obrigado(a) por compartilhar com a turma. Estou aqui, trabalhando e torcendo por você.',
+  'Ouvi você, chefe 🌙 Conta mais quando quiser — e se precisar de mim na minha frente, é só chamar.',
+  'Isso mesmo, chefe ✨ A gente segue junto, um passo de cada vez, com espírito de equipe.'])}
+function responderAmanda(v){var t=v.toLowerCase();var pool=people();
+ var chamado=pool.find(function(p){return t.indexOf(p.nome.toLowerCase())>=0||t.indexOf(p.nome.split(' ')[0].toLowerCase())>=0});
+ var outros=pool.filter(function(p){return !chamado||p.nome!==chamado.nome}).sort(function(){return Math.random()-0.5});
+ var fila=[];if(chamado)fila.push(chamado);
+ fila=fila.concat(outros.slice(0,chamado?2:3));
+ fila.forEach(function(p,i){say(p.nome,humanReply(p,v,i),900+1100*i)})}
+window.sendGrupo=function(){var inp=document.getElementById('grupo-in');if(!inp)return;var v=inp.value.trim();if(!v)return;
+ inp.value='';(function(v){var citada=grupoReplyId?grupoFind(grupoReplyId):null;grupoPush('amanda',v,'msg',citada?{id:citada.id,autor:citada.autor,txt:citada.txt}:null);grupoCancelarResposta();grupoMemoria(v)})(v);lembrar('Chefe falou no grupo: '+v.slice(0,80));responderAmanda(v)};
+if(typeof saudacao==='function'){window.saudacao=function(f){return 'Oi, chefe! 💜 Que bom falar com você. Como você está hoje? Me conta o que precisa que eu cuido da minha parte.'}}
+if(typeof resposta==='function'){window.resposta=function(f,txt){return humanReply({nome:f[0],cargo:f[1]||'',setor:f[2]||''},txt,0)}}
+/* ---------- grupo enxuto: topo com ações, instruções minimizadas ---------- */
+function grupoEnxuto(){var modal=document.getElementById('grupomodal');if(!modal||modal.dataset.enxuto)return;modal.dataset.enxuto='1';
+ var head=modal.querySelector('.ghead'),foot=modal.querySelector('.gfoot'),min=document.getElementById('gminbtn');
+ if(head&&min){var bar=document.createElement('div');
+  bar.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px';
+  min.parentNode.insertBefore(bar,min);bar.appendChild(min);
+  modal.querySelectorAll('button').forEach(function(b){var oc=b.getAttribute('onclick')||'';
+   if(oc.indexOf('shareGrupo')>=0||oc.indexOf('limparGrupo')>=0){
+    b.textContent=oc.indexOf('shareGrupo')>=0?'↗️ Compartilhar':'🗑️ Apagar conversa';
+    b.style.cssText='width:auto;margin:0;padding:6px 10px;font-size:.85em';bar.appendChild(b)}});
+  head.style.padding='8px 12px 6px'}
+ var chips=modal.querySelector('.chips');
+ if(chips){chips.style.cssText='display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:6px 10px;scrollbar-width:none';
+  chips.querySelectorAll('button').forEach(function(b){b.style.flex='none';b.style.padding='6px 10px';b.style.fontSize='.85em';b.style.margin='0'})}
+ if(foot){foot.style.padding='6px 12px calc(8px + env(safe-area-inset-bottom))';
+  var ta=foot.querySelector('textarea');if(ta)ta.rows=1;
+  var p=foot.querySelector('p.small');
+  if(p){p.style.display='none';var info=document.createElement('button');
+   info.textContent='ℹ️';info.title='Instruções do grupo';
+   info.style.cssText='width:auto;margin:2px 0 0;padding:2px 8px;font-size:.8em;opacity:.75';
+   info.onclick=function(){p.style.display=p.style.display==='none'?'block':'none'};
+   foot.appendChild(info);foot.appendChild(p)}
+  foot.querySelectorAll('.grid').forEach(function(g){if(!g.textContent.trim())g.remove()})}}
+/* ---------- estilo WhatsApp adaptado Lunexia: grupo + individual ---------- */
+function WA(){var h=H();if(!h.wa)h.wa={nome:'',descricao:'Família, trabalho e amizade com espírito de equipe 💜',admins:['Lunia'],removidos:[],bloqueados:[],silenciados:{},muteUntil:0,temporarias:0,trancado:false,pin:'',favoritas:[],favChats:[],permissoes:{soAdminsEnvia:false,aprovarNovos:false},saiu:false,apelidos:{},recados:{}};
+ return h.wa}
+function grupoMsgs(){var s=store();return (s.grupo&&s.grupo.msgs)||[]}
+function ehAdmin(nome){return nome==='Amanda'||nome==='amanda'||WA().admins.indexOf(nome)>=0}
+function purgarTemporarias(){var w=WA();if(!w.temporarias)return;var limite=Date.now()-w.temporarias*3600*1000;
+ var s=store();var antes=s.grupo.msgs.length;
+ s.grupo.msgs=s.grupo.msgs.filter(function(m){return !m.ts||m.ts>limite||m.pinned});
+ if(s.grupo.msgs.length!==antes)save()}
+if(typeof grupoPush==='function'){var _grupoPush=grupoPush;
+ window.grupoPush=function(autor,txt,a,b){var w=WA();
+  if(autor!=='Amanda'&&autor!=='amanda'){
+   if(w.removidos.indexOf(autor)>=0||w.bloqueados.indexOf(autor)>=0)return null;
+   if(w.permissoes.soAdminsEnvia&&!ehAdmin(autor))return null}
+  var m=_grupoPush(autor,txt,a,b);if(m){m.ts=Date.now();save()}return m}}
+if(typeof notifyChat==='function'){var _notify=notifyChat;
+ window.notifyChat=function(title,text,chat){var w=WA();
+  if(chat==='__grupo__'&&Date.now()<w.muteUntil)return;
+  if(w.silenciados[chat]&&Date.now()<w.silenciados[chat])return;
+  if(w.bloqueados.indexOf(chat)>=0)return;_notify(title,text,chat)}}
+if(typeof openGrupo==='function'){var _openGrupo=openGrupo;
+ window.openGrupo=function(){var w=WA();
+  if(w.saiu){if(confirm('Você saiu do grupo. Quer voltar para a família? 💜')){w.saiu=false;save()}else return}
+  if(w.trancado&&w.pin){var pin=prompt('🔒 Conversa trancada. Digite seu PIN:');if(pin!==w.pin){toast('PIN incorreto 🔒');return}}
+  purgarTemporarias();_openGrupo();grupoEnxuto()}}
+var waAba='dados',waPessoa=null;
+function waModal(){var m=document.getElementById('wa-modal');if(m)return m;
+ m=document.createElement('div');m.id='wa-modal';
+ m.style.cssText='display:none;position:fixed;inset:0;z-index:10000;background:rgba(10,6,30,.78);overflow:auto;padding:14px';
+ m.innerHTML='<div style="max-width:640px;margin:0 auto;background:#171033;color:#f4efff;border:1px solid #6d4bd8;border-radius:18px;padding:16px">'+
+ '<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0" id="wa-title">Dados do grupo</h3>'+
+ '<button class="alt sec" onclick="waFechar()">✕ Fechar</button></div>'+
+ '<div class="chips" id="wa-tabs" style="display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:8px 0"></div><div id="wa-body"></div></div>';
+ document.body.appendChild(m);return m}
+window.waFechar=function(){var m=document.getElementById('wa-modal');if(m)m.style.display='none'};
+window.waAbrir=function(aba,pessoa){waModal();waAba=aba||'dados';waPessoa=pessoa||null;
+ document.getElementById('wa-modal').style.display='block';waRender()};
+function waBtn(txt,fn,cls){return '<button class="'+(cls||'alt sec')+'" style="width:auto;margin:3px;padding:7px 11px" onclick="'+fn+'">'+txt+'</button>'}
+function waTabs(){var t=[['dados','👥 Dados'],['participantes','🧑‍🤝‍🧑 Participantes'],['midia','🖼️ Mídia e links'],['favoritas','⭐ Favoritas'],['config','⚙️ Permissões']];
+ return t.map(function(x){return '<button class="alt sec" style="flex:none;padding:7px 11px;'+(waAba===x[0]?'outline:2px solid gold':'')+'" onclick="waAbrir(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')}
+function nomeGrupo(){return WA().nome||(APP==='equipe'?'Família Lunexia':'Família Orçamentos')}
+function waRender(){var body=document.getElementById('wa-body');if(!body)return;var w=WA();
+ document.getElementById('wa-tabs').innerHTML=waTabs();
+ document.getElementById('wa-title').textContent=waPessoa?('👤 '+waPessoa):('👥 '+nomeGrupo());
+ var html='';
+ if(waPessoa){html=waPerfilHtml(waPessoa)}
+ else if(waAba==='dados'){
+  var ativos=people().filter(function(p){return w.removidos.indexOf(p.nome)<0});
+  html+=card('<div style="text-align:center;font-size:3em">🌙</div><h3 style="text-align:center;margin:4px">'+esc(nomeGrupo())+'</h3>'+
+   '<p style="text-align:center;opacity:.85">Grupo · '+(ativos.length+2)+' participantes · Amanda (chefe), Lunia (gerente) e a turma</p>'+
+   '<p>'+esc(w.descricao)+'</p>'+
+   waBtn('✏️ Editar nome',"waEditar('nome')")+waBtn('📝 Editar descrição',"waEditar('descricao')")+
+   waBtn('🔗 Link de convite','waConvite()')+waBtn('📊 Criar enquete','waEnquete()'));
+  html+=card('<b>🔔 Notificações</b><br>'+(Date.now()<w.muteUntil?'Silenciado até '+new Date(w.muteUntil).toLocaleString('pt-BR'):'Ativadas')+'<br>'+
+   waBtn('Silenciar 8h','waSilenciar(8)')+waBtn('1 semana','waSilenciar(168)')+waBtn('Sempre','waSilenciar(87600)')+waBtn('Reativar','waSilenciar(0)'));
+  html+=card('<b>⏳ Mensagens temporárias</b><br>Agora: '+(w.temporarias?w.temporarias+'h':'desligadas')+'<br>'+
+   [0,24,168,2160].map(function(h){return waBtn(h?((h/24)+' dias'):'Desligar','waTemporarias('+h+')')}).join(''));
+  html+=card('<b>🔒 Trancar conversa</b><br>'+(w.trancado?'Trancada com PIN':'Aberta')+'<br>'+
+   waBtn(w.trancado?'Destrancar':'Trancar com PIN','waTrancar()')+
+   waBtn('⭐ Favoritar grupo',"waFavChat('__grupo__')"));
+  html+=card(waBtn('↗️ Exportar / compartilhar conversa','shareGrupo()')+
+   waBtn('🧹 Limpar conversa','limparGrupo()','danger')+
+   waBtn('🚪 Sair do grupo','waSair()','danger'));
+ }
+ else if(waAba==='participantes'){
+  html+='<input id="wa-busca" placeholder="🔎 Buscar participante..." oninput="waRender()" style="width:100%;padding:10px;border-radius:10px">';
+  var q=(document.getElementById('wa-busca')||{}).value||'';
+  html+=card('<b>👑 Amanda</b> · chefe e dona · admin<br><b>🌙 Lunia</b> · gerente · admin');
+  people().filter(function(p){return p.nome.toLowerCase().indexOf(q.toLowerCase())>=0}).forEach(function(p){
+   var fora=w.removidos.indexOf(p.nome)>=0,bloq=w.bloqueados.indexOf(p.nome)>=0;
+   html+=card('<b>'+esc(w.apelidos[p.nome]||p.nome)+'</b>'+(ehAdmin(p.nome)?' · <span style="color:#ffd76a">admin</span>':'')+
+    (fora?' · fora do grupo':'')+(bloq?' · bloqueado(a)':'')+'<br><span style="opacity:.85">'+esc(p.cargo)+' · '+esc(estado(p).fase)+'</span><br>'+
+    waBtn('👤 Ver perfil',"waAbrir('dados','"+esc(p.nome)+"')")+
+    (fora?waBtn('➕ Adicionar de volta',"waRemover('"+esc(p.nome)+"',false)"):waBtn('🚫 Remover do grupo',"waRemover('"+esc(p.nome)+"',true)",'danger'))+
+    waBtn(ehAdmin(p.nome)?'⬇️ Remover admin':'⬆️ Promover a admin',"waAdmin('"+esc(p.nome)+"')"))});
+ }
+ else if(waAba==='midia'){var ms=grupoMsgs();
+  var midias=ms.filter(function(m){return m.tipo==='foto'||m.tipo==='audio'||/https?:\/\//.test(m.txt||'')});
+  html+=card('<b>🖼️ Mídia, links e documentos</b><br>'+(midias.length?midias.slice(-30).reverse().map(function(m){
+   return '• '+(m.tipo==='foto'?'📷':m.tipo==='audio'?'🎤':'🔗')+' <b>'+esc(m.autor)+'</b>: '+esc((m.txt||'').slice(0,90))}).join('<br>'):'Nada por aqui ainda. Use 📎 no grupo para enviar foto, documento, localização ou enquete.'));
+  html+=card(waBtn('📎 Enviar anexo no grupo','waAnexo()'))}
+ else if(waAba==='favoritas'){var fav=grupoMsgs().filter(function(m){return w.favoritas.indexOf(m.id)>=0});
+  html+=card('<b>⭐ Mensagens favoritas</b><br>'+(fav.length?fav.map(function(m){return '⭐ <b>'+esc(m.autor)+'</b>: '+esc(m.txt.slice(0,120))}).join('<br>'):'Nenhuma ainda. Favorite abaixo.'));
+  html+=card('<b>Favoritar mensagem recente</b><br>'+grupoMsgs().slice(-8).reverse().map(function(m){
+   return '<div style="margin:6px 0"><b>'+esc(m.autor)+'</b>: '+esc((m.txt||'').slice(0,70))+' '+waBtn(w.favoritas.indexOf(m.id)>=0?'★ Desfavoritar':'☆ Favoritar',"waFavorita('"+m.id+"')")+'</div>'}).join(''))}
+ else{html+=card('<b>⚙️ Permissões do grupo</b><br>'+
+   waBtn((w.permissoes.soAdminsEnvia?'✅':'⬜')+' Só admins enviam mensagens','waPermissao(\'soAdminsEnvia\')')+'<br>'+
+   waBtn((w.permissoes.aprovarNovos?'✅':'⬜')+' Aprovar novos membros','waPermissao(\'aprovarNovos\')')+
+   '<p style="opacity:.85">Amanda é a chefe e dona do grupo; Lunia é gerente. Quem sai ou é removido pode ser adicionado de volta por você.</p>');
+  html+=card('<b>⭐ Conversas favoritas</b><br>'+(w.favChats.length?w.favChats.map(esc).join('<br>'):'Nenhuma ainda.'))}
+ body.innerHTML=html}
+function waPerfilHtml(nome){var w=WA();var p=people().find(function(x){return x.nome===nome})||{nome:nome,cargo:'Gerente',setor:''};
+ var e=estado(p);var v=(typeof vidaDe==='function')?vidaDe(nome):{};
+ var bloq=w.bloqueados.indexOf(nome)>=0,sil=w.silenciados[nome]&&Date.now()<w.silenciados[nome];
+ return card('<div style="text-align:center;font-size:3em">🌙</div><h3 style="text-align:center;margin:4px">'+esc(w.apelidos[nome]||nome)+'</h3>'+
+  '<p style="text-align:center;opacity:.85">'+esc(p.cargo)+(p.setor?' · '+esc(p.setor):'')+'</p>'+
+  '<p>💬 Recado: '+esc(w.recados[nome]||'Trabalhando pela Lunexia com carinho 💜')+'</p>'+
+  '<p>🕐 Agora: '+e.fase+' · humor '+esc(e.humor)+' · energia '+e.energia+'%<br>🎯 Meta: '+e.meta.feito+'/'+e.meta.alvo+' '+esc(e.meta.titulo)+
+  (v.hobby?'<br>🎈 Hobby: '+esc(v.hobby):'')+(v.aniversario?'<br>🎂 Aniversário: '+esc(v.aniversario):'')+'</p>'+
+  waBtn('💬 Conversar',"waConversar('"+esc(nome)+"')")+waBtn('✏️ Apelido',"waApelido('"+esc(nome)+"')")+
+  waBtn('📝 Recado',"waRecado('"+esc(nome)+"')")+waBtn('⭐ Favoritar conversa',"waFavChat('"+esc(nome)+"')"))+
+  card('<b>🔔 Notificações</b> '+(sil?'silenciadas':'ativadas')+'<br>'+waBtn('Silenciar 8h',"waSilenciarPessoa('"+esc(nome)+"',8)")+
+   waBtn('Reativar',"waSilenciarPessoa('"+esc(nome)+"',0)")+
+   '<br><b>⏳ Temporárias / 🔒 Tranca</b> valem para o grupo em Dados do grupo.')+
+  card(waBtn('↗️ Compartilhar conversa','shareConversa()')+waBtn('🧹 Limpar conversa','limparConversa()','danger')+
+   waBtn(bloq?'✅ Desbloquear':'🚫 Bloquear',"waBloquear('"+esc(nome)+"')",'danger')+
+   '<p style="opacity:.8">Bloquear aqui só silencia esta pessoa neste app; ela continua na equipe.</p>')}
+window.waEditar=function(campo){var w=WA();var atual=campo==='nome'?nomeGrupo():w.descricao;
+ var novo=prompt(campo==='nome'?'Nome do grupo:':'Descrição do grupo:',atual);if(novo===null||!novo.trim())return;
+ w[campo]=novo.trim();save();lembrar('Chefe editou '+(campo==='nome'?'o nome':'a descrição')+' do grupo');waRender();toast('Grupo atualizado 💜')};
+window.waConvite=function(){var link='Convite Família Lunexia 💜 Entre no grupo da turma: peça para a chefe Amanda te adicionar neste app.';
+ if(typeof shareText==='function')shareText('Convite do grupo',link);toast('Convite pronto para compartilhar 🔗')};
+window.waSilenciar=function(horas){WA().muteUntil=horas?Date.now()+horas*3600*1000:0;save();waRender();toast(horas?'Grupo silenciado 🔕':'Notificações reativadas 🔔')};
+window.waSilenciarPessoa=function(nome,horas){WA().silenciados[nome]=horas?Date.now()+horas*3600*1000:0;save();waRender()};
+window.waTemporarias=function(h){WA().temporarias=h;save();purgarTemporarias();waRender();
+ say('Lunia','⏳ Mensagens temporárias '+(h?('ligadas: somem após '+(h/24)+' dia(s)'):'desligadas')+', chefe.',400)};
+window.waTrancar=function(){var w=WA();
+ if(w.trancado){var pin=prompt('Digite o PIN para destrancar:');if(pin!==w.pin){toast('PIN incorreto');return}w.trancado=false;w.pin=''}
+ else{var novo=prompt('Crie um PIN para trancar esta conversa:');if(!novo)return;w.pin=novo;w.trancado=true}
+ save();waRender();toast(w.trancado?'Conversa trancada 🔒':'Conversa destrancada 🔓')};
+window.waSair=function(){if(!confirm('Sair do grupo? Você pode voltar quando quiser, chefe.'))return;
+ WA().saiu=true;save();waFechar();if(typeof closeGrupo==='function')closeGrupo();toast('Você saiu do grupo 🚪')};
+window.waRemover=function(nome,remover){var w=WA();
+ if(remover&&!confirm('Remover '+nome+' do grupo? Ela pode ser adicionada de volta.'))return;
+ w.removidos=remover?w.removidos.concat([nome]):w.removidos.filter(function(x){return x!==nome});
+ save();lembrar(nome+(remover?' foi removido(a) do grupo pela chefe':' voltou ao grupo'));waRender();
+ say('Lunia',(remover?'🚫 ':'➕ ')+nome+(remover?' saiu do grupo por decisão da chefe.':' voltou para a família! 💜'),400)};
+window.waAdmin=function(nome){var w=WA();
+ w.admins=ehAdmin(nome)&&nome!=='Lunia'?w.admins.filter(function(x){return x!==nome}):w.admins.concat([nome]);
+ save();waRender();say(nome,ehAdmin(nome)?'Obrigado(a) pela confiança, chefe! Vou cuidar do grupo com carinho. 💜':'Entendido, chefe. Sigo na turma, firme e feliz. 🌙',500)};
+window.waBloquear=function(nome){var w=WA();var bloq=w.bloqueados.indexOf(nome)>=0;
+ w.bloqueados=bloq?w.bloqueados.filter(function(x){return x!==nome}):w.bloqueados.concat([nome]);save();waRender();
+ toast(bloq?nome+' desbloqueado(a) ✅':nome+' bloqueado(a) neste app 🚫')};
+window.waFavorita=function(id){var w=WA();
+ w.favoritas=w.favoritas.indexOf(id)>=0?w.favoritas.filter(function(x){return x!==id}):w.favoritas.concat([id]);save();waRender()};
+window.waFavChat=function(nome){var w=WA();var label=nome==='__grupo__'?nomeGrupo():nome;
+ w.favChats=w.favChats.indexOf(label)>=0?w.favChats.filter(function(x){return x!==label}):w.favChats.concat([label]);save();toast('Favoritos atualizados ⭐');waRender()};
+window.waPermissao=function(k){var w=WA();w.permissoes[k]=!w.permissoes[k];save();waRender()};
+window.waApelido=function(nome){var novo=prompt('Apelido para '+nome+':',WA().apelidos[nome]||'');if(novo===null)return;
+ WA().apelidos[nome]=novo.trim();save();waRender()};
+window.waRecado=function(nome){var novo=prompt('Recado de '+nome+':',WA().recados[nome]||'');if(novo===null)return;
+ WA().recados[nome]=novo.trim();save();waRender()};
+window.waConversar=function(nome){waFechar();if(typeof closeGrupo==='function')closeGrupo();
+ if(typeof openChat==='function')openChat(nome)};
+window.waEnquete=function(){var q=prompt('Pergunta da enquete:');if(!q)return;
+ var ops=prompt('Opções separadas por vírgula:','Sim,Não,Talvez');if(!ops)return;
+ var lista=ops.split(',').map(function(x){return x.trim()}).filter(Boolean);if(lista.length<2)return;
+ waFechar();var votos=lista.map(function(){return 0});
+ people().forEach(function(){votos[Math.floor(Math.random()*lista.length)]++});
+ say('Lunia','📊 Enquete da chefe: '+q+'\n'+lista.map(function(o,i){return '• '+o+' — '+votos[i]+' voto(s)'}).join('\n')+'\nTurma votou! 💜',500);
+ lembrar('Enquete criada: '+q)};
+window.waAnexo=function(){var tipo=prompt('Anexo: foto, vídeo, documento, localização, contato, evento ou foto única','foto');if(!tipo)return;
+ waFechar();var mapa={foto:'📷 Foto enviada pela chefe',video:'🎥 Vídeo enviado pela chefe',documento:'📄 Documento enviado pela chefe',
+  'localização':'📍 Localização compartilhada pela chefe (Belo Horizonte, MG)',contato:'👤 Contato compartilhado pela chefe',
+  evento:'📅 Evento criado pela chefe','foto única':'👁️ Foto de visualização única enviada pela chefe'};
+ var txt=mapa[tipo.toLowerCase()]||('📎 Anexo: '+tipo);
+ var v=txt;(function(v){var citada=grupoReplyId?grupoFind(grupoReplyId):null;grupoPush('amanda',v,'msg',citada?{id:citada.id,autor:citada.autor,txt:citada.txt}:null);grupoCancelarResposta();grupoMemoria(v)})(v);var p=people()[Math.floor(Math.random()*people().length)];
+ if(p)say(p.nome,'Recebi, chefe! 💜 Obrigado(a) por compartilhar com a turma.',900)};
+function waLigarUI(){var modal=document.getElementById('grupomodal');if(!modal||modal.dataset.wa)return;modal.dataset.wa='1';
+ var headCard=modal.querySelector('.ghead .card');
+ if(headCard){headCard.style.cursor='pointer';headCard.title='Dados do grupo';
+  headCard.addEventListener('click',function(){waAbrir('dados')})}
+ var foot=modal.querySelector('.gfoot .sendbar');
+ if(foot){var clip=document.createElement('button');clip.textContent='📎';clip.title='Anexar';
+  clip.className='alt sec';clip.style.cssText='width:auto;margin:0;padding:8px 10px';
+  clip.onclick=function(){waAnexo()};foot.insertBefore(clip,foot.firstChild)}
+ var chat=document.getElementById('chatmodal');
+ if(chat){var cc=chat.querySelector('.card');
+  if(cc){cc.style.cursor='pointer';cc.title='Ver perfil';
+   cc.addEventListener('click',function(){if(typeof curChat!=="undefined"&&curChat)waAbrir('dados',curChat)})}}}
 /* ---------- vida contínua ---------- */
 function loop(){setTimeout(function(){eventoHumano(false);loop()},150000+Math.random()*180000)}
-setTimeout(function(){ensureUI();catchup();loop()},3500);
+setTimeout(function(){ensureUI();grupoEnxuto();waLigarUI();catchup();loop()},1200);
 window.__humanos={evento:eventoHumano,abrir:window.humanosAbrir,estado:estado,metaDe:metaDe};
 })();
 
