@@ -1,18 +1,24 @@
 {
+  "product": "Lunexia Gestão",
+  "note": "Atualização automática de conteúdo: tocar em Atualizar agora carrega a versão mais nova sem baixar outra versão. downloadUrl é só a última casca para quem ainda está na versão antiga; depois disso, só loja (Play/App Store) para mudança de casca.",
   "apps": {
     "equipe": {
-      "downloadUrl": "https://muse.ai/files/1588312574358297/2709152409556288/5svi3ojbxmd26pgrvga1j7fl/Equipe-Lunexia-v2.6.apk",
-      "notes": "Grupo Família Lunexia estilo WhatsApp com cabeçalho minimizável (abre minimizado, botão expandir/minimizar), vida livre: funcionários mandam mensagens espontâneas quando querem, conversas paralelas, vida comum e personalidades; ícone foto de confraternização. Instala por cima mantendo os dados.",
-      "versionCode": 26,
-      "versionName": "2.6"
+      "versionCode": 27,
+      "versionName": "2.7",
+      "contentVersion": 1,
+      "contentUrl": "https://lunexia.pages.dev/gestao/equipe/",
+      "contentHash": "6bea919092478571806ed0b882778e4e4c51863abb04e889818d23f4bb97256a",
+      "downloadUrl": "https://muse.ai/files/1588312574358297/2198758327507779/upv92nbakqe7knlqxaxbmyht/Equipe-Lunexia-v2.7.apk",
+      "notes": "Última instalação por cima: depois, Atualizar agora atualiza sozinho, sem baixar outra versão, mantendo dados."
     },
     "orcamentos": {
-      "downloadUrl": "https://muse.ai/files/1588312574358297/1643790293626322/w5khuaggrzjzcifw6ak2ktwk/Orcamentos-Lunexia-v2.4.apk",
-      "notes": "Grupo Família Orçamentos estilo WhatsApp com cabeçalho minimizável (abre minimizado, botão expandir/minimizar), vida livre: especialistas mandam mensagens espontâneas quando querem, conversas paralelas e vida comum; ícone foto da Amanda com a equipe. Instala por cima mantendo os dados.",
-      "versionCode": 24,
-      "versionName": "2.4"
+      "versionCode": 25,
+      "versionName": "2.5",
+      "contentVersion": 1,
+      "contentUrl": "https://lunexia.pages.dev/gestao/orcamentos/",
+      "contentHash": "23bade13700700204c2ff5ac961b1d240d58bf3800ec307a0d3b575a2c822cca",
+      "downloadUrl": "https://muse.ai/files/1588312574358297/1836400280985873/pyhmfwl0u86cy6q5c1tim7ao/Orcamentos-Lunexia-v2.5.apk",
+      "notes": "Última instalação por cima: depois, Atualizar agora atualiza sozinho, sem baixar outra versão, mantendo dados."
     }
-  },
-  "note": "Manifesto de atualização dos apps Equipe e Orçamentos. Publicar na raiz do site (gestao-updates.json); a cada nova versão dos apps, atualizar versionCode/versionName/notes/downloadUrl aqui e republicar. downloadUrl é link temporário: renovar a cada versão.",
-  "product": "Lunexia Gestão"
+  }
 }
