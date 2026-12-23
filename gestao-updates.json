@@ -1,1 +1,18 @@
-{"apps":{"equipe":{"downloadUrl":"https://muse.ai/files/1588312574358297/1966668294707151/qla4iimsempa04xaytblscjx/Equipe-Lunexia-v2.1.apk","notes":"Atualização igual ao app Lunexia: verifica sozinho 1x/dia, avisa uma vez, baixa e instala por cima mantendo os dados.","versionCode":21,"versionName":"2.1"},"orcamentos":{"downloadUrl":"https://muse.ai/files/1588312574358297/2562527327605049/iie109xhjq7lfmyankn9mlzp/Orcamentos-Lunexia-v2.1.apk","notes":"Atualização igual ao app Lunexia: verifica sozinho 1x/dia, avisa uma vez, baixa e instala por cima mantendo os dados.","versionCode":21,"versionName":"2.1"}},"note":"Manifesto de atualização dos apps Equipe e Orçamentos. Publicar na raiz do site (gestao-updates.json) junto da próxima versão do site; a cada nova versão dos apps, atualizar versionCode/versionName/notes/downloadUrl aqui e republicar. downloadUrl é link temporário: renovar a cada versão.","product":"Lunexia Gestão"}
+{
+  "apps": {
+    "equipe": {
+      "downloadUrl": "https://muse.ai/files/1588312574358297/1889492188725749/nwhooxboa171kawroophayk9/Equipe-Lunexia-v2.2.apk",
+      "notes": "Novo: grupo Família Lunexia com Amanda, Lunia e os 24 funcionários — amizade, ideias, relatórios e notificações. Instala por cima mantendo os dados.",
+      "versionCode": 22,
+      "versionName": "2.2"
+    },
+    "orcamentos": {
+      "downloadUrl": "https://muse.ai/files/1588312574358297/2562527327605049/iie109xhjq7lfmyankn9mlzp/Orcamentos-Lunexia-v2.1.apk",
+      "notes": "Atualização igual ao app Lunexia: verifica sozinho 1x/dia, avisa uma vez, baixa e instala por cima mantendo os dados.",
+      "versionCode": 21,
+      "versionName": "2.1"
+    }
+  },
+  "note": "Manifesto de atualização dos apps Equipe e Orçamentos. Publicar na raiz do site (gestao-updates.json) junto da próxima versão do site; a cada nova versão dos apps, atualizar versionCode/versionName/notes/downloadUrl aqui e republicar. downloadUrl é link temporário: renovar a cada versão.",
+  "product": "Lunexia Gestão"
+}
