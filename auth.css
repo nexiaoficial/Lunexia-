@@ -54,8 +54,8 @@ html.lx-gated .app,html.lx-gated .lunia-fab,html.lx-gated .lunia-panel,html.lx-g
 .lx-field input{width:100%;min-height:50px;border-radius:14px;border:1px solid rgba(148,163,184,.35);
  background:rgba(2,6,23,.55);color:#f1f5ff;font:inherit;font-size:16px;padding:12px 14px;outline:none;transition:border-color .18s,box-shadow .18s}
 .lx-field input:focus{border-color:#9b8cff;box-shadow:0 0 0 4px rgba(124,108,255,.28)}
-.lx-field input[aria-invalid="true"]{border-color:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.18)}
-.lx-error{display:none;color:#fca5a5;font-size:.9rem;line-height:1.45;margin:7px 2px 0}
+.lx-field input[aria-invalid="true"],.lx-field.lx-invalid input{border:2px solid #ef4444!important;box-shadow:0 0 0 4px rgba(239,68,68,.28),inset 0 0 0 1px rgba(239,68,68,.55)}
+.lx-error{display:none;color:#fecaca;font-size:.92rem;font-weight:700;line-height:1.45;margin:7px 2px 0}
 .lx-pw-row{position:relative}
 .lx-pw-row input{padding-right:54px}
 .lx-eye{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:12px;
