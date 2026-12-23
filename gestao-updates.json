@@ -1,16 +1,16 @@
 {
   "apps": {
     "equipe": {
-      "downloadUrl": "https://muse.ai/files/1588312574358297/1475538744792059/bqj5dqdkm6cj9z9falpihuzu/Equipe-Lunexia-v2.5.apk",
-      "notes": "Grupo Família Lunexia estilo WhatsApp, conversas paralelas, vida comum e personalidades; ícone foto de confraternização; versão sincronizada (sem aviso repetido). Instala por cima mantendo os dados.",
-      "versionCode": 25,
-      "versionName": "2.5"
+      "downloadUrl": "https://muse.ai/files/1588312574358297/2709152409556288/5svi3ojbxmd26pgrvga1j7fl/Equipe-Lunexia-v2.6.apk",
+      "notes": "Grupo Família Lunexia estilo WhatsApp com cabeçalho minimizável (abre minimizado, botão expandir/minimizar), vida livre: funcionários mandam mensagens espontâneas quando querem, conversas paralelas, vida comum e personalidades; ícone foto de confraternização. Instala por cima mantendo os dados.",
+      "versionCode": 26,
+      "versionName": "2.6"
     },
     "orcamentos": {
-      "downloadUrl": "https://muse.ai/files/1588312574358297/1521113830208520/5jfn8lnzhau8l9n2sjaogioo/Orcamentos-Lunexia-v2.3.apk",
-      "notes": "Novo grupo Família Orçamentos estilo WhatsApp: responder citando, reagir, fixar, editar/apagar, busca, foto/áudio simulados, online/digitando/visto, @menções, conversas paralelas e vida comum dos especialistas; ícone foto da Amanda com a equipe. Instala por cima mantendo os dados.",
-      "versionCode": 23,
-      "versionName": "2.3"
+      "downloadUrl": "https://muse.ai/files/1588312574358297/1643790293626322/w5khuaggrzjzcifw6ak2ktwk/Orcamentos-Lunexia-v2.4.apk",
+      "notes": "Grupo Família Orçamentos estilo WhatsApp com cabeçalho minimizável (abre minimizado, botão expandir/minimizar), vida livre: especialistas mandam mensagens espontâneas quando querem, conversas paralelas e vida comum; ícone foto da Amanda com a equipe. Instala por cima mantendo os dados.",
+      "versionCode": 24,
+      "versionName": "2.4"
     }
   },
   "note": "Manifesto de atualização dos apps Equipe e Orçamentos. Publicar na raiz do site (gestao-updates.json); a cada nova versão dos apps, atualizar versionCode/versionName/notes/downloadUrl aqui e republicar. downloadUrl é link temporário: renovar a cada versão.",
