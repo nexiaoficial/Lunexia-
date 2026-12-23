@@ -1,18 +1,18 @@
 {
   "apps": {
     "equipe": {
-      "downloadUrl": "https://muse.ai/files/1588312574358297/1889492188725749/nwhooxboa171kawroophayk9/Equipe-Lunexia-v2.2.apk",
-      "notes": "Novo: grupo Família Lunexia com Amanda, Lunia e os 24 funcionários — amizade, ideias, relatórios e notificações. Instala por cima mantendo os dados.",
-      "versionCode": 22,
-      "versionName": "2.2"
+      "downloadUrl": "https://muse.ai/files/1588312574358297/29595049280147475/3znm4yhfd3frnx363279ksoh/Equipe-Lunexia-v2.3.apk",
+      "notes": "Ícone novo com a foto de confraternização da equipe. Instala por cima mantendo os dados.",
+      "versionCode": 23,
+      "versionName": "2.3"
     },
     "orcamentos": {
-      "downloadUrl": "https://muse.ai/files/1588312574358297/2562527327605049/iie109xhjq7lfmyankn9mlzp/Orcamentos-Lunexia-v2.1.apk",
-      "notes": "Atualização igual ao app Lunexia: verifica sozinho 1x/dia, avisa uma vez, baixa e instala por cima mantendo os dados.",
-      "versionCode": 21,
-      "versionName": "2.1"
+      "downloadUrl": "https://muse.ai/files/1588312574358297/3012650162436441/aqvqjhh2s2ok083n2ac2zut6/Orcamentos-Lunexia-v2.2.apk",
+      "notes": "Ícone novo com a foto da Amanda e a equipe de orçamentos. Instala por cima mantendo os dados.",
+      "versionCode": 22,
+      "versionName": "2.2"
     }
   },
-  "note": "Manifesto de atualização dos apps Equipe e Orçamentos. Publicar na raiz do site (gestao-updates.json) junto da próxima versão do site; a cada nova versão dos apps, atualizar versionCode/versionName/notes/downloadUrl aqui e republicar. downloadUrl é link temporário: renovar a cada versão.",
+  "note": "Manifesto de atualização dos apps Equipe e Orçamentos. Publicar na raiz do site (gestao-updates.json); a cada nova versão dos apps, atualizar versionCode/versionName/notes/downloadUrl aqui e republicar. downloadUrl é link temporário: renovar a cada versão.",
   "product": "Lunexia Gestão"
 }
