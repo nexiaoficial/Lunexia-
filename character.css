@@ -32,3 +32,11 @@
 .lx-emotion-card.is-selected{border-color:#f5c542;outline:3px solid rgba(245,197,66,.55);background:rgba(245,197,66,.16)}
 .lx-emotion-preview{display:block;width:100%;height:auto}
 @media(max-width:560px){.lx-emotion-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* Emoções articuladas: movimento suave tipo humano (respiração, balanço, inclinação) */
+@keyframes lxAiLive{0%,100%{transform:translateY(0) rotate(-1.2deg) scale(1)}25%{transform:translateY(-3%) rotate(1.4deg) scale(1.015)}50%{transform:translateY(-1%) rotate(0deg) scale(1.02)}75%{transform:translateY(-3.5%) rotate(-1.6deg) scale(1.015)}}
+@keyframes lxAiWave{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2.5deg) translateY(-2%)}}
+.lx-emotion-preview,.lx-client-ai-live{animation:lxAiLive 3.2s ease-in-out infinite;transform-origin:50% 92%;will-change:transform}
+.lx-emotion-card img{transition:transform .35s ease;transform-origin:50% 92%}
+.lx-emotion-card:hover img,.lx-emotion-card:focus-visible img,.lx-emotion-card.is-selected img{animation:lxAiWave 1.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.lx-emotion-preview,.lx-client-ai-live,.lx-emotion-card img{animation:none!important}}

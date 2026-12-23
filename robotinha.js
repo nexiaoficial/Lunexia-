@@ -71,18 +71,21 @@ function svg(v){v=clean(Object.assign(read(),v||{}));
  var blush=male?'':'<ellipse cx="146" cy="192" rx="14" ry="8" fill="rgba(244,114,182,.55)"/><ellipse cx="254" cy="192" rx="14" ry="8" fill="rgba(244,114,182,.55)"/>';
  var bowtie=male?'<g fill="'+gold+'" stroke="'+dark+'" stroke-width="3"><path d="M200 262l-34-16v32Z"/><path d="M200 262l34-16v32Z"/><circle cx="200" cy="262" r="8"/></g>':'';
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="'+(male?'Robotinho':'Robotinha')+' da Lunexia sem fundo">'
- +'<path d="M200 58v34" stroke="'+gold+'" stroke-width="8" stroke-linecap="round"/>'+accessory
- +'<circle cx="104" cy="158" r="22" fill="'+ear+'" stroke="'+dark+'" stroke-width="5"/><circle cx="296" cy="158" r="22" fill="'+ear+'" stroke="'+dark+'" stroke-width="5"/>'
+ +'<style>.lx-j{transform-box:fill-box}@keyframes lxBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}@keyframes lxHead{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}@keyframes lxArmL{0%,100%{transform:rotate(6deg)}50%{transform:rotate(-16deg)}}@keyframes lxArmR{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(14deg)}}@keyframes lxLegL{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-5deg)}}@keyframes lxLegR{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(4deg)}}@keyframes lxAnt{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}.lx-body{animation:lxBob 3.2s ease-in-out infinite}.lx-head{transform-origin:50% 92%;animation:lxHead 3.2s ease-in-out infinite}.lx-arm-l{transform-origin:88% 12%;animation:lxArmL 1.8s ease-in-out infinite}.lx-arm-r{transform-origin:12% 12%;animation:lxArmR 1.8s ease-in-out infinite}.lx-leg-l{transform-origin:50% 4%;animation:lxLegL 2.4s ease-in-out infinite}.lx-leg-r{transform-origin:50% 4%;animation:lxLegR 2.4s ease-in-out infinite}.lx-ant{transform-origin:50% 96%;animation:lxAnt 2.2s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.lx-j{animation:none!important}}</style><g class="lx-j lx-body">'
+ +'<g class="lx-j lx-ant"><path d="M200 58v34" stroke="'+gold+'" stroke-width="8" stroke-linecap="round"/>'+accessory+'</g>'
+ +'<g class="lx-j lx-head"><circle cx="104" cy="158" r="22" fill="'+ear+'" stroke="'+dark+'" stroke-width="5"/><circle cx="296" cy="158" r="22" fill="'+ear+'" stroke="'+dark+'" stroke-width="5"/>'
  +'<rect x="108" y="88" width="184" height="156" rx="64" fill="'+shell+'" stroke="'+dark+'" stroke-width="6"/>'
  +'<rect x="128" y="108" width="144" height="116" rx="48" fill="#1b2450"/>'
- +eyes+lashes+blush+mouth
- +'<path d="M118 282q-52-8-62-58" fill="none" stroke="'+arm+'" stroke-width="24" stroke-linecap="round"/><circle cx="54" cy="216" r="17" fill="'+shell+'" stroke="'+dark+'" stroke-width="5"/>'
- +'<path d="M282 282q46 14 58 52" fill="none" stroke="'+arm+'" stroke-width="24" stroke-linecap="round"/><circle cx="344" cy="340" r="17" fill="'+shell+'" stroke="'+dark+'" stroke-width="5"/>'
- +body+bowtie+fx+'</svg>';}
+ +eyes+lashes+blush+mouth+'</g>'
+ +'<g class="lx-j lx-arm-l"><path d="M118 282q-52-8-62-58" fill="none" stroke="'+arm+'" stroke-width="24" stroke-linecap="round"/><circle cx="54" cy="216" r="17" fill="'+shell+'" stroke="'+dark+'" stroke-width="5"/></g>'
+ +'<g class="lx-j lx-arm-r"><path d="M282 282q46 14 58 52" fill="none" stroke="'+arm+'" stroke-width="24" stroke-linecap="round"/><circle cx="344" cy="340" r="17" fill="'+shell+'" stroke="'+dark+'" stroke-width="5"/></g>'
+ +'<g class="lx-j lx-leg-l"><path d="M172 362v22" stroke="'+arm+'" stroke-width="20" stroke-linecap="round"/><ellipse cx="166" cy="390" rx="20" ry="9" fill="'+dark+'"/></g>'
+ +'<g class="lx-j lx-leg-r"><path d="M228 362v22" stroke="'+arm+'" stroke-width="20" stroke-linecap="round"/><ellipse cx="234" cy="390" rx="20" ry="9" fill="'+dark+'"/></g>'
+ +body+bowtie+fx+'</g></svg>';}
 function dataUrl(v){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(v))}
 var EMOTION_FILES={alegria:'01.jpg',inspiracao:'02.jpg',orgulho:'03.jpg',confianca:'04.jpg',diversao:'05.jpg',empolgacao:'06.jpg',criatividade:'07.jpg',seguranca:'08.jpg',calma:'09.jpg',comemoracao:'10.jpg',carinho:'11.jpg',concentracao:'12.jpg'};
 function emotionSrc(v){v=clean(Object.assign(read(),v||{}));return (window.LUNEXIA_EMOTION_IMAGES||{})[v.emotion]||''}
-function apply(){var src=emotionSrc();document.querySelectorAll('.lx-robotinha-img,[data-lx-robotinha]').forEach(function(img){img.src=src;img.style.background='transparent'});}
+function apply(){var src=emotionSrc();document.querySelectorAll('.lx-robotinha-img,[data-lx-robotinha]').forEach(function(img){img.src=src;img.style.background='transparent';img.classList.add('lx-client-ai-live')});}
 function editor(host){if(!host||host.querySelector('.lx-robot-editor'))return;var v=read();
  var box=document.createElement('section');box.className='lx-robot-editor';
  box.innerHTML='<h3>🤖 Robotinha</h3><p>Feminina nas cores originais ou masculino na paleta dourada, sem fundo.</p>'

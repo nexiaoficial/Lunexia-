@@ -107,15 +107,24 @@ function svg(c){
 function dataUrl(c){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(c));}
 var officialSrc='';
 function applyAvatar(c){
- /* A Lunia oficial continua sendo a IA do site; a Robotinha é a personagem
-    editável da cliente e aparece no cadastro/criador, sem fundo. */
+ /* Quando a cliente cria a IA dela, é essa IA (emoção escolhida, articulada)
+    que aparece automaticamente em todo o site e no app. Sem criação,
+    fica a Lunia oficial modelo 2. */
+ c=migrate(c||read());
  var img=document.querySelector('.lunia-fab img')||document.querySelector('#luniaOfficialImg');
  var cand=img?img.getAttribute('src')||'':'';
- if(cand.indexOf('data:image/jpeg')===0)officialSrc=cand;
- if(officialSrc)document.querySelectorAll(
-  '#avatarInitial img,.lx-lunia-photo,.lx-show-lunia,.lunia-head>img,.lunia-fab img,.lx-top-client-ai img'
- ).forEach(function(el){if(el.tagName==='IMG')el.src=officialSrc;});
- window.LUNEXIA_AI_CHARACTER=c||read();
+ if(cand.indexOf('data:image/jpeg')===0&&!img.classList.contains('lx-client-ai-live'))officialSrc=cand;
+ var clientSrc=c.customized?emotionSrc(c.emotion):'';
+ var src=clientSrc||officialSrc;
+ if(src)document.querySelectorAll(
+  '#avatarInitial img,.lx-lunia-photo,.lx-show-lunia,.lunia-head>img,.lunia-fab img,.lx-top-client-ai img,.lx-robotinha-img,[data-lx-robotinha]'
+ ).forEach(function(el){
+  if(el.tagName!=='IMG')return;
+  if(el.getAttribute('src')!==src)el.src=src;
+  el.classList.toggle('lx-client-ai-live',!!clientSrc);
+  if(clientSrc){el.alt=c.name+' · '+emotionName(emotionOf(c.emotion));el.title=c.name;}
+ });
+ window.LUNEXIA_AI_CHARACTER=c;
 }
 function options(list,value){
  return list.map(function(o){return '<option value="'+esc(o[0])+'"'+
@@ -302,6 +311,14 @@ function renderInto(host,opts){
 function init(){
  applyAvatar(read());
  [700,1800,3400].forEach(function(ms){setTimeout(function(){applyAvatar(read());},ms);});
+ if(window.MutationObserver&&document.body){
+  var pending=false;
+  new MutationObserver(function(){
+   if(pending)return;pending=true;
+   setTimeout(function(){pending=false;applyAvatar(read());},250);
+  }).observe(document.body,{childList:true,subtree:true});
+ }
+ document.addEventListener('lunexia:characterchange',function(e){applyAvatar(e.detail);});
 }
 window.LunexiaCharacter={renderInto:renderInto,read:read,save:save,svg:svg,emotions:EMOTIONS,emotionSrc:emotionSrc,
  dataUrl:dataUrl,applyAvatar:applyAvatar,defaults:DEFAULTS,palettes:PALETTES};

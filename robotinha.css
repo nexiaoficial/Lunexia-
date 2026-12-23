@@ -11,3 +11,7 @@
 .lx-robot-colors button.is-selected{outline:3px solid #f5c542;outline-offset:2px}
 .lx-robot-colors input{width:44px;height:36px;border:0;background:transparent;cursor:pointer}
 .lx-robot-download{background:linear-gradient(135deg,#f5c542,#f59e0b);color:#241a00;font-weight:700;border:0;border-radius:999px;padding:11px 16px;cursor:pointer}
+
+@keyframes lxAiLive{0%,100%{transform:translateY(0) rotate(-1.2deg) scale(1)}25%{transform:translateY(-3%) rotate(1.4deg) scale(1.015)}50%{transform:translateY(-1%) rotate(0deg) scale(1.02)}75%{transform:translateY(-3.5%) rotate(-1.6deg) scale(1.015)}}
+.lx-robotinha-img,[data-lx-robotinha]{animation:lxAiLive 3.2s ease-in-out infinite;transform-origin:50% 92%;will-change:transform}
+@media(prefers-reduced-motion:reduce){.lx-robotinha-img,[data-lx-robotinha]{animation:none!important}}
