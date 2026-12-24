@@ -68,7 +68,7 @@ ok('conflito vira cópia, nunca apaga', () => {
 ok('CSP libera Firebase e regras isolam por usuário', () => {
   const app = read('app.html');
   for (const host of ['www.gstatic.com', 'firestore.googleapis.com', 'identitytoolkit.googleapis.com', '*.firebaseapp.com']) assert.ok(app.includes(host), host);
-  assert.ok(app.includes('cloud.js?v=146') && app.includes('cloud.css?v=146'));
+  assert.ok(app.includes('cloud.js?v=147') && app.includes('cloud.css?v=147'));
   const rules = read('firestore.rules');
   assert.ok(rules.includes('request.auth.uid == uid'));
   assert.ok(rules.includes('allow read, write: if false'));
@@ -91,7 +91,7 @@ ok('v131: Google nunca falha calado (loading, erro preservado, redirect)', () =>
   assert.ok(auth.includes('requiredId') && auth.includes('requiredPw'));
   assert.ok(auth.includes("scrollRestoration='manual'") && auth.includes('window.scrollTo(0,0)'));
   assert.ok(!auth.includes('Sem servidor, não há sincronização'));
-  assert.ok(read('sw.js').includes('lunexia-v146'));
+  assert.ok(read('sw.js').includes('lunexia-v147'));
 });
 ok('v132: nuvem automática sem painel na entrada e exclusões em Configurações', () => {
   const cloud = read('cloud.js'), auth = read('auth.js'), settings = read('settings.js');
@@ -106,13 +106,13 @@ ok('v132: nuvem automática sem painel na entrada e exclusões em Configuraçõe
   assert.ok(cloud.includes('strongConfirm') && cloud.includes('reauthenticateWithCredential'));
   assert.ok(cloud.includes('reauthenticateWithPopup') && cloud.includes('user.delete()'));
   assert.ok(cloud.includes('syncPaused=true'));
-  assert.ok(settings.includes('Lunexia Web · v146'));
+  assert.ok(settings.includes('Lunexia Web · v147'));
   assert.ok(!auth.includes('painel Nuvem Lunexia'));
 });
 console.log('v132 ok');
 ok('v138 base: Google mobile/app e atualização automática segura', () => {
   const cloud = read('cloud.js'), pwa = read('pwa.js'), version = JSON.parse(read('version.json'));
-  assert.equal(version.version, 146);
+  assert.equal(version.version, 147);
   assert.equal(version.minAndroidShell, '2.0');
   assert.ok(cloud.includes('android-shell-old') && cloud.includes('google-ready-retry'));
   assert.ok(cloud.includes('missing-initial-state') && cloud.includes('internal-error'));
@@ -131,7 +131,7 @@ ok('v138 base: Google mobile/app e atualização automática segura', () => {
 console.log('v138 base ok');
 ok('v138 base: loop de atualização travado (mismatch/focus/controllerchange)', () => {
   const pwa = read('pwa.js'), sw = read('sw.js'), extras = read('extras.js'), config = read('config.js');
-  assert.ok(config.includes('LUNEXIA_VERSION = 146'));
+  assert.ok(config.includes('LUNEXIA_VERSION = 147'));
   assert.ok(pwa.includes('UPDATE_CHECK_COOLDOWN=5*60*1000'));
   assert.ok(pwa.includes('UPDATE_BANNER_COOLDOWN=6*60*60*1000'));
   assert.ok(pwa.includes('updateCheckInFlight'));
