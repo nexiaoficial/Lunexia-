@@ -855,7 +855,7 @@
   function renameInline() {
     var title = $('odTitle');
     if (title) {
-      title.focus(); title.select();
+      title.scrollIntoView({block:'center',behavior:'smooth'});title.focus({preventScroll:true});title.select();
       toast(L3('Digite o novo nome no título, no topo.', 'Type the new name in the title at the top.', 'Escribe el nuevo nombre en el título, arriba.'));
       return true;
     }
@@ -1973,7 +1973,8 @@
     var defaults = ['Documento sem título', 'Untitled document', 'Documento sin título', 'Documento', ''];
     if (defaults.indexOf(title) < 0) return false;
     var first = plainText().split(/\n/).map(function (s) { return s.trim(); }).filter(Boolean)[0];
-    if (!first) return false;
+    /* primeira letra digitada NÃO vira título: só linha com sentido */
+    if (!first || first.length < 8 || first.split(/\s+/).length < 2) return false;
     p.title = first.slice(0, 80);
     var input = $('odTitle');
     if (input && document.activeElement !== input) input.value = p.title;

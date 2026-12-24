@@ -127,6 +127,8 @@ function cleanTopic(q){
   s=s.replace(/\b(para o trabalho|para trabalho|para a faculdade|para faculdade|para a escola|para escola|for college|for school|para la universidad|para la escuela|para criancas|para crianças|for kids|para ninos|para niños)\b/gi,'');
   s=s.replace(/\b(em formato abnt|nas normas da abnt|abnt|formal|profissional|curto|curta|longo|longa|detalhado|detalhada)\b/gi,'');
   s=s.replace(/\s+/g,' ').replace(/^[,.\-–—:; ]+|[,.\-–—:; ]+$/g,'');
+  /* especificação não é tema: corta 'com ...' / ': ...' descritivo */
+  if(s.length>34){var cut=s.split(/\s+com\s+|\s*:\s*/i)[0];if(cut.trim().length>=8)s=cut.trim()}
   return cap(s)||cap(String(q||'').trim());
 }
 function isGradesSheet(prompt,topic){
@@ -142,6 +144,12 @@ function isSalesSheet(prompt,topic){
 function shortTitle(topic,format,prompt,lang){
   var n=norm(prompt||''),t=String(topic||'').trim();
   if(/proposta comercial|business proposal|propuesta comercial/.test(n))return lang==='en'?'Business proposal':lang==='es'?'Propuesta comercial':'Proposta comercial';
+  if(/orcamento|budget|presupuesto/.test(n))return lang==='en'?'Monthly budget':lang==='es'?'Presupuesto mensual':'Orçamento mensal';
+  if(/fluxo de caixa|cash ?flow/.test(n))return 'Fluxo de caixa';
+  if(/controle de gastos|gastos mensais/.test(n))return 'Controle de gastos';
+  if(/apresentacao de empresa|company presentation/.test(n))return 'Apresentação da empresa';
+  if(/contrato/.test(n)&&format==='doc')return 'Contrato';
+  if(/ata de reuniao/.test(n))return 'Ata de reunião';
   if(format==='email'&&/apresentacao de empresa|company presentation|presentacion de empresa/.test(n))return lang==='en'?'Company introduction email':lang==='es'?'Correo de presentación':'E-mail de apresentação';
   if(format==='sheet'&&isSalesSheet(prompt,topic)){
     return lang==='en'?'Sales tracker':lang==='es'?'Control de ventas':'Controle de vendas';
@@ -182,7 +190,6 @@ function parseIntent(prompt,langOverride){
 function searchQueries(topic){
   var t=topic,qs=[t];
   ALIASES.forEach(function(pair){if(pair[0].test(norm(t)))qs.push(pair[1])});
-  t.split(/\s+(?:e|and|y)\s+/i).forEach(function(part){part=part.trim();if(part.length>2)qs.push(part)});
   /* combinações conhecidas melhoram a busca da obra + artista */
   if(/van gogh/i.test(t)&&/estrelad|starry/i.test(t))qs.push('A Noite Estrelada Van Gogh','Vincent van Gogh');
   return uniq(qs).slice(0,4);
@@ -283,11 +290,17 @@ function topicTokens(topic){
   return uniq(toks);
 }
 function relevanceScore(text,topic,title){
-  var toks=topicTokens(topic),n=norm(text),nt=norm(title||''),score=0;
+  var toks=topicTokens(topic),n=' '+norm(text)+' ',nt=' '+norm(title||'')+' ',score=0,hit=0,titleHit=0;
   toks.forEach(function(t){
-    if(nt.indexOf(t)>=0)score+=6;
-    var count=n.split(t).length-1;score+=Math.min(count,8);
+    var re=new RegExp('[^a-z0-9]'+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[^a-z0-9]','g');
+    var inTitle=re.test(nt);re.lastIndex=0;
+    var count=(n.match(re)||[]).length;
+    if(inTitle){score+=6;titleHit++}
+    if(count||inTitle)hit++;
+    score+=Math.min(count,4);
   });
+  if(toks.length&&hit/toks.length<0.6)return 0;
+  if(toks.length>1&&!titleHit)return Math.min(score,6);
   return score;
 }
 
@@ -311,9 +324,9 @@ function research(topic,lang,fetchImpl,onProgress){
       var images=[];groups.forEach(function(g){g.forEach(function(im){if(im.src&&!images.some(function(x){return x.src===im.src}))images.push(im)})});
       pages.forEach(function(p){if(p.image&&!images.some(function(x){return x.src===p.image.src}))images.unshift(p.image)});
       pages=pages.map(function(p){p._score=relevanceScore(p.extract,topic,p.title);return p})
-        .sort(function(a,b){return b._score-a._score}).filter(function(p,idx,arr){return p._score>=Math.max(10,(arr[0]?arr[0]._score:0)*0.45)});
+        .sort(function(a,b){return b._score-a._score}).filter(function(p,idx,arr){return p._score>=Math.max(12,(arr[0]?arr[0]._score:0)*0.6)});
       images=images.map(function(im){im._score=relevanceScore((im.caption||'')+' '+(im.page||''),topic,im.caption);return im})
-        .filter(function(im){return im._score>=3}).sort(function(a,b){return b._score-a._score});
+        .filter(function(im){return im._score>=12}).sort(function(a,b){return b._score-a._score});
       return {ok:pages.length>0,queries:queries,pages:pages.slice(0,4),images:images.slice(0,6),
         references:pages.slice(0,4).map(function(p){return {title:p.title,url:p.url,source:p.sourceName}})};
     });
@@ -504,8 +517,13 @@ function buildSheet(intent,researchData){
     colWidths={A:14,B:22,C:26,D:10,E:16,F:16,G:16,H:16};
   }else if(isBudget||money.length>=2){
     set('A1',L.item,head);set('B1',L.category,head);set('C1',L.quantity,head);set('D1',L.price,head);set('E1',L.total,head);set('F1',L.notes,head);
-    var rows=money.length?money:[{name:intent.topic,value:0},{name:lang==='en'?'Transport':lang==='es'?'Transporte':'Transporte',value:0},{name:lang==='en'?'Food':lang==='es'?'Alimentación':'Alimentação',value:0}];
-    rows.forEach(function(it,i){var r=i+2;set('A'+r,it.name);set('B'+r,intent.topic);set('C'+r,1);set('D'+r,it.value,{format:'currency'});set('E'+r,'=C'+r+'*D'+r,{format:'currency'})});
+    var rows=money.length?money.map(function(m){return{name:m.name,cat:lang==='en'?'Expense':'Despesa',value:m.value}}):[
+      {name:lang==='en'?'Salary / income':'Salário / receitas',cat:lang==='en'?'Income':'Receita',value:0},
+      {name:lang==='en'?'Housing':'Moradia',cat:lang==='en'?'Expense':'Despesa',value:0},
+      {name:lang==='en'?'Food':'Alimentação',cat:lang==='en'?'Expense':'Despesa',value:0},
+      {name:lang==='en'?'Transport':'Transporte',cat:lang==='en'?'Expense':'Despesa',value:0},
+      {name:lang==='en'?'Leisure':'Lazer',cat:lang==='en'?'Expense':'Despesa',value:0}];
+    rows.forEach(function(it,i){var r=i+2;set('A'+r,it.name);set('B'+r,it.cat||'');set('C'+r,1);set('D'+r,it.value,{format:'currency'});set('E'+r,'=C'+r+'*D'+r,{format:'currency'})});
     var tr=rows.length+2;
     set('A'+tr,L.total,head);set('E'+tr,'=SOMA(E2:E'+(tr-1)+')',{bold:true,format:'currency'});
     set('A'+(tr+2),lang==='en'?'Average':lang==='es'?'Promedio':'Média');set('E'+(tr+2),'=MÉDIA(E2:E'+(tr-1)+')',{format:'currency'});
@@ -1327,7 +1345,9 @@ function handlePrompt(prompt,opts){
     }).catch(fail);
   }
 
-  var localOnly=isResume(intent)||isBusinessProposal(intent)||isBusinessEmail(intent)||(intent.format==='sheet'&&(isGradesSheet(intent.prompt,intent.topic)||isSalesSheet(intent.prompt,intent.topic)));
+  var explicitTopic=/\bsobre\b|\babout\b|pesquis|research|investiga/.test(norm(q));
+  var templateLike=/orcamento|budget|fluxo de caixa|controle|contrato|ata de|carta|post para|apresentacao de empresa|formulario|tarefas|lista de|design|convite/.test(norm(q));
+  var localOnly=isResume(intent)||isBusinessProposal(intent)||isBusinessEmail(intent)||(!explicitTopic&&templateLike)||(intent.format==='sheet'&&(isGradesSheet(intent.prompt,intent.topic)||isSalesSheet(intent.prompt,intent.topic)));
   var creationResearch=localOnly
     ?Promise.resolve({ok:true,local:true,pages:[],images:[],references:[]})
     :research(intent.topic,intent.lang,opts.fetch,function(){prog.update(L.images)});
@@ -1340,10 +1360,10 @@ function handlePrompt(prompt,opts){
       ?(intent.lang==='en'?'Done! I built “'+created[0].title+'” ready to edit and opened it for you. 🌙'
         :intent.lang==='es'?'¡Listo! Creé “'+created[0].title+'” listo para editar y lo abrí para ti. 🌙'
         :'Pronto! Montei “'+created[0].title+'” já preenchido e abri pra você editar. 🌙')
-      :L.done(created[0].title);
+      :(!rd.ok?(intent.lang==='en'?'I built “'+created[0].title+'” as a local structure, without claiming research, and opened it for you. 🌙':'Montei “'+created[0].title+'” como estrutura local, sem afirmar pesquisa, e abri pra você. 🌙'):L.done(created[0].title));
     if(!rd.ok)say(L.offline);
     else if(rd.references.length)say((intent.lang==='en'?'Sources used: ':intent.lang==='es'?'Fuentes usadas: ':'Fontes usadas: ')+rd.references.map(function(r){return r.title}).join(' · '));
-    converseDone(name?(name+', '+doneMsg.charAt(0).toLowerCase()+doneMsg.slice(1)):doneMsg,intent.lang);
+    doneMsg+=' Toque em “Salvar rascunho” para guardar — ainda não está salvo.';converseDone(name?(name+', '+doneMsg.charAt(0).toLowerCase()+doneMsg.slice(1)):doneMsg,intent.lang);
     return finish(created.length===1?created[0]:created);
   }).catch(fail);
 }

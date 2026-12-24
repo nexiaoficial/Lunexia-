@@ -5,20 +5,20 @@
     "equipe": {
       "versionCode": 27,
       "versionName": "2.7",
-      "contentVersion": 9,
+      "contentVersion": 10,
       "contentUrl": "https://lunexia.pages.dev/gestao/equipe/",
-      "contentHash": "dfeb25befb933851bb9e66d635e22ebebe1104595da4b0e08a39bdaa555ec31c",
+      "contentHash": "1c528b5f545a03842e0380a797dddf42d81f4509078dcf36ce8fc72c20c1a315",
       "downloadUrl": "https://muse.ai/files/1588312574358297/2198758327507779/upv92nbakqe7knlqxaxbmyht/Equipe-Lunexia-v2.7.apk",
-      "notes": "Cidade Lunexia v148 🏙️ palco preenchido, rua contínua, nomes ao tocar. Atualizar agora."
+      "notes": "Cidade Lunexia v149 🏙️ zoom corrigido + correções Jack. Atualizar agora."
     },
     "orcamentos": {
       "versionCode": 25,
       "versionName": "2.5",
-      "contentVersion": 9,
+      "contentVersion": 10,
       "contentUrl": "https://lunexia.pages.dev/gestao/orcamentos/",
-      "contentHash": "4676d1b1f53181224336f7aa2d457949684f240f5cc57aacfb584f052aea140a",
+      "contentHash": "0388aa743cc73187512d97d42aa51d9b3e25d990a49ddd222244bec7c80d8385",
       "downloadUrl": "https://muse.ai/files/1588312574358297/1836400280985873/pyhmfwl0u86cy6q5c1tim7ao/Orcamentos-Lunexia-v2.5.apk",
-      "notes": "Cidade Lunexia v148 🏙️ palco preenchido, rua contínua, nomes ao tocar. Atualizar agora."
+      "notes": "Cidade Lunexia v149 🏙️ zoom corrigido + correções Jack. Atualizar agora."
     }
   }
 }

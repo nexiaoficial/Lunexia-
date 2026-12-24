@@ -1,4 +1,4 @@
-/* Cidade Lunexia v148 — cidade pixel-art isométrica original no final da página.
+/* Cidade Lunexia v149 — cidade pixel-art isométrica original no final da página.
    Equipe viva: prédios=setores/projetos, bonequinhos=agentes nomeados,
    confete=conclusão, fumaça=erro, noite pelo relógio real, carros voadores. */
 (function(){
@@ -484,9 +484,9 @@ function drawInterior(ctx,t){
   drawPerson(ctx,dx,dy+118,a,st,t,0,1.15,true);
   window.__lxcAgents.push({i:i,x:dx,y:dy+70});
   /* balão de fala com a tarefa */
-  ctx.font='600 19px system-ui';var tw=Math.min(360,ctx.measureText(a[4]).width+30);
+  ctx.font='600 17px system-ui';var task=a[4].length>34?a[4].slice(0,33)+'…':a[4];var tw=Math.min(330,ctx.measureText(task).width+28);
   ctx.fillStyle='#ffffffee';ctx.beginPath();ctx.roundRect(dx-tw/2,dy-168,tw,40,14);ctx.fill();
-  ctx.fillStyle='#24104f';ctx.fillText(a[4],dx,dy-142);
+  ctx.fillStyle='#24104f';ctx.fillText(task,dx,dy-142);
  });
  /* sofá, estante de livros, fotos da equipe e café — escritório humano */
  ctx.fillStyle='#6d28d9';ctx.beginPath();ctx.roundRect(120,560,240,86,20);ctx.fill();
@@ -559,10 +559,17 @@ function init(){
  root.querySelectorAll('[data-view]').forEach(function(b){b.onclick=function(){setView(b.dataset.view,b.dataset.view==='interior'?sector:null)}});
  root.querySelectorAll('[data-cam]').forEach(function(b){b.onclick=function(){
    view='cidade';document.querySelectorAll('#lxCidade [data-view]').forEach(function(x){x.classList.toggle('on',x.dataset.view==='cidade')});
-   if(b.dataset.cam==='rua')cam={s:1.9,x:-520,y:-560};else cam={s:1.9,x:-720,y:-620};
+   if(b.dataset.cam==='rua'){cam={s:1.9,x:-520,y:-560};detail('<h3>🚗 Rua</h3><p>Vista aproximada da rua principal ligando casas, Mercado e prédios.</p>')}
+   else{cam={s:1.9,x:-720,y:-620};detail('<h3>🌳 Praça</h3><p>Vista aproximada da praça, lago e playground.</p>')}
    draw(performance.now())}});
  root.querySelectorAll('[data-z]').forEach(function(b){b.onclick=function(){
-   cam.s=Math.max(.6,Math.min(2.6,cam.s+(b.dataset.z==='in'?.2:-.2)));draw(performance.now())}});
+   if(view!=='cidade')setView('cidade');
+   var old=cam.s,ns=Math.max(.55,Math.min(2.8,cam.s+(b.dataset.z==='in'?.25:-.25)));
+   /* zoom ancorado no centro: diminuir realmente afasta e recentra */
+   cam.x=W/2-(W/2-cam.x)*(ns/old);cam.y=H/2-(H/2-cam.y)*(ns/old);cam.s=ns;
+   if(ns<=.8){cam.x=(W-1600*ns)/2;cam.y=(H-900*ns)/2}
+   detail('<h3>🔎 Zoom '+Math.round(ns*100)+'%</h3><p>Arraste para passear. Rua e Praça aproximam; Cidade volta à vista inteira.</p>');
+   draw(performance.now())}});
  function toWorld(e){var r=canvas.getBoundingClientRect();
    var x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
    return view==='interior'?{x:x,y:y}:{x:(x-cam.x)/cam.s,y:(y-cam.y)/cam.s}}
@@ -585,8 +592,10 @@ function init(){
    if(view==='cidade'){var hit=(window.__lxcBoxes||[]).filter(function(b){return p.x>=b.left&&p.x<=b.right&&p.y>=b.top&&p.y<=b.bottom}).pop();
      if(hit){showSector(hit.name);return}}
  });
- canvas.addEventListener('wheel',function(e){e.preventDefault();
-   cam.s=Math.max(.6,Math.min(2.6,cam.s+(e.deltaY<0?.12:-.12)));draw(performance.now())},{passive:false});
+ canvas.addEventListener('wheel',function(e){e.preventDefault();if(view!=='cidade')return;
+   var r=canvas.getBoundingClientRect(),mx=(e.clientX-r.left)/r.width*W,my=(e.clientY-r.top)/r.height*H;
+   var old=cam.s,ns=Math.max(.55,Math.min(2.8,cam.s+(e.deltaY<0?.15:-.15)));
+   cam.x=mx-(mx-cam.x)*(ns/old);cam.y=my-(my-cam.y)*(ns/old);cam.s=ns;draw(performance.now())},{passive:false});
  if('IntersectionObserver' in window){
    new IntersectionObserver(function(en){visible=en[0].isIntersecting;
      if(visible&&!raf){stats();raf=requestAnimationFrame(loop)}}).observe(root);

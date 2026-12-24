@@ -1,0 +1,12 @@
+/* v149 correções teste Jack — painéis, contraste, confirmação visível */
+.view.active .toolbar,.view.active .officebar,.word-ribbon,.fid-format-panel{overflow-x:auto!important;overflow-y:visible!important;flex-wrap:wrap!important;max-width:100%}
+aside,.sidebar,.panel,.studio-side,.suite-side{max-height:calc(100vh - 24px);overflow-y:auto!important;overflow-x:hidden}
+#xlTitle,#slideTitle,#odTitle,#suiteTitleInput{background:#fff!important;color:#24104f!important;border:1px solid #8b5cf6!important}
+#toast,.toast,.lx-toast{position:fixed!important;left:50%!important;transform:translateX(-50%);bottom:118px!important;z-index:99999!important;max-width:min(92vw,520px);background:#24104f!important;color:#fff!important;border:2px solid #ffd95e;padding:12px 16px;border-radius:14px;box-shadow:0 12px 32px #0008}
+#slideCanvas h1,#slideCanvas h2,#slideCanvas p{display:block;clear:both;margin:.35em 0;min-height:1.2em;outline:none}
+#slideCanvas h1{border-bottom:2px solid #ffd95e66;padding-bottom:.15em}
+input[type=date]{min-width:150px;color:#24104f;background:#fff}
+.lx-cloud-status,h3{color:inherit}
+[class*=badge],[class*=notif] [class*=count]{min-width:20px;max-width:28px;height:20px;overflow:hidden;text-overflow:ellipsis;flex:none}
+video.lx-show-video,video.lx-gate-video{background:#24104f url('lunexia-apresentacao-poster.jpg') center/cover no-repeat}
+@media(min-width:900px){.view.active{overflow-x:hidden}.studio-grid,.suite-grid{max-width:100%}}
