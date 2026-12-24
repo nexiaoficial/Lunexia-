@@ -247,7 +247,7 @@ function drawBuilding(ctx,b,t,night){
  var lx=rc[0]-tw/2,ly=up(A)[1]-58;
  ctx.fillStyle=night?'#101a4dee':'#ffffffee';ctx.strokeStyle='#ffd95e';ctx.lineWidth=2;
  ctx.beginPath();ctx.roundRect(lx,ly,tw,32,9);ctx.fill();ctx.stroke();
- ctx.fillStyle='#24104f';ctx.textAlign='center';ctx.fillText(label,rc[0],ly+22);
+ ctx.fillStyle=night?'#ffffff':'#24104f';ctx.textAlign='center';ctx.fillText(label,rc[0],ly+22);
  if(hasDone&&!reduced&&Math.random()<.012)burst(rc[0],ly-6,26);
  if(hasErr){ /* fumaça escura de erro */
   for(var i=0;i<5;i++){var ph=((t/900)+i*.22)%1;
