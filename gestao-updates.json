@@ -5,20 +5,20 @@
     "equipe": {
       "versionCode": 27,
       "versionName": "2.7",
-      "contentVersion": 5,
+      "contentVersion": 6,
       "contentUrl": "https://lunexia.pages.dev/gestao/equipe/",
-      "contentHash": "2377ec158fb99de3d0baef1c141b0ab3e74ad6ff36d024a90383f5d054d7edbc",
+      "contentHash": "592e4a419998bc246039088a66bacb6d798f659ebe8f6e2fee959944a78acc7f",
       "downloadUrl": "https://muse.ai/files/1588312574358297/2198758327507779/upv92nbakqe7knlqxaxbmyht/Equipe-Lunexia-v2.7.apk",
-      "notes": "Lunia gerente cursada 🎓 no perfil. Atualizar agora."
+      "notes": "Cidade Lunexia avançada 🏙️ carros voadores, agentes vivos. Atualizar agora."
     },
     "orcamentos": {
       "versionCode": 25,
       "versionName": "2.5",
-      "contentVersion": 5,
+      "contentVersion": 6,
       "contentUrl": "https://lunexia.pages.dev/gestao/orcamentos/",
-      "contentHash": "2a74e7283896002b3b16b88c4dbdd11e5ee4e9a409e4cd6286ef5fc12261364e",
+      "contentHash": "0ca929c002f5c7e596115de18612fd7346b88a2404bca92ff8abdaaf05704174",
       "downloadUrl": "https://muse.ai/files/1588312574358297/1836400280985873/pyhmfwl0u86cy6q5c1tim7ao/Orcamentos-Lunexia-v2.5.apk",
-      "notes": "Lunia gerente cursada 🎓 no perfil. Atualizar agora."
+      "notes": "Cidade Lunexia avançada 🏙️ carros voadores, agentes vivos. Atualizar agora."
     }
   }
 }

@@ -1,0 +1,59 @@
+#lxCidadeBtn{position:fixed;left:14px;bottom:92px;z-index:9990;border:1px solid #c9b8ff;background:linear-gradient(135deg,#101a4d,#6d28d9);color:#fff;border-radius:999px;padding:10px 14px;font:700 14px system-ui;box-shadow:0 8px 24px #0006;cursor:pointer}
+#lxCidade{position:fixed;inset:0;z-index:9995;display:none;overflow:auto;background:linear-gradient(#bfe3ff,#e9e2ff 55%,#8b7bd8);color:#14143c;font-family:system-ui}
+#lxCidade.open{display:block}#lxCidade.night{background:linear-gradient(#070b33,#24104f 60%,#3b1d73);color:#fff}
+.lxc-head{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:14px;background:#101a4dee;color:#fff;backdrop-filter:blur(8px)}
+.lxc-head h2{margin:0;font-size:22px}.lxc-head p{margin:2px 0 0;opacity:.9;font-size:13px}.lxc-close{border:0;border-radius:50%;width:42px;height:42px;font-size:20px;cursor:pointer}
+.lxc-stats{display:flex;gap:8px;flex-wrap:wrap;padding:12px}.lxc-stats span{background:#ffffffcc;color:#24104f;border-radius:999px;padding:7px 11px;font-weight:700;font-size:13px}
+.lxc-city{position:relative;margin:0 12px 16px;border-radius:24px;overflow:hidden;min-height:620px;background:linear-gradient(#0000 62%,#5b4aa8 62%);box-shadow:inset 0 0 0 2px #ffffff55}
+.night .lxc-city{background:linear-gradient(#0000 62%,#1c144d 62%)}
+.lxc-moon{position:absolute;right:22px;top:18px;font-size:54px;filter:drop-shadow(0 0 18px #ffd95e)}
+.lxc-buildings{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:90px 16px 0;align-items:end}
+.lxc-building{position:relative;border-radius:14px 14px 4px 4px;background:linear-gradient(160deg,#26357e,#6d28d9);color:#fff;padding:12px 8px 16px;min-height:150px;box-shadow:0 10px 20px #0005;text-align:center}
+.lxc-building:nth-child(2n){min-height:195px;background:linear-gradient(160deg,#3b1d73,#8b5cf6)}.lxc-building:nth-child(3n){min-height:225px}
+.lxc-building b{display:block;font-size:13px}.lxc-windows{font-size:18px;letter-spacing:5px;line-height:1.5;color:#ffe58a}
+.lxc-smoke{position:absolute;top:-34px;left:50%;font-size:30px;animation:lxcSmoke 1.6s infinite alternate}
+@keyframes lxcSmoke{to{transform:translate(-8px,-14px) scale(1.25);opacity:.55}}
+.lxc-street{position:absolute;left:0;right:0;bottom:0;height:190px;background:repeating-linear-gradient(90deg,#2a235c 0 70px,#3a2f78 70px 140px);border-top:8px solid #c9b8ff}
+.lxc-street:before{content:"";position:absolute;left:0;right:0;top:92px;border-top:5px dashed #ffe58a}
+.lxc-agent{position:absolute;width:74px;margin-left:-37px;background:none;border:0;color:inherit;cursor:pointer;text-align:center;animation:lxcWalk var(--dur) ease-in-out infinite alternate;z-index:3}
+.lxc-agent .face{display:block;font-size:30px;filter:drop-shadow(0 4px 4px #0007)}.lxc-agent .name{display:block;background:#fff;color:#24104f;border-radius:999px;padding:2px 5px;font-size:10px;font-weight:800;white-space:nowrap;overflow:hidden}
+.lxc-agent .dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid #fff}.st-trabalhando .dot{background:#22c55e}.st-concluido .dot{background:#f59e0b}.st-erro .dot{background:#ef4444}.st-aguardando .dot{background:#eab308}.st-ocioso .dot{background:#94a3b8}
+@keyframes lxcWalk{from{transform:translateX(-28px)}to{transform:translateX(28px)}}
+.lxc-detail{margin:0 12px 28px;background:#ffffffee;color:#24104f;border-radius:18px;padding:16px;box-shadow:0 10px 24px #0004}.lxc-detail h3{margin:0 0 6px}
+.lxc-confetti{position:fixed;z-index:9999;pointer-events:none;font-size:22px;animation:lxcFall 1.8s ease-in forwards}
+@keyframes lxcFall{to{transform:translateY(55vh) rotate(540deg);opacity:0}}
+@media(max-width:700px){.lxc-buildings{grid-template-columns:repeat(2,1fr);padding-top:78px}.lxc-city{min-height:980px}.lxc-agent{width:66px;margin-left:-33px}#lxCidadeBtn{bottom:86px}}
+@media(prefers-reduced-motion:reduce){.lxc-agent,.lxc-smoke,.lxc-confetti{animation:none}}
+.lxc-tools{position:sticky;top:72px;z-index:4;display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px;background:#ffffffd9}.night .lxc-tools{background:#24104fd9}
+.lxc-tools input,.lxc-tools select,.lxc-tools button{border:1px solid #8b5cf6;border-radius:999px;padding:9px 12px;font:600 14px system-ui;background:#fff;color:#24104f}.lxc-tools input{flex:1;min-width:150px}
+.lxc-world{transform-origin:50% 20%;transition:transform .18s ease;min-height:620px;position:relative;cursor:grab;touch-action:none}
+.lxc-sky{position:absolute;inset:0 0 auto;height:120px;pointer-events:none}.lxc-cloud{position:absolute;font-size:42px;animation:lxcCloud 18s linear infinite alternate}.c1{left:8%;top:12px}.c2{left:55%;top:42px;animation-duration:24s}.lxc-stars{position:absolute;left:24%;top:18px;color:#ffe58a;opacity:.25}.night .lxc-stars{opacity:1}
+@keyframes lxcCloud{to{transform:translateX(70px)}}
+.lxc-building{cursor:pointer;border:1px solid #c9b8ff}.lxc-bicon{display:block;font-size:28px}.lxc-building small{opacity:.85}
+.lxc-park{position:absolute;left:0;right:0;bottom:190px;text-align:center;font-size:30px;letter-spacing:18px}
+.lxc-car{position:absolute;bottom:18px;left:-60px;font-size:34px;animation:lxcDrive 13s linear infinite}.lxc-car.c2{bottom:58px;animation-duration:19s;animation-delay:-7s}
+@keyframes lxcDrive{to{transform:translateX(110vw)}}
+.lxc-agent .person{position:relative;display:block;height:46px}.lxc-agent .head{font-style:normal;font-size:25px;display:block}.lxc-agent .body{position:absolute;left:50%;top:25px;width:12px;height:15px;margin-left:-6px;border-radius:6px;background:linear-gradient(#8b5cf6,#101a4d)}
+.lxc-agent .arm,.lxc-agent .leg{position:absolute;width:5px;height:15px;border-radius:4px;background:#6d28d9;transform-origin:top center;animation:lxcSwing .55s ease-in-out infinite alternate}
+.lxc-agent .arm.l{left:calc(50% - 13px);top:26px}.lxc-agent .arm.r{left:calc(50% + 8px);top:26px;animation-delay:-.28s}.lxc-agent .leg{top:39px;height:13px;background:#24104f}.lxc-agent .leg.l{left:calc(50% - 8px);animation-delay:-.28s}.lxc-agent .leg.r{left:calc(50% + 3px)}
+@keyframes lxcSwing{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}
+#lxCidade.focus .lxc-cloud,#lxCidade.focus .lxc-car,#lxCidade.focus .lxc-fly,#lxCidade.focus .lxc-drone{display:none}
+.lxc-fly{position:absolute;z-index:2;font-size:34px;filter:drop-shadow(0 0 10px #7dd3fc);animation:lxcFly var(--fd,14s) linear infinite;pointer-events:none}
+.lxc-fly.f1{top:74px;left:-70px;--fd:13s}.lxc-fly.f2{top:128px;left:-70px;--fd:18s;animation-delay:-6s}.lxc-fly.f3{top:38px;left:-70px;--fd:22s;animation-delay:-11s}
+@keyframes lxcFly{0%{transform:translate(0,0)}50%{transform:translate(55vw,-22px)}100%{transform:translate(112vw,8px)}}
+.lxc-drone{position:absolute;z-index:2;font-size:24px;animation:lxcDrone 5s ease-in-out infinite alternate;pointer-events:none}.lxc-drone.d1{left:18%;top:150px}.lxc-drone.d2{right:16%;top:105px;animation-delay:-2s}
+@keyframes lxcDrone{to{transform:translate(36px,-24px) rotate(8deg)}}
+.lxc-holo{position:absolute;z-index:2;right:14px;top:150px;background:#22d3ee33;border:1px solid #67e8f9;color:#ecfeff;border-radius:14px;padding:8px 10px;font:700 12px system-ui;box-shadow:0 0 22px #22d3ee88;backdrop-filter:blur(3px)}
+.lxc-signal{position:absolute;z-index:2;left:14px;top:150px;background:#101a4dcc;color:#fff;border-radius:999px;padding:7px 10px;font:700 12px system-ui}.lxc-signal i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 10px #22c55e}
+.lxc-train{position:absolute;left:-180px;bottom:202px;z-index:2;font-size:32px;animation:lxcDrive 16s linear infinite;filter:drop-shadow(0 0 8px #c9b8ff)}
+.night .lxc-building{box-shadow:0 0 24px #8b5cf688,0 10px 20px #0008}.night .lxc-windows{text-shadow:0 0 12px #ffd95e}
+@media(max-width:700px){.lxc-world{min-height:980px}.lxc-holo{top:118px}.lxc-signal{top:118px}}
+@media(prefers-reduced-motion:reduce){.lxc-fly,.lxc-drone,.lxc-car,.lxc-train,.lxc-cloud,.lxc-agent .arm,.lxc-agent .leg{animation:none}}
+#lxCidade .lxc-head,#lxCidade .lxc-head h2,#lxCidade .lxc-head p{color:#fff!important}
+#lxCidade .lxc-street{height:270px}#lxCidade .lxc-park{bottom:272px}#lxCidade .lxc-train{bottom:284px}
+#lxCidade .lxc-buildings{padding-bottom:300px}
+@media(max-width:700px){#lxCidade .lxc-city{min-height:1180px}#lxCidade .lxc-world{min-height:1180px}}
+#lxCidadeBtn{background:linear-gradient(135deg,#101a4d,#6d28d9,#22d3ee);box-shadow:0 0 22px #8b5cf6aa,0 10px 26px #0007}
+#lxCidade .lxc-head h2{background:linear-gradient(90deg,#fff,#c9b8ff,#ffd95e);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+#lxCidade .lxc-city{box-shadow:inset 0 0 0 2px #67e8f966,0 0 34px #6d28d955}
+#lxCidade .lxc-building{border-top:3px solid #ffd95e}

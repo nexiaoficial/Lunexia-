@@ -1,5 +1,5 @@
 {
-  "version": 144,
+  "version": 145,
   "algorithm": "sha256",
   "files": {
     ".well-known/security.txt": "87357b3042065c988e856de48f3cd6cefd490623b1f4dc752091b68cf14c7680",
@@ -8,7 +8,7 @@
     "README.md": "020b30d528047e047dfae8ca2c34fd9378dfeba984166193eb4928ffcede6d51",
     "README.txt": "6c3b3a3956f0a1557a3812bdb305d8f555d9feb3d346f347c2f547d917ded444",
     "SECURITY.md": "94dd508a07b10635e47de07f50d5cebad982cdf14bcd34a3d4c0f7045f945f0d",
-    "app.html": "4b2c9eae244f7ed16f08eaa4987c32c3ab6888709189c9637e79206fe8dde0cb",
+    "app.html": "34e2d22e810058d97618a11acbc729c1bb50c4990cb19cc4249e63cff0c3723f",
     "auth.css": "bdc577bb82594dbf3ef82ede9a89d9db9708906990db1b3d2158302838e96697",
     "auth.js": "ea80e0a3a799a7a1ccd4b815a9b68f72dd7d9338b58cd969622735e175b0165c",
     "business.css": "ffb3c9e07d79efdbaccb519457620d6ab34b3a4f742ca7d0c43c93b93afc92e1",
@@ -45,7 +45,7 @@
     "icons.css": "20418e2776dc35a0180aaf11c9e61c3dffb896c1b9e829053eced3ad4ffe7342",
     "icons.js": "a4ac55e733701fa56ac65ec0ead2df3df3da2ccf50f462f0ad6643e74baf5d6a",
     "image-editor.html": "54d6e01c5cbd8f59d04d28b87a6b4d6e7e4a022035184185c3c8efb4c18e5491",
-    "index.html": "12d313ebe2858c41913c6049425902bab9aec758d2eeb7a22c031c03bd0ea0fc",
+    "index.html": "aea7ac831782a601f85e409703a29b68f502d7a49035bfdee881f1367a7b9b60",
     "languages.css": "ee90fc0308266389af028debc5535c71425802cf95804e670eaac411559cb57f",
     "languages.js": "76e7adb1fbf13c0cfafede18e7f127d8c4bd67b22664ba83714e9fbb0310fc55",
     "lunexia-apresentacao-poster.jpg": "6763e5174997f72fb22943778d87dfc1f4816ffc8865b4a7ef4a93b68a2db55c",
