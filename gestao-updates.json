@@ -5,20 +5,20 @@
     "equipe": {
       "versionCode": 27,
       "versionName": "2.7",
-      "contentVersion": 6,
+      "contentVersion": 7,
       "contentUrl": "https://lunexia.pages.dev/gestao/equipe/",
-      "contentHash": "592e4a419998bc246039088a66bacb6d798f659ebe8f6e2fee959944a78acc7f",
+      "contentHash": "2235d1aa504d538651c0310f3a220fc106e3b57b2a6f7f135df68d6fceeaf6e2",
       "downloadUrl": "https://muse.ai/files/1588312574358297/2198758327507779/upv92nbakqe7knlqxaxbmyht/Equipe-Lunexia-v2.7.apk",
-      "notes": "Cidade Lunexia avançada 🏙️ carros voadores, agentes vivos. Atualizar agora."
+      "notes": "Cidade Lunexia pixel-art no final da página 🏙️ agentes vivos, carros voadores. Atualizar agora."
     },
     "orcamentos": {
       "versionCode": 25,
       "versionName": "2.5",
-      "contentVersion": 6,
+      "contentVersion": 7,
       "contentUrl": "https://lunexia.pages.dev/gestao/orcamentos/",
-      "contentHash": "0ca929c002f5c7e596115de18612fd7346b88a2404bca92ff8abdaaf05704174",
+      "contentHash": "63af572741873da26168c4f95a12ecb05da0f802ea699d37b33581e89f1b466e",
       "downloadUrl": "https://muse.ai/files/1588312574358297/1836400280985873/pyhmfwl0u86cy6q5c1tim7ao/Orcamentos-Lunexia-v2.5.apk",
-      "notes": "Cidade Lunexia avançada 🏙️ carros voadores, agentes vivos. Atualizar agora."
+      "notes": "Cidade Lunexia pixel-art no final da página 🏙️ agentes vivos, carros voadores. Atualizar agora."
     }
   }
 }
