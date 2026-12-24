@@ -1,4 +1,4 @@
-/* Cidade Lunexia v147 — cidade pixel-art isométrica original no final da página.
+/* Cidade Lunexia v148 — cidade pixel-art isométrica original no final da página.
    Equipe viva: prédios=setores/projetos, bonequinhos=agentes nomeados,
    confete=conclusão, fumaça=erro, noite pelo relógio real, carros voadores. */
 (function(){
@@ -31,18 +31,18 @@ var AGENTS=[
 ['Omar Haddad','Parcerias','Parcerias','🌐','Parcerias e collabs','#a66a42','#be185d']];
 /* prédios: setor, ícone, gx, gy, largura, profundidade, altura, cor */
 var BUILDINGS=[
-['Produto','🏛️',0,0,2,2,150,'#6d28d9'],['Atendimento','💬',3,0,2,2,115,'#0284c7'],
-['Design','🎨',0,3,2,2,105,'#db2777'],['Conteúdo','✨',3,3,2,2,140,'#0891b2'],
-['Engenharia','🛠️',6,0,3,2,225,'#1d4ed8'],['Segurança','🛡️',6,3,2,2,170,'#111827'],
-['Dados','📊',9,3,2,2,150,'#0369a1'],['Marketing','📣',12,0,2,2,150,'#16a34a'],
-['Parcerias','🌐',15,0,2,2,130,'#be185d'],['Vendas','🤝',12,3,2,2,160,'#ea580c'],
-['Financeiro','💎',15,3,2,2,190,'#b45309'],['Jurídico','⚖️',0,6,2,2,120,'#6d28d9'],
-['Orçamentos','🧮',15,6,2,2,205,'#9333ea']];
+['Produto','🏛️',0,0,2,2,148,'#6d28d9'],['Atendimento','💬',3,0,2,2,132,'#0284c7'],
+['Design','🎨',0,3,2,2,128,'#db2777'],['Conteúdo','✨',3,3,2,2,142,'#0891b2'],
+['Engenharia','🛠️',6,0,3,2,168,'#1d4ed8'],['Segurança','🛡️',6,3,2,2,156,'#111827'],
+['Dados','📊',9,3,2,2,146,'#0369a1'],['Marketing','📣',12,0,2,2,150,'#16a34a'],
+['Parcerias','🌐',15,0,2,2,138,'#be185d'],['Vendas','🤝',12,3,2,2,150,'#ea580c'],
+['Financeiro','💎',15,3,2,2,160,'#b45309'],['Jurídico','⚖️',0,6,2,2,134,'#6d28d9'],
+['Orçamentos','🧮',15,6,2,2,164,'#9333ea']];
 var STATES=['trabalhando','trabalhando','concluido','trabalhando','aguardando','ocioso','trabalhando','concluido'];
 var LABEL={trabalhando:'Trabalhando',concluido:'Concluído',erro:'Erro',aguardando:'Aguardando chefe',ocioso:'Descansando'};
-var W=1600,H=980,OX=800,OY=96,TW=76,TH=38;
+var W=1600,H=980,OX=800,OY=260,TW=76,TH=38;
 var view='cidade',sector='Produto',filter='todos',query='',selected=null;
-var cam={s:1,x:0,y:0},drag=null,particles=[],smoke=[],visible=false,raf=0,lastT=0,prevState={};
+var cam={s:1.12,x:-96,y:-24},hoverAgent=-1,drag=null,particles=[],smoke=[],visible=false,raf=0,lastT=0,prevState={};
 var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function stateFor(i){var slot=Math.floor(Date.now()/45000);if((i+slot)%23===0)return'erro';return STATES[(i+slot)%STATES.length]}
@@ -92,7 +92,10 @@ function tileType(x,y){
  return'grass';
 }
 function drawGround(ctx,night){
- for(var y=0;y<14;y++)for(var x=0;x<17;x++){
+ /* palco preenchido: chão até as bordas, sem vazio lilás dominando */
+ ctx.fillStyle=night?'#173f2c':'#67b96f';ctx.fillRect(-500,300,W+1000,H);
+ ctx.fillStyle=night?'#1d4d33':'#74c47a';ctx.fillRect(-500,430,W+1000,H);
+ for(var y=-3;y<17;y++)for(var x=-3;x<20;x++){
   var p=iso(x,y),pts=[[p[0],p[1]],[p[0]+TW/2,p[1]+TH/2],[p[0],p[1]+TH],[p[0]-TW/2,p[1]+TH/2]],tp=tileType(x,y);
   var c=tp==='road'?(night?'#23204a':'#3a3f5c'):tp==='walk'?(night?'#4a4480':'#cfc8e8'):tp==='plaza'?((x+y)%2?(night?'#14532d':'#57b06a'):(night?'#166534':'#65c178')):((x+y)%2?(night?'#1d4d33':'#6fbf73'):(night?'#175c36':'#7ccb7f'));
   poly(ctx,pts,c);
@@ -103,6 +106,17 @@ function drawGround(ctx,night){
  /* faixas de pedestre */
  ctx.fillStyle='rgba(255,255,255,.85)';
  [[5,5],[11,5],[5,10],[11,10]].forEach(function(c){var p=iso(c[0],c[1]);for(var i=-2;i<3;i++)ctx.fillRect(p[0]+i*13-4,p[1]+TH/2-12,8,24)});
+}
+function drawRoute(ctx,night){
+ /* rua contínua casas -> Mercado -> prédios de trabalho, com calçada e faixas */
+ var route=[[0.2,12.5],[4,12.5],[7,12.5],[10.2,12.5],[13.6,12.5],[16.3,12.5],[16.3,9.2],[13,9.2],[11,7],[11,5],[8,5],[5,5],[5,2.6],[2,2.6]].map(function(q){return iso(q[0],q[1])});
+ ctx.lineJoin='round';ctx.lineCap='round';
+ ctx.strokeStyle=night?'#55507f':'#d8d2ee';ctx.lineWidth=54;ctx.beginPath();
+ route.forEach(function(q,i){i?ctx.lineTo(q[0],q[1]+18):ctx.moveTo(q[0],q[1]+18)});ctx.stroke();
+ ctx.strokeStyle=night?'#24204c':'#3a3f5c';ctx.lineWidth=40;ctx.beginPath();
+ route.forEach(function(q,i){i?ctx.lineTo(q[0],q[1]+18):ctx.moveTo(q[0],q[1]+18)});ctx.stroke();
+ ctx.strokeStyle='#ffe58a';ctx.lineWidth=4;ctx.setLineDash([22,18]);ctx.beginPath();
+ route.forEach(function(q,i){i?ctx.lineTo(q[0],q[1]+18):ctx.moveTo(q[0],q[1]+18)});ctx.stroke();ctx.setLineDash([]);
 }
 function drawTree(ctx,x,y,s,night){
  var p=iso(x,y);ctx.fillStyle='#6b4423';ctx.fillRect(p[0]-3,p[1]-16*s,6,18*s);
@@ -137,7 +151,7 @@ function drawPlaza(ctx,t,night){
 /* casa humana detalhada pixel: telhado, varanda, jardim, cerca, caixa de correio */
 function drawHouse(ctx,gx,gy,wall,roof,sign,night,t,garage){
  var p=iso(gx,gy),x=p[0],y=p[1]+26;
- ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(x+8,y+4,86,18,0,0,7);ctx.fill();
+ ctx.fillStyle='rgba(20,16,60,.14)';ctx.beginPath();ctx.ellipse(x+4,y+3,58,10,0,0,7);ctx.fill();
  /* jardim + caminho de pedras */
  ctx.fillStyle=night?'#175c36':'#57b06a';ctx.beginPath();ctx.ellipse(x,y+2,92,24,0,0,7);ctx.fill();
  ctx.fillStyle='#e7ddc8';[0,1,2].forEach(function(i){ctx.beginPath();ctx.ellipse(x-6+i*4,y-2+i*7,15-i*2,5,0,0,7);ctx.fill()});
@@ -163,7 +177,9 @@ function drawHouse(ctx,gx,gy,wall,roof,sign,night,t,garage){
   ctx.fillStyle='rgba(255,255,255,'+(0.5*(1-ph))+')';
   ctx.beginPath();ctx.arc(x+46+Math.sin(t/700+sm)*6*ph,y-138-ph*42,6+ph*10,0,7);ctx.fill()}
  /* painel solar no telhado */
- poly(ctx,[[x-44,y-96],[x-18,y-112],[x+2,y-98],[x-24,y-84]],'#0ea5e9');
+ ctx.save();ctx.translate(x-24,y-99);ctx.rotate(-.32);ctx.fillStyle='#075985';ctx.fillRect(-24,-13,48,26);
+ ctx.fillStyle='#38bdf8';for(var spx=0;spx<3;spx++)for(var spy=0;spy<2;spy++)ctx.fillRect(-21+spx*15,-10+spy*12,12,9);
+ ctx.strokeStyle='#e0f2fe';ctx.lineWidth=2;ctx.strokeRect(-24,-13,48,26);ctx.restore();
  /* janelas com cortina, veneziana e floreira */
  [[x-48,y-62],[x+8,y-62]].forEach(function(wd){
   ctx.fillStyle=night?'#ffd95e':'#bfe6fb';if(night){ctx.shadowColor='#ffd95e';ctx.shadowBlur=12}
@@ -187,7 +203,7 @@ function drawHouse(ctx,gx,gy,wall,roof,sign,night,t,garage){
   ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=8;ctx.beginPath();ctx.arc(x-34+li*12,y-50+Math.sin(li*2)*3,3,0,7);ctx.fill()}ctx.shadowBlur=0}
  /* caixa de correio */
  ctx.fillStyle='#7c4a21';ctx.fillRect(x+52,y-26,4,26);
- ctx.fillStyle='#dc2626';ctx.beginPath();ctx.roundRect(x+42,y-42,26,17,6);ctx.fill();
+ ctx.fillStyle='#6d28d9';ctx.beginPath();ctx.roundRect(x+42,y-42,26,17,6);ctx.fill();
  ctx.fillStyle='#ffffff';ctx.fillRect(x+48,y-37,14,4);
  /* garagem / lojinha lateral */
  if(garage){ctx.fillStyle=shade(wall,night?.6:.9);ctx.fillRect(x+72,y-52,52,52);
@@ -207,7 +223,7 @@ function drawBuilding(ctx,b,t,night){
  var hasErr=AGENTS.some(function(a,i){return a[2]===name&&stateFor(i)==='erro'});
  var hasDone=AGENTS.some(function(a,i){return a[2]===name&&stateFor(i)==='concluido'});
  /* sombra */
- poly(ctx,[[D[0]+16,D[1]+8],[C[0]+16,C[1]+8],[C[0]+52,C[1]+30],[D[0]+52,D[1]+30]],'rgba(0,0,0,.18)');
+ poly(ctx,[[D[0]+8,D[1]+4],[C[0]+8,C[1]+4],[C[0]+24,C[1]+14],[D[0]+24,D[1]+14]],'rgba(20,16,60,.13)');
  poly(ctx,[D,C,up(C),up(D)],shade(col,night?.62:.82));       /* face esquerda/frente */
  poly(ctx,[C,B,up(B),up(C)],shade(col,night?.45:.62));       /* face direita */
  poly(ctx,[up(A),up(B),up(C),up(D)],shade(col,night?.85:1.18)); /* telhado */
@@ -236,9 +252,11 @@ function drawBuilding(ctx,b,t,night){
  ctx.fillStyle='#ffd95e';ctx.fillRect(door[0]-20,door[1]-46,40,8);
  /* detalhes de telhado: painel solar, antena, heliporto voador */
  var rc=[(up(A)[0]+up(C)[0])/2,(up(A)[1]+up(C)[1])/2];
- ctx.fillStyle='#0ea5e9';poly(ctx,[[rc[0]-44,rc[1]+4],[rc[0]-8,rc[1]-14],[rc[0]+22,rc[1]+2],[rc[0]-14,rc[1]+20]],'#0ea5e9');
+ ctx.save();ctx.translate(rc[0]-14,rc[1]+2);ctx.rotate(-.28);ctx.fillStyle='#075985';ctx.fillRect(-30,-14,60,28);
+ ctx.fillStyle='#38bdf8';for(var bpx=0;bpx<4;bpx++)for(var bpy=0;bpy<2;bpy++)ctx.fillRect(-27+bpx*15,-11+bpy*13,12,10);
+ ctx.strokeStyle='#e0f2fe';ctx.lineWidth=2;ctx.strokeRect(-30,-14,60,28);ctx.restore();
  ctx.strokeStyle='#e5e7eb';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(rc[0]+38,rc[1]-4);ctx.lineTo(rc[0]+38,rc[1]-46);ctx.stroke();
- ctx.fillStyle=(Math.floor(t/500)%2)?'#ef4444':'#7f1d1d';ctx.beginPath();ctx.arc(rc[0]+38,rc[1]-50,5,0,7);ctx.fill();
+ ctx.fillStyle=(Math.floor(t/500)%2)?'#ffd95e':'#b45309';ctx.beginPath();ctx.arc(rc[0]+38,rc[1]-50,5,0,7);ctx.fill();
  if(name==='Engenharia'||name==='Orçamentos'){ctx.strokeStyle='#ffd95e';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(rc[0]-2,rc[1]+2,30,13,0,0,7);ctx.stroke();
   ctx.fillStyle='#ffd95e';ctx.font='800 15px system-ui';ctx.textAlign='center';ctx.fillText('H',rc[0]-2,rc[1]+7)}
  /* letreiro do setor/projeto */
@@ -248,16 +266,20 @@ function drawBuilding(ctx,b,t,night){
  ctx.fillStyle=night?'#101a4dee':'#ffffffee';ctx.strokeStyle='#ffd95e';ctx.lineWidth=2;
  ctx.beginPath();ctx.roundRect(lx,ly,tw,32,9);ctx.fill();ctx.stroke();
  ctx.fillStyle=night?'#ffffff':'#24104f';ctx.textAlign='center';ctx.fillText(label,rc[0],ly+22);
+ var stIcon=hasErr?'⚠':hasDone?'✓':'●',stCol=hasErr?'#dc2626':hasDone?'#16a34a':'#2563eb';
+ ctx.fillStyle=stCol;ctx.beginPath();ctx.arc(lx+tw+18,ly+16,14,0,7);ctx.fill();
+ ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#fff';
+ ctx.font='900 17px system-ui';ctx.fillText(stIcon,lx+tw+18,ly+22);
  if(hasDone&&!reduced&&Math.random()<.012)burst(rc[0],ly-6,26);
  if(hasErr){ /* fumaça escura de erro */
   for(var i=0;i<5;i++){var ph=((t/900)+i*.22)%1;
    ctx.fillStyle='rgba(30,30,40,'+(0.55*(1-ph))+')';
    ctx.beginPath();ctx.arc(rc[0]+18+Math.sin(t/600+i)*10*ph,ly-14-ph*86,13+ph*24,0,7);ctx.fill()}
-  ctx.font='26px system-ui';ctx.fillText('⚠️',rc[0]+tw/2+16,ly+22);
+  
  }
  return{x:rc[0],y:rc[1],top:ly,bottom:C[1],left:Math.min(D[0],A[0])-10,right:Math.max(B[0],C[0])+10,name:name};
 }
-function drawPerson(ctx,x,y,a,st,t,moving,scale){
+function drawPerson(ctx,x,y,a,st,t,moving,scale,showName){
  var s=scale||1,bob=moving&&!reduced?Math.abs(Math.sin(t/130+a[0].length))*3:0;
  var idx=AGENTS.indexOf(a);if(idx<0)idx=99;
  var isLunia=a[0]==='Lunia',isAmanda=a[0]==='Amanda';
@@ -266,7 +288,7 @@ function drawPerson(ctx,x,y,a,st,t,moving,scale){
  var hairStyle=(isLunia||isAmanda)?0:idx%5; /* 0 longo cacheado,1 curto,2 coque,3 espetado,4 raspado+antena */
  var robot=idx%7; /* parte robótica diferenciada de cada funcionário */
  var pants=['#24104f','#1e3a5f','#334155','#3b0764','#0f766e','#7c2d12'][idx%6];
- ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(x,y+3,15*s,5*s,0,0,7);ctx.fill();
+ ctx.fillStyle='rgba(20,16,60,.15)';ctx.beginPath();ctx.ellipse(x,y+3,11*s,3.5*s,0,0,7);ctx.fill();
  var swing=moving&&!reduced?Math.sin(t/130+a[0].length)*7:0;
  /* cabelo longo atrás do corpo */
  if(hairStyle===0){ctx.fillStyle=hair;
@@ -335,12 +357,15 @@ function drawPerson(ctx,x,y,a,st,t,moving,scale){
  if(isLunia){ctx.font=(16*s)+'px system-ui';ctx.textAlign='center';ctx.fillText('🌙',x+13*s,y-64*s-bob)}
  if(isAmanda){ctx.font=(17*s)+'px system-ui';ctx.textAlign='center';ctx.fillText('👑',x,y-70*s-bob)}
  /* nome sobre a cabeça + estado */
- var nm=a[0].split(' ')[0];
- ctx.font='800 '+(14*s)+'px system-ui';var tw=ctx.measureText(nm).width+14*s;
- ctx.fillStyle='rgba(255,255,255,.94)';ctx.beginPath();ctx.roundRect(x-tw/2,y-92*s-bob,tw,20*s,9*s);ctx.fill();
- ctx.fillStyle='#24104f';ctx.textAlign='center';ctx.fillText(nm,x,y-78*s-bob);
  ctx.fillStyle={trabalhando:'#22c55e',concluido:'#f59e0b',erro:'#ef4444',aguardando:'#eab308',ocioso:'#94a3b8'}[st];
- ctx.beginPath();ctx.arc(x+tw/2-2,y-88*s-bob,5*s,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+ ctx.beginPath();ctx.arc(x+13*s,y-66*s-bob,5.5*s,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle='#fff';ctx.font='900 '+(9*s)+'px system-ui';ctx.textAlign='center';
+ ctx.fillText(st==='concluido'?'✓':st==='erro'?'!':'●',x+13*s,y-62.5*s-bob);
+ if(showName){var nm=a[0].split(' ')[0];
+  ctx.font='800 '+(14*s)+'px system-ui';var tw=ctx.measureText(nm).width+14*s;
+  ctx.fillStyle='rgba(255,255,255,.96)';ctx.beginPath();ctx.roundRect(x-tw/2,y-94*s-bob,tw,20*s,9*s);ctx.fill();
+  ctx.strokeStyle='#ffd95e';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle='#24104f';ctx.textAlign='center';ctx.fillText(nm,x,y-80*s-bob)}
  if(st==='erro'){ctx.font=(20*s)+'px system-ui';ctx.fillText('💨',x+22*s,y-54*s-bob)}
  if(st==='concluido'){ctx.font=(17*s)+'px system-ui';ctx.fillText('🎉',x-24*s,y-54*s-bob)}
 }
@@ -377,6 +402,7 @@ function drawCity(ctx,t){
  drawHouse(ctx,13.6,11.7,'#ddd6fe','#6d28d9','🏠',night,t,true);
  drawHouse(ctx,16.3,8.6,'#fed7aa','#c2410c','🏠',night,t,false);
  drawHouse(ctx,0.2,8.6,'#fecdd3','#be123c','🏠',night,t,false);
+ drawRoute(ctx,night);
  /* prédios ordenados por profundidade + agentes entre eles */
  var boxes=BUILDINGS.map(function(b){return b}).sort(function(a,b){return(a[2]+a[3])-(b[2]+b[3])});
  window.__lxcBoxes=boxes.map(function(b){return drawBuilding(ctx,b,t,night)});
@@ -398,12 +424,13 @@ function drawCity(ctx,t){
   var p=iso(pos[i].x,pos[i].y);
   var dim=(filter!=='todos'&&filter!==st)||(query&&a.join(' ').toLowerCase().indexOf(query)<0);
   ctx.globalAlpha=dim?.22:1;
-  drawPerson(ctx,p[0],p[1]+16,a,st,t,pos[i].moving,1);
+  drawPerson(ctx,p[0],p[1]+16,a,st,t,pos[i].moving,.92,hoverAgent===i||selected===i||!!query);
   ctx.globalAlpha=1;
   window.__lxcAgents.push({i:i,x:p[0],y:p[1]-24});
  });
  /* Amanda, a chefe, recebendo a equipe na Prefeitura */
- var amp=iso(1,3.1);drawPerson(ctx,amp[0],amp[1]+16,['Amanda','Chefe','Produto','👑','Comandar a Lunexia','#c98a5e','#7c3aed'],'trabalhando',t,0,1.12);
+ var amp=iso(1,3.1);drawPerson(ctx,amp[0],amp[1]+16,['Amanda','Chefe','Produto','👑','Comandar a Lunexia','#c98a5e','#7c3aed'],'trabalhando',t,0,.98,hoverAgent===-2||selected===-2);
+ window.__lxcAgents.push({i:-2,x:amp[0],y:amp[1]-24});
  /* carros voadores + drones (tecnologia elite) */
  drawCar(ctx,((sp*1.7)%23)-3,2.2,1,'#22d3ee',night,true);
  drawCar(ctx,20-((sp*1.35+9)%23),7.8,-1,'#a78bfa',night,true);
@@ -454,7 +481,7 @@ function drawInterior(ctx,t){
   ctx.fillStyle='#24104f';ctx.fillRect(dx-46,dy+18,92,16); /* teclado */
   ctx.fillStyle='#334155';ctx.beginPath();ctx.roundRect(dx-34,dy+52,68,58,12);ctx.fill(); /* cadeira */
   ctx.fillStyle='#475569';ctx.beginPath();ctx.roundRect(dx-34,dy+52,68,20,10);ctx.fill();
-  drawPerson(ctx,dx,dy+118,a,st,t,0,1.25);
+  drawPerson(ctx,dx,dy+118,a,st,t,0,1.15,true);
   window.__lxcAgents.push({i:i,x:dx,y:dy+70});
   /* balão de fala com a tarefa */
   ctx.font='600 19px system-ui';var tw=Math.min(360,ctx.measureText(a[4]).width+30);
@@ -490,7 +517,7 @@ function showSector(name){
 function setView(v,sec){
  view=v;if(sec)sector=sec;
  document.querySelectorAll('#lxCidade [data-view]').forEach(function(b){b.classList.toggle('on',b.dataset.view===v)});
- if(v==='cidade'){cam={s:1,x:0,y:0};detail('<h3>🌙 Cidade Lunexia</h3><p>Toque num bonequinho ou prédio. Arraste para passear, use +/− ou a rodinha para zoom. Confete = conclusão · fumaça = erro · à noite postes, faróis e janelas acendem pelo relógio real.</p>')}
+ if(v==='cidade'){cam={s:1.12,x:-96,y:-24};detail('<h3>🌙 Cidade Lunexia</h3><p>Passe o mouse ou toque num bonequinho para ver o nome; toque num prédio para entrar. Arraste para passear, use +/− ou a rodinha para zoom. Confete = conclusão · fumaça = erro · à noite postes, faróis e janelas acendem pelo relógio real.</p>')}
  else{burst(800,300,36);showSector(sector)}
  draw(performance.now());
 }
@@ -541,7 +568,11 @@ function init(){
    return view==='interior'?{x:x,y:y}:{x:(x-cam.x)/cam.s,y:(y-cam.y)/cam.s}}
  var downAt=null,moved=false;
  canvas.addEventListener('pointerdown',function(e){downAt={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y};moved=false;canvas.setPointerCapture(e.pointerId)});
- canvas.addEventListener('pointermove',function(e){if(!downAt||view==='interior')return;
+ canvas.addEventListener('pointermove',function(e){
+   if(!downAt){var hp=toWorld(e),hb=null,hd=1e9;
+     (window.__lxcAgents||[]).forEach(function(a){var d=Math.hypot(a.x-hp.x,a.y-hp.y);if(d<hd){hd=d;hb=a}});
+     var nh=(hb&&hd<62)?hb.i:-1;if(nh!==hoverAgent){hoverAgent=nh;canvas.style.cursor=nh>-10&&nh!==-1?'pointer':'grab';draw(performance.now())}return}
+   if(view==='interior')return;
    var r=canvas.getBoundingClientRect(),k=W/r.width;
    var dx=(e.clientX-downAt.x)*k,dy=(e.clientY-downAt.y)*k;
    if(Math.abs(dx)+Math.abs(dy)>7)moved=true;
@@ -550,7 +581,7 @@ function init(){
    var wasDrag=moved;downAt=null;if(wasDrag)return;
    var p=toWorld(e),best=null,bd=1e9;
    (window.__lxcAgents||[]).forEach(function(a){var d=Math.hypot(a.x-p.x,a.y-p.y);if(d<bd){bd=d;best=a}});
-   if(best&&bd<70){showAgent(best.i);return}
+   if(best&&bd<70){if(best.i===-2){selected=-2;detail('<h3>👑 Amanda</h3><p><b>Chefe</b> · dona da Lunexia</p><p>Recebendo a equipe na Prefeitura. Lunia é a gerente que coordena a cidade.</p>');draw(performance.now())}else showAgent(best.i);return}
    if(view==='cidade'){var hit=(window.__lxcBoxes||[]).filter(function(b){return p.x>=b.left&&p.x<=b.right&&p.y>=b.top&&p.y<=b.bottom}).pop();
      if(hit){showSector(hit.name);return}}
  });

@@ -9,7 +9,7 @@
 #lxCidade .lxc-tools button.on{background:#6d28d9;color:#fff;border-color:#ffd95e}
 #lxCidade .lxc-stats{display:flex;gap:8px;flex-wrap:wrap;padding:8px 2px 12px}
 #lxCidade .lxc-stats span{background:#ffffffd9;color:#24104f;border-radius:999px;padding:7px 11px;font-weight:700;font-size:13px}
-#lxCidade .lxc-stage{position:relative;border-radius:18px;overflow:hidden;box-shadow:inset 0 0 0 2px #ffffff66,0 14px 34px #0005;background:#87c5e8}
+#lxCidade .lxc-stage{position:relative;border-radius:18px;overflow:hidden;box-shadow:inset 0 0 0 2px #ffffff66,0 14px 34px #0005;background:#67b96f}
 #lxCidade.night .lxc-stage{background:#070b33}
 #lxCidade .lxc-stage canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none;cursor:grab}
 #lxCidade .lxc-stage canvas:active{cursor:grabbing}
