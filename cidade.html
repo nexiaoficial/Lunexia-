@@ -1,149 +1,150 @@
 <!doctype html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cidade Lunexia — Jogo da Equipe</title>
-<meta name="description" content="Cidade Lunexia: jogo da equipe viva. Amanda chefe, Lunia gerente. Toque nos prédios e personagens, cumpra missões e ganhe moedas e estrelas.">
-<meta name="theme-color" content="#101a4d">
-<link rel="icon" href="icon-moon.svg">
-<link rel="stylesheet" href="cidade-lunexia.css?v=153">
+<meta name="description" content="Cidade Lunexia Modelo 2 elite: jogo da equipe viva. Amanda chefe, Lunia gerente.">
+<meta name="theme-color" content="#101a4d"><link rel="icon" href="icon-moon.svg">
 <style>
-*{box-sizing:border-box}html,body{margin:0;padding:0;background:linear-gradient(180deg,#0b1026,#101a4d 40%,#3b1d73);color:#fff;font-family:system-ui,-apple-system,sans-serif;min-height:100dvh}
-.jogo-top{position:sticky;top:0;z-index:20;background:linear-gradient(90deg,#101a4d,#6d28d9);border-bottom:3px solid #ffd95e;padding:10px 12px}
-.jogo-top h1{margin:0;font-size:21px;background:linear-gradient(90deg,#fff,#c9b8ff,#ffd95e);-webkit-background-clip:text;background-clip:text;color:transparent}
-.jogo-top p{margin:2px 0 8px;font-size:13px;color:#e9e4ff}
-#jogoHud{display:flex;gap:8px;flex-wrap:wrap}
-#jogoHud span{background:#ffffffee;color:#24104f;border-radius:999px;padding:7px 12px;font-weight:800;font-size:14px}
-#jogoHud button{border:1px solid #ffd95e;background:#6d28d9;color:#fff;border-radius:999px;padding:7px 14px;font:800 14px system-ui;cursor:pointer;min-height:36px}
-.main{max-width:1180px;margin:0 auto}
-#lxCidade{margin-top:0!important}
-.missoes{max-width:1180px;margin:0 auto;padding:16px 12px 34px}
-.missoes h2{margin:4px 0 10px;font-size:20px;color:#ffd95e}
-.missao{background:#ffffffee;color:#24104f;border-radius:16px;padding:13px 15px;margin:0 0 10px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 22px #0005}
-.missao b{display:block}.missao small{color:#4c3a7a}
-.missao .prog{font-weight:800;white-space:nowrap}
-.missao button{border:0;border-radius:999px;padding:10px 16px;font:800 14px system-ui;background:#6d28d9;color:#fff;cursor:pointer;min-height:44px;white-space:nowrap}
-.missao button:disabled{background:#b9aede;cursor:default}
-.missao.feita{opacity:.75}
-#jogoToast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:50;background:#24104f;color:#fff;border:2px solid #ffd95e;border-radius:14px;padding:12px 18px;font-weight:800;display:none;max-width:92vw;text-align:center;box-shadow:0 12px 32px #0009}
-#confete{position:fixed;inset:0;pointer-events:none;z-index:49}
-.rodape{text-align:center;padding:0 12px 28px;color:#c9b8ff;font-size:13px}
-.rodape a{color:#ffd95e}
+*{box-sizing:border-box}html,body{margin:0;background:#0b1026;color:#fff;font-family:system-ui,-apple-system,sans-serif;min-height:100dvh}
+.top{position:sticky;top:0;z-index:30;background:linear-gradient(90deg,#101a4d,#6d28d9);border-bottom:3px solid #ffd95e;padding:9px 12px}
+.top h1{margin:0;font-size:20px}.top p{margin:2px 0 8px;font-size:13px;color:#e9e4ff}
+.hud{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.hud span{background:#ffffffee;color:#24104f;border-radius:999px;padding:7px 11px;font-weight:800;font-size:14px}
+.hud button,.controls button,.missao button{border:1px solid #ffd95e;background:#6d28d9;color:#fff;border-radius:999px;padding:8px 14px;font:800 14px system-ui;cursor:pointer;min-height:40px}
+#btnAtualizar{background:#ffd95e;color:#24104f}
+.sceneWrap{max-width:620px;margin:0 auto;background:#0b1026}
+.scene{position:relative;width:100%;aspect-ratio:9/16;max-height:calc(100dvh - 118px);overflow:hidden;touch-action:none;cursor:grab;background:#17113f}
+.scene:active{cursor:grabbing}
+.world{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform}
+.world img.cena{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none}
+#diaNoite{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;transition:background 1s}
+.hotspot{position:absolute;transform:translate(-50%,-50%);width:17%;aspect-ratio:1;border-radius:50%;border:2px solid #ffd95e00;background:#ffd95e00;cursor:pointer;padding:0}
+.hotspot:focus-visible,.hotspot:hover{border-color:#ffd95e;background:#ffd95e33;outline:none}
+.hotspot i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:13px;height:13px;border-radius:50%;background:#ffd95e;border:2px solid #fff;box-shadow:0 0 12px #ffd95e;animation:pulso 2.2s infinite}
+@keyframes pulso{50%{transform:translate(-50%,-50%) scale(1.45);opacity:.65}}
+.agente{position:absolute;transform:translate(-50%,-100%);background:#24104fdd;color:#fff;border:1.5px solid #c9b8ff;border-radius:999px;padding:3px 7px;font:800 11px system-ui;cursor:pointer;white-space:nowrap;box-shadow:0 4px 14px #0008}
+.agente b{font-size:15px}
+.controls{position:absolute;right:10px;bottom:10px;z-index:5;display:flex;gap:6px}
+.controls button{width:44px;height:44px;padding:0;font-size:20px;background:#24104fdd}
+.card{position:absolute;left:10px;right:10px;bottom:10px;z-index:6;background:#fffffff2;color:#24104f;border:2px solid #ffd95e;border-radius:16px;padding:12px 14px;display:none;box-shadow:0 12px 32px #0009}
+.card h3{margin:0 28px 4px 0;font-size:17px}.card p{margin:0;font-size:14px;color:#4c3a7a}
+.card button{position:absolute;right:8px;top:8px;border:0;background:#eee7ff;border-radius:50%;width:32px;height:32px;font-weight:900;cursor:pointer}
+.missoes{max-width:760px;margin:0 auto;padding:16px 12px 30px}.missoes h2{color:#ffd95e;margin:4px 0 10px}
+.missao{background:#ffffffee;color:#24104f;border-radius:16px;padding:13px 15px;margin:0 0 10px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.missao b{display:block}.missao small{color:#4c3a7a}.missao .prog{font-weight:800}.missao button:disabled{background:#b9aede}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:60;background:#24104f;border:2px solid #ffd95e;border-radius:14px;padding:12px 18px;font-weight:800;display:none;max-width:92vw;text-align:center}
+#confete{position:fixed;inset:0;pointer-events:none;z-index:59}
+.rodape{text-align:center;padding:0 12px 28px;color:#c9b8ff;font-size:13px}.rodape a{color:#ffd95e}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<header class="jogo-top">
-  <h1>🏙️ Cidade Lunexia — Jogo</h1>
-  <p>👑 Amanda · chefe &nbsp;·&nbsp; 🌙 Lunia · gerente &nbsp;·&nbsp; toque nos prédios e personagens, arraste e dê zoom</p>
-  <div id="jogoHud" aria-label="Moedas, estrelas e nível">
-    <span>🪙 <b id="hudMoedas">0</b> moedas</span>
-    <span>⭐ <b id="hudEstrelas">0</b> estrelas</span>
-    <span>🏆 Nível <b id="hudNivel">1</b></span>
-    <span id="hudRelogio">🕐 --:--</span>
-    <button type="button" id="btnAtualizar">🔄 Atualizar cidade</button>
-  </div>
-</header>
-<div class="main"></div>
-<section class="missoes" aria-label="Missões da equipe">
-  <h2>🎯 Missões de hoje da equipe</h2>
-  <div id="listaMissoes"></div>
-  <p style="color:#e9e4ff;font-size:13px">As missões avançam quando você explora a cidade: visitar prédios, conhecer agentes, entrar no escritório e passear pela Rua/Praça. Moedas e estrelas ficam salvas neste aparelho.</p>
-</section>
-<p class="rodape">Cidade Lunexia é o site próprio do jogo da equipe · <a href="index.html">conhecer a plataforma Lunexia</a></p>
-<canvas id="confete" aria-hidden="true"></canvas>
-<div id="jogoToast" role="status"></div>
-<script src="cidade-lunexia.js?v=153"></script>
+</style></head><body>
+<header class="top"><h1>🏙️ Cidade Lunexia — Jogo</h1>
+<p>👑 Amanda · chefe &nbsp;·&nbsp; 🌙 Lunia · gerente &nbsp;·&nbsp; Modelo 2 elite igual à imagem</p>
+<div class="hud"><span>🪙 <b id="hudMoedas">0</b></span><span>⭐ <b id="hudEstrelas">0</b></span><span>🏆 Nível <b id="hudNivel">1</b></span><span id="hudRelogio">🕐 --:--</span><span id="versaoCidade">Cidade v154 · App v1.1</span><button id="btnAtualizar" type="button">🔄 Atualizar agora</button></div></header>
+<main class="sceneWrap"><section class="scene" id="scene" aria-label="Cidade Lunexia Modelo 2 elite. Arraste, dê zoom e toque nos pontos dourados.">
+<div class="world" id="world"><img class="cena" id="cenaImg" alt="Cidade Lunexia elite: torres de vidro navy e roxo com heliportos, cascata, prefeitura com lua dourada, casas modernas, rua neon lilás, carros voadores e drones"><div id="diaNoite"></div><div id="hotspots"></div><div id="agentes"></div></div>
+<div class="controls"><button id="zoomMenos" aria-label="Diminuir zoom">−</button><button id="zoomMais" aria-label="Aumentar zoom">+</button><button id="zoomReset" aria-label="Ver cidade inteira">⌂</button></div>
+<article class="card" id="card"><button id="cardFechar" aria-label="Fechar">×</button><h3 id="cardTitulo"></h3><p id="cardTexto"></p></article>
+</section></main>
+<section class="missoes"><h2>🎯 Missões de hoje da equipe</h2><div id="listaMissoes"></div>
+<p style="color:#e9e4ff;font-size:13px">Toque nos pontos dourados dos prédios e nos agentes sobre a rua. Arraste e dê zoom para ver a cidade igual à imagem de pertinho.</p></section>
+<p class="rodape">Cidade Lunexia é o site próprio do jogo · <a href="index.html">conhecer a plataforma Lunexia</a></p>
+<canvas id="confete"></canvas><div id="toast" role="status"></div>
+<script src="cidade-modelo2.js?v=154"></script>
 <script>
-(function(){
-'use strict';
-var KEY='cidadeLunexiaJogo.v1';
-var hoje=new Date().toISOString().slice(0,10);
+(function(){'use strict';
+var VERSAO_CIDADE=154, VERSAO_APP='1.1';
+document.getElementById('cenaImg').src=window.CIDADE_MODELO2||'';
+var KEY='cidadeLunexiaJogo.v1',hoje=new Date().toISOString().slice(0,10);
 var estado={moedas:0,estrelas:0,dia:hoje,prog:{},resgatadas:{},vistos:{}};
-try{var salvo=JSON.parse(localStorage.getItem(KEY)||'null');if(salvo&&salvo.moedas!=null)estado=salvo;}catch(e){}
-if(estado.dia!==hoje){estado.dia=hoje;estado.prog={};estado.resgatadas={};estado.vistos={};}
+try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.moedas!=null)estado=s}catch(e){}
+if(estado.dia!==hoje){estado.dia=hoje;estado.prog={};estado.resgatadas={};estado.vistos={}}
 var MISSOES=[
- {id:'predios',icone:'🏢',titulo:'Visitar 3 prédios da cidade',meta:3,moedas:30,estrelas:1},
- {id:'agentes',icone:'🤖',titulo:'Conhecer 3 agentes da equipe',meta:3,moedas:30,estrelas:1},
- {id:'escritorio',icone:'🪑',titulo:'Entrar no escritório de um setor',meta:1,moedas:20,estrelas:1},
- {id:'passeio',icone:'🚗',titulo:'Passear pela Rua e pela Praça',meta:2,moedas:20,estrelas:1},
- {id:'chefe',icone:'👑',titulo:'Cumprimentar a chefe Amanda na Prefeitura',meta:1,moedas:50,estrelas:2}
-];
+{id:'predios',icone:'🏢',titulo:'Visitar 3 prédios da cidade',meta:3,moedas:30,estrelas:1},
+{id:'agentes',icone:'🤖',titulo:'Conhecer 3 agentes da equipe',meta:3,moedas:30,estrelas:1},
+{id:'escritorio',icone:'🪑',titulo:'Entrar no escritório de um setor',meta:1,moedas:20,estrelas:1},
+{id:'passeio',icone:'🚗',titulo:'Passear pela Rua e pela Praça',meta:2,moedas:20,estrelas:1},
+{id:'chefe',icone:'👑',titulo:'Cumprimentar a chefe Amanda na Prefeitura',meta:1,moedas:50,estrelas:2}];
+var LUGARES=[
+{id:'prefeitura',x:72,y:54,t:'👑 Prefeitura da Lua Dourada',d:'Amanda, chefe da Lunexia, recebe a equipe aqui. Lunia, gerente, coordena tudo.',missao:'chefe',chave:'amanda'},
+{id:'torre1',x:39,y:25,t:'🏢 Torre Engenharia',d:'Heliporto, painéis solares e neon roxo. Rafael, Yuna, Arjun, Helena, Caio e Valentina cuidam de site, app, login e segurança.',missao:'predios'},
+{id:'torre2',x:76,y:27,t:'🏢 Torre Cascata de Dados',d:'Terraços verdes e cascata luminosa. Ingrid analisa dados e qualidade; Hiro cuida dos números.',missao:'predios'},
+{id:'mercado',x:30,y:44,t:'🏢 Mercado e Café Lunexia',d:'Ponto de encontro da equipe entre uma missão e outra, com piscina no terraço.',missao:'predios'},
+{id:'casa',x:25,y:68,t:'🏠 Casa da Equipe',d:'Casa moderna com painel solar, jardim e piscina. Aqui a equipe descansa.',missao:'predios'},
+{id:'praca',x:70,y:64,t:'🌳 Praça das Fontes',d:'Fontes luminosas em frente à Prefeitura. Passeio completo!',missao:'passeio',chave:'praca'},
+{id:'rua',x:52,y:76,t:'🚗 Rua Neon Lilás',d:'Carros, agentes meio robóticos e drones circulando pela cidade elite.',missao:'passeio',chave:'rua'},
+{id:'escritorio',x:88,y:88,t:'🪑 Escritório Design e Vídeo',d:'Eduardo, Beatriz e Theo criam conteúdo, design e preveem viralidade aqui.',missao:'escritorio',chave:'interior'}];
+var AGENTES=[
+{n:'Lunia',e:'🌙',x:57,y:63,d:'Gerente da Lunexia. Coordena os 25 agentes para a chefe Amanda.'},
+{n:'Marina',e:'🧭',x:80,y:70,d:'Estrategista de Produto.'},{n:'Rafael',e:'🛠️',x:68,y:76,d:'Construtor Site/App.'},
+{n:'Beatriz',e:'🎨',x:43,y:86,d:'Criadora de Conteúdo.'},{n:'Omar',e:'🤝',x:55,y:89,d:'Gestor de Parcerias.'},
+{n:'Aisha',e:'📈',x:34,y:94,d:'Estrategista de Growth Orgânico.'}];
 function salvar(){try{localStorage.setItem(KEY,JSON.stringify(estado))}catch(e){}}
-function nivel(){return 1+Math.floor(estado.estrelas/5)}
-function toast(msg){var t=document.getElementById('jogoToast');t.textContent=msg;t.style.display='block';setTimeout(function(){t.style.display='none'},3400)}
-function confete(){
- if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- var c=document.getElementById('confete'),x=c.getContext('2d');
- c.width=innerWidth;c.height=innerHeight;
- var ps=[],cores=['#ffd95e','#c9b8ff','#6d28d9','#22d3ee','#f472b6','#4ade80'];
- for(var i=0;i<130;i++)ps.push({x:Math.random()*c.width,y:-20-Math.random()*c.height*.4,vx:(Math.random()-.5)*3,vy:2+Math.random()*3.4,r:3+Math.random()*4,c:cores[i%cores.length]});
- var t0=performance.now();
- (function passo(t){x.clearRect(0,0,c.width,c.height);
-  ps.forEach(function(p){p.x+=p.vx;p.y+=p.vy;x.fillStyle=p.c;x.fillRect(p.x,p.y,p.r*2,p.r)});
-  if(t-t0<2600)requestAnimationFrame(passo);else x.clearRect(0,0,c.width,c.height);})(t0);
-}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(function(){t.style.display='none'},3400)}
+function confete(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var c=document.getElementById('confete'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;var ps=[],cores=['#ffd95e','#c9b8ff','#6d28d9','#22d3ee','#f472b6'];for(var i=0;i<120;i++)ps.push({x:Math.random()*c.width,y:-20-Math.random()*300,vx:(Math.random()-.5)*3,vy:2+Math.random()*3,r:3+Math.random()*4,c:cores[i%5]});var t0=performance.now();(function p(t){x.clearRect(0,0,c.width,c.height);ps.forEach(function(q){q.x+=q.vx;q.y+=q.vy;x.fillStyle=q.c;x.fillRect(q.x,q.y,q.r*2,q.r)});if(t-t0<2400)requestAnimationFrame(p);else x.clearRect(0,0,c.width,c.height)})(t0)}
 function pintar(){
- document.getElementById('hudMoedas').textContent=estado.moedas;
- document.getElementById('hudEstrelas').textContent=estado.estrelas;
- document.getElementById('hudNivel').textContent=nivel();
- var agora=new Date(),h=agora.getHours();
- document.getElementById('hudRelogio').textContent=(h<6||h>=18?'🌙 Noite ':'☀️ Dia ')+agora.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+ hudMoedas.textContent=estado.moedas;hudEstrelas.textContent=estado.estrelas;hudNivel.textContent=1+Math.floor(estado.estrelas/5);
+ var a=new Date(),h=a.getHours();
+ hudRelogio.textContent=(h<6||h>=18?'🌙 Noite ':'☀️ Dia ')+a.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+ diaNoite.style.background=h>=7&&h<17?'linear-gradient(180deg,#ffe9a866,#7dd3fc33)':(h>=17&&h<19?'linear-gradient(180deg,#fb923c55,#6d28d933)':'linear-gradient(180deg,#0b102622,#6d28d922)');
  var lista=document.getElementById('listaMissoes');lista.innerHTML='';
- MISSOES.forEach(function(m){
-  var prog=Math.min(estado.prog[m.id]||0,m.meta),feita=prog>=m.meta,resgatada=!!estado.resgatadas[m.id];
-  var div=document.createElement('div');div.className='missao'+(resgatada?' feita':'');
-  div.innerHTML='<div><b>'+m.icone+' '+m.titulo+'</b><small>Recompensa: 🪙 '+m.moedas+' · ⭐ '+m.estrelas+'</small></div>'
-   +'<span class="prog">'+prog+'/'+m.meta+'</span>';
-  var b=document.createElement('button');b.type='button';
-  b.textContent=resgatada?'✅ Feita':(feita?'🎁 Resgatar':'Explorar');
-  b.disabled=resgatada;
-  b.onclick=function(){
-   if(feita&&!resgatada){
-    estado.resgatadas[m.id]=true;estado.moedas+=m.moedas;estado.estrelas+=m.estrelas;salvar();pintar();confete();
-    toast('🎉 Missão cumprida! +🪙 '+m.moedas+' moedas · +⭐ '+m.estrelas+' estrela(s) — a Lunia gerente aprovou!');
-   }else{
-    var cidade=document.getElementById('lxCidade');if(cidade)cidade.scrollIntoView({behavior:'smooth'});
-    toast('🏙️ Explore a cidade: toque num prédio ou personagem!');
-   }
-  };
-  div.appendChild(b);lista.appendChild(div);
+ MISSOES.forEach(function(m){var prog=Math.min(estado.prog[m.id]||0,m.meta),feita=prog>=m.meta,res=!!estado.resgatadas[m.id];
+  var div=document.createElement('div');div.className='missao';
+  div.innerHTML='<div><b>'+m.icone+' '+m.titulo+'</b><small>Recompensa: 🪙 '+m.moedas+' · ⭐ '+m.estrelas+'</small></div><span class="prog">'+prog+'/'+m.meta+'</span>';
+  var b=document.createElement('button');b.textContent=res?'✅ Feita':feita?'🎁 Resgatar':'Explorar';b.disabled=res;
+  b.onclick=function(){if(feita&&!res){estado.resgatadas[m.id]=true;estado.moedas+=m.moedas;estado.estrelas+=m.estrelas;salvar();pintar();confete();toast('🎉 Missão cumprida! +🪙 '+m.moedas+' · +⭐ '+m.estrelas)}else{scene.scrollIntoView({behavior:'smooth'});toast('🏙️ Toque num ponto dourado ou agente!')}};
+  div.appendChild(b);lista.appendChild(div);});
+}
+function avancar(id,chave){if(chave){if(estado.vistos[id+':'+chave])return;estado.vistos[id+':'+chave]=true}estado.prog[id]=(estado.prog[id]||0)+1;salvar();pintar();
+ var m=MISSOES.filter(function(x){return x.id===id})[0];if(m&&estado.prog[id]===m.meta)toast('🎯 Missão completa: '+m.titulo+' — resgate abaixo!')}
+function mostrar(t,d){cardTitulo.textContent=t;cardTexto.textContent=d;card.style.display='block'}
+cardFechar.onclick=function(){card.style.display='none'};
+LUGARES.forEach(function(l){var b=document.createElement('button');b.className='hotspot';b.style.left=l.x+'%';b.style.top=l.y+'%';b.setAttribute('aria-label',l.t);b.innerHTML='<i></i>';
+ b.onclick=function(ev){ev.stopPropagation();mostrar(l.t,l.d);avancar(l.missao,l.chave||l.id)};hotspots.appendChild(b)});
+AGENTES.forEach(function(a){var b=document.createElement('button');b.className='agente';b.style.left=a.x+'%';b.style.top=a.y+'%';b.innerHTML='<b>'+a.e+'</b> '+a.n;
+ b.onclick=function(ev){ev.stopPropagation();mostrar(a.e+' '+a.n,a.d);avancar('agentes',a.n)};agentes.appendChild(b)});
+/* zoom + arrastar + pinça */
+var escala=1,tx=0,ty=0,pointers={},ultimaDist=0;
+function aplicar(){escala=Math.max(1,Math.min(3.2,escala));var lim=(escala-1)*50;tx=Math.max(-lim,Math.min(lim,tx));ty=Math.max(-lim,Math.min(lim,ty));
+ world.style.transform='translate('+tx+'%,'+ty+'%) scale('+escala+')'}
+zoomMais.onclick=function(){escala+=.35;aplicar()};zoomMenos.onclick=function(){escala-=.35;aplicar()};
+zoomReset.onclick=function(){escala=1;tx=0;ty=0;aplicar()};
+scene.addEventListener('wheel',function(e){e.preventDefault();escala+=e.deltaY<0?.18:-.18;aplicar()},{passive:false});
+scene.addEventListener('pointerdown',function(e){pointers[e.pointerId]={x:e.clientX,y:e.clientY};scene.setPointerCapture(e.pointerId)});
+scene.addEventListener('pointermove',function(e){if(!pointers[e.pointerId])return;var ids=Object.keys(pointers);
+ if(ids.length===2){pointers[e.pointerId]={x:e.clientX,y:e.clientY};var p=ids.map(function(i){return pointers[i]});var d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+  if(ultimaDist)escala*=d/ultimaDist;ultimaDist=d;aplicar();return}
+ var dx=e.clientX-pointers[e.pointerId].x,dy=e.clientY-pointers[e.pointerId].y;pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+ if(escala>1){tx+=dx/scene.clientWidth*100;ty+=dy/scene.clientHeight*100;aplicar()}});
+function soltar(e){delete pointers[e.pointerId];ultimaDist=0}
+scene.addEventListener('pointerup',soltar);scene.addEventListener('pointercancel',soltar);
+/* Atualizar agora: conteúdo atualiza no lugar; APK novo só se a casca mudar */
+btnAtualizar.onclick=function(){
+ btnAtualizar.disabled=true;btnAtualizar.textContent='🔄 Conferindo…';
+ var bust='?t='+Date.now();
+ Promise.all([
+  fetch('version.json'+bust,{cache:'no-store'}).then(function(r){return r.json()}).catch(function(){return null}),
+  fetch('cidade-updates.json'+bust,{cache:'no-store'}).then(function(r){return r.json()}).catch(function(){return null})
+ ]).then(function(res){
+  var site=res[0],upd=res[1];
+  var novaCidade=upd&&upd.contentVersion?upd.contentVersion:(site?site.version:VERSAO_CIDADE);
+  var novoApk=upd&&upd.appVersion?upd.appVersion:VERSAO_APP;
+  if(novaCidade>VERSAO_CIDADE){
+   toast('✨ Cidade nova v'+novaCidade+' encontrada! Atualizando no lugar…');
+   var feito=function(){location.reload()};
+   if('serviceWorker' in navigator){navigator.serviceWorker.getRegistration().then(function(reg){
+     if(reg)return reg.update().then(function(){if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'})});
+   }).catch(function(){}).then(function(){setTimeout(feito,700)})}else setTimeout(feito,700);
+  }else if(novoApk!==VERSAO_APP&&upd&&upd.apkUrl){
+   btnAtualizar.disabled=false;btnAtualizar.textContent='🔄 Atualizar agora';
+   toast('📱 App novo v'+novoApk+' disponível (casca). Toque de novo para baixar.');
+   btnAtualizar.onclick=function(){location.href=upd.apkUrl};
+  }else{
+   btnAtualizar.disabled=false;btnAtualizar.textContent='🔄 Atualizar agora';
+   toast('✅ Você já está na versão mais nova: Cidade v'+VERSAO_CIDADE+' · App v'+VERSAO_APP);
+  }
  });
-}
-function avancar(id,chaveUnica){
- if(chaveUnica){if(estado.vistos[id+':'+chaveUnica])return;estado.vistos[id+':'+chaveUnica]=true;}
- estado.prog[id]=(estado.prog[id]||0)+1;salvar();pintar();
- var m=MISSOES.filter(function(x){return x.id===id})[0];
- if(m&&(estado.prog[id]||0)===m.meta)toast('🎯 Missão completa: '+m.titulo+' — resgate a recompensa abaixo!');
-}
-/* progresso real a partir do cartão de detalhe da cidade */
-function observar(){
- var detalhe=document.querySelector('#lxCidade .lxc-detail');if(!detalhe){setTimeout(observar,400);return}
- var ultimo='';
- new MutationObserver(function(){
-  var h=detalhe.querySelector('h3');if(!h)return;var titulo=h.textContent.trim();
-  if(titulo===ultimo)return;ultimo=titulo;
-  if(titulo.indexOf('🏢')===0)avancar('predios',titulo);
-  else if(titulo.indexOf('👑 Amanda')===0)avancar('chefe','amanda');
-  else if(titulo.indexOf('🚗')===0)avancar('passeio','rua');
-  else if(titulo.indexOf('🌳')===0)avancar('passeio','praca');
-  else if(titulo.indexOf('🌙')!==0&&titulo.indexOf('🔎')!==0)avancar('agentes',titulo);
- }).observe(detalhe,{childList:true,subtree:true});
- document.querySelectorAll('#lxCidade [data-view="interior"]').forEach(function(b){
-  b.addEventListener('click',function(){avancar('escritorio','interior')});
- });
- var goOffice=document.getElementById('lxcGoOffice');
- document.addEventListener('click',function(e){if(e.target&&e.target.id==='lxcGoOffice')avancar('escritorio','interior')});
-}
-document.getElementById('btnAtualizar').onclick=function(){location.reload()};
-pintar();salvar();observar();
-setInterval(pintar,60000);
-window.CidadeJogo={estado:function(){return estado},missoes:MISSOES};
-if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
- navigator.serviceWorker.register('sw.js').catch(function(){});
-}
+};
+pintar();salvar();setInterval(pintar,60000);
+window.CidadeJogo={estado:function(){return estado},missoes:MISSOES,versao:VERSAO_CIDADE,app:VERSAO_APP};
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){});
 })();
-</script>
-</body>
-</html>
+</script></body></html>

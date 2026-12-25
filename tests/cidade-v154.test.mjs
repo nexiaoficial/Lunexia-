@@ -1,0 +1,12 @@
+import assert from 'node:assert';import fs from 'node:fs';
+const r=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
+const c=r('cidade.html');
+assert.ok(c.includes('Modelo 2 elite igual à imagem'));
+assert.ok(c.includes('hotspot')&&c.includes('zoomMais')&&c.includes('diaNoite'));
+assert.ok(r('cidade-modelo2.js').startsWith('/* Cidade Lunexia Modelo 2 elite'));
+assert.ok(r('cidade-modelo2.js').includes('data:image/webp;base64'));
+assert.equal(JSON.parse(r('cidade-updates.json')).contentVersion,154);
+assert.equal(JSON.parse(r('cidade-updates.json')).appVersion,'1.1');
+assert.ok(!r('app.html').includes('cidade-modelo2')&&!r('index.html').includes('cidade-modelo2'));
+assert.ok(!r('gestao/equipe/index.html').includes('cidade-modelo2'));
+console.log('cidade-v154: imagem Modelo 2 + atualizar OK');
