@@ -1,8 +1,8 @@
 {
   "product": "Lunexia",
-  "version": 172,
-  "cache": "lunexia-v172",
+  "version": 173,
+  "cache": "lunexia-v173",
   "minAndroidShell": "2.0",
   "androidShell": "2.0",
-  "note": "Cidade Modelo 1 + escritorio Modelo 2 + bairro Modelo 3 com vida, decisoes, conversas e trabalho."
+  "note": "Cidade v173: imagem de fundo ganhou vida - veiculos da propria foto, fonte, luzes, arvores, lua e personagens em movimento."
 }
