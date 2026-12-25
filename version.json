@@ -1,8 +1,8 @@
 {
   "product": "Lunexia",
-  "version": 178,
-  "cache": "lunexia-v178",
+  "version": 179,
+  "cache": "lunexia-v179",
   "minAndroidShell": "2.0",
   "androidShell": "2.0",
-  "note": "Cidade v178 Mundo Aberto original + Modo Vida: dirigir, missoes, mapa, dia/noite, necessidades."
+  "note": "Cidade v179: Mundo Aberto removido; Modo Vida corrigido celular."
 }

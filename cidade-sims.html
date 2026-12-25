@@ -1,22 +1,24 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Cidade Lunexia — Modo Vida</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0b0620;color:#fff;overflow:hidden}
-#top{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;gap:6px;align-items:center;padding:8px;background:linear-gradient(180deg,rgba(11,6,32,.92),transparent)}
-#top b{font-size:15px;margin-right:auto}.pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:7px 10px;font-weight:800;font-size:12px}
-button{cursor:pointer}button.on{background:linear-gradient(135deg,#7c3aed,#ed4bff)}
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Cidade Lunexia — Modo Vida</title><style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}body{margin:0;font-family:system-ui,sans-serif;background:#0b0620;color:#fff;overflow:hidden;overscroll-behavior:none}
+#top{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:calc(6px + env(safe-area-inset-top)) 8px 14px;background:linear-gradient(180deg,rgba(11,6,32,.94),transparent)}
+#top b{font-size:14px;margin-right:auto;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:38px;background:rgba(20,10,48,.88);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:999px;padding:6px 10px;font-weight:800;font-size:12px;touch-action:manipulation;user-select:none}
+button{cursor:pointer;font-family:inherit}button:active{transform:scale(.96)}button.on{background:linear-gradient(135deg,#7c3aed,#ed4bff)}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
-#panel{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:6;background:rgba(16,8,43,.92);border:1px solid rgba(237,75,255,.45);border-radius:20px;padding:10px;backdrop-filter:blur(12px)}
-#who{display:flex;align-items:center;gap:8px}#face{font-size:30px}#who b{font-size:16px}#mood{opacity:.85;font-size:12px}
-#needs{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin:8px 0;font-size:11px}.bar{height:7px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#facc15)}
-#acts{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}#acts button{white-space:nowrap}
-#queue{font-size:12px;opacity:.92;margin-top:6px;min-height:16px}
-#build{display:none;gap:6px;overflow-x:auto;margin-top:6px}#build button{white-space:nowrap}
-a{color:#fff;text-decoration:none}
-</style></head><body>
+#panel{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:6;background:rgba(16,8,43,.96);border:1px solid rgba(237,75,255,.45);border-radius:18px;padding:9px;max-height:46dvh;overflow-y:auto}
+#who{display:flex;align-items:center;gap:8px;min-width:0}#face{font-size:28px}#who b{font-size:15px;white-space:nowrap}#mood{opacity:.85;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+#needs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 10px;margin:7px 0;font-size:11px}.bar{height:7px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#facc15)}
+#acts,#build,.links{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}#acts::-webkit-scrollbar,#build::-webkit-scrollbar,.links::-webkit-scrollbar{display:none}
+#acts button,#build button,.links a{white-space:nowrap;min-height:44px;flex:0 0 auto}
+#queue{font-size:12px;opacity:.92;margin-top:5px;min-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#build{display:none;margin-top:6px}
+.links{margin-top:6px}
+a{color:#fff;text-decoration:none}</style></head><body>
 <canvas id="cv"></canvas>
-<div id="top"><b>🌙 Cidade Lunexia · Modo Vida</b><span class="pill" id="clock">07:00</span><span class="pill" id="money">§ 1.250</span>
+<div id="top"><b>🌙 Modo Vida</b><span class="pill" id="clock">07:00</span><span class="pill" id="money">§ 1.250</span>
 <button class="pill" id="pause">⏸</button><button class="pill" id="fast">▶▶</button><button class="pill" id="buildBtn">🔨 Construir</button></div>
 <div id="panel"><div id="who"><span id="face">👩🏽</span><div><b id="name">Amanda 👑</b><div id="mood">Chefe · feliz</div></div>
-<span style="margin-left:auto" class="pill">v178 · App v1.1</span><button class="pill" id="upd">🔄 Atualizar agora</button></div>
+<span style="margin-left:auto" class="pill">v179 · App v1.1</span><button class="pill" id="upd">🔄 Atualizar agora</button></div>
 <div id="needs"></div>
 <div id="acts">
 <button class="pill" data-act="trabalhar">💼 Trabalhar</button><button class="pill" data-act="comer">🍽️ Comer</button>
@@ -28,12 +30,12 @@ a{color:#fff;text-decoration:none}
 <button class="pill" data-build="mesa">🪑 Mesa §80</button><button class="pill" data-build="tv">📺 TV §200</button>
 <button class="pill" data-build="arvore">🌳 Árvore §60</button><span class="pill">toque num lote pra colocar</span></div>
 <div id="queue">Fila: livre · toque num morador ou lote · arraste pra mover a câmera</div>
-<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><a class="pill" href="cidade-aberta.html">🚗 Mundo Aberto</a><a class="pill" href="cidade.html">🏙️ Futurista</a><a class="pill" href="cidade-viva.html">🌆 Viva</a><a class="pill" href="cidade-vida-trabalho.html">💜 Vida + Trabalho</a></div>
+<div class="links"><a class="pill" href="cidade.html">🏙️ Futurista</a><a class="pill" href="cidade-viva.html">🌆 Viva</a><a class="pill" href="cidade-vida-trabalho.html">💜 Vida + Trabalho</a></div>
 </div>
 <script>
-const cv=document.getElementById('cv'),ctx=cv.getContext('2d');let W,H,DPR=1;
-function rs(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',rs);rs();
-const TW=64,TH=32;let cam={x:0,y:90},drag=null,moved=false;
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');let W,H,DPR=1,TW=64,TH=32,S=1,camTouched=false;
+let cam={x:0,y:90},drag=null,moved=false;
+function rs(){DPR=Math.min(1.25,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);S=Math.min(1,Math.max(.5,W/780));TW=64*S;TH=32*S;if(!camTouched){cam.x=0;cam.y=Math.max(64,H*.11)}}addEventListener('resize',rs);addEventListener('orientationchange',()=>setTimeout(rs,120));rs();
 const iso=(x,y)=>({x:W/2+cam.x+(x-y)*TW/2,y:cam.y+(x+y)*TH/2});
 const lots=[
  {id:'empresa',name:'🏢 Empresa Lunexia',x:1,y:1,w:4,h:3,c:'#312e81',roof:'#7c3aed',icon:'🏢'},
@@ -83,15 +85,15 @@ function tick(dt){if(paused)return;mins+=dt*speed*2;if(mins>=1440)mins-=1440;
  renderPanel()}
 function diamond(x,y,w,h,fill){const a=iso(x,y),b=iso(x+w,y),c=iso(x+w,y+h),d=iso(x,y+h);
  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle='rgba(255,255,255,.18)';ctx.stroke()}
-function box(l){diamond(l.x,l.y,l.w,l.h,'#1e1b4b');const hgt=l.id==='praca'?8:54;
+function box(l){diamond(l.x,l.y,l.w,l.h,'#1e1b4b');const hgt=l.id==='praca'?8:Math.max(30,54*S);
  const p1=iso(l.x,l.y+l.h),p2=iso(l.x+l.w,l.y+l.h),p3=iso(l.x+l.w,l.y);
  ctx.fillStyle=l.c;ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.lineTo(p2.x,p2.y-hgt);ctx.lineTo(p1.x,p1.y-hgt);ctx.closePath();ctx.fill();
  ctx.fillStyle='rgba(255,255,255,.14)';ctx.beginPath();ctx.moveTo(p2.x,p2.y);ctx.lineTo(p3.x,p3.y);ctx.lineTo(p3.x,p3.y-hgt);ctx.lineTo(p2.x,p2.y-hgt);ctx.closePath();ctx.fill();
  diamond(l.x,l.y,l.w,l.h,l.roof);ctx.save();ctx.translate(0,-hgt);diamond(l.x,l.y,l.w,l.h,l.roof);ctx.restore();
  for(let i=0;i<6;i++){ctx.fillStyle=mins>1080||mins<360?'#fde68a':'rgba(255,255,255,.55)';
   ctx.fillRect(p1.x+18+i*((p2.x-p1.x-36)/5),p1.y-hgt+14+(i%2)*18,9,12)}
- const c=iso(l.x+l.w/2,l.y+l.h/2);ctx.font='26px system-ui';ctx.textAlign='center';ctx.fillText(l.icon,c.x,c.y-hgt-8);
- ctx.font='800 12px system-ui';ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=5;ctx.fillText(l.name,c.x,c.y-hgt+8);ctx.shadowBlur=0}
+ const c=iso(l.x+l.w/2,l.y+l.h/2);ctx.font=Math.round(18+10*S)+'px system-ui';ctx.textAlign='center';ctx.fillText(l.icon,c.x,c.y-hgt-8);
+ ctx.font='800 '+Math.max(10,Math.round(12*S+2))+'px system-ui';ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=0;ctx.fillText(l.name,c.x,c.y-hgt+8);ctx.shadowBlur=0}
 function draw(){const night=mins>1080||mins<360;const g=ctx.createLinearGradient(0,0,0,H);
  g.addColorStop(0,night?'#120826':'#312e81');g.addColorStop(1,night?'#1e1b4b':'#7c3aed');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  ctx.font='42px system-ui';ctx.fillText('🌙',W-70,86);
@@ -104,13 +106,13 @@ function draw(){const night=mins>1080||mins<360;const g=ctx.createLinearGradient
   ctx.fillStyle=p.color;ctx.beginPath();ctx.roundRect(s.x-11,s.y-34+bob,22,30,9);ctx.fill();
   ctx.font='24px system-ui';ctx.textAlign='center';ctx.fillText(p.face,s.x,s.y-36+bob);
   if(p.gesture)ctx.fillText(p.gesture,s.x+24,s.y-52+bob);
-  ctx.font='800 11px system-ui';ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=4;
+  ctx.font='800 11px system-ui';ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=0;
   ctx.fillText(p.name,s.x,s.y+18);ctx.font='10px system-ui';ctx.fillText(p.act,s.x,s.y+31);ctx.shadowBlur=0})}
-function renderPanel(){$('face').textContent=sel.face;$('name').textContent=sel.name;
+let lastPanel=0;function renderPanel(force){const now=performance.now();if(!force&&now-lastPanel<250)return;lastPanel=now;$('face').textContent=sel.face;$('name').textContent=sel.name;
  const avg=Object.values(sel.needs).reduce((a,b)=>a+b,0)/6;
  $('mood').textContent=sel.job+' · '+(avg>65?'feliz 😊':avg>40?'ok 🙂':'precisa de cuidado 🥺')+' · relação '+Math.round(sel.rel)+' ❤️ · '+sel.act;
  $('needs').innerHTML=Object.entries(sel.needs).map(([k,v])=>'<div>'+k+'<div class="bar"><i style="width:'+v+'%"></i></div></div>').join('')}
-let last=performance.now();function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;tick(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+let last=performance.now();function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(!document.hidden){tick(dt);draw()}requestAnimationFrame(loop)}requestAnimationFrame(loop);
 document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>enqueue(sel,b.dataset.act));
 $('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'▶':'⏸'};
 $('fast').onclick=e=>{speed=speed===1?3:1;e.target.classList.toggle('on',speed>1)};
@@ -118,18 +120,20 @@ $('buildBtn').onclick=e=>{const b=$('build');const open=b.style.display!=='flex'
 const prices={sofa:[120,'🛋️'],planta:[40,'🪴'],mesa:[80,'🪑'],tv:[200,'📺'],arvore:[60,'🌳']};
 document.querySelectorAll('[data-build]').forEach(b=>b.onclick=()=>{buildMode=b.dataset.build;say('Colocar '+b.textContent+' — toque num lote')});
 function pick(mx,my){let best=null,bd=55;people.forEach(p=>{const s=iso(p.x,p.y),d=Math.hypot(mx-s.x,my-(s.y-25));if(d<bd){bd=d;best=p}});
- if(best){sel=best;renderPanel();say(sel.name+' selecionado · '+sel.act);return}
- let bl=null;lots.forEach(l=>{const c=iso(l.x+l.w/2,l.y+l.h/2);if(Math.abs(mx-c.x)<110&&Math.abs(my-c.y)<75)bl=l});
+ if(best){sel=best;renderPanel(true);say(sel.name+' selecionado · '+sel.act);return}
+ let bl=null;lots.forEach(l=>{const c=iso(l.x+l.w/2,l.y+l.h/2);if(Math.abs(mx-c.x)<110*S+24&&Math.abs(my-c.y)<75*S+24)bl=l});
  if(bl&&buildMode){const[price,icon]=prices[buildMode];
   if(money<price){say('Sem § suficiente 🥺');return}money-=price;
   objects.push({x:bl.x+Math.random()*bl.w,y:bl.y+Math.random()*bl.h,icon});
   localStorage.setItem('cidade-sims-objetos',JSON.stringify(objects));say(icon+' colocado em '+bl.name+' · § '+money);buildMode=null;return}
  if(bl){say(bl.name+' · mandando '+sel.name+' pra lá');go(sel,bl.id,'indo pra '+bl.name)}}
 cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y};moved=false});
-cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+cv.addEventListener('pointermove',e=>{if(!drag)return;camTouched=true;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
  if(Math.hypot(dx,dy)>6)moved=true;cam.x=drag.cx+dx;cam.y=drag.cy+dy});
 cv.addEventListener('pointerup',e=>{if(!moved)pick(e.clientX,e.clientY);drag=null});
-$('upd').onclick=async()=>{say('Atualizando…');try{const r=await fetch('cidade-updates.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();
- if(j.contentVersion>178){if('caches'in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}location.reload()}else say('Já está na v178 ✨')}catch(e){location.reload()}};
-setInterval(()=>$('upd').click(),60000);renderPanel();
+cv.addEventListener('pointercancel',()=>{drag=null});
+async function checkUpd(manual){try{const r=await fetch('cidade-updates.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();
+ if(j.contentVersion>179){if('caches'in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}location.replace(location.pathname+'?v='+j.contentVersion)}else if(manual)say('Já está na v179 ✨')}catch(e){if(manual)location.reload()}}
+$('upd').onclick=()=>{say('Atualizando…');checkUpd(true)};
+setInterval(()=>checkUpd(false),60000);renderPanel(true);
 </script></body></html>

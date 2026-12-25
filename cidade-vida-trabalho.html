@@ -78,7 +78,7 @@ button.alt{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4
 <button class="alt" id="chat">💬 Conversa em dupla</button><button class="alt" id="decide">🧠 Decidir agora</button><button class="alt" id="help">🤝 Ajudar colega</button><button class="alt" id="missionBtn">🎯 Missão</button><button class="alt" id="missionsToggle">📋 Missões</button>
 <button class="alt" id="backCity" style="display:none">🏙️ Voltar à cidade</button>
 </nav>
-<div id="update"><a href="cidade.html">🏙️ Futurista</a><a href="cidade-viva.html">🌆 Viva</a><a href="cidade-sims.html">🏡 Modo Vida</a><a href="cidade-aberta.html">🚗 Mundo Aberto</a><span>v178 · App v1.1</span><button id="upd" type="button">🔄 Atualizar agora</button></div>
+<div id="update"><a href="cidade.html">🏙️ Futurista</a><a href="cidade-viva.html">🌆 Viva</a><a href="cidade-sims.html">🏡 Modo Vida</a><span>v179 · App v1.1</span><button id="upd" type="button">🔄 Atualizar agora</button></div>
 <script src="cidade-modelo1.js"></script><script src="cidade-escritorio.js"></script><script src="cidade-bairro.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -253,7 +253,7 @@ $('backCity').onclick=()=>{setView('city');toast('🏙️ Voltou à cidade Model
 agents.forEach(decide);setView('city');render();
 log('🌙 Vida ligada: cada funcionário decide conforme energia, fome, social, humor e foco.');
 </script>
-<script>(function(){var V=176;function go(v){location.replace(location.pathname+'?v='+v+'&t='+Date.now())}
+<script>(function(){var V=179;function go(v){location.replace(location.pathname+'?v='+v+'&t='+Date.now())}
 function check(){fetch('cidade-updates.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d&&d.contentVersion>V)go(d.contentVersion)}).catch(()=>{})}
 document.getElementById('upd').onclick=function(){this.textContent='Atualizando…';fetch('cidade-updates.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{const done=()=>go((d&&d.contentVersion)||V);if(window.caches)caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).then(done,done);else done()}).catch(()=>location.reload())};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v='+V,{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
