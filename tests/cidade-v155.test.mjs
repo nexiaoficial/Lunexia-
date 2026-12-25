@@ -1,0 +1,14 @@
+import assert from 'node:assert';import fs from 'node:fs';
+const r=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
+const c=r('cidade.html');
+assert.ok(c.includes('Cidade v155')&&c.includes('Equipe viva'));
+assert.ok(c.includes('personagemSVG')&&c.includes('pernaE')&&c.includes('bracoD'));
+assert.ok(c.includes('tickVida')&&c.includes('rota:')&&c.includes('balao')&&c.includes('falar(v'));
+assert.ok(c.includes("n:'Amanda'")&&c.includes('chefe:true')&&c.includes("n:'Lunia'"));
+assert.ok(c.includes('carroVoador')&&c.includes('drone')&&c.includes('cascata')&&c.includes('luzes'));
+assert.ok(c.includes('prefers-reduced-motion')&&c.includes('reduzMov'));
+assert.ok(c.includes('Atualizar agora')&&c.includes('cidade-modelo2.js?v=155'));
+assert.equal(JSON.parse(r('version.json')).version,155);
+assert.equal(JSON.parse(r('cidade-updates.json')).contentVersion,155);
+assert.ok(!r('app.html').includes('cidade-modelo2')&&!r('index.html').includes('cidade-modelo2'));
+console.log('cidade-v155: personagens vivos andando/conversando OK');
