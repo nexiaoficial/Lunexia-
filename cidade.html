@@ -5,16 +5,65 @@
 <meta name="theme-color" content="#0b1026"><link rel="icon" href="icon-moon.svg">
 <style>
 *{box-sizing:border-box}html,body{margin:0;padding:0;background:#0b1026;height:100dvh;overflow:hidden}
-img.cidade{position:fixed;inset:0;width:100vw;height:100dvh;object-fit:cover;object-position:center;display:block;user-select:none;-webkit-user-drag:none}
+.cena{position:fixed;inset:0;overflow:hidden}
+img.cidade{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;user-select:none;-webkit-user-drag:none}
+.fx{position:absolute;pointer-events:none;mix-blend-mode:screen;border-radius:50%}
+/* rastro de luz dos carros voadores que ja estao na foto */
+.voo{width:34vw;height:3px;border-radius:99px;background:linear-gradient(90deg,transparent,#c4b5fd,#67e8f9,transparent);filter:blur(1px);opacity:0;animation:voo 7s linear infinite}
+.voo.a{top:12%;left:-40vw}.voo.b{top:24%;left:-40vw;animation-delay:2.6s;animation-duration:9s}.voo.c{top:7%;left:-40vw;animation-delay:4.8s;animation-duration:11s;width:24vw}
+@keyframes voo{0%{transform:translate(0,0) rotate(9deg);opacity:0}12%{opacity:.95}70%{opacity:.9}100%{transform:translate(150vw,17vh) rotate(9deg);opacity:0}}
+/* drones da foto: brilho pulsando no lugar deles */
+.drone{width:14px;height:14px;background:radial-gradient(circle,#fff,#a78bfa 55%,transparent 72%);animation:pulsa 2.2s ease-in-out infinite alternate}
+.drone.a{top:15%;right:14%}.drone.b{top:29%;right:30%;animation-delay:.7s}.drone.c{top:44%;right:9%;animation-delay:1.2s}
+@keyframes pulsa{from{opacity:.25;transform:scale(.7)}to{opacity:1;transform:scale(1.35)}}
+/* cascata da torre: agua fluindo sobre a queda da foto */
+.cascata{top:36%;right:16.5%;width:7.5vw;height:23vh;border-radius:40% 40% 55% 55%;filter:blur(3px);opacity:.75;
+background:repeating-linear-gradient(180deg,rgba(186,230,253,.0) 0 6px,rgba(125,211,252,.85) 9px,rgba(224,242,254,.95) 12px,rgba(56,189,248,.1) 17px);
+background-size:100% 34px;animation:desce 1.1s linear infinite}
+.cascata.b{right:20.5%;width:4vw;height:15vh;top:43%;animation-duration:.8s;opacity:.6}
+@keyframes desce{from{background-position:0 0}to{background-position:0 34px}}
+/* fontes e piscinas da foto brilhando */
+.agua{background:radial-gradient(ellipse,rgba(165,243,252,.95),rgba(56,189,248,.35) 55%,transparent 75%);filter:blur(2px);animation:brilha 2.8s ease-in-out infinite alternate}
+.agua.a{left:12%;top:57%;width:16vw;height:4.5vh}.agua.b{left:63%;top:70%;width:13vw;height:4vh;animation-delay:.9s}
+.agua.c{left:4%;top:84%;width:20vw;height:7vh;animation-delay:1.5s}.agua.d{right:5%;top:90%;width:18vw;height:6vh;animation-delay:.4s}
+@keyframes brilha{from{opacity:.25;transform:scale(.92)}to{opacity:.9;transform:scale(1.08)}}
+/* neon da rua fluindo no tracado da foto */
+.neon{left:-10vw;top:74%;width:130vw;height:5px;border-radius:99px;filter:blur(2px);transform:rotate(24deg);opacity:.8;
+background:repeating-linear-gradient(90deg,transparent 0 26px,#e879f9 34px,#a78bfa 44px,transparent 58px);
+background-size:116px 100%;animation:corre 1.6s linear infinite}
+.neon.b{top:64%;transform:rotate(24deg);opacity:.5;animation-duration:2.3s}
+@keyframes corre{from{background-position:0 0}to{background-position:116px 0}}
+/* farois dos carros da rua */
+.farol{width:26px;height:10px;background:radial-gradient(ellipse,#fffbe6,#fde68a 55%,transparent 75%);filter:blur(1.5px);opacity:0;animation:rua 6s linear infinite}
+.farol.a{top:76%;left:-8vw}.farol.b{top:68%;left:-8vw;animation-delay:3s;animation-duration:7.5s}
+@keyframes rua{0%{transform:translate(0,0) rotate(24deg);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translate(118vw,50vh) rotate(24deg);opacity:0}}
+/* lua dourada e janelas da foto respirando luz */
+.lua{right:18%;top:50%;width:26vw;height:26vw;background:radial-gradient(circle,rgba(253,224,71,.55),rgba(245,158,11,.18) 55%,transparent 72%);filter:blur(6px);animation:brilha 3.6s ease-in-out infinite alternate}
+.janela{width:9px;height:9px;background:radial-gradient(circle,#fef9c3,transparent 70%);animation:pulsa 3s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){.fx{animation:none!important;opacity:.35}}
 </style></head>
 <body>
+<div class="cena">
 <img class="cidade" id="cidade" alt="Cidade Lunexia Modelo 2 elite">
-<script src="cidade-modelo2.js?v=160"></script>
+<div class="fx voo a"></div><div class="fx voo b"></div><div class="fx voo c"></div>
+<div class="fx drone a"></div><div class="fx drone b"></div><div class="fx drone c"></div>
+<div class="fx cascata"></div><div class="fx cascata b"></div>
+<div class="fx agua a"></div><div class="fx agua b"></div><div class="fx agua c"></div><div class="fx agua d"></div>
+<div class="fx neon"></div><div class="fx neon b"></div>
+<div class="fx farol a"></div><div class="fx farol b"></div>
+<div class="fx lua"></div>
+</div>
+<script src="cidade-modelo2.js?v=161"></script>
 <script>
 document.getElementById('cidade').src=window.CIDADE_MODELO2;
+/* janelas acesas da foto piscando de leve, sem nada novo na tela */
+(function(){var cena=document.querySelector('.cena');
+for(var i=0;i<26;i++){var j=document.createElement('div');j.className='fx janela';
+j.style.left=(6+Math.random()*88)+'%';j.style.top=(18+Math.random()*62)+'%';
+j.style.animationDelay=(Math.random()*3)+'s';cena.appendChild(j);}})();
 /* Atualizacao silenciosa: sem botao nem texto na tela. */
 (function(){
-  var ATUAL=160;
+  var ATUAL=161;
   function checar(){
     fetch('cidade-updates.json?t='+Date.now(),{cache:'no-store'})
       .then(function(r){return r.json()})

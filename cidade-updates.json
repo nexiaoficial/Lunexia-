@@ -1,8 +1,8 @@
 {
   "product": "Cidade Lunexia Jogo",
-  "contentVersion": 160,
+  "contentVersion": 161,
   "appVersion": "1.1",
   "appVersionCode": 2,
   "apkUrl": "",
-  "note": "Cidade somente imagem Modelo 2. Atualizacao silenciosa, sem botao na tela."
+  "note": "Cidade somente imagem funcionando. Atualizacao silenciosa, sem botao na tela."
 }

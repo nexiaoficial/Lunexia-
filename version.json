@@ -1,8 +1,8 @@
 {
   "product": "Lunexia",
-  "version": 160,
-  "cache": "lunexia-v160",
+  "version": 161,
+  "cache": "lunexia-v161",
   "minAndroidShell": "2.0",
   "androidShell": "2.0",
-  "note": "Cidade v160: somente a imagem Modelo 2 elite em tela cheia, sem personagens, plaquinhas, HUD, missoes ou botoes; atualizacao silenciosa."
+  "note": "Cidade v161: somente a propria imagem Modelo 2 funcionando - veiculos, cascata, fontes, neon, farois, lua e janelas animados sobre a foto, nada adicionado fora da imagem."
 }
