@@ -1,8 +1,8 @@
 {
   "product": "Lunexia",
-  "version": 180,
-  "cache": "lunexia-v180",
+  "version": 181,
+  "cache": "lunexia-v181",
   "minAndroidShell": "2.0",
   "androidShell": "2.0",
-  "note": "Cidade v180: tudo apagado, espaco limpo zerado so Atualizar agora."
+  "note": "Cidade v181 do zero: ruas, pracas, avenidas BR, semaforos, faixas, carros e pedestres."
 }

@@ -9,15 +9,357 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;background:#0b1026;overflow:hidden}
 body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-#upd{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:10;display:flex;align-items:center;gap:8px;padding:7px 8px 7px 12px;border:1px solid rgba(216,180,254,.35);border-radius:999px;background:rgba(11,16,38,.82);color:#e9d5ff;font-size:12px;line-height:1;backdrop-filter:blur(8px)}
+#city{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#upd{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:10;display:flex;align-items:center;gap:8px;padding:7px 8px 7px 12px;border:1px solid rgba(216,180,254,.35);border-radius:999px;background:rgba(11,16,38,.86);color:#e9d5ff;font-size:12px;line-height:1;backdrop-filter:blur(8px)}
 #upd button{min-height:36px;border:0;border-radius:999px;padding:8px 12px;background:#7c3aed;color:#fff;font:inherit;font-weight:700;cursor:pointer;touch-action:manipulation}
 #upd button:active{transform:scale(.98)}
 </style>
 </head>
 <body>
-<div id="upd"><span>v180 · App v1.1</span><button id="btnUpd" type="button">🔄 Atualizar agora</button></div>
+<canvas id="city" aria-label="Cidade Lunexia com ruas, avenidas, praças, semáforos, carros e pedestres"></canvas>
+<div id="upd"><span>v181 · App v1.1</span><button id="btnUpd" type="button">🔄 Atualizar agora</button></div>
 <script>
-const V=180;
+'use strict';
+const V=181,W=900,H=1400;
+const VAV=[230,670],HAV=[330,760,1190],MINOR_X=450;
+const canvas=document.getElementById('city'),ctx=canvas.getContext('2d');
+let scale=1,ox=0,oy=0,dpr=1;
+function resize(){
+  dpr=Math.min(1.5,window.devicePixelRatio||1);
+  canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);
+  scale=Math.min(innerWidth/W,innerHeight/H);ox=(innerWidth-W*scale)/2;oy=(innerHeight-H*scale)/2;
+}
+addEventListener('resize',resize);resize();
+
+/* ---------- semáforos: ciclo BR, verde/amarelo/vermelho por eixo ---------- */
+const CYCLE=16.4;let simT=0;
+function signal(t){
+  t=((t%CYCLE)+CYCLE)%CYCLE;
+  if(t<6)return{NS:'green',EW:'red',pedNS:true,pedEW:false};
+  if(t<7.5)return{NS:'yellow',EW:'red',pedNS:false,pedEW:false};
+  if(t<8.2)return{NS:'red',EW:'red',pedNS:false,pedEW:false};
+  if(t<14.2)return{NS:'red',EW:'green',pedNS:false,pedEW:true};
+  if(t<15.7)return{NS:'red',EW:'yellow',pedNS:false,pedEW:false};
+  return{NS:'red',EW:'red',pedNS:false,pedEW:false};
+}
+const stats={redStops:0,pedCrossings:0,violations:0};
+const INTERSECTIONS=[];
+for(const x of VAV)for(const y of HAV)INTERSECTIONS.push({x,y});
+for(const y of HAV)INTERSECTIONS.push({x:MINOR_X,y});
+
+/* ---------- carros: mão direita brasileira, faixas e parada no vermelho ---------- */
+function route(points){
+  const pts=points.map(p=>({x:p[0],y:p[1],axis:p[2]||null}));
+  let total=0;const segs=[];
+  for(let i=0;i<pts.length;i++){
+    const a=pts[i],b=pts[(i+1)%pts.length],len=Math.hypot(b.x-a.x,b.y-a.y);
+    segs.push({a,b,len,start:total,dx:(b.x-a.x)/len,dy:(b.y-a.y)/len});total+=len;
+  }
+  // pontos de parada: antes de TODO cruzamento sinalizado do trajeto,
+  // incluindo cruzamentos atravessados reto e esquinas (eixo de quem chega)
+  const stops=[];
+  for(const seg of segs){
+    const axis=Math.abs(seg.dy)>Math.abs(seg.dx)?'NS':'EW';
+    for(const it of INTERSECTIONS){
+      const d=(it.x-seg.a.x)*seg.dx+(it.y-seg.a.y)*seg.dy;
+      const perp=Math.abs((it.x-seg.a.x)*seg.dy-(it.y-seg.a.y)*seg.dx);
+      if(perp<46&&d>60&&d<=seg.len+45)
+        stops.push({s:(seg.start+Math.min(d,seg.len)-92+total)%total,axis,x:it.x,y:it.y});
+    }
+  }
+  return{pts,segs,total,stops};
+}
+function posAt(r,s){
+  s=((s%r.total)+r.total)%r.total;
+  for(const seg of r.segs){
+    if(s<=seg.start+seg.len){
+      const d=s-seg.start;
+      return{x:seg.a.x+seg.dx*d,y:seg.a.y+seg.dy*d,dx:seg.dx,dy:seg.dy,axis:Math.abs(seg.dy)>Math.abs(seg.dx)?'NS':'EW'};
+    }
+  }
+  const seg=r.segs[0];return{x:seg.a.x,y:seg.a.y,dx:seg.dx,dy:seg.dy,axis:'EW'};
+}
+// voltas no sentido horário ao redor dos quarteirões = mão direita
+const ROUTES=[
+  route([[262,360,'EW'],[638,360,'NS'],[638,730,'EW'],[262,730,'NS']]),          // quarteirão norte
+  route([[262,790,'EW'],[638,790,'NS'],[638,1160,'EW'],[262,1160,'NS']]),        // quarteirão sul
+  route([[262,360,'EW'],[638,360,'NS'],[638,1160,'EW'],[262,1160,'NS']]),        // volta grande
+  route([[472,360,'EW'],[638,360,'NS'],[638,730,'EW'],[472,730,'NS'],[472,360,'EW']].slice(0,4)), // rua menor norte
+];
+const CAR_COLORS=['#f472b6','#f8fafc','#38bdf8','#fbbf24','#a78bfa','#34d399','#fb7185','#e2e8f0','#facc15','#60a5fa'];
+const cars=[];
+for(let i=0;i<14;i++){
+  const r=ROUTES[i%ROUTES.length];
+  cars.push({r,s:(i*173+120)%r.total,speed:0,max:92+(i%4)*14,color:CAR_COLORS[i%CAR_COLORS.length],
+    bus:i===5||i===11,wasStopped:false,inside:new Set(),x:0,y:0,dx:1,dy:0});
+}
+for(const c of cars){
+  // nenhum carro nasce entre a faixa de retenção e o cruzamento no vermelho
+  for(const st of c.r.stops){let past=(c.s-st.s)%c.r.total;if(past<0)past+=c.r.total;
+    if(past<76&&signal(0)[st.axis]!=='green')c.s=(st.s-14+c.r.total)%c.r.total}
+  const p0=posAt(c.r,c.s);c.x=p0.x;c.y=p0.y;
+  INTERSECTIONS.forEach((it,idx)=>{if(Math.abs(c.x-it.x)<62&&Math.abs(c.y-it.y)<58)c.inside.add(idx)})}
+
+/* ---------- pedestres: calçada e faixa só no verde de pedestre ---------- */
+const PED_COLORS=['#fda4af','#93c5fd','#fde68a','#86efac','#c4b5fd','#fca5a5','#67e8f9','#fbcfe8'];
+function pedPath(points){return points.map(p=>({x:p[0],y:p[1],cross:p[2]||null}))}
+const PED_PATHS=[
+  pedPath([[450,238],[450,252,'NS'],[450,418],[450,545],[428,545],[428,418],[428,252,'NS'],[428,238]]), // atravessa Av. norte na faixa
+  pedPath([[132,545],[148,545,'EW'],[322,545],[450,545],[450,668],[322,668],[148,668,'EW'],[132,668]]), // atravessa Av. oeste
+  pedPath([[352,92],[548,92],[548,218],[352,218]]),                                                     // volta na Praça da Lua
+  pedPath([[352,1268],[548,1268],[548,1348],[352,1348]]),                                               // volta na Praça Amanda
+  pedPath([[132,92],[132,238],[322,238],[322,92]]),                                                      // calçada quarteirão NO
+  pedPath([[578,872],[768,872],[768,1078],[578,1078]]),                                                  // calçada quarteirão SE
+];
+const peds=[];
+for(let i=0;i<18;i++){
+  const path=PED_PATHS[i%PED_PATHS.length];
+  peds.push({path,i:i%path.length,x:path[0].x+(i*7)%40-20,y:path[0].y+(i*11)%30-15,
+    speed:34+(i%5)*5,color:PED_COLORS[i%PED_COLORS.length],phase:i*1.7,waiting:false,crossing:false,dirx:0,diry:1});
+}
+function stepPed(p,dt,sig){
+  const target=p.path[(p.i+1)%p.path.length];
+  const dx=target.x-p.x,dy=target.y-p.y,dist=Math.hypot(dx,dy);
+  p.waiting=false;
+  if(target.cross&&!p.crossing){
+    const ok=target.cross==='NS'?sig.pedNS:sig.pedEW;
+    // espera na calçada, antes da faixa, até o verde de pedestre
+    if(!ok&&dist<46){p.waiting=true;return}
+    if(ok&&dist<46){p.crossing=true;stats.pedCrossings++}
+  }
+  if(dist<4){p.i=(p.i+1)%p.path.length;if(!p.path[p.i].cross)p.crossing=false;return}
+  p.dirx=dx/dist;p.diry=dy/dist;p.phase+=dt*9;
+  const step=Math.min(dist,p.speed*dt);p.x+=p.dirx*step;p.y+=p.diry*step;
+}
+function stepCar(c,dt,sig){
+  const pos=posAt(c.r,c.s);c.x=pos.x;c.y=pos.y;c.dx=pos.dx;c.dy=pos.dy;
+  let target=c.max;
+  // semáforo: parar antes da faixa de retenção no amarelo/vermelho do eixo
+  for(const st of c.r.stops){
+    let ahead=(st.s-c.s)%c.r.total;if(ahead<0)ahead+=c.r.total;
+    if(ahead>2&&ahead<150&&sig[st.axis]!=='green'){
+      target=Math.min(target,Math.max(0,(ahead-6)*1.15));
+      if(ahead<26&&c.speed<4&&!c.wasStopped){stats.redStops++;c.wasStopped=true}
+    }
+  }
+  if(sig[pos.axis]==='green')c.wasStopped=false;
+  // carro da frente na mesma rota
+  for(const o of cars){
+    if(o===c||o.r!==c.r)continue;
+    let ahead=(o.s-c.s)%c.r.total;if(ahead<0)ahead+=c.r.total;
+    if(ahead>0&&ahead<86)target=Math.min(target,Math.max(0,(ahead-62)*2.2));
+  }
+  // pedestre atravessando na frente: parar
+  for(const p of peds){
+    if(!p.crossing)continue;
+    const dx=p.x-c.x,dy=p.y-c.y,d=Math.hypot(dx,dy);
+    if(d<96&&(dx*c.dx+dy*c.dy)>18)target=0;
+  }
+  const accel=target>c.speed?70:240;
+  c.speed+=Math.max(-accel*dt,Math.min(accel*dt,target-c.speed));
+  if(c.speed<0)c.speed=0;
+  c.s=(c.s+c.speed*dt)%c.r.total;
+  const np=posAt(c.r,c.s);c.x=np.x;c.y=np.y;c.dx=np.dx;c.dy=np.dy;
+  // fiscalização do teste: entrar no cruzamento no vermelho = infração
+  INTERSECTIONS.forEach((it,idx)=>{
+    const inside=Math.abs(c.x-it.x)<62&&Math.abs(c.y-it.y)<58;
+    if(inside&&!c.inside.has(idx)&&sig[np.axis]==='red'&&sig[np.axis==='NS'?'EW':'NS']==='green'&&c.speed>40)stats.violations++;
+    if(inside)c.inside.add(idx);else c.inside.delete(idx);
+  });
+}
+function step(dt){
+  simT+=dt;const sig=signal(simT);
+  for(const p of peds)stepPed(p,dt,sig);
+  for(const c of cars)stepCar(c,dt,sig);
+  return sig;
+}
+
+/* ---------- desenho ---------- */
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function building(x,y,w,h,color,label){
+  ctx.fillStyle='rgba(0,0,0,.28)';rr(x+5,y+7,w,h,10);ctx.fill();
+  ctx.fillStyle=color;rr(x,y,w,h,10);ctx.fill();
+  ctx.strokeStyle='rgba(233,213,255,.35)';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='rgba(253,224,71,.85)';
+  for(let wy=y+16;wy<y+h-18;wy+=26)for(let wx=x+14;wx<x+w-16;wx+=26)
+    if(((wx*7+wy*13)%5)!==0)ctx.fillRect(wx,wy,11,13);
+  if(label){ctx.fillStyle='#f5f3ff';ctx.font='700 19px system-ui';ctx.textAlign='center';ctx.fillText(label,x+w/2,y+h-12)}
+}
+function tree(x,y,r){
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x+3,y+5,r,r*.55,0,0,7);ctx.fill();
+  ctx.fillStyle='#166534';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+  ctx.fillStyle='#22c55e';ctx.beginPath();ctx.arc(x-r*.3,y-r*.3,r*.62,0,7);ctx.fill();
+  ctx.fillStyle='#f9a8d4';ctx.beginPath();ctx.arc(x+r*.35,y-r*.15,r*.16,0,7);ctx.fill();
+}
+function praca(x,y,w,h,label){
+  ctx.fillStyle='#14532d';rr(x,y,w,h,18);ctx.fill();
+  ctx.strokeStyle='#d8b4fe';ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle='#166534';rr(x+14,y+14,w-28,h-28,14);ctx.fill();
+  // fonte
+  const cx=x+w/2,cy=y+h/2;
+  ctx.fillStyle='#7dd3fc';ctx.beginPath();ctx.ellipse(cx,cy,42,26,0,0,7);ctx.fill();
+  ctx.strokeStyle='#e0f2fe';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx,cy,30,17,0,0,7);ctx.stroke();
+  ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.arc(cx,cy-8,7,0,7);ctx.fill();
+  for(const[tx,ty]of[[x+34,y+34],[x+w-34,y+34],[x+34,y+h-34],[x+w-34,y+h-34]])tree(tx,ty,20);
+  ctx.fillStyle='#fef9c3';ctx.font='800 21px system-ui';ctx.textAlign='center';ctx.fillText(label,cx,y+h-16);
+}
+function sign(x,y,text,bg){
+  ctx.fillStyle='#334155';ctx.fillRect(x-2,y,4,26);
+  ctx.font='800 15px system-ui';const w=ctx.measureText(text).width+16;
+  ctx.fillStyle=bg||'#166534';rr(x-w/2,y-24,w,24,5);ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(text,x,y-7);
+}
+function speedSign(x,y,n){
+  ctx.fillStyle='#334155';ctx.fillRect(x-2,y,4,24);
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y-14,16,0,7);ctx.fill();
+  ctx.strokeStyle='#dc2626';ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y-14,13,0,7);ctx.stroke();
+  ctx.fillStyle='#111827';ctx.font='800 15px system-ui';ctx.textAlign='center';ctx.fillText(n,x,y-9);
+}
+function pareSign(x,y){
+  ctx.fillStyle='#334155';ctx.fillRect(x-2,y,4,24);
+  ctx.fillStyle='#dc2626';ctx.beginPath();
+  for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4;const px=x+Math.cos(a)*19,py=y-16+Math.sin(a)*19;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}
+  ctx.closePath();ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#fff';ctx.font='800 11px system-ui';ctx.textAlign='center';ctx.fillText('PARE',x,y-12);
+}
+function crosswalkH(cx,y){ // faixa atravessando avenida vertical (pedestre anda na horizontal)
+  ctx.fillStyle='rgba(248,250,252,.92)';
+  for(let x=cx-66;x<cx+58;x+=18)ctx.fillRect(x,y-13,10,26);
+}
+function crosswalkV(x,cy){ // faixa atravessando avenida horizontal (pedestre anda na vertical)
+  ctx.fillStyle='rgba(248,250,252,.92)';
+  for(let y=cy-62;y<cy+54;y+=18)ctx.fillRect(x-13,y,26,10);
+}
+function trafficLight(x,y,state,ped){
+  ctx.fillStyle='#1f2937';rr(x-9,y-26,18,52,5);ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1;ctx.stroke();
+  const cols={red:'#ef4444',yellow:'#facc15',green:'#22c55e'};
+  ['red','yellow','green'].forEach((k,i)=>{
+    ctx.fillStyle=state===k?cols[k]:'rgba(255,255,255,.14)';
+    if(state===k){ctx.shadowColor=cols[k];ctx.shadowBlur=12}
+    ctx.beginPath();ctx.arc(x,y-16+i*16,6,0,7);ctx.fill();ctx.shadowBlur=0;
+  });
+  if(ped!==undefined){
+    ctx.fillStyle=ped?'#22c55e':'#ef4444';ctx.font='800 13px system-ui';ctx.textAlign='center';
+    ctx.fillText(ped?'🚶':'✋',x,y+42);
+  }
+}
+function arrow(x,y,dx,dy){
+  ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(dy,dx));
+  ctx.fillStyle='rgba(248,250,252,.85)';
+  ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(2,-8);ctx.lineTo(2,-3);ctx.lineTo(-16,-3);ctx.lineTo(-16,3);ctx.lineTo(2,3);ctx.lineTo(2,8);ctx.closePath();ctx.fill();
+  ctx.restore();
+}
+function draw(sig){
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle='#0b1026';ctx.fillRect(0,0,innerWidth,innerHeight);
+  ctx.translate(ox,oy);ctx.scale(scale,scale);
+  // chão / quarteirões
+  ctx.fillStyle='#1e1b4b';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#312e81';ctx.fillRect(0,0,W,H);
+  // calçadas
+  ctx.fillStyle='#cbd5e1';
+  for(const x of VAV)ctx.fillRect(x-88,0,176,H);
+  for(const y of HAV)ctx.fillRect(0,y-84,W,168);
+  ctx.fillRect(MINOR_X-58,HAV[0],116,HAV[2]-HAV[0]);
+  // asfalto avenidas
+  ctx.fillStyle='#232733';
+  for(const x of VAV)ctx.fillRect(x-75,0,150,H);
+  for(const y of HAV)ctx.fillRect(0,y-70,W,140);
+  ctx.fillRect(MINOR_X-45,HAV[0],90,HAV[2]-HAV[0]); // rua menor
+  // praças e prédios nos quarteirões
+  praca(330,44,240,196,'🌙 Praça da Lua');
+  praca(330,1272,240,104,'💜 Praça Amanda');
+  building(28,44,112,196,'#4c1d95','Casas');
+  building(760,44,112,196,'#581c87','Escola');
+  building(28,448,112,196,'#5b21b6','Mercado');
+  building(760,448,112,196,'#6d28d9','Café');
+  building(330,448,240,196,'#4c1d95','🏢 Empresa Lunexia');
+  building(28,878,112,196,'#581c87','Biblioteca');
+  building(760,878,112,196,'#5b21b6','Padaria');
+  building(330,878,240,196,'#6d28d9','Casas da Equipe');
+  building(28,1272,112,104,'#4c1d95','');
+  building(760,1272,112,104,'#581c87','');
+  for(const[tx,ty]of[[70,700],[830,700],[70,1120],[830,1120],[450,700]])tree(tx,ty,17);
+  // faixas de pedestres nos cruzamentos
+  for(const x of VAV)for(const y of HAV){
+    crosswalkH(x,y-92);crosswalkH(x,y+92);crosswalkV(x-97,y);crosswalkV(x+97,y);
+  }
+  for(const y of HAV){crosswalkV(MINOR_X-67,y);crosswalkV(MINOR_X+67,y)}
+  // linhas de retenção
+  ctx.fillStyle='#f8fafc';
+  for(const x of VAV)for(const y of HAV){
+    ctx.fillRect(x+6,y-104,62,6);ctx.fillRect(x-68,y+98,62,6);
+    ctx.fillRect(x-110,y+6,6,58);ctx.fillRect(x+104,y-64,6,58);
+  }
+  // eixo amarelo duplo + faixas tracejadas
+  ctx.strokeStyle='#facc15';ctx.lineWidth=4;ctx.setLineDash([]);
+  for(const x of VAV){ctx.beginPath();ctx.moveTo(x-4,0);ctx.lineTo(x-4,H);ctx.moveTo(x+4,0);ctx.lineTo(x+4,H);ctx.stroke()}
+  for(const y of HAV){ctx.beginPath();ctx.moveTo(0,y-4);ctx.lineTo(W,y-4);ctx.moveTo(0,y+4);ctx.lineTo(W,y+4);ctx.stroke()}
+  ctx.strokeStyle='rgba(248,250,252,.75)';ctx.lineWidth=3;ctx.setLineDash([22,20]);
+  for(const x of VAV)for(const o of[-38,38]){ctx.beginPath();ctx.moveTo(x+o,0);ctx.lineTo(x+o,H);ctx.stroke()}
+  for(const y of HAV)for(const o of[-36,36]){ctx.beginPath();ctx.moveTo(0,y+o);ctx.lineTo(W,y+o);ctx.stroke()}
+  ctx.setLineDash([]);
+  // setas de sentido (mão direita)
+  for(const x of VAV){arrow(x+32,150,0,-1);arrow(x-32,980,0,1);arrow(x+32,1330,0,-1)}
+  for(const y of HAV){arrow(90,y+30,1,0);arrow(810,y-30,-1,0)}
+  arrow(MINOR_X+22,545,0,-1);arrow(MINOR_X-22,975,0,1);
+  // sinalização BR
+  sign(450,300,'Av. Lunexia');sign(120,300,'Av. das Estrelas');sign(790,730,'Rua do Sol');
+  sign(450,1160,'Av. Amanda');speedSign(338,300,'40');speedSign(562,730,'40');speedSign(338,1160,'30');
+  pareSign(402,700);pareSign(498,820);
+  sign(120,1160,'🚸 Escola','#b45309');
+  // semáforos nos cruzamentos das avenidas
+  for(const x of VAV)for(const y of HAV){
+    trafficLight(x+92,y-92,sig.NS,sig.pedEW);
+    trafficLight(x-92,y+92,sig.EW,sig.pedNS);
+  }
+  for(const y of HAV)trafficLight(MINOR_X+62,y-82,sig.NS);
+  // pedestres
+  for(const p of peds){
+    ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(p.x+2,p.y+13,9,4,0,0,7);ctx.fill();
+    const swing=p.waiting?0:Math.sin(p.phase)*7;
+    ctx.strokeStyle='#1f2937';ctx.lineWidth=4;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(p.x,p.y+4);ctx.lineTo(p.x-p.diry*swing*.4,p.y+14);ctx.moveTo(p.x,p.y+4);ctx.lineTo(p.x+p.diry*swing*.4,p.y+14);ctx.stroke();
+    ctx.fillStyle=p.color;rr(p.x-6,p.y-6,12,13,5);ctx.fill();
+    ctx.fillStyle='#fcd9b8';ctx.beginPath();ctx.arc(p.x,p.y-11,6,0,7);ctx.fill();
+    ctx.fillStyle='#3f2d20';ctx.beginPath();ctx.arc(p.x,p.y-13,6,Math.PI,0);ctx.fill();
+  }
+  // carros
+  for(const c of cars){
+    ctx.save();ctx.translate(c.x,c.y);ctx.rotate(Math.atan2(c.dy,c.dx));
+    const L=c.bus?74:52,Wd=c.bus?30:27;
+    ctx.fillStyle='rgba(0,0,0,.35)';rr(-L/2+3,-Wd/2+4,L,Wd,9);ctx.fill();
+    ctx.fillStyle=c.color;rr(-L/2,-Wd/2,L,Wd,9);ctx.fill();
+    ctx.strokeStyle='rgba(15,23,42,.45)';ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#bae6fd';
+    if(c.bus){for(let i=0;i<4;i++)ctx.fillRect(-L/2+8+i*16,-Wd/2+4,11,Wd-8)}
+    else{rr(-8,-Wd/2+4,20,Wd-8,5);ctx.fill();ctx.fillStyle='rgba(186,230,253,.75)';rr(-20,-Wd/2+5,9,Wd-10,4);ctx.fill()}
+    ctx.fillStyle='#111827';
+    for(const[wx,wy]of[[-L/2+10,-Wd/2],[L/2-10,-Wd/2],[-L/2+10,Wd/2],[L/2-10,Wd/2]]){ctx.beginPath();ctx.arc(wx,wy,5,0,7);ctx.fill()}
+    ctx.fillStyle='#fef08a';ctx.shadowColor='#fde047';ctx.shadowBlur=10;
+    ctx.beginPath();ctx.arc(L/2-2,-Wd/2+6,3.4,0,7);ctx.arc(L/2-2,Wd/2-6,3.4,0,7);ctx.fill();ctx.shadowBlur=0;
+    ctx.fillStyle='#ef4444';ctx.beginPath();ctx.arc(-L/2+2,-Wd/2+6,3,0,7);ctx.arc(-L/2+2,Wd/2-6,3,0,7);ctx.fill();
+    ctx.restore();
+  }
+  // lua dourada
+  ctx.fillStyle='#fbbf24';ctx.shadowColor='#f59e0b';ctx.shadowBlur=24;
+  ctx.beginPath();ctx.arc(842,58,26,0,7);ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle='#312e81';ctx.beginPath();ctx.arc(854,50,22,0,7);ctx.fill();
+}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  const sig=reduced?signal(simT):step(dt);
+  draw(sig);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__cidade={cars,peds,signal,step,stats,get simT(){return simT}};
+
+/* ---------- atualização no lugar, igual aos outros apps ---------- */
 async function clearAndReload(next){
   try{
     if('caches' in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}
@@ -30,11 +372,9 @@ async function checkUpd(){
   try{
     const r=await fetch('cidade-updates.json?t='+Date.now(),{cache:'no-store'});
     if(!r.ok)return;
-    const j=await r.json();
-    const next=Number(j.contentVersion||0);
+    const j=await r.json();const next=Number(j.contentVersion||0);
     if(next>V&&sessionStorage.getItem('cidade-upd-'+next)!=='1'){
-      sessionStorage.setItem('cidade-upd-'+next,'1');
-      clearAndReload(next);
+      sessionStorage.setItem('cidade-upd-'+next,'1');clearAndReload(next);
     }
   }catch(e){}
 }

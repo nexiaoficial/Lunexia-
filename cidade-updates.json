@@ -1,8 +1,8 @@
 {
   "product": "Cidade Lunexia Jogo",
-  "contentVersion": 180,
+  "contentVersion": 181,
   "appVersion": "1.1",
   "appVersionCode": 2,
   "apkUrl": "",
-  "note": "Cidade v180 zerada: espaco limpo, so Atualizar agora."
+  "note": "Cidade v181 ruas e transito BR do zero."
 }
