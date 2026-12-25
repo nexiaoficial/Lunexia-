@@ -1,8 +1,8 @@
 {
   "product": "Cidade Lunexia Jogo",
-  "contentVersion": 170,
+  "contentVersion": 171,
   "appVersion": "1.1",
   "appVersionCode": 2,
   "apkUrl": "",
-  "note": "Cidade v170: teste vida + trabalho, agentes moram e trabalham na Lunexia."
+  "note": "Cidade v171: Modelo 1 cidade, Modelo 2 escritorio ao entrar na empresa, Modelo 3 bairro das casas."
 }

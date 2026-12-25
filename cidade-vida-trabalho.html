@@ -1,99 +1,148 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cidade Lunexia</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#0b0630,#160a3d 55%,#24104f);color:#fff;font-family:system-ui,Segoe UI,Arial,sans-serif;min-height:100vh}
-header{padding:14px 16px 8px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
-h1{margin:0;font-size:clamp(22px,6vw,38px)}h1 span{color:#f5c542}.sub{color:#d9ccff;font-size:13px;margin-top:3px}
-.pill{background:#ffffff1c;border:1px solid #ffffff33;border-radius:999px;padding:8px 12px;font-weight:800;font-size:13px}
-main{padding:8px 12px 92px;max-width:1100px;margin:auto}
-.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}.card{background:#ffffff14;border:1px solid #ffffff26;border-radius:16px;padding:10px;text-align:center}.card b{display:block;font-size:20px}.card small{color:#d9ccff}
-.controls{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}button{border:0;border-radius:999px;padding:11px 14px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,#7c3aed,#ed4bff);color:#fff}button.alt{background:#ffffff22;border:1px solid #ffffff44}
-.scene{position:relative;height:min(68vh,620px);min-height:480px;border-radius:24px;overflow:hidden;border:1px solid #ffffff33;background:linear-gradient(180deg,#2b1668 0%,#4b238f 42%,#1d0f45 43%,#12082e 100%);box-shadow:0 20px 60px #0008}
-.moon{position:absolute;right:6%;top:5%;font-size:54px;filter:drop-shadow(0 0 18px #f5c542)}
-.zone{position:absolute;border:1px solid #ffffff2e;border-radius:18px;background:#ffffff10;padding:8px}.zone h3{margin:0;font-size:13px}.zone p{margin:2px 0 0;color:#e6dcff;font-size:11px}
-#home{left:3%;top:14%;width:30%;height:30%}#work{right:3%;top:14%;width:42%;height:42%}#park{left:3%;bottom:5%;width:38%;height:27%}#cafe{right:5%;bottom:5%;width:34%;height:24%}
-.road{position:absolute;left:0;right:0;top:59%;height:44px;background:#0d0726;border-top:3px dashed #f5c542;border-bottom:3px dashed #b79cff;opacity:.9}
-.agent{position:absolute;width:54px;margin-left:-27px;text-align:center;transition:left 2.6s ease,top 2.6s ease;cursor:pointer;z-index:5}
-.face{font-size:34px;line-height:1;animation:bob 1s infinite alternate}.name{font-size:10px;font-weight:900;background:#0009;border-radius:999px;padding:2px 5px;white-space:nowrap}.state{font-size:9px;color:#ffe9a8;white-space:nowrap}
-@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-5px)}}
-.bubble{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);background:#fff;color:#24104f;border-radius:12px;padding:6px 8px;font-size:11px;font-weight:800;width:max-content;max-width:150px;display:none;z-index:8}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#12082e;color:#fff;font-family:system-ui,Segoe UI,Arial,sans-serif}
+#scene{position:fixed;inset:0;background-size:cover;background-position:center 38%;transition:opacity .45s}
+#scene:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,4,36,.42),transparent 24%,transparent 62%,rgba(10,4,36,.55));pointer-events:none}
+header{position:fixed;top:calc(8px + env(safe-area-inset-top));left:10px;right:10px;z-index:20;display:flex;justify-content:space-between;gap:8px;align-items:flex-start;pointer-events:none}
+.title{background:rgba(11,5,38,.72);border:1px solid rgba(255,255,255,.28);border-radius:18px;padding:9px 12px;backdrop-filter:blur(8px)}
+h1{margin:0;font-size:clamp(19px,5.4vw,30px);line-height:1}h1 span{color:#f5c542}.sub{font-size:11px;color:#e6dcff;margin-top:4px;max-width:270px}
+.hud{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.pill{background:rgba(11,5,38,.78);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 10px;font-weight:900;font-size:12px;white-space:nowrap;backdrop-filter:blur(8px)}
+#viewName{color:#ffe9a8}
+.hotspot{position:absolute;z-index:12;border:2px solid rgba(245,197,66,.0);background:transparent;border-radius:22px;cursor:pointer;color:#fff}
+.hotspot b{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);background:rgba(11,5,38,.82);border:1px solid rgba(245,197,66,.65);padding:6px 9px;border-radius:999px;font-size:11px;white-space:nowrap;box-shadow:0 6px 20px #0009}
+.hotspot:active{border-color:#f5c542;background:rgba(245,197,66,.14)}
+#hsWork{left:7%;top:7%;width:43%;height:31%}#hsHome{right:2%;bottom:13%;width:42%;height:27%}
+#hsCafe{left:0;top:38%;width:31%;height:17%}#hsPark{left:34%;top:39%;width:42%;height:17%}
+.agent{position:absolute;z-index:15;width:52px;margin:-34px 0 0 -26px;text-align:center;cursor:pointer;transition:left 2.8s ease,top 2.8s ease;filter:drop-shadow(0 5px 7px rgba(0,0,0,.65))}
+.face{font-size:27px;line-height:1.05;animation:bob 1s infinite alternate}
+.name{display:inline-block;font-size:9px;font-weight:900;background:rgba(5,2,24,.82);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:2px 5px;white-space:nowrap}
+.state{display:block;font-size:8px;color:#ffe9a8;font-weight:800;text-shadow:0 1px 4px #000;white-space:nowrap}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+.bubble{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);background:#fff;color:#24104f;border-radius:12px;padding:6px 8px;font-size:11px;font-weight:800;width:max-content;max-width:150px;display:none;z-index:30;box-shadow:0 8px 24px #0008}
 .agent.talk .bubble{display:block}
-.panel{margin-top:12px;background:#ffffff14;border:1px solid #ffffff26;border-radius:18px;padding:14px}.panel h2{margin:0 0 8px;font-size:18px}
-#log{max-height:150px;overflow:auto;color:#efe9ff;font-size:13px;line-height:1.55}.mission{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #ffffff1f;font-size:13px}
-.bar{height:10px;background:#0007;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#f5c542,#ed4bff);width:0;transition:width .5s}
-#update{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:99;display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;background:rgba(9,5,27,.88);border:1px solid rgba(237,75,255,.45);border-radius:999px;padding:6px 8px;font:700 11px system-ui}
-#update a{color:#fff;text-decoration:none;border-radius:999px;padding:7px 10px;background:#ffffff24}#update button{padding:7px 10px;font-size:11px}
-@media(max-width:640px){.hud{grid-template-columns:repeat(2,1fr)}.scene{min-height:540px}#work{width:52%}#home{width:38%}.agent{width:46px;margin-left:-23px}.face{font-size:29px}}
+#toast{position:fixed;left:12px;right:12px;bottom:158px;z-index:25;background:rgba(11,5,38,.86);border:1px solid rgba(237,75,255,.45);border-radius:16px;padding:9px 12px;font-size:13px;font-weight:700;backdrop-filter:blur(8px)}
+.controls{position:fixed;left:10px;right:10px;bottom:104px;z-index:26;display:flex;gap:7px;overflow-x:auto;padding:2px;scrollbar-width:none}
+.controls::-webkit-scrollbar{display:none}
+button{border:0;border-radius:999px;padding:10px 13px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,#7c3aed,#ed4bff);color:#fff;white-space:nowrap;box-shadow:0 8px 22px #0007}
+button.alt{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45);backdrop-filter:blur(8px)}
+#missions{position:fixed;left:12px;right:12px;top:104px;z-index:24;background:rgba(11,5,38,.9);border:1px solid rgba(255,255,255,.3);border-radius:18px;padding:12px;display:none;backdrop-filter:blur(10px)}
+#missions.open{display:block}#missions h2{margin:0 0 8px;font-size:16px}
+.mission{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.16);font-size:13px}
+.bar{height:9px;background:#0008;border-radius:99px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f5c542,#ed4bff);transition:width .5s}
+#detail{font-size:12px;color:#efe9ff;margin-top:9px;line-height:1.45}
+#update{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:99;display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;background:rgba(9,5,27,.9);border:1px solid rgba(237,75,255,.45);border-radius:999px;padding:6px 8px;font:700 11px system-ui}
+#update a{color:#fff;text-decoration:none;border-radius:999px;padding:7px 9px;background:rgba(255,255,255,.16)}#update button{padding:7px 9px;font-size:11px}
+.confetti{position:fixed;top:-12px;z-index:60;width:8px;height:13px;border-radius:2px;animation:fall 2.4s ease-in forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(105vh) rotate(680deg);opacity:.15}}
 @media(prefers-reduced-motion:reduce){.face{animation:none}.agent{transition:none}}
 </style></head><body>
-<header><div><h1>🌙 Cidade <span>Lunexia</span></h1><div class="sub">Teste de vida + trabalho: eles moram, vão à empresa, conversam, descansam e cumprem missões.</div></div><div class="pill" id="clock">07:00 · Acordando</div></header>
-<main>
-<section class="hud">
-<div class="card"><b id="coins">0</b><small>🪙 moedas</small></div><div class="card"><b id="stars">0</b><small>⭐ estrelas</small></div>
-<div class="card"><b id="energy">100%</b><small>⚡ energia da equipe</small></div><div class="card"><b id="done">0</b><small>✅ tarefas concluídas</small></div>
+<section id="scene" aria-label="Cidade Lunexia viva">
+<button class="hotspot" id="hsWork" aria-label="Entrar na Empresa Lunexia"><b>🏢 Entrar na empresa</b></button>
+<button class="hotspot" id="hsHome" aria-label="Ir ao bairro das casas"><b>🏠 Bairro da equipe</b></button>
+<button class="hotspot" id="hsCafe" aria-label="Café Lunexia"><b>☕ Café</b></button>
+<button class="hotspot" id="hsPark" aria-label="Praça da Lua"><b>⛲ Praça</b></button>
 </section>
-<div class="controls"><button id="start">▶ Começar o dia</button><button class="alt" id="pause">⏸ Pausar</button><button class="alt" id="speed">⏩ Acelerar</button><button class="alt" id="chat">💬 Fazer conversar</button><button class="alt" id="missionBtn">🎯 Cumprir missão</button></div>
-<section class="scene" id="scene" aria-label="Cidade Lunexia viva">
-<div class="moon">🌕</div><div class="road"></div>
-<div class="zone" id="home"><h3>🏠 Casas da Equipe</h3><p>dormir · café da manhã · família</p></div>
-<div class="zone" id="work"><h3>🏢 Empresa Lunexia</h3><p>Produto · Engenharia · Design · Marketing · Vendas · Suporte</p></div>
-<div class="zone" id="park"><h3>🌳 Praça da Lua</h3><p>descanso · lazer · conversa</p></div>
-<div class="zone" id="cafe"><h3>☕ Café Lunexia</h3><p>almoço · pausa · ideias</p></div>
-</section>
-<section class="panel"><h2>🎯 Missões do dia</h2><div id="missions"></div><p>Progresso do dia</p><div class="bar"><i id="progress"></i></div></section>
-<section class="panel"><h2>💬 Vida acontecendo</h2><div id="log"></div></section>
-<section class="panel"><h2>👤 Toque em alguém</h2><div id="detail">Toque num agente para ver setor, tarefa, humor e energia.</div></section>
-</main>
-<div id="update"><a href="cidade.html">🏙️ Futurista</a><a href="cidade-viva.html">🌆 Viva</a><span>v170 · App v1.1</span><button id="upd" type="button">🔄 Atualizar agora</button></div>
+<header><div class="title"><h1>🌙 Cidade <span>Lunexia</span></h1><div class="sub">Vida + trabalho: toque na empresa para entrar no escritório e nas casas para ver o bairro da equipe.</div></div>
+<div class="hud"><div class="pill" id="clock">07:00 · Acordando</div><div class="pill" id="viewName">🏙️ Cidade viva</div><div class="pill"><span id="coins">0</span> 🪙 · <span id="stars">0</span> ⭐ · <span id="done">0</span> ✅</div></div></header>
+<section id="missions"><h2>🎯 Missões do dia</h2><div id="missionList"></div><div class="bar"><i id="progress"></i></div><div id="detail">Toque em alguém da equipe para ver setor, tarefa, humor e energia.</div></section>
+<div id="toast">🌙 Cidade igual ao Modelo 1. Toque em ▶ Começar o dia: a equipe acorda no bairro, trabalha no escritório e vive na cidade.</div>
+<nav class="controls">
+<button id="start">▶ Começar o dia</button><button class="alt" id="pause">⏸ Pausar</button><button class="alt" id="speed">⏩ Acelerar</button>
+<button class="alt" id="chat">💬 Conversar</button><button class="alt" id="missionBtn">🎯 Missão</button><button class="alt" id="missionsToggle">📋 Missões</button>
+<button class="alt" id="backCity" style="display:none">🏙️ Voltar à cidade</button>
+</nav>
+<div id="update"><a href="cidade.html">🏙️ Futurista</a><a href="cidade-viva.html">🌆 Viva</a><span>v171 · App v1.1</span><button id="upd" type="button">🔄 Atualizar agora</button></div>
+<script src="cidade-modelo1.js"></script><script src="cidade-escritorio.js"></script><script src="cidade-bairro.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+const views={city:{img:window.CIDADE_MODELO1,label:'🏙️ Cidade viva'},office:{img:window.CIDADE_ESCRITORIO,label:'🏢 Escritório Lunexia'},bairro:{img:window.CIDADE_BAIRRO,label:'🏠 Bairro da equipe'}};
 const people=[
 ['Amanda','👑','Chefe','Liderar a Lunexia'],['Lunia','🌙','Gerente','Coordenar a equipe'],
 ['Marina','🧭','Produto','Planejar novidades'],['Rafael','🛠️','Engenharia','Construir site e app'],
 ['Beatriz','🎨','Design/Conteúdo','Criar conteúdo'],['Aisha','🚀','Marketing','Crescer orgânico'],
 ['Sofia','🤝','Vendas','Falar com empresas'],['Diego','💜','Suporte','Ajudar clientes'],
-['Hiro','💰','Financeiro','Cuidar dos números'],['Omar','🌐','Parcerias','Cuidar do Jack e parceiros'],
+['Hiro','💰','Financeiro','Cuidar dos números'],['Omar','🌐','Parcerias','Cuidar dos parceiros'],
 ['Theo','🔮','Viralidade','Analisar reels'],['Valentina','🛡️','Segurança','Proteger a Lunexia']];
-const phrases=['Bom dia, equipe! ☀️','Meta de hoje: caprichar! 🎯','Quem precisa de ajuda? 💜','Ideia nova pra Lunexia! ✨','Pausa pro café? ☕','Tarefa quase pronta! ✅','Vamos crescer juntos! 🚀','Chefe, relatório pronto! 👑'];
-const phases=[[7,'Acordando em casa','home','🏠 em casa'],[8,'Indo para a empresa','road','🚶 a caminho'],[9,'Trabalhando na Lunexia','work','💻 trabalhando'],[12,'Almoço e conversa','cafe','☕ almoçando'],[14,'Trabalhando e resolvendo','work','🎯 em missão'],[17,'Reunião e entregas','work','✅ entregando'],[18,'Lazer na praça','park','🌳 descansando'],[20,'Voltando para casa','home','🏠 em casa'],[22,'Dormindo para recarregar','home','😴 dormindo']];
-let hour=7,running=false,speed=1,timer=null,coins=+localStorage.getItem('cidadeCoins')||0,stars=+localStorage.getItem('cidadeStars')||0,done=0,missionIx=0;
-const missions=['Todos chegarem à Empresa Lunexia','Concluir 6 tarefas dos setores','Fazer uma conversa de equipe','Descansar na Praça da Lua','Entregar o dia com confete 🎉'];
-const agents=people.map((p,i)=>{const el=document.createElement('div');el.className='agent';el.innerHTML=`<div class="bubble"></div><div class="face">${p[1]}</div><div class="name">${p[0]}</div><div class="state"></div>`;
-el.onclick=()=>{$('detail').innerHTML=`<b>${p[1]} ${p[0]}</b> · ${p[2]}<br>Tarefa: ${p[3]}<br>Humor: feliz 💜 · Energia: ${Math.max(35,100-(hour-7)*4)}%`;say(i,phrases[i%phrases.length])};
-$('scene').appendChild(el);return{el,...{name:p[0],sector:p[2],task:p[3]},seed:i}});
-function pos(zone,i){const z=$(zone).getBoundingClientRect(),s=$('scene').getBoundingClientRect();
-const cols=zone==='work'?4:3,x=z.left-s.left+38+(i%cols)*((z.width-70)/Math.max(1,cols-1||1)),y=z.top-s.top+58+Math.floor(i/cols)*64;
-return[x/s.width*100,y/s.height*100]}
-function place(zone,state){agents.forEach((a,i)=>{let x,y;if(zone==='road'){x=8+i*7.4;y=63+(i%2)*5}else[x,y]=pos(zone,i);
-a.el.style.left=x+'%';a.el.style.top=y+'%';a.el.querySelector('.state').textContent=state})}
-function log(t){const d=document.createElement('div');d.textContent=t;$('log').prepend(d)}
-function say(i,t){const a=agents[i%agents.length];a.el.querySelector('.bubble').textContent=t;a.el.classList.add('talk');setTimeout(()=>a.el.classList.remove('talk'),2600);log(`${a.name}: “${t}”`)}
-function render(){ $('coins').textContent=coins;$('stars').textContent=stars;$('done').textContent=done;
-$('energy').textContent=Math.max(30,100-(hour-7)*4)+'%';$('progress').style.width=Math.min(100,(hour-6)/16*100)+'%';
-$('missions').innerHTML=missions.map((m,i)=>`<div class="mission"><span>${i<missionIx?'✅':i===missionIx?'🎯':'⬜'} ${m}</span><b>${i<missionIx?'+10 🪙':''}</b></div>`).join('');
+const phrases=['Bom dia, equipe! ☀️','Meta de hoje: caprichar! 🎯','Quem precisa de ajuda? 💜','Ideia nova pra Lunexia! ✨','Pausa pro café? ☕','Tarefa quase pronta! ✅','Vamos crescer juntos! 🚀','Chefe, relatório pronto! 👑','Minha casa fica no bairro da equipe 🏠','Escritório lindo hoje! 🌙'];
+/* posições [x%,y%] por vista e zona */
+const spots={
+city:{home:[[76,70],[84,74],[70,78],[90,80],[78,84],[66,72],[88,68],[72,88],[94,74],[62,82],[82,90],[58,76]],
+road:[[18,86],[28,82],[38,78],[48,72],[56,66],[64,60],[24,66],[34,62],[44,58],[54,52],[62,48],[70,44]],
+work:[[24,30],[32,26],[40,30],[28,36],[38,36],[20,38],[45,24],[34,20],[26,22],[42,40],[18,28],[48,34]],
+cafe:[[12,48],[20,52],[28,56],[16,58],[24,62],[32,50],[10,56],[36,60],[18,44],[30,66],[40,56],[14,66]],
+park:[[46,50],[54,46],[62,50],[50,56],[58,58],[66,54],[42,56],[70,48],[52,42],[64,62],[44,62],[74,58]]},
+office:{work:[[14,24],[24,20],[36,22],[46,26],[58,24],[70,30],[82,34],[18,68],[30,72],[44,58],[56,54],[68,62]],
+cafe:[[50,84],[60,82],[70,86],[42,88],[78,80],[54,90],[64,90],[36,82],[84,88],[48,78],[74,92],[58,76]],
+home:[[28,42],[36,44],[24,48],[40,40],[32,50],[20,42],[44,48],[28,54],[38,54],[16,50],[46,42],[34,38]],
+road:[[10,90],[20,88],[30,90],[40,88],[50,90],[60,88],[70,90],[80,88],[15,94],[35,94],[55,94],[75,94]],
+park:[[44,60],[54,58],[64,62],[48,66],[58,68],[68,66],[40,64],[72,60],[52,54],[62,72],[42,72],[76,68]]},
+bairro:{home:[[16,70],[24,76],[14,82],[30,68],[20,88],[36,80],[10,64],[28,90],[42,74],[18,58],[34,62],[46,86]],
+road:[[38,88],[46,80],[54,72],[62,66],[70,72],[78,78],[44,60],[52,54],[60,48],[68,54],[76,62],[84,70]],
+cafe:[[84,58],[90,64],[78,66],[86,72],[94,58],[80,76],[72,60],[92,78],[76,52],[88,84],[68,70],[96,68]],
+park:[[58,38],[66,34],[74,38],[62,44],[70,46],[78,44],[54,44],[82,38],[64,30],[76,50],[52,50],[86,46]],
+work:[[38,18],[46,14],[54,18],[42,24],[50,26],[34,24],[58,12],[44,10],[30,16],[56,24],[40,30],[62,20]]}};
+const phases=[[7,'Acordando no bairro','bairro','home','🏠 em casa'],[8,'Indo para a empresa','city','road','🚶 a caminho'],
+[9,'Trabalhando na Lunexia','office','work','💻 trabalhando'],[12,'Almoço no Café Lunexia','city','cafe','☕ almoçando'],
+[14,'Trabalhando e resolvendo','office','work','🎯 em missão'],[17,'Reunião e entregas','office','park','✅ entregando'],
+[18,'Lazer na Praça da Lua','city','park','⛲ descansando'],[20,'Voltando ao bairro','bairro','road','🏠 voltando'],
+[21,'Vida no bairro da equipe','bairro','cafe','💜 vivendo'],[22,'Dormindo para recarregar','bairro','home','😴 dormindo']];
+let hour=7,running=false,speed=1,timer=null,view='city',zone='home',manual=false;
+let coins=+localStorage.getItem('cidadeCoins')||0,stars=+localStorage.getItem('cidadeStars')||0,done=0,missionIx=0;
+const missions=['Acordar no bairro da equipe','Todos chegarem ao escritório','Concluir 6 tarefas dos setores','Almoçar e conversar no café','Descansar na Praça da Lua','Voltar ao bairro e entregar o dia 🎉'];
+const agents=people.map((p,i)=>{const el=document.createElement('div');el.className='agent';el.innerHTML=`<div class="bubble"></div><div class="face">${p[1]}</div><span class="name">${p[0]}</span><span class="state"></span>`;
+el.onclick=e=>{e.stopPropagation();$('missions').classList.add('open');$('detail').innerHTML=`<b>${p[1]} ${p[0]}</b> · ${p[2]}<br>Tarefa: ${p[3]}<br>Humor: feliz 💜 · Energia: ${Math.max(35,100-(hour-7)*4)}%`;say(i,phrases[i%phrases.length])};
+$('scene').appendChild(el);return{el,name:p[0]}});
+function toast(t){$('toast').textContent=t}
+function setView(v,z,state){view=v;if(z)zone=z;$('scene').style.backgroundImage=`url(${views[v].img})`;$('viewName').textContent=views[v].label;
+$('backCity').style.display=v==='city'?'none':'';
+for(const id of['hsWork','hsHome','hsCafe','hsPark'])$(id).style.display=v==='city'?'':'none';
+place(state)}
+function place(state){const list=(spots[view]&&spots[view][zone])||spots[view].work;
+agents.forEach((a,i)=>{const[x,y]=list[i%list.length];a.el.style.left=x+'%';a.el.style.top=y+'%';
+if(state)a.el.querySelector('.state').textContent=state})}
+function say(i,t){const a=agents[i%agents.length];a.el.querySelector('.bubble').textContent=t;a.el.classList.add('talk');
+setTimeout(()=>a.el.classList.remove('talk'),2600);toast(`${a.name}: “${t}”`)}
+function confetti(){const colors=['#f5c542','#ed4bff','#7c3aed','#b79cff','#fff'];
+for(let i=0;i<70;i++){const c=document.createElement('div');c.className='confetti';c.style.left=Math.random()*100+'vw';
+c.style.background=colors[i%colors.length];c.style.animationDelay=(Math.random()*.5)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3200)}}
+function render(){$('coins').textContent=coins;$('stars').textContent=stars;$('done').textContent=done;
+$('progress').style.width=Math.min(100,Math.max(0,(hour-6)/16*100))+'%';
+$('missionList').innerHTML=missions.map((m,i)=>`<div class="mission"><span>${i<missionIx?'✅':i===missionIx?'🎯':'⬜'} ${m}</span><b>${i<missionIx?'+10 🪙':''}</b></div>`).join('');
 localStorage.setItem('cidadeCoins',coins);localStorage.setItem('cidadeStars',stars)}
-function applyPhase(){const p=[...phases].reverse().find(x=>hour>=x[0])||phases[0];
-$('clock').textContent=String(hour).padStart(2,'0')+':00 · '+p[1];place(p[2],p[3]);
-if(hour===9){missionIx=Math.max(missionIx,1);say(1,'Todo mundo na empresa! Vamos trabalhar 💜')}
-if(hour===12)say(4,'Almoço e ideia nova no café ☕');
+function applyPhase(){const p=[...phases].reverse().find(x=>hour>=x[0])||phases[0];manual=false;
+$('clock').textContent=String(hour).padStart(2,'0')+':00 · '+p[1];setView(p[2],p[3],p[4]);
+if(hour===7){missionIx=Math.max(missionIx,1);toast('🏠 A equipe acordou nas casas do bairro Modelo 3.')}
+if(hour===9){missionIx=Math.max(missionIx,2);say(1,'Todo mundo no escritório! Vamos trabalhar 💜')}
+if(hour===12)say(4,'Almoço e ideia nova no Café Lunexia ☕');
 if(hour===14){done+=3;say(3,'Engenharia entregando! 🛠️')}
-if(hour===17){done+=3;missionIx=Math.max(missionIx,2);say(0,'Equipe, entregas do dia! 👑')}
-if(hour===18){missionIx=Math.max(missionIx,4);say(5,'Praça da Lua pra recarregar 🌳')}
-if(hour===22){missionIx=5;coins+=50;stars+=1;log('🎉 Dia concluído! +50 moedas e +1 estrela. Amanhã tem mais vida na Cidade Lunexia.');running=false;$('start').textContent='▶ Começar novo dia';hour=6}
+if(hour===17){done+=3;missionIx=Math.max(missionIx,3);say(0,'Equipe, entregas do dia! 👑');confetti()}
+if(hour===18){missionIx=Math.max(missionIx,5);say(5,'Praça da Lua pra recarregar ⛲')}
+if(hour===21)say(8,'Vida boa no bairro da equipe 💜');
+if(hour===22){missionIx=6;coins+=50;stars+=1;confetti();toast('🎉 Dia concluído! +50 moedas e +1 estrela. A equipe dorme no bairro para recarregar.');
+running=false;$('start').textContent='▶ Começar novo dia';hour=6}
 render()}
 function tick(){if(!running)return;hour++;if(hour>22)hour=7;applyPhase()}
-function loop(){clearInterval(timer);timer=setInterval(tick,2600/speed)}
-$('start').onclick=()=>{if(hour>=22||hour<7)hour=7;running=true;$('start').textContent='▶ Dia rodando';applyPhase();loop();log('☀️ O dia começou na Cidade Lunexia!')};
-$('pause').onclick=()=>{running=!running;$('pause').textContent=running?'⏸ Pausar':'▶ Continuar';log(running?'▶ Vida retomada.':'⏸ Vida pausada.')};
+function loop(){clearInterval(timer);timer=setInterval(tick,3000/speed)}
+$('start').onclick=()=>{if(hour>=22||hour<7)hour=7;running=true;$('start').textContent='▶ Dia rodando';applyPhase();loop()};
+$('pause').onclick=()=>{running=!running;$('pause').textContent=running?'⏸ Pausar':'▶ Continuar';toast(running?'▶ Vida retomada.':'⏸ Vida pausada.')};
 $('speed').onclick=()=>{speed=speed===1?2:speed===2?4:1;$('speed').textContent='⏩ Velocidade '+speed+'x';loop()};
-$('chat').onclick=()=>{say(Math.floor(Math.random()*agents.length),phrases[Math.floor(Math.random()*phrases.length)]);missionIx=Math.max(missionIx,3);render()};
-$('missionBtn').onclick=()=>{if(missionIx<missions.length){log('✅ Missão cumprida: '+missions[missionIx]);missionIx++;coins+=10;done++;if(missionIx===missions.length){stars++;log('🎉 Todas as missões do dia cumpridas!')}}render()};
-place('home','🏠 em casa');render();log('🌙 Teste pronto: toque em “Começar o dia” e veja a equipe viver e trabalhar.');
+$('chat').onclick=()=>{say(Math.floor(Math.random()*agents.length),phrases[Math.floor(Math.random()*phrases.length)]);missionIx=Math.max(missionIx,4);render()};
+$('missionBtn').onclick=()=>{if(missionIx<missions.length){toast('✅ Missão cumprida: '+missions[missionIx]);missionIx++;coins+=10;done++;confetti();
+if(missionIx===missions.length){stars++;toast('🎉 Todas as missões do dia cumpridas!')}}render()};
+$('missionsToggle').onclick=()=>$('missions').classList.toggle('open');
+$('hsWork').onclick=()=>{manual=true;setView('office','work','💻 trabalhando');toast('🏢 Você entrou na Empresa Lunexia: escritório Modelo 2, cada setor trabalhando.')};
+$('hsHome').onclick=()=>{manual=true;setView('bairro','home','🏠 em casa');toast('🏠 Bairro Modelo 3: casas onde os funcionários têm vida.')};
+$('hsCafe').onclick=()=>{manual=true;zone='cafe';place('☕ no café');toast('☕ Café Lunexia: pausa, almoço e ideias.')};
+$('hsPark').onclick=()=>{manual=true;zone='park';place('⛲ na praça');toast('⛲ Praça da Lua: descanso e conversa da equipe.')};
+$('backCity').onclick=()=>{manual=true;setView('city',zone);toast('🏙️ Voltou à cidade Modelo 1.')};
+setView('city','home','🏠 em casa');render();
 </script>
-<script>(function(){var V=170;function go(v){location.replace(location.pathname+'?v='+v+'&t='+Date.now())}
+<script>(function(){var V=171;function go(v){location.replace(location.pathname+'?v='+v+'&t='+Date.now())}
 function check(){fetch('cidade-updates.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d&&d.contentVersion>V)go(d.contentVersion)}).catch(()=>{})}
-$('upd').onclick=function(){this.textContent='Atualizando…';fetch('cidade-updates.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{const done=()=>go((d&&d.contentVersion)||V);if(window.caches)caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).then(done,done);else done()}).catch(()=>location.reload())};
+document.getElementById('upd').onclick=function(){this.textContent='Atualizando…';fetch('cidade-updates.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{const done=()=>go((d&&d.contentVersion)||V);if(window.caches)caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).then(done,done);else done()}).catch(()=>location.reload())};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v='+V,{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 check();setInterval(check,60000)})();</script>
 </body></html>
