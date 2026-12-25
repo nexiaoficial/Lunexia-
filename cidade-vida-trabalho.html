@@ -37,6 +37,9 @@ button.alt{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4
 #update a{color:#fff;text-decoration:none;border-radius:999px;padding:7px 9px;background:rgba(255,255,255,.16)}#update button{padding:7px 9px;font-size:11px}
 .confetti{position:fixed;top:-12px;z-index:60;width:8px;height:13px;border-radius:2px;animation:fall 2.4s ease-in forwards;pointer-events:none}
 @keyframes fall{to{transform:translateY(105vh) rotate(680deg);opacity:.15}}
+.need{display:grid;grid-template-columns:74px 1fr 34px;gap:7px;align-items:center;font-size:11px;margin:5px 0}
+.need .bar{margin:0}.teamrow{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.14)}
+#log{max-height:128px;overflow:auto;font-size:12px;line-height:1.5;color:#efe9ff;margin-top:8px}
 @media(prefers-reduced-motion:reduce){.face{animation:none}.agent{transition:none}}
 </style></head><body>
 <section id="scene" aria-label="Cidade Lunexia viva">
@@ -45,29 +48,46 @@ button.alt{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4
 <button class="hotspot" id="hsCafe" aria-label="Café Lunexia"><b>☕ Café</b></button>
 <button class="hotspot" id="hsPark" aria-label="Praça da Lua"><b>⛲ Praça</b></button>
 </section>
-<header><div class="title"><h1>🌙 Cidade <span>Lunexia</span></h1><div class="sub">Vida + trabalho: toque na empresa para entrar no escritório e nas casas para ver o bairro da equipe.</div></div>
+<header><div class="title"><h1>🌙 Cidade <span>Lunexia</span></h1><div class="sub">Eles decidem, conversam, trabalham e vivem: empresa = escritório Modelo 2 · casas = bairro Modelo 3.</div></div>
 <div class="hud"><div class="pill" id="clock">07:00 · Acordando</div><div class="pill" id="viewName">🏙️ Cidade viva</div><div class="pill"><span id="coins">0</span> 🪙 · <span id="stars">0</span> ⭐ · <span id="done">0</span> ✅</div></div></header>
-<section id="missions"><h2>🎯 Missões do dia</h2><div id="missionList"></div><div class="bar"><i id="progress"></i></div><div id="detail">Toque em alguém da equipe para ver setor, tarefa, humor e energia.</div></section>
-<div id="toast">🌙 Cidade igual ao Modelo 1. Toque em ▶ Começar o dia: a equipe acorda no bairro, trabalha no escritório e vive na cidade.</div>
+<section id="missions"><h2>🎯 Missões do dia</h2><div id="missionList"></div><div class="bar"><i id="progress"></i></div>
+<div id="detail">Toque em alguém da equipe para ver necessidades, decisão, tarefa e humor.</div>
+<h2 style="margin-top:14px">👥 Equipe vivendo agora</h2><div id="team"></div>
+<h2 style="margin-top:14px">💬 Conversas e decisões</h2><div id="log"></div></section>
+<div id="toast">🌙 Cidade Modelo 1 com vida de verdade: cada um decide conforme energia, fome, humor e trabalho. Toque em ▶ Começar o dia.</div>
 <nav class="controls">
 <button id="start">▶ Começar o dia</button><button class="alt" id="pause">⏸ Pausar</button><button class="alt" id="speed">⏩ Acelerar</button>
-<button class="alt" id="chat">💬 Conversar</button><button class="alt" id="missionBtn">🎯 Missão</button><button class="alt" id="missionsToggle">📋 Missões</button>
+<button class="alt" id="chat">💬 Conversa em dupla</button><button class="alt" id="decide">🧠 Decidir agora</button><button class="alt" id="help">🤝 Ajudar colega</button><button class="alt" id="missionBtn">🎯 Missão</button><button class="alt" id="missionsToggle">📋 Missões</button>
 <button class="alt" id="backCity" style="display:none">🏙️ Voltar à cidade</button>
 </nav>
-<div id="update"><a href="cidade.html">🏙️ Futurista</a><a href="cidade-viva.html">🌆 Viva</a><span>v171 · App v1.1</span><button id="upd" type="button">🔄 Atualizar agora</button></div>
+<div id="update"><a href="cidade.html">🏙️ Futurista</a><a href="cidade-viva.html">🌆 Viva</a><span>v172 · App v1.1</span><button id="upd" type="button">🔄 Atualizar agora</button></div>
 <script src="cidade-modelo1.js"></script><script src="cidade-escritorio.js"></script><script src="cidade-bairro.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const views={city:{img:window.CIDADE_MODELO1,label:'🏙️ Cidade viva'},office:{img:window.CIDADE_ESCRITORIO,label:'🏢 Escritório Lunexia'},bairro:{img:window.CIDADE_BAIRRO,label:'🏠 Bairro da equipe'}};
 const people=[
-['Amanda','👑','Chefe','Liderar a Lunexia'],['Lunia','🌙','Gerente','Coordenar a equipe'],
-['Marina','🧭','Produto','Planejar novidades'],['Rafael','🛠️','Engenharia','Construir site e app'],
-['Beatriz','🎨','Design/Conteúdo','Criar conteúdo'],['Aisha','🚀','Marketing','Crescer orgânico'],
-['Sofia','🤝','Vendas','Falar com empresas'],['Diego','💜','Suporte','Ajudar clientes'],
-['Hiro','💰','Financeiro','Cuidar dos números'],['Omar','🌐','Parcerias','Cuidar dos parceiros'],
-['Theo','🔮','Viralidade','Analisar reels'],['Valentina','🛡️','Segurança','Proteger a Lunexia']];
-const phrases=['Bom dia, equipe! ☀️','Meta de hoje: caprichar! 🎯','Quem precisa de ajuda? 💜','Ideia nova pra Lunexia! ✨','Pausa pro café? ☕','Tarefa quase pronta! ✅','Vamos crescer juntos! 🚀','Chefe, relatório pronto! 👑','Minha casa fica no bairro da equipe 🏠','Escritório lindo hoje! 🌙'];
-/* posições [x%,y%] por vista e zona */
+['Amanda','👑','Chefe','Liderar a Lunexia','decidida'],['Lunia','🌙','Gerente','Coordenar a equipe','acolhedora'],
+['Marina','🧭','Produto','Planejar novidades','curiosa'],['Rafael','🛠️','Engenharia','Construir site e app','focado'],
+['Beatriz','🎨','Design/Conteúdo','Criar conteúdo','criativa'],['Aisha','🚀','Marketing','Crescer orgânico','animada'],
+['Sofia','🤝','Vendas','Falar com empresas','comunicativa'],['Diego','💜','Suporte','Ajudar clientes','paciente'],
+['Hiro','💰','Financeiro','Cuidar dos números','calmo'],['Omar','🌐','Parcerias','Cuidar dos parceiros','diplomata'],
+['Theo','🔮','Viralidade','Analisar reels','observador'],['Valentina','🛡️','Segurança','Proteger a Lunexia','atenta']];
+const dialogues=[
+['Bom dia! Dormiu bem no bairro?','Dormi sim! Café da manhã e já vim animada ☀️'],
+['Sua tarefa de hoje está andando?','Está! Se travar, te chamo pra ajudar 🤝'],
+['Tive uma ideia pra Lunexia ✨','Conta! Ideia boa a gente testa juntas.'],
+['Pausa pro café? ☕','Vamos, preciso recarregar a energia.'],
+['Chefe, relatório quase pronto 👑','Perfeito, equipe caprichando como sempre!'],
+['Depois do trabalho, praça? ⛲','Combinado, descanso merecido.'],
+['Preciso de uma segunda opinião.','Claro, mostra aí que eu ajudo 💜'],
+['O bairro estava lindo hoje 🏠','As casas da equipe são nosso cantinho.'],
+['Meta de hoje: caprichar! 🎯','E entregar com confete no fim 🎉'],
+['Você parece cansada, tudo bem?','Um pouco. Vou descansar e já volto melhor.']];
+const lifeActions={home:['tomar café da manhã','cuidar das plantas','brincar com o pet','arrumar a casa','conversar com a família','descansar no sofá'],
+cafe:['tomar café','almoçar com colegas','comprar pão na padaria','pegar fruta no mercado','ler na biblioteca','conversar sem pressa'],
+park:['descansar na praça','caminhar e pensar','conversar com colegas','olhar a fonte','fazer piquenique','respirar ar puro'],
+road:['ir a pé conversando','pegar o ônibus da cidade','passar no mercado','cumprimentar vizinhos','ir de bicicleta','ouvir música no caminho'],
+work:['trabalhar na tarefa','revisar entregas','ajudar um colega','participar da reunião','organizar o setor','testar novidade']};
 const spots={
 city:{home:[[76,70],[84,74],[70,78],[90,80],[78,84],[66,72],[88,68],[72,88],[94,74],[62,82],[82,90],[58,76]],
 road:[[18,86],[28,82],[38,78],[48,72],[56,66],[64,60],[24,66],[34,62],[44,58],[54,52],[62,48],[70,44]],
@@ -84,63 +104,124 @@ road:[[38,88],[46,80],[54,72],[62,66],[70,72],[78,78],[44,60],[52,54],[60,48],[6
 cafe:[[84,58],[90,64],[78,66],[86,72],[94,58],[80,76],[72,60],[92,78],[76,52],[88,84],[68,70],[96,68]],
 park:[[58,38],[66,34],[74,38],[62,44],[70,46],[78,44],[54,44],[82,38],[64,30],[76,50],[52,50],[86,46]],
 work:[[38,18],[46,14],[54,18],[42,24],[50,26],[34,24],[58,12],[44,10],[30,16],[56,24],[40,30],[62,20]]}};
-const phases=[[7,'Acordando no bairro','bairro','home','🏠 em casa'],[8,'Indo para a empresa','city','road','🚶 a caminho'],
-[9,'Trabalhando na Lunexia','office','work','💻 trabalhando'],[12,'Almoço no Café Lunexia','city','cafe','☕ almoçando'],
-[14,'Trabalhando e resolvendo','office','work','🎯 em missão'],[17,'Reunião e entregas','office','park','✅ entregando'],
-[18,'Lazer na Praça da Lua','city','park','⛲ descansando'],[20,'Voltando ao bairro','bairro','road','🏠 voltando'],
-[21,'Vida no bairro da equipe','bairro','cafe','💜 vivendo'],[22,'Dormindo para recarregar','bairro','home','😴 dormindo']];
-let hour=7,running=false,speed=1,timer=null,view='city',zone='home',manual=false;
+const phases=[[7,'Acordando no bairro','bairro','home'],[8,'Indo para a empresa','city','road'],
+[9,'Trabalhando na Lunexia','office','work'],[12,'Almoço no Café Lunexia','city','cafe'],
+[14,'Trabalhando e resolvendo','office','work'],[17,'Reunião e entregas','office','park'],
+[18,'Lazer na Praça da Lua','city','park'],[20,'Voltando ao bairro','bairro','road'],
+[21,'Vida no bairro da equipe','bairro','cafe'],[22,'Dormindo para recarregar','bairro','home']];
+let minutes=7*60,running=false,speed=1,timer=null,view='city',baseZone='home',selected=1,lastPhaseHour=-1;
 let coins=+localStorage.getItem('cidadeCoins')||0,stars=+localStorage.getItem('cidadeStars')||0,done=0,missionIx=0;
 const missions=['Acordar no bairro da equipe','Todos chegarem ao escritório','Concluir 6 tarefas dos setores','Almoçar e conversar no café','Descansar na Praça da Lua','Voltar ao bairro e entregar o dia 🎉'];
-const agents=people.map((p,i)=>{const el=document.createElement('div');el.className='agent';el.innerHTML=`<div class="bubble"></div><div class="face">${p[1]}</div><span class="name">${p[0]}</span><span class="state"></span>`;
-el.onclick=e=>{e.stopPropagation();$('missions').classList.add('open');$('detail').innerHTML=`<b>${p[1]} ${p[0]}</b> · ${p[2]}<br>Tarefa: ${p[3]}<br>Humor: feliz 💜 · Energia: ${Math.max(35,100-(hour-7)*4)}%`;say(i,phrases[i%phrases.length])};
-$('scene').appendChild(el);return{el,name:p[0]}});
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=v=>Math.max(0,Math.min(100,Math.round(v)));
+const agents=people.map((p,i)=>{
+ const el=document.createElement('div');el.className='agent';
+ el.innerHTML=`<div class="bubble"></div><div class="face">${p[1]}</div><span class="name">${p[0]}</span><span class="state"></span>`;
+ const a={el,name:p[0],icon:p[1],sector:p[2],task:p[3],trait:p[4],zone:'home',action:'acordando em casa',
+  energia:clamp(rnd(78,100)),fome:clamp(rnd(35,70)),social:clamp(rnd(45,85)),humor:clamp(rnd(70,98)),foco:clamp(rnd(55,95)),progresso:0,seed:i};
+ el.onclick=e=>{e.stopPropagation();selected=i;$('missions').classList.add('open');renderDetail();say(i,decisionPhrase(a))};
+ $('scene').appendChild(el);return a});
 function toast(t){$('toast').textContent=t}
-function setView(v,z,state){view=v;if(z)zone=z;$('scene').style.backgroundImage=`url(${views[v].img})`;$('viewName').textContent=views[v].label;
-$('backCity').style.display=v==='city'?'none':'';
-for(const id of['hsWork','hsHome','hsCafe','hsPark'])$(id).style.display=v==='city'?'':'none';
-place(state)}
-function place(state){const list=(spots[view]&&spots[view][zone])||spots[view].work;
-agents.forEach((a,i)=>{const[x,y]=list[i%list.length];a.el.style.left=x+'%';a.el.style.top=y+'%';
-if(state)a.el.querySelector('.state').textContent=state})}
-function say(i,t){const a=agents[i%agents.length];a.el.querySelector('.bubble').textContent=t;a.el.classList.add('talk');
-setTimeout(()=>a.el.classList.remove('talk'),2600);toast(`${a.name}: “${t}”`)}
+function log(t){const d=document.createElement('div');d.textContent=t;$('log').prepend(d);while($('log').children.length>30)$('log').lastChild.remove()}
+function hourNow(){return Math.floor(minutes/60)}
+function phaseNow(){const h=hourNow();return[...phases].reverse().find(x=>h>=x[0])||phases[0]}
+function setView(v){view=v;$('scene').style.backgroundImage=`url(${views[v].img})`;$('viewName').textContent=views[v].label;
+ $('backCity').style.display=v==='city'?'none':'';
+ for(const id of['hsWork','hsHome','hsCafe','hsPark'])$(id).style.display=v==='city'?'':'none';placeAll()}
+function placeAll(){agents.forEach((a,i)=>{const list=(spots[view]&&spots[view][a.zone])||spots[view].work;
+ const[x,y]=list[i%list.length];a.el.style.left=x+'%';a.el.style.top=y+'%';
+ a.el.querySelector('.state').textContent=stateIcon(a)+' '+a.action.split(' ').slice(0,2).join(' ')})}
+function stateIcon(a){return a.zone==='work'?'💻':a.zone==='cafe'?'☕':a.zone==='park'?'⛲':a.zone==='road'?'🚶':'🏠'}
+function say(i,t,quiet){const a=agents[i%agents.length];a.el.querySelector('.bubble').textContent=t;a.el.classList.add('talk');
+ setTimeout(()=>a.el.classList.remove('talk'),2800);if(!quiet)toast(`${a.name}: “${t}”`);log(`${a.icon} ${a.name}: “${t}”`)}
+function decisionPhrase(a){return `Decidi ${a.action} — energia ${a.energia}%, humor ${a.humor}% 💜`}
 function confetti(){const colors=['#f5c542','#ed4bff','#7c3aed','#b79cff','#fff'];
-for(let i=0;i<70;i++){const c=document.createElement('div');c.className='confetti';c.style.left=Math.random()*100+'vw';
-c.style.background=colors[i%colors.length];c.style.animationDelay=(Math.random()*.5)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3200)}}
+ for(let i=0;i<70;i++){const c=document.createElement('div');c.className='confetti';c.style.left=Math.random()*100+'vw';
+ c.style.background=colors[i%colors.length];c.style.animationDelay=(Math.random()*.5)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3200)}}
+/* cérebro de cada funcionário: decide como ser humano conforme necessidades e horário */
+function decide(a){
+ const h=hourNow(),workTime=(h>=9&&h<12)||(h>=14&&h<18);
+ if(h>=22||h<7){a.zone='home';a.action='dormir para recarregar';a.energia=clamp(a.energia+18);return}
+ if(a.fome>82){a.zone='cafe';a.action=pick(['comer algo gostoso','almoçar com colegas','pegar lanche na padaria']);a.fome=clamp(a.fome-45);a.humor=clamp(a.humor+8);return}
+ if(a.energia<28){a.zone=h>=18?'home':'park';a.action=h>=18?'descansar em casa':'descansar um pouco na praça';a.energia=clamp(a.energia+22);return}
+ if(a.social<30&&Math.random()<.75){a.zone=workTime?'park':'cafe';a.action='conversar com colegas';a.social=clamp(a.social+30);return}
+ if(workTime){
+   if(Math.random()<.16){a.zone='park';a.action='ajudar um colega na reunião';a.social=clamp(a.social+12)}
+   else{a.zone='work';a.action=pick(lifeActions.work)}
+   return}
+ if(h===7){a.zone='home';a.action=pick(lifeActions.home);return}
+ if(h===8||h===20){a.zone='road';a.action=pick(lifeActions.road);return}
+ if(h===12){a.zone=Math.random()<.75?'cafe':'park';a.action=pick(lifeActions[a.zone]);return}
+ if(h===18){a.zone='park';a.action=pick(lifeActions.park);return}
+ if(h>=21){a.zone=Math.random()<.6?'home':'cafe';a.action=pick(lifeActions[a.zone]);return}
+ a.zone=baseZone;a.action=pick(lifeActions[baseZone]||lifeActions.park)}
+function liveTick(){
+ minutes+=20;if(minutes>=23*60)minutes=7*60;
+ const p=phaseNow(),h=hourNow();
+ $('clock').textContent=String(h).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0')+' · '+p[1];
+ if(h!==lastPhaseHour){lastPhaseHour=h;baseZone=p[3];setView(p[2]);
+   if(h===7){missionIx=Math.max(missionIx,1);toast('🏠 A equipe acordou nas casas do bairro Modelo 3, cada um com sua rotina.')}
+   if(h===9){missionIx=Math.max(missionIx,2);say(1,'Todo mundo no escritório! Cada setor na sua missão 💜')}
+   if(h===12)say(4,'Almoço! Quem vem comigo no Café Lunexia? ☕');
+   if(h===17)say(0,'Equipe, hora de mostrar as entregas do dia! 👑');
+   if(h===18){missionIx=Math.max(missionIx,5);say(5,'Praça da Lua pra recarregar ⛲')}
+   if(h===21)say(8,'Vida boa no bairro da equipe 💜');
+   if(h===22){missionIx=6;coins+=50;stars+=1;confetti();
+     toast('🎉 Dia concluído! +50 moedas e +1 estrela. A equipe dorme no bairro para recarregar.');
+     running=false;$('start').textContent='▶ Começar novo dia'}}
+ agents.forEach(a=>{
+   a.fome=clamp(a.fome+rnd(2,6));a.social=clamp(a.social-rnd(1,5));
+   if(a.zone==='work'){a.energia=clamp(a.energia-rnd(2,5));a.foco=clamp(a.foco+rnd(-3,4));
+     a.progresso+=rnd(6,15)*(a.foco/80);
+     if(a.progresso>=100){a.progresso=0;done++;coins+=8;a.humor=clamp(a.humor+10);
+       log(`✅ ${a.name} concluiu: ${a.task} (+8 🪙)`);say(agents.indexOf(a),'Tarefa concluída! ✅',true);
+       if(done%6===0){missionIx=Math.max(missionIx,3);confetti()}}}
+   else if(a.zone==='home'||a.zone==='park'){a.energia=clamp(a.energia+rnd(3,8));a.humor=clamp(a.humor+rnd(0,4))}
+   decide(a)});
+ placeAll();
+ if(Math.random()<.55)converse(true);
+ render()}
+function converse(auto){
+ const i=Math.floor(Math.random()*agents.length);let j=Math.floor(Math.random()*agents.length);if(j===i)j=(j+1)%agents.length;
+ const d=pick(dialogues);say(i,d[0],auto);
+ setTimeout(()=>say(j,d[1],auto),1500);
+ agents[i].social=clamp(agents[i].social+14);agents[j].social=clamp(agents[j].social+14);
+ agents[i].humor=clamp(agents[i].humor+4);agents[j].humor=clamp(agents[j].humor+4);
+ missionIx=Math.max(missionIx,4);render()}
+function needBar(label,v){return `<div class="need"><span>${label}</span><span class="bar"><i style="width:${v}%"></i></span><b>${v}%</b></div>`}
+function renderDetail(){const a=agents[selected];
+ $('detail').innerHTML=`<b>${a.icon} ${a.name}</b> · ${a.sector} · jeito ${a.trait}<br>
+ Tarefa: ${a.task} (${Math.round(a.progresso)}%)<br>Decisão agora: <b>${a.action}</b> ${stateIcon(a)}
+ ${needBar('⚡ Energia',a.energia)}${needBar('🍽️ Fome',a.fome)}${needBar('💬 Social',a.social)}${needBar('😊 Humor',a.humor)}${needBar('🎯 Foco',a.foco)}`}
 function render(){$('coins').textContent=coins;$('stars').textContent=stars;$('done').textContent=done;
-$('progress').style.width=Math.min(100,Math.max(0,(hour-6)/16*100))+'%';
-$('missionList').innerHTML=missions.map((m,i)=>`<div class="mission"><span>${i<missionIx?'✅':i===missionIx?'🎯':'⬜'} ${m}</span><b>${i<missionIx?'+10 🪙':''}</b></div>`).join('');
-localStorage.setItem('cidadeCoins',coins);localStorage.setItem('cidadeStars',stars)}
-function applyPhase(){const p=[...phases].reverse().find(x=>hour>=x[0])||phases[0];manual=false;
-$('clock').textContent=String(hour).padStart(2,'0')+':00 · '+p[1];setView(p[2],p[3],p[4]);
-if(hour===7){missionIx=Math.max(missionIx,1);toast('🏠 A equipe acordou nas casas do bairro Modelo 3.')}
-if(hour===9){missionIx=Math.max(missionIx,2);say(1,'Todo mundo no escritório! Vamos trabalhar 💜')}
-if(hour===12)say(4,'Almoço e ideia nova no Café Lunexia ☕');
-if(hour===14){done+=3;say(3,'Engenharia entregando! 🛠️')}
-if(hour===17){done+=3;missionIx=Math.max(missionIx,3);say(0,'Equipe, entregas do dia! 👑');confetti()}
-if(hour===18){missionIx=Math.max(missionIx,5);say(5,'Praça da Lua pra recarregar ⛲')}
-if(hour===21)say(8,'Vida boa no bairro da equipe 💜');
-if(hour===22){missionIx=6;coins+=50;stars+=1;confetti();toast('🎉 Dia concluído! +50 moedas e +1 estrela. A equipe dorme no bairro para recarregar.');
-running=false;$('start').textContent='▶ Começar novo dia';hour=6}
-render()}
-function tick(){if(!running)return;hour++;if(hour>22)hour=7;applyPhase()}
-function loop(){clearInterval(timer);timer=setInterval(tick,3000/speed)}
-$('start').onclick=()=>{if(hour>=22||hour<7)hour=7;running=true;$('start').textContent='▶ Dia rodando';applyPhase();loop()};
+ $('progress').style.width=Math.min(100,Math.max(0,(minutes-6*60)/(16*60)*100))+'%';
+ $('missionList').innerHTML=missions.map((m,i)=>`<div class="mission"><span>${i<missionIx?'✅':i===missionIx?'🎯':'⬜'} ${m}</span><b>${i<missionIx?'+10 🪙':''}</b></div>`).join('');
+ $('team').innerHTML=agents.map(a=>`<div class="teamrow"><span>${a.icon} <b>${a.name}</b> · ${a.action}</span><span>⚡${a.energia}% 😊${a.humor}%</span></div>`).join('');
+ renderDetail();
+ localStorage.setItem('cidadeCoins',coins);localStorage.setItem('cidadeStars',stars)}
+function loop(){clearInterval(timer);timer=setInterval(()=>{if(running)liveTick()},2600/speed)}
+$('start').onclick=()=>{if(hourNow()>=22||hourNow()<7){minutes=7*60;lastPhaseHour=-1}
+ running=true;$('start').textContent='▶ Dia rodando';liveTick();loop()};
 $('pause').onclick=()=>{running=!running;$('pause').textContent=running?'⏸ Pausar':'▶ Continuar';toast(running?'▶ Vida retomada.':'⏸ Vida pausada.')};
 $('speed').onclick=()=>{speed=speed===1?2:speed===2?4:1;$('speed').textContent='⏩ Velocidade '+speed+'x';loop()};
-$('chat').onclick=()=>{say(Math.floor(Math.random()*agents.length),phrases[Math.floor(Math.random()*phrases.length)]);missionIx=Math.max(missionIx,4);render()};
+$('chat').onclick=()=>converse(false);
+$('decide').onclick=()=>{agents.forEach(decide);placeAll();const a=pick(agents);say(agents.indexOf(a),decisionPhrase(a));render()};
+$('help').onclick=()=>{const a=pick(agents),b=pick(agents.filter(x=>x!==a));
+ b.progresso=Math.min(99,b.progresso+25);b.humor=clamp(b.humor+8);a.social=clamp(a.social+10);
+ say(agents.indexOf(a),`${b.name}, te ajudo na tarefa! 🤝`);log(`🤝 ${a.name} ajudou ${b.name} (+25% na tarefa)`);render()};
 $('missionBtn').onclick=()=>{if(missionIx<missions.length){toast('✅ Missão cumprida: '+missions[missionIx]);missionIx++;coins+=10;done++;confetti();
-if(missionIx===missions.length){stars++;toast('🎉 Todas as missões do dia cumpridas!')}}render()};
+ if(missionIx===missions.length){stars++;toast('🎉 Todas as missões do dia cumpridas!')}}render()};
 $('missionsToggle').onclick=()=>$('missions').classList.toggle('open');
-$('hsWork').onclick=()=>{manual=true;setView('office','work','💻 trabalhando');toast('🏢 Você entrou na Empresa Lunexia: escritório Modelo 2, cada setor trabalhando.')};
-$('hsHome').onclick=()=>{manual=true;setView('bairro','home','🏠 em casa');toast('🏠 Bairro Modelo 3: casas onde os funcionários têm vida.')};
-$('hsCafe').onclick=()=>{manual=true;zone='cafe';place('☕ no café');toast('☕ Café Lunexia: pausa, almoço e ideias.')};
-$('hsPark').onclick=()=>{manual=true;zone='park';place('⛲ na praça');toast('⛲ Praça da Lua: descanso e conversa da equipe.')};
-$('backCity').onclick=()=>{manual=true;setView('city',zone);toast('🏙️ Voltou à cidade Modelo 1.')};
-setView('city','home','🏠 em casa');render();
+$('hsWork').onclick=()=>{setView('office');agents.forEach(a=>{if(a.zone!=='cafe')a.zone='work'});placeAll();
+ toast('🏢 Você entrou na Empresa Lunexia: escritório Modelo 2, cada setor trabalhando e decidindo.')};
+$('hsHome').onclick=()=>{setView('bairro');agents.forEach(a=>{if(a.zone==='work')a.zone='home'});placeAll();
+ toast('🏠 Bairro Modelo 3: casas onde os funcionários têm vida, família e descanso.')};
+$('hsCafe').onclick=()=>{agents.forEach(a=>a.zone='cafe');placeAll();toast('☕ Café Lunexia: pausa, almoço e conversa de verdade.')};
+$('hsPark').onclick=()=>{agents.forEach(a=>a.zone='park');placeAll();toast('⛲ Praça da Lua: descanso, conversa e ar puro.')};
+$('backCity').onclick=()=>{setView('city');toast('🏙️ Voltou à cidade Modelo 1.')};
+agents.forEach(decide);setView('city');render();
+log('🌙 Vida ligada: cada funcionário decide conforme energia, fome, social, humor e foco.');
 </script>
-<script>(function(){var V=171;function go(v){location.replace(location.pathname+'?v='+v+'&t='+Date.now())}
+<script>(function(){var V=172;function go(v){location.replace(location.pathname+'?v='+v+'&t='+Date.now())}
 function check(){fetch('cidade-updates.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d&&d.contentVersion>V)go(d.contentVersion)}).catch(()=>{})}
 document.getElementById('upd').onclick=function(){this.textContent='Atualizando…';fetch('cidade-updates.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{const done=()=>go((d&&d.contentVersion)||V);if(window.caches)caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).then(done,done);else done()}).catch(()=>location.reload())};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v='+V,{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
