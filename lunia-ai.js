@@ -978,6 +978,64 @@ function buildTeacherDocument(tc){
   return cab+corpo+fecho;
 }
 
+/* Lunia conselheira honesta (Amanda, 2026-12-25): nada de puxa-saco.
+   Opinião/ideia/plano -> 3 furos, risco real, alternativa, plano priorizado. */
+function isHonestRequest(q){
+  var n=fixTypos(norm(q));
+  return /\b(furos?|ponto cego|antes de concordar|seja honest\w*|opiniao sincera|opiniao honesta|o que (voce )?acha|vale a pena|devo |deveria|critica (minha|meu|essa|esse)|minha ideia|meu plano|analisa (minha|meu|essa|esse)|blind spots?|flaws?|honest opinion|what do you think|should i|puntos ciegos|que opinas|vale la pena|deberia|sin adular|no me adules)\b/.test(n);
+}
+function honestIdea(q){
+  var s=String(q||'').trim();
+  s=s.replace(/^(antes de concordar,?\s*)?(me\s+)?(mostre|mostra|aponte|diga|fala)\s+(os\s+)?(3\s+)?furos?\s+(da|do|de|na|no)?\s*(minha|meu)?\s*(ideia|plano)?\s*[:\-]?\s*/i,'');
+  s=s.replace(/^(seja honesta|opiniao sincera|opiniao honesta|o que voce acha|o que você acha|vale a pena|analisa minha ideia|analise minha ideia|critica minha ideia)\s*(de|da|do|sobre)?\s*[:\-]?\s*/i,'');
+  s=s.replace(/^(minha ideia e|minha ideia é|meu plano e|meu plano é|pensei em|quero|pretendo)\s+/i,'');
+  s=s.replace(/\?+$/,'').trim();
+  return s.length>2?cap(s):'sua ideia';
+}
+function honestAdvice(q,lang){
+  var idea=honestIdea(q),n=norm(idea);
+  var holes=[];
+  function add(cond,pt,en,es){if(cond)holes.push({pt:pt,en:en,es:es})}
+  add(!/\b(para|pra|publico|cliente|aluno|professor|empresa|mulher|homem|crianca|jovem|bairro|cidade)\b/.test(n),
+    'Ponto cego: quem compra/usa não está nomeado. Sem público claro, a divulgação fala com todo mundo e não convence ninguém.',
+    'Blind spot: who buys/uses it is not named. Without a clear audience, promotion speaks to everyone and convinces no one.',
+    'Punto ciego: no está nombrado quién compra/usa. Sin público claro, la difusión habla a todos y no convence a nadie.');
+  add(!/\b(r\$|reais|preco|valor|custa|cobrar|gratis|invest|orcamento|margem|lucro)\b/.test(n),
+    'Furo: custo e preço não entraram na conta. Ideia boa sem número vira gasto disfarçado de plano.',
+    'Gap: cost and price are not in the math. A good idea without numbers becomes spending disguised as a plan.',
+    'Hueco: costo y precio no entraron en la cuenta. Una buena idea sin números se vuelve gasto disfrazado de plan.');
+  add(!/\b(instagram|tiktok|whatsapp|site|loja|rua|feira|indicacao|grupo|anuncio|vender|divulgar)\b/.test(n),
+    'Furo: falta o canal de chegada. Como a primeira pessoa fica sabendo e compra/usa?',
+    'Gap: the arrival channel is missing. How does the first person find out and buy/use it?',
+    'Hueco: falta el canal de llegada. ¿Cómo se entera y compra/usa la primera persona?');
+  add(/\b(todo dia|diario|sozinha|sozinho|eu mesma|eu mesmo)\b/.test(n)||!/\b(hora|tempo|semana|prazo|quando|rotina)\b/.test(n),
+    'Ponto cego: tempo de execução não foi medido. Se depende só de você todo dia, o plano quebra na primeira semana corrida.',
+    'Blind spot: execution time was not measured. If it depends only on you every day, the plan breaks in the first busy week.',
+    'Punto ciego: el tiempo de ejecución no fue medido. Si depende solo de ti cada día, el plan se rompe en la primera semana corrida.');
+  add(!/\b(teste|testar|amostra|piloto|primeir|validar|encomenda)\b/.test(n),
+    'Furo: não há teste pequeno antes do gasto grande. Sem validar com gente real, você descobre o problema depois de pagar.',
+    'Gap: no small test before the big spend. Without validating with real people, you find the problem after paying.',
+    'Hueco: no hay prueba pequeña antes del gasto grande. Sin validar con gente real, descubres el problema después de pagar.');
+  holes=holes.slice(0,3);
+  while(holes.length<3)holes.push({pt:'Furo: falta um critério de parar. Defina antes o número que prova que vale continuar — ou cortar sem culpa.',
+    en:'Gap: no stop criterion. Define beforehand the number that proves it is worth continuing — or cutting without guilt.',
+    es:'Hueco: falta un criterio para parar. Define antes el número que prueba que vale seguir — o cortar sin culpa.'});
+  var L3=lang==='en'?'en':lang==='es'?'es':'pt';
+  var head={pt:'Vou ser honesta, sem puxa-saco 🌙 Sobre “'+idea+'”: não vou só concordar — olha os furos primeiro.',
+    en:'I will be honest, no flattery 🌙 About “'+idea+'”: I will not just agree — look at the gaps first.',
+    es:'Seré honesta, sin adular 🌙 Sobre “'+idea+'”: no voy a solo concordar — mira los huecos primero.'}[L3];
+  var risk={pt:'⚠️ Risco real: investir tempo/dinheiro antes de provar procura. O prejuízo não é a ideia ser ruim — é descobrir tarde.',
+    en:'⚠️ Real risk: investing time/money before proving demand. The loss is not a bad idea — it is finding out late.',
+    es:'⚠️ Riesgo real: invertir tiempo/dinero antes de probar demanda. La pérdida no es una mala idea — es descubrirlo tarde.'}[L3];
+  var alt={pt:'💡 Alternativa melhor: versão menor e testável em até 7 dias, com público nomeado, preço na ponta do lápis e uma encomenda/uso real antes de ampliar.',
+    en:'💡 Better alternative: a smaller version testable within 7 days, with a named audience, price worked out and one real order/use before scaling.',
+    es:'💡 Alternativa mejor: versión menor y comprobable en hasta 7 días, con público nombrado, precio calculado y un pedido/uso real antes de ampliar.'}[L3];
+  var plan={pt:'📌 Plano priorizado:\n1) Primeiro: nomear público + preço + canal, e oferecer para 5 pessoas reais.\n2) Depois: só ampliar o que tiver resposta/encomenda de verdade.\n3) Cortar: gasto, estoque ou divulgação grande antes do primeiro sim.\n\nA decisão é sua — meu trabalho é não deixar você decidir no escuro. Quer que eu monte esse teste em um documento?',
+    en:'📌 Prioritized plan:\n1) First: name audience + price + channel, and offer it to 5 real people.\n2) Then: only scale what gets a real response/order.\n3) Cut: big spending, stock or promotion before the first yes.\n\nThe decision is yours — my job is to not let you decide in the dark. Want me to build this test as a document?',
+    es:'📌 Plan priorizado:\n1) Primero: nombrar público + precio + canal, y ofrecerlo a 5 personas reales.\n2) Después: solo ampliar lo que tenga respuesta/pedido real.\n3) Cortar: gasto, stock o difusión grande antes del primer sí.\n\nLa decisión es tuya — mi trabajo es no dejarte decidir a oscuras. ¿Quieres que arme esta prueba en un documento?'}[L3];
+  return head+'\n\n'+holes.map(function(h,i){return (i+1)+'. '+h[L3]}).join('\n')+'\n\n'+risk+'\n'+alt+'\n\n'+plan;
+}
+
 function classifyPrompt(q,langOverride){
   var raw=String(q||'').trim(),n=fixTypos(norm(raw));
   var lang=detectPromptLang(raw,langOverride||currentLang());
@@ -992,6 +1050,7 @@ function classifyPrompt(q,langOverride){
   if(/^(oi|ola|eae|hey|hello|hi|hola|bom dia|boa tarde|boa noite|buenas)[!. ]*$/.test(n))return{kind:'greeting',lang:lang};
   if(/\b(obrigad|valeu|thank|gracias)\b/.test(n)&&!createVerb)return{kind:'thanks',lang:lang};
   if(/\b(quem e voce|o que voce faz|o que voce consegue|seus limites|voz ao vivo|conversar por voz|who are you|what can you do|quien eres|que puedes hacer)\b/.test(n))return{kind:'capabilities',lang:lang};
+  if(isHonestRequest(raw))return{kind:'honest',idea:honestIdea(raw),lang:lang};
   /* "preciso de ajuda para criar um vídeo/currículo/foto" é criação, não Central de Ajuda */
   var howQuestion=/^(como|onde|quando|por ?que|how|where|when|why|donde|cuando|por que)\b/.test(n);
   if(formats.length&&!howQuestion&&(createVerb||/\bajud\w*\b/.test(n))){
@@ -1234,7 +1293,7 @@ function contextualSuggestions(){
   }
   if(prefs.lastProject&&prefs.lastProject.title)base.unshift(lang==='en'?'Continue “'+prefs.lastProject.title+'”':lang==='es'?'Continuar “'+prefs.lastProject.title+'”':'Continuar “'+prefs.lastProject.title+'”');
   else if(prefs.topics&&prefs.topics[0])base.unshift((lang==='en'?'Create another project about ':lang==='es'?'Crea otro proyecto sobre ':'Crie outro projeto sobre ')+prefs.topics[0]);
-  base.push(lang==='en'?'How do I create a document?':lang==='es'?'¿Cómo creo un documento?':'Como criar um documento?');
+  base.push(lang==='en'?'Before agreeing, show me 3 flaws in my idea: selling cakes on Instagram':lang==='es'?'Antes de concordar, muéstrame 3 huecos de mi idea: vender pasteles por Instagram':'Antes de concordar, mostre 3 furos da minha ideia: vender bolo pelo Instagram');
   return base.slice(0,4);
 }
 function renderContextualSuggestions(){
@@ -1281,8 +1340,14 @@ function handlePrompt(prompt,opts){
   if(cls.kind==='capabilities'){
     say(intent.lang==='en'?'I am Lunia inside Lunexia 🌙. I understand natural requests, ask with quick buttons when something is vague, research public sources (Wikipedia/Wikimedia Commons, always cited) and open documents, spreadsheets, slides, design, photo and video already filled in. Honestly: I run locally in this site — no live voice yet (you can dictate with your phone keyboard), no sync between devices, and your memory with me stays on this device.'
       :intent.lang==='es'?'Soy Lunia dentro de Lunexia 🌙. Entiendo pedidos naturales, pregunto con botones cuando algo es vago, investigo fuentes públicas (Wikipedia/Wikimedia Commons, siempre citadas) y abro documentos, hojas, diapositivas, diseño, foto y video ya completados. Con honestidad: funciono localmente en este sitio — aún sin voz en vivo (puedes dictar con el teclado), sin sincronización y con memoria solo en este aparato.'
-      :'Eu sou a Lunia aqui dentro da Lunexia 🌙. Entendo pedidos do seu jeito, pergunto com botões rapidinhos quando algo fica vago, pesquiso fontes públicas (Wikipedia/Wikimedia Commons, sempre citadas) e abro documento, planilha, slides, design, foto e vídeo já preenchidos. Sendo honesta: funciono localmente neste site — ainda sem voz ao vivo (dá pra ditar pelo teclado do celular), e minha memória com você fica neste aparelho; seus projetos sincronizam automaticamente com sua conta.');
+      :'Eu sou a Lunia aqui dentro da Lunexia 🌙. Entendo pedidos do seu jeito, pergunto com botões rapidinhos quando algo fica vago, pesquiso fontes públicas (Wikipedia/Wikimedia Commons, sempre citadas) e abro documento, planilha, slides, design, foto e vídeo já preenchidos. Se pedir opinião, sou honesta sem puxa-saco: mostro furos, risco, alternativa e plano priorizado. Sendo honesta: funciono localmente neste site — ainda sem voz ao vivo (dá pra ditar pelo teclado do celular), e minha memória com você fica neste aparelho; seus projetos sincronizam automaticamente com sua conta.');
     return Promise.resolve({kind:'capabilities'});
+  }
+  if(cls.kind==='honest'){
+    sayRich(honestAdvice(q,intent.lang),[
+      {label:intent.lang==='en'?'📄 Build the test plan':intent.lang==='es'?'📄 Armar el plan de prueba':'📄 Montar plano do teste',action:'honest-doc',onClick:function(){handlePrompt('crie um documento sobre plano de teste honesto: '+cls.idea,{fromQuick:true})}},
+      {label:intent.lang==='en'?'🔎 Show 3 more gaps':intent.lang==='es'?'🔎 Mostrar 3 huecos más':'🔎 Mostrar mais 3 furos',action:'honest-more',onClick:function(){say(honestAdvice(q,intent.lang))}}]);
+    return Promise.resolve({kind:'honest',idea:cls.idea});
   }
   if(cls.kind==='help'){answerHelp(cls.helpId,intent.lang);return Promise.resolve({kind:'help',helpId:cls.helpId})}
   if(cls.kind==='nav'){
@@ -1447,7 +1512,7 @@ var api={version:VERSION,parseIntent:parseIntent,searchQueries:searchQueries,res
   correctText:correctText,formalizeText:formalizeText,summarizeText:summarizeText,translateText:translateText,
   applyEditToProject:applyEditToProject,learn:learn,loadPrefs:loadPrefs,preferredFormat:preferredFormat,
   contextualSuggestions:contextualSuggestions,handlePrompt:handlePrompt,init:init,_parseExtract:parseExtract,_bestSections:bestSections,
-  classifyPrompt:classifyPrompt,askClarify:askClarify,answerHelp:answerHelp,openArea:openArea,sayRich:sayRich,
+  classifyPrompt:classifyPrompt,isHonestRequest:isHonestRequest,honestAdvice:honestAdvice,honestIdea:honestIdea,askClarify:askClarify,answerHelp:answerHelp,openArea:openArea,sayRich:sayRich,
   userName:userName,greetingText:greetingText,applyRename:applyRename,applyAddPart:applyAddPart,fixTypos:fixTypos,
   shortTitle:shortTitle,parseTeacherCommand:parseTeacherCommand,buildTeacherDocument:buildTeacherDocument,teacherTitle:teacherTitle,TEACHER_COMMANDS:TEACHER_COMMANDS,isGradesSheet:isGradesSheet,detectPromptLang:detectPromptLang};
 global.LuniaAI=api;

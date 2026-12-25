@@ -660,7 +660,7 @@ async function sendGrupo(){const inp=$('grupo-in');const v=inp.value.trim();if(!
  if(mencionado){const f=mencionado;const pergunta=v.includes('?');
   grupoFala(f[0],(pergunta?'Boa pergunta, chefe! 🌙 ':'Oi, chefe! 💜 ')+resposta(f,v),600);
   const outro=TEAM[1+Math.floor(Math.random()*5)];
-  if(outro[0]!==f[0])grupoFala(outro[0],'Concordo com '+f[0].split(' ')[0]+'! 👏 Turma unida sempre.',1900);return}
+  if(outro[0]!==f[0])grupoFala(outro[0],'Boa, '+f[0].split(' ')[0]+' — mas sem puxa-saco: qual é o furo, o risco e o teste pequeno antes de ampliar? 👏',1900);return}
  grupoFala('Lunia','Recebido, chefe! 🌙 '+(data.grupo.temas.length?'Aliás, a turma lembra que já falamos de '+data.grupo.temas.slice(-2).join(' e ')+' por aqui. ':'')+'Quer ideias, relatório ou só conversar com a família?',600);
  const f2=TEAM[1+Math.floor(Math.random()*5)];
  grupoFala(f2[0],'💜 '+['Isso aí, chefe!','Conta mais pra gente!','Turma presente! 🙋','Amei ouvir isso.'][Math.floor(Math.random()*4)],1800)}
@@ -1013,7 +1013,11 @@ window.humanosDecidirReuniao=function(id,dec){var h=H();var r=h.reunioes.find(fu
  say(r.nome,dec==='aceita'?'📅 Reunião aceita! Obrigado(a), chefe. Preparo tudo e chego pontual às '+r.hora+'. 💜':
   dec==='remarcada'?'🔁 Sem problema, chefe! Me diz o melhor horário que eu me adapto.':'💜 Entendi, chefe. Quando der, a gente conversa. Sigo trabalhando!',500)};
 /* ---------- respostas conforme a Amanda falar (sem se apresentar) ---------- */
-function humanReply(p,v,idx){var t=(v||'').toLowerCase();var e=estado(p);var primeiro=p.nome.split(' ')[0];
+
+function honestGestao(v){var t=(v||'').toLowerCase();
+ if(!/(furos?|ponto cego|antes de concordar|seja honest|opinião sincera|opiniao sincera|o que (você|vc|vocês) acha|vale a pena|devo |deveria|critica|minha ideia|meu plano)/.test(t))return null;
+ return 'Vou ser honesta, chefe, sem puxa-saco 🌙\n1. Ponto cego: público, preço e canal precisam estar nomeados — sem isso a gente divulga no escuro.\n2. Furo: custo/tempo não medidos viram gasto disfarçado de plano.\n3. Furo: falta teste pequeno com gente real antes de ampliar.\n⚠️ Risco real: investir antes de provar procura e descobrir tarde.\n💡 Alternativa: versão menor testável em até 7 dias.\n📌 Primeiro: público+preço+canal e oferecer pra 5 pessoas. Depois: ampliar só o que tiver resposta real. Cortar: gasto grande antes do primeiro sim.\nA decisão é sua, chefe — meu dever é discordar quando tiver furo, não desobedecer.'}
+function humanReply(p,v,idx){var _hg=honestGestao(v);if(_hg)return _hg;var t=(v||'').toLowerCase();var e=estado(p);var primeiro=p.nome.split(' ')[0];
  function P(arr){return arr[hash(p.nome+v+idx)%arr.length]}
  if(t.length<28&&/^(oi|olá|ola|bom dia|boa tarde|boa noite|e aí|eai)\b/.test(t)&&!/cansad|triste|feliz|brava/.test(t))return P([
   'Oi, chefe! 💜 Que bom te ver por aqui. Como você está hoje?',

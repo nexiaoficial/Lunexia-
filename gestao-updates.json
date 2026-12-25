@@ -5,20 +5,20 @@
     "equipe": {
       "versionCode": 27,
       "versionName": "2.7",
-      "contentVersion": 14,
+      "contentVersion": 15,
       "contentUrl": "https://lunexia.pages.dev/gestao/equipe/",
-      "contentHash": "2377ec158fb99de3d0baef1c141b0ab3e74ad6ff36d024a90383f5d054d7edbc",
+      "contentHash": "0dedb560bc289ebf3d19c79b5f48989a59a6e15da981e8e038d63946156f1a41",
       "downloadUrl": "https://muse.ai/files/1588312574358297/2198758327507779/upv92nbakqe7knlqxaxbmyht/Equipe-Lunexia-v2.7.apk",
-      "notes": "v153 Cidade saiu da gestão: agora só no site próprio/app do jogo 🏙️ Atualizar agora."
+      "notes": "Conteudo v15 Lunia/equipe honestos sem puxa-saco: furos, risco, alternativa, plano. Atualizar agora."
     },
     "orcamentos": {
       "versionCode": 25,
       "versionName": "2.5",
-      "contentVersion": 14,
+      "contentVersion": 15,
       "contentUrl": "https://lunexia.pages.dev/gestao/orcamentos/",
-      "contentHash": "2a74e7283896002b3b16b88c4dbdd11e5ee4e9a409e4cd6286ef5fc12261364e",
+      "contentHash": "b48df458e6ceb86a73b4b3665dd7d330ebf7a3ae27de026a602847d9067e681e",
       "downloadUrl": "https://muse.ai/files/1588312574358297/1836400280985873/pyhmfwl0u86cy6q5c1tim7ao/Orcamentos-Lunexia-v2.5.apk",
-      "notes": "v153 Cidade saiu da gestão: agora só no site próprio/app do jogo 🏙️ Atualizar agora."
+      "notes": "Conteudo v15 Lunia/equipe honestos sem puxa-saco: furos, risco, alternativa, plano. Atualizar agora."
     }
   }
 }
