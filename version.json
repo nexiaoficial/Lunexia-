@@ -1,8 +1,8 @@
 {
   "product": "Lunexia",
-  "version": 155,
-  "cache": "lunexia-v155",
+  "version": 156,
+  "cache": "lunexia-v156",
   "minAndroidShell": "2.0",
   "androidShell": "2.0",
-  "note": "Cidade viva v155: personagens andando e conversando, carros voadores e drones no site próprio cidade.html e app jogo v1.1 (conteúdo remoto, Atualizar agora); fora do site principal e da gestão."
+  "note": "Cidade viva elite v156: estados trabalhando/concluído com confete/erro com fumaça, interior de escritório, carros na rua e noite com luzes no site próprio cidade.html e app jogo v1.1 (conteúdo remoto, Atualizar agora); fora do site principal e da gestão."
 }
