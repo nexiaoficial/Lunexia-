@@ -16,7 +16,7 @@ a{color:#fff;text-decoration:none}
 <div id="top"><b>🌙 Cidade Lunexia · Modo Vida</b><span class="pill" id="clock">07:00</span><span class="pill" id="money">§ 1.250</span>
 <button class="pill" id="pause">⏸</button><button class="pill" id="fast">▶▶</button><button class="pill" id="buildBtn">🔨 Construir</button></div>
 <div id="panel"><div id="who"><span id="face">👩🏽</span><div><b id="name">Amanda 👑</b><div id="mood">Chefe · feliz</div></div>
-<span style="margin-left:auto" class="pill">v177 · App v1.1</span><button class="pill" id="upd">🔄 Atualizar agora</button></div>
+<span style="margin-left:auto" class="pill">v178 · App v1.1</span><button class="pill" id="upd">🔄 Atualizar agora</button></div>
 <div id="needs"></div>
 <div id="acts">
 <button class="pill" data-act="trabalhar">💼 Trabalhar</button><button class="pill" data-act="comer">🍽️ Comer</button>
@@ -28,7 +28,7 @@ a{color:#fff;text-decoration:none}
 <button class="pill" data-build="mesa">🪑 Mesa §80</button><button class="pill" data-build="tv">📺 TV §200</button>
 <button class="pill" data-build="arvore">🌳 Árvore §60</button><span class="pill">toque num lote pra colocar</span></div>
 <div id="queue">Fila: livre · toque num morador ou lote · arraste pra mover a câmera</div>
-<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><a class="pill" href="cidade.html">🏙️ Futurista</a><a class="pill" href="cidade-viva.html">🌆 Viva</a><a class="pill" href="cidade-vida-trabalho.html">💜 Vida + Trabalho</a></div>
+<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><a class="pill" href="cidade-aberta.html">🚗 Mundo Aberto</a><a class="pill" href="cidade.html">🏙️ Futurista</a><a class="pill" href="cidade-viva.html">🌆 Viva</a><a class="pill" href="cidade-vida-trabalho.html">💜 Vida + Trabalho</a></div>
 </div>
 <script>
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');let W,H,DPR=1;
@@ -130,6 +130,6 @@ cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,
  if(Math.hypot(dx,dy)>6)moved=true;cam.x=drag.cx+dx;cam.y=drag.cy+dy});
 cv.addEventListener('pointerup',e=>{if(!moved)pick(e.clientX,e.clientY);drag=null});
 $('upd').onclick=async()=>{say('Atualizando…');try{const r=await fetch('cidade-updates.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();
- if(j.contentVersion>177){if('caches'in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}location.reload()}else say('Já está na v177 ✨')}catch(e){location.reload()}};
+ if(j.contentVersion>178){if('caches'in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}location.reload()}else say('Já está na v178 ✨')}catch(e){location.reload()}};
 setInterval(()=>$('upd').click(),60000);renderPanel();
 </script></body></html>

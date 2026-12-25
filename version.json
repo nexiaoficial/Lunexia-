@@ -1,8 +1,8 @@
 {
   "product": "Lunexia",
-  "version": 177,
-  "cache": "lunexia-v177",
+  "version": 178,
+  "cache": "lunexia-v178",
   "minAndroidShell": "2.0",
   "androidShell": "2.0",
-  "note": "Cidade v177 Modo Vida Sims original: isometrica, lotes, necessidades, fila acoes, construir/morar/trabalhar."
+  "note": "Cidade v178 Mundo Aberto original + Modo Vida: dirigir, missoes, mapa, dia/noite, necessidades."
 }
