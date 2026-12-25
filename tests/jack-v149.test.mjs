@@ -6,6 +6,6 @@ assert.ok(r('lunia-ai.js').includes('Salário / receitas'));
 assert.ok(!r('lunia-ai.js').includes("set('B'+r,intent.topic)"));
 assert.ok(r('lunia-ai.js').includes('ainda não está salvo'));
 assert.ok(r('cidade-lunexia.js').includes('zoom ancorado'));
-assert.ok(r('app.html').includes('jack-fixes.js?v=152'));
-assert.equal(JSON.parse(r('version.json')).version,152);
+assert.ok(r('app.html').includes('jack-fixes.js?v=153'));
+assert.equal(JSON.parse(r('version.json')).version,153);
 console.log('jack-v149: correções OK');

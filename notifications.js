@@ -1,6 +1,6 @@
 /* Lunexia — notificações: Lunia, criações, versões, suporte e Lunexia. */
 (function(){'use strict';if(window.LunexiaNotifications)return;
-var KEY='lunexia.notifications.v1',VER='lunexia.notifications.version',CUR='v152';
+var KEY='lunexia.notifications.v1',VER='lunexia.notifications.version',CUR='v153';
 var ICONS={chat:'💬',creation:'✨',version:'🚀',support:'🛟',lunexia:'🌙'};
 var TITLES={chat:'A Lunia respondeu',creation:'Sua criação ficou pronta',version:'Nova versão da Lunexia',support:'Resposta do suporte',lunexia:'Mensagem da Lunexia'};
 function read(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(a))return[];

@@ -1,8 +1,8 @@
 {
   "product": "Lunexia",
-  "version": 152,
-  "cache": "lunexia-v152",
+  "version": 153,
+  "cache": "lunexia-v153",
   "minAndroidShell": "2.0",
   "androidShell": "2.0",
-  "note": "Cidade Lunexia ganha site próprio do jogo em cidade.html."
+  "note": "Cidade só no site próprio cidade.html e no app do jogo; removida do site principal e da gestão."
 }

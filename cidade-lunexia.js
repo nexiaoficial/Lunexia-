@@ -1,4 +1,4 @@
-/* Cidade Lunexia v152 Modelo 2 elite — cidade pixel-art isométrica original no final da página.
+/* Cidade Lunexia v153 Modelo 2 elite — cidade pixel-art isométrica original no final da página.
    Equipe viva: prédios=setores/projetos, bonequinhos=agentes nomeados,
    confete=conclusão, fumaça=erro, noite pelo relógio real, carros voadores. */
 (function(){
