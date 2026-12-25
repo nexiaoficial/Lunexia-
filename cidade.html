@@ -4,85 +4,40 @@
 <title>Cidade Lunexia</title><meta name="theme-color" content="#0b1026"><link rel="icon" href="icon-moon.svg">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100dvh;overflow:hidden;background:#0b1026;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff}
-#cena{position:fixed;inset:0;overflow:hidden}
-img.bg{position:absolute;inset:-2%;width:104%;height:104%;object-fit:cover;object-position:center;animation:respira 18s ease-in-out infinite alternate}
-@keyframes respira{to{transform:scale(1.035) translate(-.6%,-.8%)}}
-#noite{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,16,38,.28),transparent 45%,rgba(11,16,38,.22));pointer-events:none;transition:opacity 2s}
-.fx{position:absolute;pointer-events:none;mix-blend-mode:screen}
-.cascata{top:32%;right:12.5%;width:12vw;height:28vh;border-radius:45%;filter:blur(2px);background:repeating-linear-gradient(180deg,transparent 0 5px,rgba(125,211,252,.9) 8px,#fff 12px,transparent 19px);background-size:100% 38px;animation:desce .55s linear infinite}
-@keyframes desce{to{background-position:0 38px}}
-.neon{left:-15vw;top:72%;width:145vw;height:9px;border-radius:99px;filter:blur(1.5px);transform:rotate(24deg);background:repeating-linear-gradient(90deg,transparent 0 18px,#f0abfc 26px,#a78bfa 42px,#67e8f9 52px,transparent 68px);background-size:136px 100%;animation:corre .8s linear infinite}
-@keyframes corre{to{background-position:136px 0}}
-.voa{width:38vw;height:6px;border-radius:99px;background:linear-gradient(90deg,transparent,#e879f9,#67e8f9,#fff);filter:blur(1px);top:9%;left:-42vw;animation:voa 6s linear infinite}
-.voa.b{top:21%;animation-delay:2.6s;animation-duration:7.6s}
-@keyframes voa{to{transform:translate(175vw,24vh) rotate(7deg)}}
-.carro{position:absolute;width:34px;height:15px;border-radius:7px 10px 5px 5px;background:linear-gradient(180deg,#e0e7ff,#7c3aed);box-shadow:0 3px 8px #0009,18px 2px 14px #fde68a;animation:anda 7s linear infinite}
-.carro:before{content:"";position:absolute;left:8px;top:-7px;width:17px;height:9px;border-radius:6px 6px 2px 2px;background:#312e81}
-.carro.a{left:-8%;top:63%}.carro.b{left:-8%;top:78%;animation-delay:3s;animation-duration:8.5s;background:linear-gradient(180deg,#fff,#0ea5e9)}
-@keyframes anda{to{transform:translate(118vw,34vh) rotate(21deg)}}
-/* predio = projeto */
-.predio{position:absolute;transform:translate(-50%,-50%);border:1px solid #ffffff55;background:rgba(11,16,38,.62);backdrop-filter:blur(6px);color:#fff;border-radius:12px;padding:5px 8px;font-size:11px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px #0007;z-index:5}
-.predio small{display:block;font-weight:600;color:#ddd6fe;font-size:9px}
-.predio .pts{letter-spacing:2px;font-size:9px}
-/* pessoa humana meio robotica, estilo foto equipe */
-.pessoa{position:absolute;width:34px;height:52px;transform:translate(-50%,-100%);cursor:pointer;z-index:6;filter:drop-shadow(0 5px 4px #0008);transition:none}
-.pessoa .nome{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);white-space:nowrap;font-size:10px;font-weight:800;background:rgba(11,16,38,.72);border:1px solid #ffffff44;padding:2px 6px;border-radius:99px}
-.pessoa .estado{position:absolute;right:-3px;top:12px;width:11px;height:11px;border-radius:50%;border:2px solid #fff}
-.cabeca{position:absolute;left:9px;top:8px;width:16px;height:17px;border-radius:50%;background:var(--pele)}
-.cabelo{position:absolute;left:7px;top:4px;width:20px;height:13px;border-radius:50% 50% 35% 35%;background:var(--cabelo)}
-.corpo{position:absolute;left:8px;top:25px;width:18px;height:17px;border-radius:7px 7px 4px 4px;background:var(--roupa)}
-.braco{position:absolute;top:27px;width:6px;height:16px;border-radius:99px;background:var(--pele);transform-origin:top center;animation:balanca .55s ease-in-out infinite alternate}
-.braco.e{left:3px}.braco.d{right:3px;background:linear-gradient(180deg,#e5e7eb,#a78bfa);animation-delay:.27s}
-.perna{position:absolute;top:41px;width:6px;height:12px;border-radius:99px;background:#1e1b4b;transform-origin:top center;animation:balanca .55s ease-in-out infinite alternate}
-.perna.e{left:10px}.perna.d{right:10px;background:linear-gradient(180deg,#e5e7eb,#7c3aed);animation-delay:.27s}
-@keyframes balanca{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}
-.pessoa.parada .braco,.pessoa.parada .perna{animation:none}
-.balao{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);white-space:nowrap;background:#fff;color:#312e81;font-size:10px;font-weight:700;padding:3px 7px;border-radius:10px;opacity:0;transition:opacity .3s}
-.balao.on{opacity:1}
-.fumaca{position:absolute;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle,#374151cc,transparent 70%);animation:sobe 1.4s ease-out infinite}
-@keyframes sobe{to{transform:translateY(-52px) scale(2.2);opacity:0}}
-.confete{position:absolute;width:7px;height:11px;border-radius:2px;animation:cai 1.6s ease-in forwards}
-@keyframes cai{to{transform:translateY(90px) rotate(540deg);opacity:0}}
-/* HUD minimo */
-#hud{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;z-index:20;pointer-events:none}
-.pill{pointer-events:auto;border:1px solid #ffffff55;background:rgba(11,16,38,.66);backdrop-filter:blur(8px);color:#fff;border-radius:99px;padding:8px 12px;font-weight:800;font-size:13px;box-shadow:0 6px 18px #0007}
-button.pill{cursor:pointer}
-#missoes{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:21;background:rgba(11,16,38,.86);backdrop-filter:blur(12px);border:1px solid #ffffff44;border-radius:20px;padding:14px;transform:translateY(130%);transition:transform .35s;box-shadow:0 14px 40px #000a}
-#missoes.on{transform:none}
-#missoes h2{margin:0 0 8px;font-size:16px}.missao{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #ffffff22;font-size:13px}
-.missao button{background:#f59e0b;border:0;border-radius:99px;padding:6px 10px;font-weight:800;cursor:pointer}
-.missao button:disabled{opacity:.45}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;z-index:20;pointer-events:none}
+.pill{pointer-events:auto;border:1px solid #ffffff55;background:rgba(11,16,38,.68);backdrop-filter:blur(8px);color:#fff;border-radius:99px;padding:8px 11px;font-weight:800;font-size:12px;box-shadow:0 6px 18px #0007}
+button.pill{cursor:pointer}.grupo{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#missoes{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:21;background:rgba(11,16,38,.88);backdrop-filter:blur(12px);border:1px solid #ffffff44;border-radius:20px;padding:14px;transform:translateY(135%);transition:transform .35s;box-shadow:0 14px 40px #000a}
+#missoes.on{transform:none}#missoes h2{margin:0 0 8px;font-size:16px}.missao{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #ffffff22;font-size:13px}
+.missao button{background:#f59e0b;border:0;border-radius:99px;padding:6px 10px;font-weight:800;cursor:pointer}.missao button:disabled{opacity:.45}
 #interior{position:fixed;inset:0;z-index:30;background:rgba(11,16,38,.72);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px}
-#interior.on{display:flex}.sala{width:min(560px,100%);max-height:88dvh;overflow:auto;background:linear-gradient(180deg,#1e1b4b,#0b1026);border:1px solid #ffffff44;border-radius:24px;padding:18px;box-shadow:0 20px 60px #000c}
-.mesas{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:10px;margin-top:12px}
-.mesa{background:#ffffff14;border:1px solid #ffffff2c;border-radius:16px;padding:10px;font-size:12px}.tela{height:34px;border-radius:8px;background:linear-gradient(135deg,#312e81,#7c3aed,#06b6d4);margin-bottom:7px;animation:brilha 1.6s ease-in-out infinite alternate}
-@keyframes brilha{from{filter:brightness(.85)}to{filter:brightness(1.25)}}
+#interior.on{display:flex}.sala{width:min(560px,100%);max-height:88dvh;overflow:auto;background:linear-gradient(180deg,#1e1b4b,#0b1026);border:1px solid #ffffff44;border-radius:24px;padding:18px}
+.mesas{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:10px;margin-top:12px}.mesa{background:#ffffff14;border:1px solid #ffffff2c;border-radius:16px;padding:10px;font-size:12px}
+.tela{height:34px;border-radius:8px;background:linear-gradient(135deg,#312e81,#7c3aed,#06b6d4);margin-bottom:7px}
 .fechar{float:right;background:#fff;border:0;border-radius:99px;width:34px;height:34px;font-weight:900;cursor:pointer}
-#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(20px);z-index:40;background:#fff;color:#312e81;font-weight:800;font-size:13px;padding:9px 14px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none;box-shadow:0 10px 30px #0008;white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(20px);z-index:40;background:#fff;color:#312e81;font-weight:800;font-size:13px;padding:9px 14px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
 #toast.on{opacity:1;transform:translateX(-50%)}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<div id="cena"><img class="bg" id="bg" alt="Cidade Lunexia"><div id="noite"></div>
-<div class="fx cascata"></div><div class="fx neon"></div><div class="fx voa"></div><div class="fx voa b"></div>
-<div class="carro a"></div><div class="carro b"></div></div>
-<div id="hud"><div class="pill">🌙 Cidade Lunexia · 2026 · v164 · App v1.1</div><div style="display:flex;gap:7px"><div class="pill" id="bolsa">🪙 0 · ⭐ 0 · Nv 1</div><button class="pill" id="btnMissoes">🎯 Missões</button><button class="pill" id="btnAtualizar">🔄 Atualizar agora</button></div></div>
+<canvas id="cv"></canvas>
+<div id="hud"><div class="pill">🌙 Cidade Lunexia · 2026 · v165 · App v1.1</div><div class="grupo"><div class="pill" id="bolsa">🪙 0 · ⭐ 0 · Nv 1</div><button class="pill" id="btnMissoes">🎯 Missões</button><button class="pill" id="btnAtualizar">🔄 Atualizar agora</button></div></div>
 <section id="missoes"><h2>🎯 Missões da equipe hoje</h2><div id="lista"></div><button class="pill" id="fecharMissoes" style="margin-top:10px">Fechar</button></section>
 <div id="interior"><div class="sala"><button class="fechar" id="fecharInterior">×</button><h2 id="salaTitulo" style="margin:0"></h2><p id="salaTexto" style="color:#ddd6fe"></p><div class="mesas" id="mesas"></div></div></div>
 <div id="toast"></div>
-<script src="cidade-modelo2.js?v=164"></script>
 <script>
-document.getElementById('bg').src=window.CIDADE_MODELO2;
-const cena=document.getElementById('cena');
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');let W,H,DPR;
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',resize);resize();
+const noite=()=>{const h=new Date().getHours();return h>=18||h<6};
 const predios=[
- {id:'prefeitura',nome:'Prefeitura',uso:'Gestão Lunexia',x:68,y:57},
- {id:'engenharia',nome:'Torre Engenharia',uso:'Site e apps',x:39,y:31},
- {id:'dados',nome:'Torre Cascata',uso:'Dados e nuvem',x:79,y:34},
- {id:'comercio',nome:'Mercado e Café',uso:'Comércio',x:35,y:56},
- {id:'casas',nome:'Casas da Equipe',uso:'Moradia',x:24,y:72},
- {id:'praca',nome:'Praça da Lua',uso:'Lazer e encontros',x:66,y:72},
- {id:'design',nome:'Estúdio Design',uso:'Conteúdo',x:88,y:86}];
+ {id:'prefeitura',nome:'Prefeitura',uso:'Gestão Lunexia',x:.66,y:.56,w:118,h:92,c:'#312e81',t:'#f59e0b'},
+ {id:'engenharia',nome:'Torre Engenharia',uso:'Site e apps',x:.30,y:.34,w:92,h:190,c:'#1e3a8a',t:'#7c3aed'},
+ {id:'dados',nome:'Torre Dados',uso:'Nuvem e segurança',x:.78,y:.34,w:96,h:175,c:'#155e75',t:'#06b6d4'},
+ {id:'comercio',nome:'Mercado e Café',uso:'Comércio',x:.28,y:.58,w:112,h:76,c:'#7c2d12',t:'#f97316'},
+ {id:'casas',nome:'Casas da Equipe',uso:'Moradia',x:.20,y:.78,w:105,h:70,c:'#365314',t:'#a3e635'},
+ {id:'praca',nome:'Praça da Lua',uso:'Lazer e encontros',x:.62,y:.78,w:120,h:64,c:'#14532d',t:'#facc15'},
+ {id:'design',nome:'Estúdio Design',uso:'Conteúdo',x:.87,y:.70,w:92,h:105,c:'#831843',t:'#ec4899'}];
 const equipe=[
- ['Amanda','Chefe','prefeitura','#8d5524','#1f2937','#f59e0b'],['Lunia','Gerente','prefeitura','#a16207','#111827','#7c3aed'],
+ ['Amanda','Chefe','prefeitura','#8d5524','#111827','#f59e0b'],['Lunia','Gerente','prefeitura','#a16207','#111827','#7c3aed'],
  ['Marina','Produto','prefeitura','#f1c27d','#3f2d20','#0ea5e9'],['Rafael','Site/App','engenharia','#c68642','#111827','#2563eb'],
  ['Yuna','Técnica Site','engenharia','#ffe0bd','#111827','#ec4899'],['Arjun','Android','engenharia','#8d5524','#111827','#059669'],
  ['Helena','Login/Nuvem','dados','#f1c27d','#78350f','#7c3aed'],['Caio','Qualidade','engenharia','#e0ac69','#111827','#f97316'],
@@ -90,56 +45,120 @@ const equipe=[
  ['Beatriz','Conteúdo','design','#8d5524','#111827','#eab308'],['Theo','Viralidade','design','#ffe0bd','#111827','#06b6d4'],
  ['Aisha','Growth','comercio','#5c3836','#111827','#16a34a'],['Sofia','Empresas','comercio','#f1c27d','#92400e','#dc2626'],
  ['Omar','Parcerias','comercio','#8d5524','#111827','#0f766e'],['Ingrid','Dados','dados','#ffe0bd','#facc15','#475569']];
-const frases=['Trabalhando 💻','Meta batida! 🎉','Bom dia, cidade!','Quase lá ✨','Preciso de ajuda','Resolvido ✓','Café e foco ☕'];
-const estadoCor={trabalhando:'#22c55e',aguardando:'#f59e0b',concluido:'#38bdf8',erro:'#ef4444',passeando:'#a78bfa'};
-let save=JSON.parse(localStorage.getItem('cidade-lunexia-2026')||'{"moedas":0,"estrelas":0,"prog":{},"resgatadas":{}}');
-const missoes=[
- {id:'predios',texto:'Visitar 3 prédios-projeto',meta:3,premio:30},
- {id:'equipe',texto:'Conversar com 4 pessoas da equipe',meta:4,premio:40},
- {id:'interior',texto:'Entrar em 2 escritórios',meta:2,premio:50},
- {id:'praca',texto:'Passar pela Praça da Lua',meta:1,premio:20}];
-function salvar(){localStorage.setItem('cidade-lunexia-2026',JSON.stringify(save));document.getElementById('bolsa').textContent=`🪙 ${save.moedas} · ⭐ ${save.estrelas} · Nv ${1+Math.floor(save.estrelas/5)}`;renderMissoes()}
+const corEstado={trabalhando:'#22c55e',aguardando:'#f59e0b',concluido:'#38bdf8',erro:'#ef4444',passeando:'#a78bfa'};
+let save=JSON.parse(localStorage.getItem('cidade-lunexia-codigo-2026')||'{"moedas":0,"estrelas":0,"prog":{},"resgatadas":{}}');
+const missoes=[{id:'predios',texto:'Visitar 3 prédios-projeto',meta:3,premio:30},{id:'equipe',texto:'Conversar com 4 pessoas da equipe',meta:4,premio:40},{id:'interior',texto:'Entrar em 2 escritórios',meta:2,premio:50},{id:'praca',texto:'Passar pela Praça da Lua',meta:1,premio:20}];
+function salvar(){localStorage.setItem('cidade-lunexia-codigo-2026',JSON.stringify(save));document.getElementById('bolsa').textContent=`🪙 ${save.moedas} · ⭐ ${save.estrelas} · Nv ${1+Math.floor(save.estrelas/5)}`;renderMissoes()}
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2400)}
-function progresso(id){save.prog[id]=Math.min((save.prog[id]||0)+1,missoes.find(m=>m.id===id).meta);salvar()}
+function progresso(id){const m=missoes.find(x=>x.id===id);save.prog[id]=Math.min((save.prog[id]||0)+1,m.meta);salvar()}
 function renderMissoes(){document.getElementById('lista').innerHTML=missoes.map(m=>{const p=save.prog[m.id]||0,ok=p>=m.meta&&!save.resgatadas[m.id];return `<div class="missao"><span>${m.texto}<br><small>${p}/${m.meta} · prêmio ${m.premio} moedas</small></span><button data-m="${m.id}" ${ok?'':'disabled'}>${save.resgatadas[m.id]?'✓ Feita':'Resgatar'}</button></div>`}).join('');
- document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=missoes.find(x=>x.id===b.dataset.m);save.resgatadas[m.id]=1;save.moedas+=m.premio;save.estrelas++;salvar();confete(innerWidth/2,innerHeight*.65);toast(`+${m.premio} moedas · +1 estrela ⭐`)})}
-function confete(x,y){for(let i=0;i<36;i++){const c=document.createElement('div');c.className='confete';c.style.left=(x+(Math.random()-.5)*180)+'px';c.style.top=y+'px';c.style.background=['#f59e0b','#a78bfa','#38bdf8','#f472b6','#22c55e'][i%5];document.body.appendChild(c);setTimeout(()=>c.remove(),1700)}}
-const predioEls={};
-predios.forEach(p=>{const b=document.createElement('button');b.className='predio';b.style.left=p.x+'%';b.style.top=p.y+'%';b.innerHTML=`${p.nome}<small>${p.uso}</small><span class="pts"></span>`;b.onclick=()=>abrirInterior(p);cena.appendChild(b);predioEls[p.id]=b});
+ document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=missoes.find(x=>x.id===b.dataset.m);save.resgatadas[m.id]=1;save.moedas+=m.premio;save.estrelas++;salvar();explodir(W/2,H*.65);toast(`+${m.premio} moedas · +1 estrela ⭐`)})}
+let particulas=[];
+function explodir(x,y,fumaca=false){for(let i=0;i<(fumaca?14:38);i++)particulas.push({x,y,vx:(Math.random()-.5)*(fumaca?1:5),vy:fumaca?-1-Math.random()*2:-2-Math.random()*4,g:fumaca?-.01:.16,vida:70,fumaca,c:['#f59e0b','#a78bfa','#38bdf8','#f472b6','#22c55e'][i%5]})}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function ceu(t){const g=ctx.createLinearGradient(0,0,0,H);if(noite()){g.addColorStop(0,'#070b24');g.addColorStop(.55,'#1e1b4b');g.addColorStop(1,'#312e81')}else{g.addColorStop(0,'#7dd3fc');g.addColorStop(.55,'#c4b5fd');g.addColorStop(1,'#fef3c7')}ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ if(noite()){ctx.fillStyle='#fff';for(let i=0;i<70;i++){ctx.globalAlpha=.35+((i*37)%60)/100;ctx.fillRect((i*97)%W,(i*53)%(H*.42),2,2)}ctx.globalAlpha=1}
+ // lua dourada Lunexia
+ ctx.save();ctx.shadowColor='#f59e0b';ctx.shadowBlur=34;ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.arc(W*.82,H*.14,34,0,7);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle=noite()?'#1e1b4b':'#a5b4fc';ctx.beginPath();ctx.arc(W*.82+17,H*.14-8,30,0,7);ctx.fill();ctx.restore();
+ // montanhas / skyline longe
+ ctx.fillStyle=noite()?'#111827aa':'#64748baa';for(let i=0;i<9;i++){const x=i*W/8,h=70+((i*41)%90);ctx.fillRect(x,H*.43-h,W/10,h)}}
+function chao(){const g=ctx.createLinearGradient(0,H*.4,0,H);g.addColorStop(0,noite()?'#14532d':'#4ade80');g.addColorStop(1,noite()?'#052e16':'#16a34a');ctx.fillStyle=g;ctx.fillRect(0,H*.42,W,H*.58);
+ // ruas humanas 2026: asfalto, faixas, calcadas
+ ctx.strokeStyle='#1f2937';ctx.lineCap='round';
+ [[-.05,.66,1.05,.48],[.08,1.02,.92,.55],[.48,.42,.30,1.02]].forEach(r=>{ctx.lineWidth=54;ctx.beginPath();ctx.moveTo(r[0]*W,r[1]*H);ctx.lineTo(r[2]*W,r[3]*H);ctx.stroke();
+  ctx.strokeStyle='#e5e7eb';ctx.lineWidth=3;ctx.setLineDash([18,16]);ctx.beginPath();ctx.moveTo(r[0]*W,r[1]*H);ctx.lineTo(r[2]*W,r[3]*H);ctx.stroke();ctx.setLineDash([]);ctx.strokeStyle='#1f2937'});
+ // praca, lago, fonte
+ ctx.fillStyle='#166534';ctx.beginPath();ctx.ellipse(W*.62,H*.82,W*.17,H*.075,0,0,7);ctx.fill();
+ ctx.fillStyle='#38bdf8';ctx.beginPath();ctx.ellipse(W*.62,H*.82,W*.075,H*.032,0,0,7);ctx.fill();
+ ctx.strokeStyle='#e0f2fe';ctx.lineWidth=3;for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(W*.62,H*.82);ctx.quadraticCurveTo(W*.62+i*16,H*.74,W*.62+i*30,H*.815);ctx.stroke()}}
+function arvore(x,y,s,t){ctx.strokeStyle='#78350f';ctx.lineWidth=5*s;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-24*s);ctx.stroke();ctx.fillStyle=noite()?'#166534':'#22c55e';for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(x+Math.sin(t/700+i)*2+(i-1.5)*10*s,y-34*s-(i%2)*10*s,17*s,0,7);ctx.fill()}}
+function predio(p,t){const x=p.x*W,y=p.y*H,w=Math.min(p.w,W*.28),h=p.h*(H/760+.35);
+ ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(x,y+8,w*.62,14,0,0,7);ctx.fill();
+ // corpo isometrico simples
+ ctx.fillStyle=p.c;rr(x-w/2,y-h,w,h,10);ctx.fill();
+ ctx.fillStyle='#ffffff22';ctx.beginPath();ctx.moveTo(x-w/2,y-h);ctx.lineTo(x-w/2+18,y-h-18);ctx.lineTo(x+w/2+18,y-h-18);ctx.lineTo(x+w/2,y-h);ctx.fill();
+ ctx.fillStyle=p.t;rr(x-w/2-4,y-h-8,w+8,14,7);ctx.fill();
+ if(p.id==='prefeitura'){ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.arc(x,y-h-34,20,0,7);ctx.fill();ctx.fillStyle='#312e81';ctx.beginPath();ctx.arc(x+10,y-h-39,17,0,7);ctx.fill()}
+ if(p.id==='casas'){ctx.fillStyle='#b45309';ctx.beginPath();ctx.moveTo(x-w/2-8,y-h);ctx.lineTo(x,y-h-42);ctx.lineTo(x+w/2+8,y-h);ctx.fill()}
+ // janelas vivas
+ for(let r=0;r<Math.floor(h/28);r++)for(let c=0;c<Math.floor(w/24);c++){const acesa=noite()?((r*7+c*3+Math.floor(t/4000))%4!==0):((r+c)%3===0);ctx.fillStyle=acesa?'#fde68a':'#93c5fd88';rr(x-w/2+10+c*24,y-h+16+r*28,13,16,3);ctx.fill()}
+ // porta e placa projeto
+ ctx.fillStyle='#111827';rr(x-13,y-34,26,34,8);ctx.fill();ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.arc(x+7,y-17,2.5,0,7);ctx.fill();
+ ctx.font='800 11px system-ui';const tw=ctx.measureText(p.nome).width+18;ctx.fillStyle='rgba(11,16,38,.78)';rr(x-tw/2,y-h-48,tw,22,11);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(p.nome,x,y-h-33);
+ const pts=pessoas.filter(a=>a.e[2]===p.id);pts.forEach((a,i)=>{ctx.fillStyle=corEstado[a.estado];ctx.beginPath();ctx.arc(x-(pts.length-1)*7+i*14,y-h-20,4,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke()});
+ p._x=x;p._y=y;p._w=w;p._h=h}
+function veiculo(v,t){const p=(t*v.vel+v.off)%1.25-.12;let x,y,ang;
+ if(v.tipo==='voa'){x=p*W;y=H*(.13+v.lane*.09)+Math.sin(t/500+v.off*9)*6;ang=.08}
+ else if(v.tipo==='drone'){x=W*(.18+v.lane*.22)+Math.sin(t/800+v.off*9)*24;y=H*(.20+v.lane*.07)+Math.cos(t/650+v.off*7)*8;ang=0}
+ else{x=p*W;y=H*(.665-p*.16+v.lane*.055);ang=-.16}
+ ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.shadowColor='#000';ctx.shadowBlur=8;
+ if(v.tipo==='drone'){ctx.fillStyle='#e5e7eb';rr(-13,-6,26,12,6);ctx.fill();ctx.strokeStyle='#c4b5fd';ctx.lineWidth=3;[-16,16].forEach(dx=>{ctx.beginPath();ctx.moveTo(dx-10,-10);ctx.lineTo(dx+10,-10);ctx.stroke()});ctx.fillStyle='#38bdf8';ctx.beginPath();ctx.arc(0,0,4,0,7);ctx.fill()}
+ else{ // carro novo 2026 desenhado
+  const g=ctx.createLinearGradient(-24,0,24,0);g.addColorStop(0,v.c);g.addColorStop(1,'#e0e7ff');ctx.fillStyle=g;rr(-25,-9,50,17,8);ctx.fill();
+  ctx.fillStyle='#111827';rr(-13,-19,27,13,7);ctx.fill();ctx.fillStyle='#bae6fd';rr(-9,-17,18,8,4);ctx.fill();
+  ctx.fillStyle='#111827';[-15,15].forEach(dx=>{ctx.beginPath();ctx.arc(dx,9,6,0,7);ctx.fill();ctx.fillStyle='#e5e7eb';ctx.beginPath();ctx.arc(dx,9,2.5,0,7);ctx.fill();ctx.fillStyle='#111827'});
+  if(noite()||v.tipo==='voa'){ctx.fillStyle='#fef08acc';ctx.beginPath();ctx.moveTo(25,-3);ctx.lineTo(72,4);ctx.lineTo(25,8);ctx.fill()}
+  if(v.tipo==='voa'){ctx.strokeStyle='#e879f9';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-28,3);ctx.lineTo(-82,10);ctx.stroke()}}
+ ctx.restore()}
+const veiculos=[{tipo:'rua',lane:0,vel:.000055,off:.1,c:'#7c3aed'},{tipo:'rua',lane:1,vel:.000045,off:.55,c:'#0ea5e9'},{tipo:'rua',lane:2,vel:.000065,off:.85,c:'#f59e0b'},
+ {tipo:'voa',lane:0,vel:.00009,off:.2,c:'#312e81'},{tipo:'voa',lane:1,vel:.000075,off:.7,c:'#701a75'},
+ {tipo:'drone',lane:0,off:.2},{tipo:'drone',lane:1,off:.6},{tipo:'drone',lane:2,off:1}];
+const pessoas=equipe.map((e,i)=>({e,x:.12+Math.random()*.76,y:.58+Math.random()*.34,tx:.5,ty:.75,estado:'passeando',tempo:Math.random()*5,vel:.018+Math.random()*.014,fase:Math.random()*7,balao:'',balaoAte:0}));
+function destino(p){const alvo=Math.random()<.55?predios.find(x=>x.id===p.e[2]):predios[Math.floor(Math.random()*predios.length)];p.tx=Math.max(.05,Math.min(.95,alvo.x+(Math.random()-.5)*.09));p.ty=Math.max(.48,Math.min(.96,alvo.y+.045+Math.random()*.07))}
+pessoas.forEach(destino);
+function pessoa(p,t){const x=p.x*W,y=p.y*H,s=.9+p.y*.55,anda=!['trabalhando','aguardando','erro'].includes(p.estado),bal=anda?Math.sin(t/130+p.fase)*7:0;
+ ctx.fillStyle='#0007';ctx.beginPath();ctx.ellipse(x,y+3,15*s,5*s,0,0,7);ctx.fill();
+ ctx.lineCap='round';
+ // pernas: uma humana, uma robotica nova
+ ctx.strokeStyle='#1e1b4b';ctx.lineWidth=6*s;ctx.beginPath();ctx.moveTo(x-4*s,y-20*s);ctx.lineTo(x-4*s+bal*s,y);ctx.stroke();
+ ctx.strokeStyle='#c4b5fd';ctx.beginPath();ctx.moveTo(x+5*s,y-20*s);ctx.lineTo(x+5*s-bal*s,y);ctx.stroke();
+ // corpo roupa livre
+ ctx.fillStyle=p.e[5];rr(x-11*s,y-43*s,22*s,25*s,8*s);ctx.fill();
+ // bracos
+ ctx.strokeStyle=p.e[3];ctx.lineWidth=6*s;ctx.beginPath();ctx.moveTo(x-10*s,y-38*s);ctx.lineTo(x-16*s-bal*.6*s,y-20*s);ctx.stroke();
+ ctx.strokeStyle='#e5e7eb';ctx.beginPath();ctx.moveTo(x+10*s,y-38*s);ctx.lineTo(x+16*s+bal*.6*s,y-20*s);ctx.stroke();
+ // cabeca/cabelo/rosto
+ ctx.fillStyle=p.e[3];ctx.beginPath();ctx.arc(x,y-52*s,11*s,0,7);ctx.fill();
+ ctx.fillStyle=p.e[4];ctx.beginPath();ctx.arc(x,y-58*s,11*s,Math.PI,0);ctx.fill();ctx.fillRect(x-11*s,y-58*s,5*s,17*s);
+ ctx.fillStyle='#111827';ctx.beginPath();ctx.arc(x-4*s,y-52*s,1.4*s,0,7);ctx.arc(x+4*s,y-52*s,1.4*s,0,7);ctx.fill();
+ ctx.strokeStyle='#7f1d1d';ctx.lineWidth=1.6*s;ctx.beginPath();ctx.arc(x,y-48*s,4*s,.15*Math.PI,.85*Math.PI);ctx.stroke();
+ // nome + estado
+ ctx.font='800 10px system-ui';const nome=(p.e[0]==='Amanda'?'👑 ':p.e[0]==='Lunia'?'🌙 ':'')+p.e[0],tw=ctx.measureText(nome).width+14;
+ ctx.fillStyle='rgba(11,16,38,.76)';rr(x-tw/2,y-82*s,tw,18,9);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(nome,x,y-69*s);
+ ctx.fillStyle=corEstado[p.estado];ctx.beginPath();ctx.arc(x+14*s,y-62*s,5,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.stroke();
+ if(p.balao&&t<p.balaoAte){ctx.font='700 10px system-ui';const bw=ctx.measureText(p.balao).width+14;ctx.fillStyle='#fff';rr(x-bw/2,y-108*s,bw,19,9);ctx.fill();ctx.fillStyle='#312e81';ctx.fillText(p.balao,x,y-95*s)}}
+function falar(p,t,agora){p.balao=t;p.balaoAte=agora+2200}
+let ultimo=performance.now();
+function loop(agora){const dt=Math.min(50,agora-ultimo);ultimo=agora;ceu(agora);chao();
+ predios.slice().sort((a,b)=>a.y-b.y).forEach(p=>predio(p,agora));
+ for(let i=0;i<14;i++)arvore((.06+i*.07)*W,H*(.50+((i*29)%42)/100),.8+((i*13)%50)/80,agora);
+ veiculos.forEach(v=>veiculo(v,agora));
+ pessoas.slice().sort((a,b)=>a.y-b.y).forEach(p=>{p.tempo-=dt/1000;
+  if(p.tempo<=0){const r=Math.random();p.estado=r<.42?'trabalhando':r<.58?'aguardando':r<.76?'concluido':r<.84?'erro':'passeando';p.tempo=3+Math.random()*5;
+   if(p.estado==='concluido'){falar(p,'Meta batida! 🎉',agora);explodir(p.x*W,p.y*H-70)}
+   if(p.estado==='erro'){falar(p,'Ops, preciso de ajuda',agora);explodir(p.x*W,p.y*H-80,true)}
+   if(p.estado==='trabalhando')falar(p,'Trabalhando 💻',agora);if(p.estado==='passeando')destino(p)}
+  const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy),parado=['trabalhando','aguardando','erro'].includes(p.estado);
+  if(!parado&&d>.006){p.x+=dx/d*p.vel*dt/1000;p.y+=dy/d*p.vel*dt/1000*.55}else if(!parado)destino(p);
+  pessoa(p,agora)});
+ particulas=particulas.filter(q=>q.vida-->0);particulas.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.vy+=q.g;ctx.globalAlpha=Math.max(0,q.vida/70);ctx.fillStyle=q.fumaca?'#374151':q.c;if(q.fumaca){ctx.beginPath();ctx.arc(q.x,q.y,12,0,7);ctx.fill()}else ctx.fillRect(q.x,q.y,6,9)});ctx.globalAlpha=1;
+ if(noite()){ctx.fillStyle='rgba(11,16,38,.16)';ctx.fillRect(0,0,W,H)}
+ requestAnimationFrame(loop)}
 function abrirInterior(p){progresso('predios');if(p.id==='praca')progresso('praca');progresso('interior');
- document.getElementById('salaTitulo').textContent=p.nome;document.getElementById('salaTexto').textContent=p.uso+' · equipe trabalhando, aguardando e concluindo em tempo real.';
- const dentro=equipe.filter(e=>e[2]===p.id);const lista=dentro.length?dentro:equipe.slice(0,4);
+ document.getElementById('salaTitulo').textContent=p.nome;document.getElementById('salaTexto').textContent=p.uso+' · equipe trabalhando, aguardando e concluindo.';
+ const dentro=equipe.filter(e=>e[2]===p.id),lista=dentro.length?dentro:equipe.slice(0,4);
  document.getElementById('mesas').innerHTML=lista.map(e=>`<div class="mesa"><div class="tela"></div><b>${e[0]}</b><br>${e[1]}<br><span style="color:#86efac">● trabalhando</span></div>`).join('');
  document.getElementById('interior').classList.add('on')}
+cv.addEventListener('pointerdown',ev=>{const x=ev.clientX,y=ev.clientY;
+ const p=pessoas.find(a=>Math.hypot(a.x*W-x,a.y*H-35-y)<38);
+ if(p){progresso('equipe');falar(p,p.e[1],performance.now());toast(`${p.e[0]} — ${p.e[1]} · ${p.estado}`);return}
+ const b=predios.find(pr=>Math.abs(pr._x-x)<pr._w/2+12&&y<pr._y+10&&y>pr._y-pr._h-58);
+ if(b)abrirInterior(b)});
 document.getElementById('fecharInterior').onclick=()=>document.getElementById('interior').classList.remove('on');
-document.getElementById('btnAtualizar').onclick=async()=>{toast('Atualizando no lugar… 🔄');try{const d=await(await fetch('cidade-updates.json?t='+Date.now(),{cache:'no-store'})).json();if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}if('serviceWorker' in navigator){const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}location.replace(location.pathname+'?v='+(d.contentVersion||164)+'&t='+Date.now())}catch(e){location.reload()}};
 document.getElementById('btnMissoes').onclick=()=>document.getElementById('missoes').classList.toggle('on');
 document.getElementById('fecharMissoes').onclick=()=>document.getElementById('missoes').classList.remove('on');
-const pessoas=equipe.map((e,i)=>{const el=document.createElement('div');el.className='pessoa';el.style.setProperty('--pele',e[3]);el.style.setProperty('--cabelo',e[4]);el.style.setProperty('--roupa',e[5]);
- el.innerHTML=`<div class="balao"></div><div class="nome">${e[0]==='Amanda'?'👑 ':e[0]==='Lunia'?'🌙 ':''}${e[0]}</div><div class="cabelo"></div><div class="cabeca"></div><div class="corpo"></div><div class="braco e"></div><div class="braco d"></div><div class="perna e"></div><div class="perna d"></div><div class="estado"></div>`;
- cena.appendChild(el);const casa=predios.find(p=>p.id===e[2]);
- const p={e,el,x:12+Math.random()*76,y:58+Math.random()*34,tx:casa.x,ty:casa.y+5,estado:'passeando',tempo:Math.random()*5,vel:.010+Math.random()*.008};
- el.onclick=()=>{progresso('equipe');falar(p,`${e[0]} · ${e[1]}`);toast(`${e[0]} — ${e[1]} · ${p.estado}`)};return p});
-function falar(p,t){const b=p.el.querySelector('.balao');b.textContent=t;b.classList.add('on');setTimeout(()=>b.classList.remove('on'),2200)}
-function novoDestino(p){const r=Math.random();const alvo=r<.55?predios.find(x=>x.id===p.e[2]):predios[Math.floor(Math.random()*predios.length)];p.tx=alvo.x+(Math.random()-.5)*8;p.ty=Math.min(94,alvo.y+6+Math.random()*8)}
-let ultimo=performance.now();
-function loop(agora){const dt=Math.min(50,agora-ultimo);ultimo=agora;
- pessoas.forEach(p=>{p.tempo-=dt/1000;const dx=p.tx-p.x,dy=p.ty-p.y,dist=Math.hypot(dx,dy);
-  if(p.tempo<=0){const r=Math.random();p.estado=r<.42?'trabalhando':r<.58?'aguardando':r<.76?'concluido':r<.84?'erro':'passeando';p.tempo=3+Math.random()*5;
-   if(p.estado==='concluido'){falar(p,'Meta batida! 🎉');confete(p.x/100*innerWidth,p.y/100*innerHeight)}
-   if(p.estado==='erro'){falar(p,'Ops, preciso de ajuda');for(let i=0;i<3;i++){const f=document.createElement('div');f.className='fumaca';f.style.left=p.x+'%';f.style.top=(p.y-7)+'%';cena.appendChild(f);setTimeout(()=>f.remove(),1500)}}
-   if(p.estado==='trabalhando')falar(p,'Trabalhando 💻');if(p.estado==='passeando')novoDestino(p)}
-  const parado=['trabalhando','aguardando','erro'].includes(p.estado);p.el.classList.toggle('parada',parado);
-  if(!parado&&dist>.4){p.x+=dx/dist*p.vel*dt;p.y+=dy/dist*p.vel*dt*.55}else if(!parado)novoDestino(p);
-  p.el.style.left=p.x+'%';p.el.style.top=p.y+'%';p.el.style.zIndex=10+Math.round(p.y);
-  p.el.querySelector('.estado').style.background=estadoCor[p.estado]});
- predios.forEach(pr=>{const pts=pessoas.filter(p=>p.e[2]===pr.id).map(p=>`<span style="color:${estadoCor[p.estado]}">●</span>`).join('');predioEls[pr.id].querySelector('.pts').innerHTML=pts});
- requestAnimationFrame(loop)}
-function relogio(){const h=new Date().getHours();document.getElementById('noite').style.opacity=(h>=18||h<6)?1:.25}
-relogio();setInterval(relogio,60000);salvar();requestAnimationFrame(loop);
-setTimeout(()=>toast('Cidade viva · toque nos prédios e na equipe 🌙'),700);
-/* Atualizacao silenciosa */
-(function(){var ATUAL=164;function checar(){fetch('cidade-updates.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d&&d.contentVersion>ATUAL){var fim=()=>location.replace(location.pathname+'?v='+d.contentVersion);if(window.caches)caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).then(fim,fim);else fim()}}).catch(()=>{})}
- if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=164',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
- checar();setInterval(checar,60000)})();
+document.getElementById('btnAtualizar').onclick=async()=>{toast('Atualizando no lugar… 🔄');try{const d=await(await fetch('cidade-updates.json?t='+Date.now(),{cache:'no-store'})).json();if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}if('serviceWorker' in navigator){const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}location.replace(location.pathname+'?v='+(d.contentVersion||165)+'&t='+Date.now())}catch(e){location.reload()}};
+salvar();requestAnimationFrame(loop);setTimeout(()=>toast('Cidade nova viva · toque prédios e equipe 🌙'),700);
+(function(){var ATUAL=165;function checar(){fetch('cidade-updates.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d&&d.contentVersion>ATUAL){var fim=()=>location.replace(location.pathname+'?v='+d.contentVersion);if(window.caches)caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).then(fim,fim);else fim()}}).catch(()=>{})}
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=165',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});checar();setInterval(checar,60000)})();
 </script></body></html>
