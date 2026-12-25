@@ -166,7 +166,7 @@ function renderInto(slot, opts) {
   } else {
     slot.innerHTML = '<div class="lx-creator">' + head +
       '<dl class="lx-set-kv"><dt>' + L('Criadora', 'Creator', 'Creadora') + '</dt><dd>Amanda Ashiley</dd>' +
-      '<dt>' + L('Versão', 'Version', 'Versión') + '</dt><dd>Lunexia Web · v158</dd>' +
+      '<dt>' + L('Versão', 'Version', 'Versión') + '</dt><dd>Lunexia Web · v159</dd>' +
       '<dt>' + L('Endereço oficial', 'Official address', 'Dirección oficial') + '</dt><dd>lunexiaoficial.github.io/Lunexia-/</dd></dl>' +
       '<p>© 2026 Lunexia · Criadora: Amanda Ashiley · ' +
       L('Todos os direitos reservados.', 'All rights reserved.', 'Todos los derechos reservados.') + '</p>' +

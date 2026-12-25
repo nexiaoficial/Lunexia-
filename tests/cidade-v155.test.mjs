@@ -1,14 +1,14 @@
 import assert from 'node:assert';import fs from 'node:fs';
 const r=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
 const c=r('cidade.html');
-assert.ok(c.includes('Cidade v158')&&c.includes('Equipe viva'));
+assert.ok(c.includes('Cidade v159')&&c.includes('Equipe viva'));
 assert.ok(c.includes('personagemSVG')&&c.includes('pernaE')&&c.includes('bracoD'));
 assert.ok(c.includes('tickVida')&&c.includes('rota:')&&c.includes('balao')&&c.includes('falar(v'));
 assert.ok(c.includes("['Amanda'")&&c.includes("chefe:nome==='Amanda'")&&c.includes("['Lunia'"));
 assert.ok(c.includes('carroVoador')&&c.includes('drone')&&c.includes('cascata')&&c.includes('luzes'));
 assert.ok(c.includes('prefers-reduced-motion')&&c.includes('reduzMov'));
-assert.ok(c.includes('Atualizar agora')&&c.includes('cidade-modelo2.js?v=158'));
-assert.equal(JSON.parse(r('version.json')).version,158);
-assert.equal(JSON.parse(r('cidade-updates.json')).contentVersion,158);
+assert.ok(c.includes('Atualizar agora')&&c.includes('cidade-modelo2.js?v=159'));
+assert.equal(JSON.parse(r('version.json')).version,159);
+assert.equal(JSON.parse(r('cidade-updates.json')).contentVersion,159);
 assert.ok(!r('app.html').includes('cidade-modelo2')&&!r('index.html').includes('cidade-modelo2'));
 console.log('cidade-v157: personagens vivos andando/conversando OK');

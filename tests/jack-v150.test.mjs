@@ -67,9 +67,9 @@ assert.ok(!r('home.css').includes('text-transform:capitalize'));
 assert.ok(r('notifications.js').includes('300000'));
 
 /* Versão coerente v150 */
-assert.equal(JSON.parse(r('version.json')).version, 158);
-assert.ok(r('sw.js').includes("lunexia-v158"));
-assert.ok(r('app.html').includes('jack-fixes.js?v=158'));
-assert.ok(r('config.js').includes('LUNEXIA_VERSION = 158'));
+assert.equal(JSON.parse(r('version.json')).version, 159);
+assert.ok(r('sw.js').includes("lunexia-v159"));
+assert.ok(r('app.html').includes('jack-fixes.js?v=159'));
+assert.ok(r('config.js').includes('LUNEXIA_VERSION = 159'));
 
 console.log('jack-v150: correções OK');

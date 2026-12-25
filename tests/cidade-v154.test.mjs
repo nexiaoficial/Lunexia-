@@ -5,7 +5,7 @@ assert.ok(c.includes('Modelo 2 elite igual à imagem'));
 assert.ok(c.includes('hotspot')&&c.includes('zoomMais')&&c.includes('diaNoite'));
 assert.ok(r('cidade-modelo2.js').startsWith('/* Cidade Lunexia Modelo 2 elite'));
 assert.ok(r('cidade-modelo2.js').includes('data:image/webp;base64'));
-assert.equal(JSON.parse(r('cidade-updates.json')).contentVersion,158);
+assert.equal(JSON.parse(r('cidade-updates.json')).contentVersion,159);
 assert.equal(JSON.parse(r('cidade-updates.json')).appVersion,'1.1');
 assert.ok(!r('app.html').includes('cidade-modelo2')&&!r('index.html').includes('cidade-modelo2'));
 assert.ok(!r('gestao/equipe/index.html').includes('cidade-modelo2'));
