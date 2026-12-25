@@ -1,4 +1,4 @@
-/* v149 correções teste Jack — painéis, contraste, confirmação visível */
+/* v150 correções teste Jack — painéis, contraste, confirmação visível */
 .view.active .toolbar,.view.active .officebar,.word-ribbon,.fid-format-panel{overflow-x:auto!important;overflow-y:visible!important;flex-wrap:wrap!important;max-width:100%}
 aside,.sidebar,.panel,.studio-side,.suite-side{max-height:calc(100vh - 24px);overflow-y:auto!important;overflow-x:hidden}
 #xlTitle,#slideTitle,#odTitle,#suiteTitleInput{background:#fff!important;color:#24104f!important;border:1px solid #8b5cf6!important}

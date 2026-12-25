@@ -38,5 +38,5 @@ window.LUNEXIA_FIREBASE_CONFIG = {
 /* Cota inicial por conta na nuvem gratuita (20 MB). */
 window.LUNEXIA_CLOUD_QUOTA_BYTES = 20 * 1024 * 1024;
 
-window.LUNEXIA_VERSION = 149;
+window.LUNEXIA_VERSION = 150;
 window.LUNEXIA_MIN_ANDROID_SHELL = '2.0';
