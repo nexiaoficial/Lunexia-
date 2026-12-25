@@ -1,0 +1,10 @@
+import assert from 'node:assert';
+import fs from 'node:fs';
+const r=f=>fs.readFileSync(f,'utf8');
+const c=r('cidade.html');
+assert.ok(c.includes('cidade-modelo2.js?v=163'));
+assert.ok(!/class="fx|HUD|missao|personagem|Atualizar agora/i.test(c));
+assert.ok(r('sw.js').includes('lunexia-v163'));
+assert.equal(JSON.parse(r('version.json')).version,163);
+assert.equal(JSON.parse(r('cidade-updates.json')).contentVersion,163);
+console.log('cidade-v163 base limpa ok');

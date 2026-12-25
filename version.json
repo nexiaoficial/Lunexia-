@@ -1,8 +1,8 @@
 {
   "product": "Lunexia",
-  "version": 162,
-  "cache": "lunexia-v162",
+  "version": 163,
+  "cache": "lunexia-v163",
   "minAndroidShell": "2.0",
   "androidShell": "2.0",
-  "note": "Cidade v162: somente a propria imagem Modelo 2 funcionando - veiculos, cascata, fontes, neon, farois, lua e janelas animados sobre a foto, nada adicionado fora da imagem."
+  "note": "Cidade recomecando do zero: base limpa somente imagem de referencia, aguardando nova construcao caixa de Pandora com Jack. Site principal e gestao intactos."
 }

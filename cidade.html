@@ -6,75 +6,16 @@
 <meta name="theme-color" content="#0b1026"><link rel="icon" href="icon-moon.svg">
 <style>
 *{box-sizing:border-box}html,body{margin:0;padding:0;background:#0b1026;height:100dvh;overflow:hidden}
-.cena{position:fixed;inset:0;overflow:hidden}
-img.cidade{position:absolute;inset:-3%;width:106%;height:106%;object-fit:cover;object-position:center;display:block;user-select:none;-webkit-user-drag:none;animation:respira 14s ease-in-out infinite alternate}
-@keyframes respira{from{transform:scale(1) translate(0,0)}to{transform:scale(1.045) translate(-.7%,-.9%)}}
-.fx{position:absolute;pointer-events:none;mix-blend-mode:screen}
-/* veiculo recortado da propria foto voando */
-.recorte{overflow:hidden;border-radius:40%;filter:drop-shadow(0 0 10px #a78bfa)}
-.recorte img{position:absolute;max-width:none}
-.voa{width:26vw;height:10vw;top:6%;left:-30vw;animation:voa 6s linear infinite}
-.voa img{width:175vw;left:-108vw;top:-13vw}
-.voa.b{top:20%;animation-delay:2.4s;animation-duration:7.5s;width:20vw;height:8vw}
-.voa.c{top:2%;animation-delay:4.2s;animation-duration:9s;width:16vw;height:6.5vw}
-@keyframes voa{0%{transform:translate(0,0) rotate(4deg)}100%{transform:translate(165vw,26vh) rotate(4deg)}}
-.rastro{width:44vw;height:7px;border-radius:99px;background:linear-gradient(90deg,transparent,#e879f9,#67e8f9,#fff);filter:blur(1px);top:10%;left:-48vw;animation:voa 6s linear infinite}
-.rastro.b{top:24%;animation-delay:2.4s;animation-duration:7.5s}
-.drone{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#fff,#c4b5fd 45%,transparent 72%);animation:flutua 1.6s ease-in-out infinite alternate}
-.drone.a{top:13%;right:12%}.drone.b{top:27%;right:31%;animation-delay:.5s}.drone.c{top:42%;right:7%;animation-delay:1s}
-@keyframes flutua{from{opacity:.35;transform:translateY(4px) scale(.8)}to{opacity:1;transform:translateY(-7px) scale(1.45)}}
-/* cascata larga e brilhante fluindo */
-.cascata{top:33%;right:13.5%;width:13vw;height:27vh;border-radius:45%;filter:blur(2px);opacity:.95;
-background:repeating-linear-gradient(180deg,rgba(186,230,253,0) 0 5px,rgba(125,211,252,.95) 8px,#fff 12px,rgba(56,189,248,.15) 19px);
-background-size:100% 38px;animation:desce .55s linear infinite}
-.cascata.b{right:19%;width:7vw;height:19vh;top:41%;animation-duration:.42s}
-@keyframes desce{from{background-position:0 0}to{background-position:0 38px}}
-.agua{border-radius:50%;background:radial-gradient(ellipse,rgba(207,250,254,1),rgba(56,189,248,.5) 55%,transparent 78%);filter:blur(2px);animation:brilha 1.8s ease-in-out infinite alternate}
-.agua.a{left:9%;top:55%;width:22vw;height:6vh}.agua.b{left:60%;top:68%;width:18vw;height:5.5vh;animation-delay:.6s}
-.agua.c{left:1%;top:82%;width:27vw;height:9vh;animation-delay:1s}.agua.d{right:2%;top:88%;width:24vw;height:8vh;animation-delay:.3s}
-@keyframes brilha{from{opacity:.3;transform:scale(.9)}to{opacity:1;transform:scale(1.14)}}
-/* neon grosso correndo na rua da foto */
-.neon{left:-15vw;top:73%;width:145vw;height:11px;border-radius:99px;filter:blur(1.5px);transform:rotate(24deg);
-background:repeating-linear-gradient(90deg,transparent 0 18px,#f0abfc 26px,#a78bfa 40px,#67e8f9 50px,transparent 66px);
-background-size:132px 100%;animation:corre .8s linear infinite}
-.neon.b{top:62%;height:8px;opacity:.75;animation-duration:1.15s}
-@keyframes corre{from{background-position:0 0}to{background-position:132px 0}}
-/* carro da propria foto andando na rua */
-.rua{width:19vw;height:8vw;top:63%;left:-24vw;animation:anda 5.5s linear infinite}
-.rua img{width:210vw;left:-112vw;top:-118vw}
-.rua.b{top:76%;animation-delay:2.7s;animation-duration:6.5s;width:16vw;height:7vw}
-@keyframes anda{0%{transform:translate(0,0) rotate(20deg)}100%{transform:translate(150vw,38vh) rotate(20deg)}}
-.farol{width:52px;height:20px;border-radius:50%;background:radial-gradient(ellipse,#fff,#fde68a 50%,transparent 76%);filter:blur(2px);top:66%;left:-16vw;animation:anda 5.5s linear infinite}
-.lua{right:13%;top:45%;width:38vw;height:38vw;border-radius:50%;background:radial-gradient(circle,rgba(253,224,71,.75),rgba(245,158,11,.25) 55%,transparent 74%);filter:blur(7px);animation:brilha 2.6s ease-in-out infinite alternate}
-.janela{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle,#fff,#fef08a 45%,transparent 72%);animation:flutua 2.2s ease-in-out infinite alternate}
+img.cidade{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;user-select:none;-webkit-user-drag:none}
 </style></head>
 <body>
-<div class="cena">
-<img class="cidade" id="cidade" alt="Cidade Lunexia Modelo 2 elite">
-<div class="fx rastro"></div><div class="fx rastro b"></div>
-<div class="fx recorte voa"><img class="clone" alt=""></div>
-<div class="fx recorte voa b"><img class="clone" alt=""></div>
-<div class="fx recorte voa c"><img class="clone" alt=""></div>
-<div class="fx drone a"></div><div class="fx drone b"></div><div class="fx drone c"></div>
-<div class="fx cascata"></div><div class="fx cascata b"></div>
-<div class="fx agua a"></div><div class="fx agua b"></div><div class="fx agua c"></div><div class="fx agua d"></div>
-<div class="fx neon"></div><div class="fx neon b"></div>
-<div class="fx farol"></div>
-<div class="fx recorte rua"><img class="clone" alt=""></div>
-<div class="fx recorte rua b"><img class="clone" alt=""></div>
-<div class="fx lua"></div>
-</div>
-<script src="cidade-modelo2.js?v=162"></script>
+<img class="cidade" id="cidade" alt="Cidade Lunexia — imagem de referência">
+<script src="cidade-modelo2.js?v=163"></script>
 <script>
 document.getElementById('cidade').src=window.CIDADE_MODELO2;
-document.querySelectorAll('.clone').forEach(function(i){i.src=window.CIDADE_MODELO2});
-(function(){var cena=document.querySelector('.cena');
-for(var i=0;i<34;i++){var j=document.createElement('div');j.className='fx janela';
-j.style.left=(5+Math.random()*90)+'%';j.style.top=(16+Math.random()*66)+'%';
-j.style.animationDelay=(Math.random()*2.2)+'s';cena.appendChild(j);}})();
-/* Atualizacao forcada e silenciosa: nova versao entra no lugar, sem botao. */
+/* Base limpa aguardando a nova Cidade. Atualizacao silenciosa, sem nada na tela. */
 (function(){
-  var ATUAL=162;
+  var ATUAL=163;
   function checar(){
     fetch('cidade-updates.json?t='+Date.now(),{cache:'no-store'})
       .then(function(r){return r.json()})
@@ -87,7 +28,7 @@ j.style.animationDelay=(Math.random()*2.2)+'s';cena.appendChild(j);}})();
       }).catch(function(){});
   }
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('sw.js?v=162',{updateViaCache:'none'})
+    navigator.serviceWorker.register('sw.js?v=163',{updateViaCache:'none'})
       .then(function(r){r.update()}).catch(function(){});
   }
   checar();setInterval(checar,60*1000);
