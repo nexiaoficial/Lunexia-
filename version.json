@@ -1,8 +1,8 @@
 {
   "product": "Lunexia",
-  "version": 182,
-  "cache": "lunexia-v182",
+  "version": 184,
+  "cache": "lunexia-v184",
   "minAndroidShell": "2.0",
-  "androidShell": "2.0",
-  "note": "Lunia conselheira honesta: opiniao/ideia com 3 furos, risco, alternativa e plano priorizado, sem puxa-saco."
+  "androidShell": "2.1",
+  "note": "Lunia honesta v182 + login Google nativo app Android v2.1 com fallback. Cidade condomínio renumerar v185+."
 }

@@ -137,6 +137,94 @@ function signInGoogleRedirect(){
  });
  return googleRedirect(googleProvider());
 }
+
+/* Login Google nativo dentro do app Android v2.1+ (Credential Manager).
+   O app abre o seletor de contas do Android e devolve um idToken; quem
+   valida e cria a sessao e o Firebase aqui. Cancelar respeita a pessoa
+   (sem forcar redirect); qualquer outra falha cai para o fluxo atual. */
+function nativeBridge(){
+ try{
+  var b=window.LunexiaNative;
+  if(b&&typeof b.signInGoogle==='function'&&typeof b.isAvailable==='function'&&b.isAvailable())return b;
+ }catch(e){}
+ return null;
+}
+function randomToken(){
+ var a=new Uint8Array(24);
+ if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);
+ else for(var i=0;i<a.length;i++)a[i]=Math.floor(Math.random()*256);
+ return Array.prototype.map.call(a,function(x){return ('0'+x.toString(16)).slice(-2)}).join('');
+}
+function nativeGoogleToken(bridge){
+ return new Promise(function(resolve,reject){
+  var requestId=randomToken(),nonce=randomToken(),done=false;
+  var timer=setTimeout(function(){finish(null,{code:'lunexia/native-timeout'})},180000);
+  function finish(token,err){
+   if(done)return;done=true;clearTimeout(timer);
+   window.removeEventListener('lunexia-native-google',onEvent);
+   if(err)reject(err);else resolve(token);
+  }
+  function onEvent(ev){
+   var d=ev&&ev.detail||{};
+   if(d.requestId!==requestId)return;
+   if(d.idToken)finish(String(d.idToken),null);
+   else finish(null,{code:'lunexia/native-'+String(d.error||'error')});
+  }
+  window.addEventListener('lunexia-native-google',onEvent);
+  try{bridge.signInGoogle(nonce,requestId)}
+  catch(e){finish(null,{code:'lunexia/native-unavailable'})}
+ });
+}
+function signInWithNativeToken(idToken){
+ var cred=window.firebase.auth.GoogleAuthProvider.credential(idToken);
+ var current=auth.currentUser;
+ if(current){
+  var providers=(current.providerData||[]).map(function(x){return x.providerId});
+  if(providers.indexOf('google.com')<0){
+   /* Ja logada com e-mail/senha: vincula o Google a MESMA conta,
+      sem trocar de conta e sem perder projetos. */
+   return current.linkWithCredential(cred).then(function(r){
+    afterCloudLogin(r.user);return r.user;
+   }).catch(function(e){
+    var code=String(e&&e.code||'');
+    if(code.indexOf('credential-already-in-use')>=0||code.indexOf('account-exists')>=0||code.indexOf('email-already')>=0){
+     throw{code:'lunexia/google-account-exists'};
+    }
+    throw e;
+   });
+  }
+ }
+ return auth.signInWithCredential(cred).then(function(r){
+  if(r&&r.user){afterCloudLogin(r.user);return r.user}return null;
+ }).catch(function(e){
+  var code=String(e&&e.code||'');
+  if(code.indexOf('account-exists-with-different-credential')>=0){
+   var email=e.email||'';
+   var done=function(methods){throw{code:'lunexia/google-account-exists',methods:methods||[]}};
+   if(email&&auth.fetchSignInMethodsForEmail){
+    return auth.fetchSignInMethodsForEmail(email).then(done,function(){done([])});
+   }
+   done([]);
+  }
+  throw e;
+ });
+}
+function nativeOrRedirect(p){
+ var bridge=nativeBridge();
+ if(!bridge)return googleRedirect(p);
+ pendingMsg=L('Abrindo o seletor de contas do Google…','Opening the Google account picker…','Abriendo el selector de cuentas de Google…');
+ pendingOk=true;renderPanels();
+ return nativeGoogleToken(bridge).then(signInWithNativeToken).catch(function(e){
+  var code=String(e&&e.code||'');
+  /* Cancelou no seletor: respeita, sem empurrar redirect. */
+  if(code==='lunexia/native-cancelled')throw{code:'lunexia/native-cancelled'};
+  if(code==='lunexia/google-account-exists')throw e;
+  if(code.indexOf('auth/')===0)throw e;
+  /* Sem credencial Android configurada, sem conta no aparelho ou
+     qualquer falha nativa: fluxo atual continua valendo. */
+  return googleRedirect(p);
+ });
+}
 function signInGoogle(){
  /* Shell Android antigo bloqueava o domínio do Firebase Auth: avisa claro. */
  if(androidShellVersion()>0&&androidShellVersion()<200){
@@ -153,7 +241,7 @@ function signInGoogle(){
  var p=googleProvider();
  /* Dentro do app Android (WebView novo) redirect na mesma janela é o fluxo
     confiável; no Chrome/PWA, popup síncrono no toque evita perder estado. */
- if(isAndroidWebView())return googleRedirect(p);
+ if(isAndroidWebView())return nativeOrRedirect(p);
  return auth.signInWithPopup(p).then(function(r){
   if(r&&r.user){afterCloudLogin(r.user);return r.user}return null;
  }).catch(function(e){
@@ -382,6 +470,8 @@ function friendlyError(e){
  if(code.indexOf('weak-password')>=0)return L('Senha fraca: use 8+ caracteres com maiúscula, minúscula, número e símbolo.','Weak password: use 8+ characters with upper, lower, number and symbol.','Contraseña débil: usa 8+ caracteres con mayúscula, minúscula, número y símbolo.');
  if(code.indexOf('requires-recent-login')>=0)return L('Por segurança, confirme sua senha/Google para continuar.','For safety, confirm your password/Google to continue.','Por seguridad, confirma tu contraseña/Google para continuar.');
  if(code.indexOf('android-shell-old')>=0)return L('Atualize o aplicativo Lunexia para entrar com Google dentro do app. Por enquanto, entre com e-mail/celular aqui ou abra a Lunexia no Chrome.','Update the Lunexia app to sign in with Google inside the app. For now, sign in with email/phone here or open Lunexia in Chrome.','Actualiza la aplicación Lunexia para entrar con Google dentro de la app. Por ahora, entra con correo/celular aquí o abre Lunexia en Chrome.');
+ if(code.indexOf('native-cancelled')>=0)return L('Entrada com Google cancelada. Toque de novo quando quiser.','Google sign-in cancelled. Tap again whenever you like.','Entrada con Google cancelada. Toca de nuevo cuando quieras.');
+ if(code.indexOf('google-account-exists')>=0)return L('Este e-mail já tem conta na Lunexia com outro jeito de entrar. Entre primeiro com seu e-mail e senha (ou celular) e depois vincule o Google, para não perder seus projetos.','This email already has a Lunexia account with another sign-in method. Sign in first with your email and password (or phone), then link Google so you do not lose your projects.','Este correo ya tiene cuenta en Lunexia con otro modo de entrar. Entra primero con tu correo y contraseña (o celular) y después vincula Google, para no perder tus proyectos.');
  if(code.indexOf('google-ready-retry')>=0)return L('Google preparado. Toque de novo em “Continuar com Google”.','Google is ready. Tap “Continue with Google” again.','Google preparado. Toca de nuevo “Continuar con Google”.');
  if(code.indexOf('missing-initial-state')>=0)return L('O navegador perdeu o retorno do Google (cookies/armazenamento bloqueados). Toque de novo; se repetir, abra a Lunexia no Chrome sem aba anônima.','The browser lost the Google return (blocked cookies/storage). Tap again; if it repeats, open Lunexia in Chrome without an incognito tab.','El navegador perdió el retorno de Google (cookies/almacenamiento bloqueados). Toca de nuevo; si se repite, abre Lunexia en Chrome sin pestaña incógnita.');
  if(code.indexOf('internal-error')>=0)return L('O Google recusou abrir dentro deste navegador/app. Use o botão “Abrir no Chrome” abaixo ou tente redirecionar aqui.','Google refused to open inside this browser/app. Use the “Open in Chrome” button below or try redirecting here.','Google se negó a abrir dentro de este navegador/app. Usa el botón “Abrir en Chrome” abajo o intenta redirigir aquí.');
