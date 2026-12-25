@@ -1,8 +1,8 @@
 {
   "product": "Lunexia",
-  "version": 173,
-  "cache": "lunexia-v173",
+  "version": 174,
+  "cache": "lunexia-v174",
   "minAndroidShell": "2.0",
   "androidShell": "2.0",
-  "note": "Cidade v173: imagem de fundo ganhou vida - veiculos da propria foto, fonte, luzes, arvores, lua e personagens em movimento."
+  "note": "Cidade v174: fundo vivo igual vida real, movimento natural visivel nos primeiros segundos."
 }
