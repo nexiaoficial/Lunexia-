@@ -41,10 +41,26 @@ button.alt{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4
 .need .bar{margin:0}.teamrow{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.14)}
 #log{max-height:128px;overflow:auto;font-size:12px;line-height:1.5;color:#efe9ff;margin-top:8px}
 @media(prefers-reduced-motion:reduce){.face{animation:none}.agent{transition:none}}
-#bg{position:absolute;inset:0;background-size:cover;background-position:center 38%}
+/* v176 Sims: fundo em camadas com paralaxe e camera suave, sem recortes voando */
+#bg{position:absolute;inset:-4%;background-size:cover;background-position:center 38%;transform:scale(1.07);transition:transform 3.2s cubic-bezier(.22,.8,.24,1);will-change:transform}
+#depth{position:absolute;inset:-2%;z-index:4;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 52%,rgba(10,4,36,.38) 100%),linear-gradient(180deg,rgba(255,214,150,.10),transparent 34%,transparent 70%,rgba(10,4,36,.28));transition:transform 3.2s cubic-bezier(.22,.8,.24,1);will-change:transform}
+.agent .face{display:inline-block;transform-origin:50% 85%}
+.agent.gesture-talk .face{animation:gestureTalk .42s ease-in-out 6 alternate}
+.agent.gesture-wave .face{animation:gestureWave .5s ease-in-out 4 alternate}
+.agent.gesture-think .face{animation:gestureThink 1.1s ease-in-out 2 alternate}
+.agent.gesture-celebrate .face{animation:gestureCelebrate .45s ease-in-out 5 alternate}
+.agent.gesture-work .face{animation:gestureWork .6s ease-in-out 5 alternate}
+.agent.gesture-help .face{animation:gestureHelp .55s ease-in-out 4 alternate}
+@keyframes gestureTalk{from{transform:rotate(-5deg)}to{transform:rotate(5deg) translateY(-3px)}}
+@keyframes gestureWave{from{transform:rotate(-11deg)}to{transform:rotate(11deg) translateY(-4px)}}
+@keyframes gestureThink{from{transform:rotate(-4deg) translateY(1px)}to{transform:rotate(4deg) translateY(-2px)}}
+@keyframes gestureCelebrate{from{transform:translateY(0) scale(1)}to{transform:translateY(-9px) scale(1.12) rotate(4deg)}}
+@keyframes gestureWork{from{transform:rotate(-2deg)}to{transform:translateY(2px) rotate(2deg)}}
+@keyframes gestureHelp{from{transform:translateX(-3px) rotate(-4deg)}to{transform:translateX(3px) rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){#bg,#depth{transition:none}.agent .face{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.face{animation:none}.agent{transition:none}}
 </style></head><body>
-<section id="scene" aria-label="Cidade Lunexia viva"><div id="bg"></div>
+<section id="scene" aria-label="Cidade Lunexia viva"><div id="bg"></div><div id="depth" aria-hidden="true"></div>
 <button class="hotspot" id="hsWork" aria-label="Entrar na Empresa Lunexia"><b>🏢 Entrar na empresa</b></button>
 <button class="hotspot" id="hsHome" aria-label="Ir ao bairro das casas"><b>🏠 Bairro da equipe</b></button>
 <button class="hotspot" id="hsCafe" aria-label="Café Lunexia"><b>☕ Café</b></button>
@@ -56,13 +72,13 @@ button.alt{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4
 <div id="detail">Toque em alguém da equipe para ver necessidades, decisão, tarefa e humor.</div>
 <h2 style="margin-top:14px">👥 Equipe vivendo agora</h2><div id="team"></div>
 <h2 style="margin-top:14px">💬 Conversas e decisões</h2><div id="log"></div></section>
-<div id="toast">🌙 Fundo limpo dos modelos: cada um decide conforme energia, fome, humor e trabalho. Toque em ▶ Começar o dia.</div>
+<div id="toast">🌙 Estilo Sims: grupos conversando com gestos, câmera suave e rotina desencontrada. Cada um decide conforme energia, fome, humor e trabalho. Toque em ▶ Começar o dia.</div>
 <nav class="controls">
 <button id="start">▶ Começar o dia</button><button class="alt" id="pause">⏸ Pausar</button><button class="alt" id="speed">⏩ Acelerar</button>
 <button class="alt" id="chat">💬 Conversa em dupla</button><button class="alt" id="decide">🧠 Decidir agora</button><button class="alt" id="help">🤝 Ajudar colega</button><button class="alt" id="missionBtn">🎯 Missão</button><button class="alt" id="missionsToggle">📋 Missões</button>
 <button class="alt" id="backCity" style="display:none">🏙️ Voltar à cidade</button>
 </nav>
-<div id="update"><a href="cidade.html">🏙️ Futurista</a><a href="cidade-viva.html">🌆 Viva</a><span>v175 · App v1.1</span><button id="upd" type="button">🔄 Atualizar agora</button></div>
+<div id="update"><a href="cidade.html">🏙️ Futurista</a><a href="cidade-viva.html">🌆 Viva</a><span>v176 · App v1.1</span><button id="upd" type="button">🔄 Atualizar agora</button></div>
 <script src="cidade-modelo1.js"></script><script src="cidade-escritorio.js"></script><script src="cidade-bairro.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -119,21 +135,31 @@ const agents=people.map((p,i)=>{
  const el=document.createElement('div');el.className='agent';
  el.innerHTML=`<div class="bubble"></div><div class="face">${p[1]}</div><span class="name">${p[0]}</span><span class="state"></span>`;
  const a={el,name:p[0],icon:p[1],sector:p[2],task:p[3],trait:p[4],zone:'home',action:'acordando em casa',
-  energia:clamp(rnd(78,100)),fome:clamp(rnd(35,70)),social:clamp(rnd(45,85)),humor:clamp(rnd(70,98)),foco:clamp(rnd(55,95)),progresso:0,seed:i};
+  energia:clamp(rnd(78,100)),fome:clamp(rnd(35,70)),social:clamp(rnd(45,85)),humor:clamp(rnd(70,98)),foco:clamp(rnd(55,95)),progresso:0,seed:i,grupo:Math.floor(i/3),desencontro:[-40,-20,0,20,40,50,-30,10,30,-10,45,-45][i]};
  el.onclick=e=>{e.stopPropagation();selected=i;$('missions').classList.add('open');renderDetail();say(i,decisionPhrase(a))};
  $('scene').appendChild(el);return a});
 function toast(t){$('toast').textContent=t}
 function log(t){const d=document.createElement('div');d.textContent=t;$('log').prepend(d);while($('log').children.length>30)$('log').lastChild.remove()}
 function hourNow(){return Math.floor(minutes/60)}
+function agentHour(a){return Math.floor(((minutes+a.desencontro)%1440+1440)%1440/60)}
+let camX=0,camY=0;
+function cameraSuave(x,y){camX=Math.max(-2.4,Math.min(2.4,x));camY=Math.max(-1.6,Math.min(1.6,y));
+ $('bg').style.transform=`scale(1.07) translate(${camX}%,${camY}%)`;
+ $('depth').style.transform=`translate(${-camX*.45}%,${-camY*.45}%)`}
+function gesto(a,tipo){a.el.classList.remove('gesture-talk','gesture-wave','gesture-think','gesture-celebrate','gesture-work','gesture-help');
+ void a.el.offsetWidth;a.el.classList.add('gesture-'+tipo);
+ setTimeout(()=>a.el.classList.remove('gesture-'+tipo),2800)}
 function phaseNow(){const h=hourNow();return[...phases].reverse().find(x=>h>=x[0])||phases[0]}
-function setView(v){view=v;$('bg').style.backgroundImage=`url(${views[v].img})`;$('viewName').textContent=views[v].label;
+function setView(v){view=v;$('bg').style.backgroundImage=`url(${views[v].img})`;$('viewName').textContent=views[v].label;cameraSuave(v==='office'?1.2:v==='bairro'?-1.2:0,v==='city'?-.4:.5);
  $('backCity').style.display=v==='city'?'none':'';
  for(const id of['hsWork','hsHome','hsCafe','hsPark'])$(id).style.display=v==='city'?'':'none';placeAll()}
 function placeAll(){agents.forEach((a,i)=>{const list=(spots[view]&&spots[view][a.zone])||spots[view].work;
- const[x,y]=list[i%list.length];a.el.style.left=x+'%';a.el.style.top=y+'%';
+ const anchor=list[(a.grupo*3)%list.length];const off=[[-4,1],[0,-1],[4,1]][i%3];
+ const x=Math.max(5,Math.min(95,anchor[0]+off[0])),y=Math.max(12,Math.min(93,anchor[1]+off[1]));
+ a.x=x;a.y=y;a.el.style.left=x+'%';a.el.style.top=y+'%';a.el.style.zIndex=15+Math.round(y/10);
  a.el.querySelector('.state').textContent=stateIcon(a)+' '+a.action.split(' ').slice(0,2).join(' ')})}
 function stateIcon(a){return a.zone==='work'?'💻':a.zone==='cafe'?'☕':a.zone==='park'?'⛲':a.zone==='road'?'🚶':'🏠'}
-function say(i,t,quiet){const a=agents[i%agents.length];a.el.querySelector('.bubble').textContent=t;a.el.classList.add('talk');
+function say(i,t,quiet){const a=agents[i%agents.length];gesto(a,'talk');a.el.querySelector('.bubble').textContent=t;a.el.classList.add('talk');
  setTimeout(()=>a.el.classList.remove('talk'),2800);if(!quiet)toast(`${a.name}: “${t}”`);log(`${a.icon} ${a.name}: “${t}”`)}
 function decisionPhrase(a){return `Decidi ${a.action} — energia ${a.energia}%, humor ${a.humor}% 💜`}
 function confetti(){const colors=['#f5c542','#ed4bff','#7c3aed','#b79cff','#fff'];
@@ -141,7 +167,7 @@ function confetti(){const colors=['#f5c542','#ed4bff','#7c3aed','#b79cff','#fff'
  c.style.background=colors[i%colors.length];c.style.animationDelay=(Math.random()*.5)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3200)}}
 /* cérebro de cada funcionário: decide como ser humano conforme necessidades e horário */
 function decide(a){
- const h=hourNow(),workTime=(h>=9&&h<12)||(h>=14&&h<18);
+ const h=agentHour(a),workTime=(h>=9&&h<12)||(h>=14&&h<18);
  if(h>=22||h<7){a.zone='home';a.action='dormir para recarregar';a.energia=clamp(a.energia+18);return}
  if(a.fome>82){a.zone='cafe';a.action=pick(['comer algo gostoso','almoçar com colegas','pegar lanche na padaria']);a.fome=clamp(a.fome-45);a.humor=clamp(a.humor+8);return}
  if(a.energia<28){a.zone=h>=18?'home':'park';a.action=h>=18?'descansar em casa':'descansar um pouco na praça';a.energia=clamp(a.energia+22);return}
@@ -175,17 +201,20 @@ function liveTick(){
    if(a.zone==='work'){a.energia=clamp(a.energia-rnd(2,5));a.foco=clamp(a.foco+rnd(-3,4));
      a.progresso+=rnd(6,15)*(a.foco/80);
      if(a.progresso>=100){a.progresso=0;done++;coins+=8;a.humor=clamp(a.humor+10);
-       log(`✅ ${a.name} concluiu: ${a.task} (+8 🪙)`);say(agents.indexOf(a),'Tarefa concluída! ✅',true);
+       gesto(a,'celebrate');log(`✅ ${a.name} concluiu: ${a.task} (+8 🪙)`);say(agents.indexOf(a),'Tarefa concluída! ✅',true);
        if(done%6===0){missionIx=Math.max(missionIx,3);confetti()}}}
    else if(a.zone==='home'||a.zone==='park'){a.energia=clamp(a.energia+rnd(3,8));a.humor=clamp(a.humor+rnd(0,4))}
    decide(a)});
- placeAll();
+ placeAll();cameraSuave(Math.sin(minutes/95)*1.5,Math.cos(minutes/130)*.8);
  if(Math.random()<.55)converse(true);
  render()}
 function converse(auto){
- const i=Math.floor(Math.random()*agents.length);let j=Math.floor(Math.random()*agents.length);if(j===i)j=(j+1)%agents.length;
- const d=pick(dialogues);say(i,d[0],auto);
- setTimeout(()=>say(j,d[1],auto),1500);
+ const i=Math.floor(Math.random()*agents.length);
+ const sameGroup=agents.map((a,j)=>j).filter(j=>j!==i&&agents[j].grupo===agents[i].grupo&&agents[j].zone===agents[i].zone);
+ let j=sameGroup.length?pick(sameGroup):Math.floor(Math.random()*agents.length);if(j===i)j=(j+1)%agents.length;
+ const d=pick(dialogues);gesto(agents[i],'wave');say(i,d[0],auto);
+ setTimeout(()=>{gesto(agents[j],'talk');say(j,d[1],auto)},1500);
+ if(agents[i].x)cameraSuave((50-agents[i].x)/22,(55-agents[i].y)/30);
  agents[i].social=clamp(agents[i].social+14);agents[j].social=clamp(agents[j].social+14);
  agents[i].humor=clamp(agents[i].humor+4);agents[j].humor=clamp(agents[j].humor+4);
  missionIx=Math.max(missionIx,4);render()}
@@ -206,10 +235,10 @@ $('start').onclick=()=>{if(hourNow()>=22||hourNow()<7){minutes=7*60;lastPhaseHou
 $('pause').onclick=()=>{running=!running;$('pause').textContent=running?'⏸ Pausar':'▶ Continuar';toast(running?'▶ Vida retomada.':'⏸ Vida pausada.')};
 $('speed').onclick=()=>{speed=speed===1?2:speed===2?4:1;$('speed').textContent='⏩ Velocidade '+speed+'x';loop()};
 $('chat').onclick=()=>converse(false);
-$('decide').onclick=()=>{agents.forEach(decide);placeAll();const a=pick(agents);say(agents.indexOf(a),decisionPhrase(a));render()};
+$('decide').onclick=()=>{agents.forEach(a=>{decide(a);gesto(a,a.zone==='work'?'work':'think')});placeAll();const a=pick(agents);say(agents.indexOf(a),decisionPhrase(a));render()};
 $('help').onclick=()=>{const a=pick(agents),b=pick(agents.filter(x=>x!==a));
  b.progresso=Math.min(99,b.progresso+25);b.humor=clamp(b.humor+8);a.social=clamp(a.social+10);
- say(agents.indexOf(a),`${b.name}, te ajudo na tarefa! 🤝`);log(`🤝 ${a.name} ajudou ${b.name} (+25% na tarefa)`);render()};
+ gesto(a,'help');gesto(b,'celebrate');say(agents.indexOf(a),`${b.name}, te ajudo na tarefa! 🤝`);log(`🤝 ${a.name} ajudou ${b.name} (+25% na tarefa)`);render()};
 $('missionBtn').onclick=()=>{if(missionIx<missions.length){toast('✅ Missão cumprida: '+missions[missionIx]);missionIx++;coins+=10;done++;confetti();
  if(missionIx===missions.length){stars++;toast('🎉 Todas as missões do dia cumpridas!')}}render()};
 $('missionsToggle').onclick=()=>$('missions').classList.toggle('open');
@@ -224,7 +253,7 @@ $('backCity').onclick=()=>{setView('city');toast('🏙️ Voltou à cidade Model
 agents.forEach(decide);setView('city');render();
 log('🌙 Vida ligada: cada funcionário decide conforme energia, fome, social, humor e foco.');
 </script>
-<script>(function(){var V=175;function go(v){location.replace(location.pathname+'?v='+v+'&t='+Date.now())}
+<script>(function(){var V=176;function go(v){location.replace(location.pathname+'?v='+v+'&t='+Date.now())}
 function check(){fetch('cidade-updates.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d&&d.contentVersion>V)go(d.contentVersion)}).catch(()=>{})}
 document.getElementById('upd').onclick=function(){this.textContent='Atualizando…';fetch('cidade-updates.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{const done=()=>go((d&&d.contentVersion)||V);if(window.caches)caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).then(done,done);else done()}).catch(()=>location.reload())};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v='+V,{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});

@@ -1,8 +1,8 @@
 {
   "product": "Lunexia",
-  "version": 175,
-  "cache": "lunexia-v175",
+  "version": 176,
+  "cache": "lunexia-v176",
   "minAndroidShell": "2.0",
   "androidShell": "2.0",
-  "note": "Cidade v175: animacoes do fundo apagadas, fundo limpo dos modelos, vida e trabalho mantidos."
+  "note": "Cidade v176 Sims: grupos, conversas, gestos, paralaxe, camera suave, rotina desencontrada, sem recortes voando."
 }
