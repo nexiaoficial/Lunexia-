@@ -1,37 +1,145 @@
-<!doctype html>
-<html lang="pt-BR"><head>
+<!doctype html><html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<title>Cidade Lunexia</title>
-<meta name="theme-color" content="#0b1026"><link rel="icon" href="icon-moon.svg">
+<title>Cidade Lunexia</title><meta name="theme-color" content="#0b1026"><link rel="icon" href="icon-moon.svg">
 <style>
-*{box-sizing:border-box}html,body{margin:0;padding:0;background:#0b1026;height:100dvh;overflow:hidden}
-img.cidade{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;user-select:none;-webkit-user-drag:none}
-</style></head>
-<body>
-<img class="cidade" id="cidade" alt="Cidade Lunexia — imagem de referência">
-<script src="cidade-modelo2.js?v=163"></script>
+*{box-sizing:border-box}html,body{margin:0;height:100dvh;overflow:hidden;background:#0b1026;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff}
+#cena{position:fixed;inset:0;overflow:hidden}
+img.bg{position:absolute;inset:-2%;width:104%;height:104%;object-fit:cover;object-position:center;animation:respira 18s ease-in-out infinite alternate}
+@keyframes respira{to{transform:scale(1.035) translate(-.6%,-.8%)}}
+#noite{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,16,38,.28),transparent 45%,rgba(11,16,38,.22));pointer-events:none;transition:opacity 2s}
+.fx{position:absolute;pointer-events:none;mix-blend-mode:screen}
+.cascata{top:32%;right:12.5%;width:12vw;height:28vh;border-radius:45%;filter:blur(2px);background:repeating-linear-gradient(180deg,transparent 0 5px,rgba(125,211,252,.9) 8px,#fff 12px,transparent 19px);background-size:100% 38px;animation:desce .55s linear infinite}
+@keyframes desce{to{background-position:0 38px}}
+.neon{left:-15vw;top:72%;width:145vw;height:9px;border-radius:99px;filter:blur(1.5px);transform:rotate(24deg);background:repeating-linear-gradient(90deg,transparent 0 18px,#f0abfc 26px,#a78bfa 42px,#67e8f9 52px,transparent 68px);background-size:136px 100%;animation:corre .8s linear infinite}
+@keyframes corre{to{background-position:136px 0}}
+.voa{width:38vw;height:6px;border-radius:99px;background:linear-gradient(90deg,transparent,#e879f9,#67e8f9,#fff);filter:blur(1px);top:9%;left:-42vw;animation:voa 6s linear infinite}
+.voa.b{top:21%;animation-delay:2.6s;animation-duration:7.6s}
+@keyframes voa{to{transform:translate(175vw,24vh) rotate(7deg)}}
+.carro{position:absolute;width:34px;height:15px;border-radius:7px 10px 5px 5px;background:linear-gradient(180deg,#e0e7ff,#7c3aed);box-shadow:0 3px 8px #0009,18px 2px 14px #fde68a;animation:anda 7s linear infinite}
+.carro:before{content:"";position:absolute;left:8px;top:-7px;width:17px;height:9px;border-radius:6px 6px 2px 2px;background:#312e81}
+.carro.a{left:-8%;top:63%}.carro.b{left:-8%;top:78%;animation-delay:3s;animation-duration:8.5s;background:linear-gradient(180deg,#fff,#0ea5e9)}
+@keyframes anda{to{transform:translate(118vw,34vh) rotate(21deg)}}
+/* predio = projeto */
+.predio{position:absolute;transform:translate(-50%,-50%);border:1px solid #ffffff55;background:rgba(11,16,38,.62);backdrop-filter:blur(6px);color:#fff;border-radius:12px;padding:5px 8px;font-size:11px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px #0007;z-index:5}
+.predio small{display:block;font-weight:600;color:#ddd6fe;font-size:9px}
+.predio .pts{letter-spacing:2px;font-size:9px}
+/* pessoa humana meio robotica, estilo foto equipe */
+.pessoa{position:absolute;width:34px;height:52px;transform:translate(-50%,-100%);cursor:pointer;z-index:6;filter:drop-shadow(0 5px 4px #0008);transition:none}
+.pessoa .nome{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);white-space:nowrap;font-size:10px;font-weight:800;background:rgba(11,16,38,.72);border:1px solid #ffffff44;padding:2px 6px;border-radius:99px}
+.pessoa .estado{position:absolute;right:-3px;top:12px;width:11px;height:11px;border-radius:50%;border:2px solid #fff}
+.cabeca{position:absolute;left:9px;top:8px;width:16px;height:17px;border-radius:50%;background:var(--pele)}
+.cabelo{position:absolute;left:7px;top:4px;width:20px;height:13px;border-radius:50% 50% 35% 35%;background:var(--cabelo)}
+.corpo{position:absolute;left:8px;top:25px;width:18px;height:17px;border-radius:7px 7px 4px 4px;background:var(--roupa)}
+.braco{position:absolute;top:27px;width:6px;height:16px;border-radius:99px;background:var(--pele);transform-origin:top center;animation:balanca .55s ease-in-out infinite alternate}
+.braco.e{left:3px}.braco.d{right:3px;background:linear-gradient(180deg,#e5e7eb,#a78bfa);animation-delay:.27s}
+.perna{position:absolute;top:41px;width:6px;height:12px;border-radius:99px;background:#1e1b4b;transform-origin:top center;animation:balanca .55s ease-in-out infinite alternate}
+.perna.e{left:10px}.perna.d{right:10px;background:linear-gradient(180deg,#e5e7eb,#7c3aed);animation-delay:.27s}
+@keyframes balanca{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}
+.pessoa.parada .braco,.pessoa.parada .perna{animation:none}
+.balao{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);white-space:nowrap;background:#fff;color:#312e81;font-size:10px;font-weight:700;padding:3px 7px;border-radius:10px;opacity:0;transition:opacity .3s}
+.balao.on{opacity:1}
+.fumaca{position:absolute;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle,#374151cc,transparent 70%);animation:sobe 1.4s ease-out infinite}
+@keyframes sobe{to{transform:translateY(-52px) scale(2.2);opacity:0}}
+.confete{position:absolute;width:7px;height:11px;border-radius:2px;animation:cai 1.6s ease-in forwards}
+@keyframes cai{to{transform:translateY(90px) rotate(540deg);opacity:0}}
+/* HUD minimo */
+#hud{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;z-index:20;pointer-events:none}
+.pill{pointer-events:auto;border:1px solid #ffffff55;background:rgba(11,16,38,.66);backdrop-filter:blur(8px);color:#fff;border-radius:99px;padding:8px 12px;font-weight:800;font-size:13px;box-shadow:0 6px 18px #0007}
+button.pill{cursor:pointer}
+#missoes{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:21;background:rgba(11,16,38,.86);backdrop-filter:blur(12px);border:1px solid #ffffff44;border-radius:20px;padding:14px;transform:translateY(130%);transition:transform .35s;box-shadow:0 14px 40px #000a}
+#missoes.on{transform:none}
+#missoes h2{margin:0 0 8px;font-size:16px}.missao{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #ffffff22;font-size:13px}
+.missao button{background:#f59e0b;border:0;border-radius:99px;padding:6px 10px;font-weight:800;cursor:pointer}
+.missao button:disabled{opacity:.45}
+#interior{position:fixed;inset:0;z-index:30;background:rgba(11,16,38,.72);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px}
+#interior.on{display:flex}.sala{width:min(560px,100%);max-height:88dvh;overflow:auto;background:linear-gradient(180deg,#1e1b4b,#0b1026);border:1px solid #ffffff44;border-radius:24px;padding:18px;box-shadow:0 20px 60px #000c}
+.mesas{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:10px;margin-top:12px}
+.mesa{background:#ffffff14;border:1px solid #ffffff2c;border-radius:16px;padding:10px;font-size:12px}.tela{height:34px;border-radius:8px;background:linear-gradient(135deg,#312e81,#7c3aed,#06b6d4);margin-bottom:7px;animation:brilha 1.6s ease-in-out infinite alternate}
+@keyframes brilha{from{filter:brightness(.85)}to{filter:brightness(1.25)}}
+.fechar{float:right;background:#fff;border:0;border-radius:99px;width:34px;height:34px;font-weight:900;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(20px);z-index:40;background:#fff;color:#312e81;font-weight:800;font-size:13px;padding:9px 14px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none;box-shadow:0 10px 30px #0008;white-space:nowrap}
+#toast.on{opacity:1;transform:translateX(-50%)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="cena"><img class="bg" id="bg" alt="Cidade Lunexia"><div id="noite"></div>
+<div class="fx cascata"></div><div class="fx neon"></div><div class="fx voa"></div><div class="fx voa b"></div>
+<div class="carro a"></div><div class="carro b"></div></div>
+<div id="hud"><div class="pill">🌙 Cidade Lunexia · 2026 · v164 · App v1.1</div><div style="display:flex;gap:7px"><div class="pill" id="bolsa">🪙 0 · ⭐ 0 · Nv 1</div><button class="pill" id="btnMissoes">🎯 Missões</button><button class="pill" id="btnAtualizar">🔄 Atualizar agora</button></div></div>
+<section id="missoes"><h2>🎯 Missões da equipe hoje</h2><div id="lista"></div><button class="pill" id="fecharMissoes" style="margin-top:10px">Fechar</button></section>
+<div id="interior"><div class="sala"><button class="fechar" id="fecharInterior">×</button><h2 id="salaTitulo" style="margin:0"></h2><p id="salaTexto" style="color:#ddd6fe"></p><div class="mesas" id="mesas"></div></div></div>
+<div id="toast"></div>
+<script src="cidade-modelo2.js?v=164"></script>
 <script>
-document.getElementById('cidade').src=window.CIDADE_MODELO2;
-/* Base limpa aguardando a nova Cidade. Atualizacao silenciosa, sem nada na tela. */
-(function(){
-  var ATUAL=163;
-  function checar(){
-    fetch('cidade-updates.json?t='+Date.now(),{cache:'no-store'})
-      .then(function(r){return r.json()})
-      .then(function(d){
-        if(d&&d.contentVersion>ATUAL){
-          var fim=function(){location.replace(location.pathname+'?v='+d.contentVersion)};
-          if(window.caches){caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}).then(fim,fim)}
-          else fim();
-        }
-      }).catch(function(){});
-  }
-  if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('sw.js?v=163',{updateViaCache:'none'})
-      .then(function(r){r.update()}).catch(function(){});
-  }
-  checar();setInterval(checar,60*1000);
-})();
-</script>
-</body></html>
+document.getElementById('bg').src=window.CIDADE_MODELO2;
+const cena=document.getElementById('cena');
+const predios=[
+ {id:'prefeitura',nome:'Prefeitura',uso:'Gestão Lunexia',x:68,y:57},
+ {id:'engenharia',nome:'Torre Engenharia',uso:'Site e apps',x:39,y:31},
+ {id:'dados',nome:'Torre Cascata',uso:'Dados e nuvem',x:79,y:34},
+ {id:'comercio',nome:'Mercado e Café',uso:'Comércio',x:35,y:56},
+ {id:'casas',nome:'Casas da Equipe',uso:'Moradia',x:24,y:72},
+ {id:'praca',nome:'Praça da Lua',uso:'Lazer e encontros',x:66,y:72},
+ {id:'design',nome:'Estúdio Design',uso:'Conteúdo',x:88,y:86}];
+const equipe=[
+ ['Amanda','Chefe','prefeitura','#8d5524','#1f2937','#f59e0b'],['Lunia','Gerente','prefeitura','#a16207','#111827','#7c3aed'],
+ ['Marina','Produto','prefeitura','#f1c27d','#3f2d20','#0ea5e9'],['Rafael','Site/App','engenharia','#c68642','#111827','#2563eb'],
+ ['Yuna','Técnica Site','engenharia','#ffe0bd','#111827','#ec4899'],['Arjun','Android','engenharia','#8d5524','#111827','#059669'],
+ ['Helena','Login/Nuvem','dados','#f1c27d','#78350f','#7c3aed'],['Caio','Qualidade','engenharia','#e0ac69','#111827','#f97316'],
+ ['Valentina','Segurança','dados','#ffe0bd','#7f1d1d','#111827'],['Eduardo','Design','design','#c68642','#111827','#db2777'],
+ ['Beatriz','Conteúdo','design','#8d5524','#111827','#eab308'],['Theo','Viralidade','design','#ffe0bd','#111827','#06b6d4'],
+ ['Aisha','Growth','comercio','#5c3836','#111827','#16a34a'],['Sofia','Empresas','comercio','#f1c27d','#92400e','#dc2626'],
+ ['Omar','Parcerias','comercio','#8d5524','#111827','#0f766e'],['Ingrid','Dados','dados','#ffe0bd','#facc15','#475569']];
+const frases=['Trabalhando 💻','Meta batida! 🎉','Bom dia, cidade!','Quase lá ✨','Preciso de ajuda','Resolvido ✓','Café e foco ☕'];
+const estadoCor={trabalhando:'#22c55e',aguardando:'#f59e0b',concluido:'#38bdf8',erro:'#ef4444',passeando:'#a78bfa'};
+let save=JSON.parse(localStorage.getItem('cidade-lunexia-2026')||'{"moedas":0,"estrelas":0,"prog":{},"resgatadas":{}}');
+const missoes=[
+ {id:'predios',texto:'Visitar 3 prédios-projeto',meta:3,premio:30},
+ {id:'equipe',texto:'Conversar com 4 pessoas da equipe',meta:4,premio:40},
+ {id:'interior',texto:'Entrar em 2 escritórios',meta:2,premio:50},
+ {id:'praca',texto:'Passar pela Praça da Lua',meta:1,premio:20}];
+function salvar(){localStorage.setItem('cidade-lunexia-2026',JSON.stringify(save));document.getElementById('bolsa').textContent=`🪙 ${save.moedas} · ⭐ ${save.estrelas} · Nv ${1+Math.floor(save.estrelas/5)}`;renderMissoes()}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2400)}
+function progresso(id){save.prog[id]=Math.min((save.prog[id]||0)+1,missoes.find(m=>m.id===id).meta);salvar()}
+function renderMissoes(){document.getElementById('lista').innerHTML=missoes.map(m=>{const p=save.prog[m.id]||0,ok=p>=m.meta&&!save.resgatadas[m.id];return `<div class="missao"><span>${m.texto}<br><small>${p}/${m.meta} · prêmio ${m.premio} moedas</small></span><button data-m="${m.id}" ${ok?'':'disabled'}>${save.resgatadas[m.id]?'✓ Feita':'Resgatar'}</button></div>`}).join('');
+ document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=missoes.find(x=>x.id===b.dataset.m);save.resgatadas[m.id]=1;save.moedas+=m.premio;save.estrelas++;salvar();confete(innerWidth/2,innerHeight*.65);toast(`+${m.premio} moedas · +1 estrela ⭐`)})}
+function confete(x,y){for(let i=0;i<36;i++){const c=document.createElement('div');c.className='confete';c.style.left=(x+(Math.random()-.5)*180)+'px';c.style.top=y+'px';c.style.background=['#f59e0b','#a78bfa','#38bdf8','#f472b6','#22c55e'][i%5];document.body.appendChild(c);setTimeout(()=>c.remove(),1700)}}
+const predioEls={};
+predios.forEach(p=>{const b=document.createElement('button');b.className='predio';b.style.left=p.x+'%';b.style.top=p.y+'%';b.innerHTML=`${p.nome}<small>${p.uso}</small><span class="pts"></span>`;b.onclick=()=>abrirInterior(p);cena.appendChild(b);predioEls[p.id]=b});
+function abrirInterior(p){progresso('predios');if(p.id==='praca')progresso('praca');progresso('interior');
+ document.getElementById('salaTitulo').textContent=p.nome;document.getElementById('salaTexto').textContent=p.uso+' · equipe trabalhando, aguardando e concluindo em tempo real.';
+ const dentro=equipe.filter(e=>e[2]===p.id);const lista=dentro.length?dentro:equipe.slice(0,4);
+ document.getElementById('mesas').innerHTML=lista.map(e=>`<div class="mesa"><div class="tela"></div><b>${e[0]}</b><br>${e[1]}<br><span style="color:#86efac">● trabalhando</span></div>`).join('');
+ document.getElementById('interior').classList.add('on')}
+document.getElementById('fecharInterior').onclick=()=>document.getElementById('interior').classList.remove('on');
+document.getElementById('btnAtualizar').onclick=async()=>{toast('Atualizando no lugar… 🔄');try{const d=await(await fetch('cidade-updates.json?t='+Date.now(),{cache:'no-store'})).json();if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}if('serviceWorker' in navigator){const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}location.replace(location.pathname+'?v='+(d.contentVersion||164)+'&t='+Date.now())}catch(e){location.reload()}};
+document.getElementById('btnMissoes').onclick=()=>document.getElementById('missoes').classList.toggle('on');
+document.getElementById('fecharMissoes').onclick=()=>document.getElementById('missoes').classList.remove('on');
+const pessoas=equipe.map((e,i)=>{const el=document.createElement('div');el.className='pessoa';el.style.setProperty('--pele',e[3]);el.style.setProperty('--cabelo',e[4]);el.style.setProperty('--roupa',e[5]);
+ el.innerHTML=`<div class="balao"></div><div class="nome">${e[0]==='Amanda'?'👑 ':e[0]==='Lunia'?'🌙 ':''}${e[0]}</div><div class="cabelo"></div><div class="cabeca"></div><div class="corpo"></div><div class="braco e"></div><div class="braco d"></div><div class="perna e"></div><div class="perna d"></div><div class="estado"></div>`;
+ cena.appendChild(el);const casa=predios.find(p=>p.id===e[2]);
+ const p={e,el,x:12+Math.random()*76,y:58+Math.random()*34,tx:casa.x,ty:casa.y+5,estado:'passeando',tempo:Math.random()*5,vel:.010+Math.random()*.008};
+ el.onclick=()=>{progresso('equipe');falar(p,`${e[0]} · ${e[1]}`);toast(`${e[0]} — ${e[1]} · ${p.estado}`)};return p});
+function falar(p,t){const b=p.el.querySelector('.balao');b.textContent=t;b.classList.add('on');setTimeout(()=>b.classList.remove('on'),2200)}
+function novoDestino(p){const r=Math.random();const alvo=r<.55?predios.find(x=>x.id===p.e[2]):predios[Math.floor(Math.random()*predios.length)];p.tx=alvo.x+(Math.random()-.5)*8;p.ty=Math.min(94,alvo.y+6+Math.random()*8)}
+let ultimo=performance.now();
+function loop(agora){const dt=Math.min(50,agora-ultimo);ultimo=agora;
+ pessoas.forEach(p=>{p.tempo-=dt/1000;const dx=p.tx-p.x,dy=p.ty-p.y,dist=Math.hypot(dx,dy);
+  if(p.tempo<=0){const r=Math.random();p.estado=r<.42?'trabalhando':r<.58?'aguardando':r<.76?'concluido':r<.84?'erro':'passeando';p.tempo=3+Math.random()*5;
+   if(p.estado==='concluido'){falar(p,'Meta batida! 🎉');confete(p.x/100*innerWidth,p.y/100*innerHeight)}
+   if(p.estado==='erro'){falar(p,'Ops, preciso de ajuda');for(let i=0;i<3;i++){const f=document.createElement('div');f.className='fumaca';f.style.left=p.x+'%';f.style.top=(p.y-7)+'%';cena.appendChild(f);setTimeout(()=>f.remove(),1500)}}
+   if(p.estado==='trabalhando')falar(p,'Trabalhando 💻');if(p.estado==='passeando')novoDestino(p)}
+  const parado=['trabalhando','aguardando','erro'].includes(p.estado);p.el.classList.toggle('parada',parado);
+  if(!parado&&dist>.4){p.x+=dx/dist*p.vel*dt;p.y+=dy/dist*p.vel*dt*.55}else if(!parado)novoDestino(p);
+  p.el.style.left=p.x+'%';p.el.style.top=p.y+'%';p.el.style.zIndex=10+Math.round(p.y);
+  p.el.querySelector('.estado').style.background=estadoCor[p.estado]});
+ predios.forEach(pr=>{const pts=pessoas.filter(p=>p.e[2]===pr.id).map(p=>`<span style="color:${estadoCor[p.estado]}">●</span>`).join('');predioEls[pr.id].querySelector('.pts').innerHTML=pts});
+ requestAnimationFrame(loop)}
+function relogio(){const h=new Date().getHours();document.getElementById('noite').style.opacity=(h>=18||h<6)?1:.25}
+relogio();setInterval(relogio,60000);salvar();requestAnimationFrame(loop);
+setTimeout(()=>toast('Cidade viva · toque nos prédios e na equipe 🌙'),700);
+/* Atualizacao silenciosa */
+(function(){var ATUAL=164;function checar(){fetch('cidade-updates.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d&&d.contentVersion>ATUAL){var fim=()=>location.replace(location.pathname+'?v='+d.contentVersion);if(window.caches)caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).then(fim,fim);else fim()}}).catch(()=>{})}
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=164',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+ checar();setInterval(checar,60000)})();
+</script></body></html>
