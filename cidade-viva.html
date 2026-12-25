@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cidade Lunexia</title>
+<style>
+:root{--cyan:#6af3ff;--violet:#b59aff;--mint:#75ffd2;--ink:#07101e;--panel:rgba(9,22,42,.88);--line:#70eaff42}
+*{box-sizing:border-box}body{margin:0;background:#050b16;color:#edf8ff;font-family:Inter,system-ui,Arial,sans-serif;overflow-x:hidden}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px clamp(16px,4vw,52px);background:#071323eF;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10;backdrop-filter:blur(14px)}
+.logo{font-weight:950;letter-spacing:.23em;font-size:25px}.logo span{color:var(--cyan);text-shadow:0 0 18px var(--cyan)}.tag{font-size:10px;letter-spacing:.2em;color:#8eabc9;margin-top:4px}
+.live{font-size:11px;color:var(--mint);border:1px solid #75ffd255;border-radius:30px;padding:8px 12px}
+main{max-width:1500px;margin:auto;padding:24px clamp(12px,3vw,40px) 50px}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin:8px 0 18px}
+h1{font-size:clamp(30px,5vw,55px);line-height:1.02;letter-spacing:-.05em;margin:9px 0}
+.grad{background:linear-gradient(90deg,#fff,#70f4ff,#c5a5ff);background-clip:text;color:transparent}
+.sub{max-width:680px;color:#9db4d0;font-size:14px;line-height:1.6}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+button,.upload{background:#102946;border:1px solid #6af3ff66;color:#eafaff;border-radius:10px;padding:10px 13px;font-size:11px;font-weight:750;cursor:pointer;transition:.2s}
+button:hover,.upload:hover{transform:translateY(-2px);background:#17466b;box-shadow:0 0 18px #6af3ff30}.primary{background:linear-gradient(100deg,#087d99,#654bb0);border:0}
+input{display:none}
+.scene{position:relative;border:1px solid #6af3ff66;border-radius:19px;overflow:hidden;background:#0a1b36;box-shadow:0 0 45px #1c7fa52b}
+.scene-head{position:absolute;z-index:3;top:13px;left:14px;right:14px;display:flex;gap:7px;flex-wrap:wrap;pointer-events:none}
+.pill{font-size:9px;letter-spacing:.13em;padding:7px 10px;border-radius:30px;background:#061426d9;border:1px solid #74efff50;color:#c4faff;backdrop-filter:blur(8px)}
+#clock{margin-left:auto}
+svg.city{display:block;width:100%;height:auto;min-height:310px}
+#sky{transition:fill 2s} .building{cursor:pointer;transition:filter .3s}.building:hover{filter:drop-shadow(0 0 12px #69efff)}
+.window{fill:#75f4ff;opacity:.8}.nightGlow{filter:url(#glow)}
+.road{fill:#101e36;stroke:#367e9c;stroke-width:2}.lane{fill:none;stroke:#83f6ff;stroke-width:2;stroke-dasharray:16 18;opacity:.7}
+.worker{transform-box:fill-box;transform-origin:center bottom;animation:walk 1s ease-in-out infinite alternate}
+.worker:nth-of-type(2n){animation-delay:.3s}
+@keyframes walk{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-4px) rotate(3deg)}}
+.car{animation:drive 13s linear infinite}.car.reverse{animation:driveBack 17s linear infinite}
+@keyframes drive{from{transform:translateX(-180px)}to{transform:translateX(1350px)}}
+@keyframes driveBack{from{transform:translateX(1350px)}to{transform:translateX(-180px)}}
+.crane{transform-origin:760px 190px;animation:crane 5s ease-in-out infinite alternate}
+@keyframes crane{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+.water{animation:water 4s ease-in-out infinite alternate}@keyframes water{from{opacity:.45}to{opacity:.95}}
+.caption{position:absolute;bottom:12px;left:15px;font-size:9px;letter-spacing:.18em;color:#b6d6ef;text-shadow:0 2px 6px #000}
+.below{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;backdrop-filter:blur(12px);min-width:0}
+.panel h2{font-size:12px;letter-spacing:.16em;color:#a5f6ff;margin:0 0 13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{padding:11px;background:#10243d;border:1px solid #7ceeff24;border-radius:10px}.stat strong{font-size:22px;display:block}.stat small{font-size:9px;color:#8da9c7;letter-spacing:.1em}
+.bar{height:6px;background:#20364e;border-radius:20px;overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;width:38%;background:linear-gradient(90deg,#4de5ff,#b68cff);transition:width .5s}
+.staff{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.person{background:#10243d;border:1px solid #75eaff25;border-radius:11px;padding:9px;text-align:center}
+.avatar{width:48px;height:48px;border-radius:50%;margin:0 auto 6px;background:linear-gradient(135deg,#21577a,#583e86);border:2px solid var(--cyan);display:grid;place-items:center;font-size:23px;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}.person b{display:block;font-size:11px}.person small{font-size:9px;color:#91aac7}
+.activity{max-height:128px;overflow:auto;font-size:11px;line-height:1.8;color:#a9c3df}.activity div{border-bottom:1px solid #ffffff0c;padding:4px 0}
+.detail{color:#b5cbe1;font-size:12px;line-height:1.6;min-height:52px}
+.sectors{display:flex;gap:7px;flex-wrap:wrap}.sector{font-size:10px;color:#b8d5ee;background:#112945;border:1px solid #73eaff30;border-radius:8px;padding:7px 9px}
+footer{text-align:center;color:#627e9e;font-size:9px;letter-spacing:.2em;margin-top:25px}
+@media(max-width:760px){.below{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.staff{grid-template-columns:repeat(3,1fr)}#clock{margin-left:0}}
+@media(max-width:420px){.staff{grid-template-columns:repeat(2,1fr)}}
+</style></head>
+<body>
+<header><div><div class="logo">LUNE<span>X</span>IA</div><div class="tag">UM NOVO MUNDO. UMA NOVA VIDA.</div></div><div class="live">● CIDADE ONLINE · SISTEMA ATIVO</div></header>
+<main>
+<section class="hero"><div><div class="tag">CIDADE INTELIGENTE · SIMULAÇÃO 2089</div><h1><span class="grad">Lunexia está viva.</span></h1><div class="sub">Uma cidade construída por pessoas. Explore os distritos, acompanhe os trabalhadores, veja os transportes circularem e ajude a expandir uma comunidade feita para o futuro.</div></div>
+<div class="controls"><button class="primary" id="build">＋ Construir setor</button><button id="lighting">☾ Modo noturno</button><button id="pause">Ⅱ Pausar cidade</button><label class="upload" for="photo">＋ Foto da equipe</label><input id="photo" type="file" accept="image/*"></div></section>
+<section class="scene">
+<div class="scene-head"><span class="pill">◈ DISTRITO CENTRAL</span><span class="pill">ENERGIA 100% LIMPA</span><span class="pill">MOBILIDADE AUTÔNOMA</span><span class="pill" id="clock">08:00</span></div>
+<svg class="city" id="city" viewBox="0 0 1200 610" aria-label="Cidade futurista Lunexia com prédios, trabalhadores, transporte e construção">
+<defs><linearGradient id="skygrad" x2="0" y2="1"><stop stop-color="#111d4b"/><stop offset="1" stop-color="#0a3144"/></linearGradient><linearGradient id="glass" x2="1" y2="1"><stop stop-color="#1c5675"/><stop offset="1" stop-color="#17234b"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect id="sky" width="1200" height="610" fill="url(#skygrad)"/>
+<circle id="moon" cx="1000" cy="100" r="43" fill="#c8b4ff" opacity=".9" class="nightGlow"/>
+<g fill="#e4faff" opacity=".65"><circle cx="90" cy="90" r="2"/><circle cx="240" cy="55" r="2"/><circle cx="420" cy="110" r="2"/><circle cx="700" cy="70" r="2"/><circle cx="1110" cy="190" r="2"/><circle cx="830" cy="160" r="1.5"/></g>
+<path d="M0 390Q180 330 360 390T720 380T1200 370V610H0Z" fill="#0a2940"/>
+<!-- skyline / interactive districts -->
+<g class="building" data-name="Residencial Aurora" data-info="Residencial Aurora: moradias inteligentes, hortas nas varandas e espaços de convivência para as famílias de Lunexia."><path d="M65 390V225l35-45 35 45v165z" fill="url(#glass)" stroke="#63eaff" stroke-width="2"/><path class="window" d="M88 245h12v18H88zm22 0h12v18h-12zM88 280h12v18H88zm22 0h12v18h-12z"/></g>
+<g class="building" data-name="Torre Nexa" data-info="Torre Nexa: sede de tecnologia e inovação. Aqui equipes desenvolvem soluções para a cidade inteligente."><path d="M165 390V145h105v245z" fill="url(#glass)" stroke="#63eaff" stroke-width="2"/><path class="window" d="M180 170h12v18h-12zm25 0h12v18h-12zm25 0h12v18h-12zM180 210h12v18h-12zm25 0h12v18h-12zm25 0h12v18h-12zM180 250h12v18h-12zm25 0h12v18h-12zm25 0h12v18h-12z"/></g>
+<g class="building" data-name="Centro de Saúde" data-info="Centro de Saúde: atendimento conectado, pesquisa e cuidado integral para todos os moradores."><path d="M295 390V205l48-55 48 55v185z" fill="url(#glass)" stroke="#63eaff" stroke-width="2"/><path d="M333 220h20v58h-20zm-19 19h58v20h-58z" fill="#9dfff0"/></g>
+<g class="building" data-name="Universidade Lunexia" data-info="Universidade Lunexia: espaço de aprendizagem, pesquisa, criatividade e formação para as profissões do futuro."><path d="M420 390V105h125v285z" fill="url(#glass)" stroke="#63eaff" stroke-width="2"/><path class="window" d="M445 135h15v20h-15zm30 0h15v20h-15zm30 0h15v20h-15zM445 180h15v20h-15zm30 0h15v20h-15zm30 0h15v20h-15zM445 225h15v20h-15zm30 0h15v20h-15zm30 0h15v20h-15z"/></g>
+<g class="building" data-name="Centro de Energia" data-info="Centro de Energia: painéis solares, armazenamento inteligente e distribuição de energia limpa."><path d="M565 390V180h85v210z" fill="url(#glass)" stroke="#63eaff" stroke-width="2"/><path d="M584 215l22-24 22 24-22 24z" fill="#83ffe1"/></g>
+<g class="building" data-name="Torre Lunexia" data-info="Torre Lunexia: coração administrativo da cidade, onde as decisões coletivas ajudam a construir o futuro."><path d="M680 390V125l55-65 55 65v265z" fill="url(#glass)" stroke="#63eaff" stroke-width="2"/><path d="M727 80h16v70h-16z" fill="#a9f8ff"/><path class="window" d="M700 170h14v18h-14zm28 0h14v18h-14zm28 0h14v18h-14zM700 215h14v18h-14zm28 0h14v18h-14zm28 0h14v18h-14z"/></g>
+<g class="building" data-name="Mercado do Futuro" data-info="Mercado do Futuro: comércio local, alimentos frescos e pequenos negócios conectados à comunidade."><path d="M825 390V190h100v200z" fill="url(#glass)" stroke="#63eaff" stroke-width="2"/><path d="M840 240h70v48h-70z" fill="#1a6b77" stroke="#81f9ff"/><path d="M852 252h45v6h-45z" fill="#c1ffff"/></g>
+<g class="building" data-name="Distrito Empresarial" data-info="Distrito Empresarial: empresas, escritórios e espaços colaborativos criam empregos e oportunidades."><path d="M950 390V135h145v255z" fill="url(#glass)" stroke="#63eaff" stroke-width="2"/><path class="window" d="M980 170h18v20h-18zm35 0h18v20h-18zm35 0h18v20h-18zM980 215h18v20h-18zm35 0h18v20h-18zm35 0h18v20h-18z"/></g>
+<g class="building" data-name="Centro Cultural" data-info="Centro Cultural: arte, música, encontros e celebrações fazem a cidade ser também um lugar de pertencimento."><path d="M1110 390V230h55v160z" fill="url(#glass)" stroke="#63eaff" stroke-width="2"/><path d="M1125 260h25v25h-25z" fill="#ff9ce6"/></g>
+<!-- elevated transit -->
+<path d="M0 335Q300 300 600 330T1200 310" fill="none" stroke="#68eaff" stroke-width="5" opacity=".7" filter="url(#glow)"/><path d="M0 350Q300 315 600 345T1200 325" fill="none" stroke="#1b5b7b" stroke-width="13"/>
+<g transform="translate(500 307)"><rect width="120" height="26" rx="13" fill="#b7faff" stroke="#65eaff" stroke-width="2"/><g fill="#236184"><rect x="13" y="6" width="24" height="10" rx="4"/><rect x="47" y="6" width="24" height="10" rx="4"/><rect x="81" y="6" width="24" height="10" rx="4"/></g></g>
+<!-- green park -->
+<path d="M0 420Q220 380 430 430T850 420T1200 415V500H0Z" fill="#0d614e"/><g fill="#1bbd9b"><circle cx="90" cy="400" r="24"/><circle cx="150" cy="420" r="20"/><circle cx="1080" cy="405" r="28"/><circle cx="1140" cy="420" r="21"/></g><g stroke="#4ce8cb" stroke-width="3"><path d="M90 420v28M150 435v20M1080 430v22M1140 440v18"/></g>
+<!-- construction zone and animated crane -->
+<g class="crane"><path d="M755 375V160M755 160h220M950 160v40M755 160l-30 25" stroke="#ffd477" stroke-width="5" fill="none"/><path d="M748 375h16" stroke="#ffd477" stroke-width="7"/></g>
+<g><path d="M820 390v-74h80v74" fill="#153b55" stroke="#ffd477" stroke-width="2" stroke-dasharray="6 5"/><path d="M835 340h50v50h-50z" fill="#28627a"/><path d="M845 350h30v40h-30z" fill="#65eaff" opacity=".35"/></g>
+<!-- road and autonomous vehicles -->
+<path class="road" d="M0 500Q300 455 600 500T1200 480V610H0Z"/><path class="lane" d="M0 560Q300 515 600 560T1200 540"/>
+<g class="car"><rect x="0" y="516" width="82" height="25" rx="12" fill="#9dfaff" stroke="#fff"/><rect x="17" y="520" width="24" height="9" rx="4" fill="#275b7b"/><rect x="47" y="520" width="20" height="9" rx="4" fill="#275b7b"/><circle cx="19" cy="542" r="5" fill="#111"/><circle cx="64" cy="542" r="5" fill="#111"/></g>
+<g class="car reverse"><rect x="0" y="570" width="76" height="23" rx="11" fill="#b99aff" stroke="#fff"/><rect x="14" y="574" width="22" height="8" rx="4" fill="#35416d"/><rect x="43" y="574" width="19" height="8" rx="4" fill="#35416d"/><circle cx="17" cy="594" r="5" fill="#111"/><circle cx="60" cy="594" r="5" fill="#111"/></g>
+<!-- animated people in work and park zones -->
+<g class="worker" transform="translate(270 435)"><circle cy="-18" r="8" fill="#e8ae91"/><path d="M-8 -9h16l6 30h-28z" fill="#67eaff"/><path d="M10 0l12 -13" stroke="#ffd477" stroke-width="3" stroke-linecap="round"/><path d="M-5 20l-5 12m15-12 5 12" stroke="#d9faff" stroke-width="3"/></g>
+<g class="worker" transform="translate(335 442)"><circle cy="-18" r="8" fill="#bd826f"/><path d="M-8 -9h16l6 30h-28z" fill="#b79aff"/><path d="M-10 0l-12 -12" stroke="#ffd477" stroke-width="3"/><path d="M-5 20l-5 12m15-12 5 12" stroke="#d9faff" stroke-width="3"/></g>
+<g class="worker" transform="translate(900 445)"><circle cy="-18" r="8" fill="#d69a7d"/><path d="M-8 -9h16l6 30h-28z" fill="#75ffd2"/><path d="M10 0l12 -13" stroke="#ffd477" stroke-width="3"/><path d="M-5 20l-5 12m15-12 5 12" stroke="#d9faff" stroke-width="3"/></g>
+<g class="worker" transform="translate(965 450)"><circle cy="-18" r="8" fill="#8e604e"/><path d="M-8 -9h16l6 30h-28z" fill="#ff91d8"/><path d="M-10 0l-12 -12" stroke="#ffd477" stroke-width="3"/><path d="M-5 20l-5 12m15-12 5 12" stroke="#d9faff" stroke-width="3"/></g>
+<g class="worker" transform="translate(550 450)"><circle cy="-18" r="8" fill="#d69a7d"/><path d="M-8 -9h16l6 30h-28z" fill="#ffd477"/><path d="M10 0l12 -13" stroke="#ffd477" stroke-width="3"/><path d="M-5 20l-5 12m15-12 5 12" stroke="#d9faff" stroke-width="3"/></g>
+<text x="600" y="598" text-anchor="middle" fill="#9cefff" font-size="13" letter-spacing="7">L U N E X I A</text>
+</svg><div class="caption">PESSOAS EM MOVIMENTO · TRABALHO · MORADIA · COMUNIDADE</div></section>
+<div class="below">
+<section class="panel"><h2>◈ INDICADORES DA CIDADE</h2><div class="stats">
+<div class="stat"><strong id="buildings">12</strong><small>EDIFÍCIOS</small></div><div class="stat"><strong id="workers">24</strong><small>COLABORADORES</small></div><div class="stat"><strong id="homes">320</strong><small>MORADIAS</small></div><div class="stat"><strong id="life">87%</strong><small>BEM-ESTAR</small></div></div>
+<div style="display:flex;justify-content:space-between;color:#9bb5d2;font-size:10px;margin-top:17px"><span>DESENVOLVIMENTO URBANO</span><b id="progressText">38%</b></div><div class="bar"><i id="progressBar"></i></div>
+<h2 style="margin-top:19px">◈ DISTRITOS</h2><div class="sectors"><span class="sector">Residencial Aurora</span><span class="sector">Distrito Empresarial</span><span class="sector">Polo de Inovação</span><span class="sector">Parque Vivo</span><span class="sector">Centro Cultural</span></div></section>
+<section class="panel"><h2>◈ EQUIPE QUE CONSTRÓI O FUTURO</h2><div class="staff" id="staff">
+<div class="person"><div class="avatar">👩🏽‍💻</div><b>Engenharia</b><small>Projetando a cidade</small></div><div class="person"><div class="avatar">👨🏽‍🔧</div><b>Construção</b><small>Erguendo novos lares</small></div><div class="person"><div class="avatar">👩🏾‍🌱</div><b>Meio ambiente</b><small>Cuidando do planeta</small></div></div>
+<p style="font-size:10px;color:#819dbd;line-height:1.5;margin:12px 0 0">Adicione a foto original dos funcionários para colocar a equipe no painel da cidade.</p></section>
+<section class="panel"><h2>◈ CONHEÇA UM LUGAR</h2><div class="detail" id="detail">Clique em qualquer edifício da cidade para conhecer sua função e descobrir como ele ajuda a vida em Lunexia.</div></section>
+<section class="panel"><h2>◈ CENTRAL DE OPERAÇÕES</h2><div class="activity" id="activity"><div>08:00 — Cidade Lunexia inicializada. Todos os sistemas operacionais.</div><div>08:04 — Transporte autônomo iniciou as rotas do Distrito Central.</div><div>08:12 — Equipe de construção trabalhando no novo complexo residencial.</div></div></section>
+</div>
+<footer>LUNEXIA © 2089 · IMAGINAR · CONSTRUIR · PERTENCER</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);let night=true,paused=false,progress=38,buildings=12,workers=24,homes=320,minute=0;
+function log(msg){const d=document.createElement('div');d.textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' — '+msg;$('activity').prepend(d)}
+function setNight(value){night=value;document.body.dataset.mode=night?'night':'day';$('sky').setAttribute('fill',night?'#101d48':'#77b9d2');$('moon').setAttribute('fill',night?'#c8b4ff':'#ffe6a0');$('moon').setAttribute('opacity',night?'.9':'.65');document.querySelectorAll('.window').forEach(w=>w.style.opacity=night?'.9':'.35');$('lighting').textContent=night?'☀ Modo diurno':'☾ Modo noturno';}
+$('lighting').onclick=()=>{setNight(!night);log(night?'As luzes da cidade foram acesas.':'A luz do dia chegou à Lunexia.')}
+$('pause').onclick=()=>{paused=!paused;document.querySelectorAll('.worker,.car,.crane').forEach(el=>el.style.animationPlayState=paused?'paused':'running');$('pause').textContent=paused?'▶ Retomar cidade':'Ⅱ Pausar cidade';log(paused?'Movimento da cidade pausado.':'A cidade voltou a funcionar.')};
+$('build').onclick=()=>{buildings++;progress=Math.min(100,progress+5);$('buildings').textContent=buildings;$('progressText').textContent=progress+'%';$('progressBar').style.width=progress+'%';const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.classList.add('building');g.dataset.name='Novo edifício '+(buildings-12);g.dataset.info='Novo edifício em construção: um espaço planejado para ampliar as oportunidades e a vida comunitária.';const x=40+Math.random()*1080;g.innerHTML=`<rect x="${x}" y="285" width="35" height="105" fill="#17476a" stroke="#65f5ff" stroke-width="2"/><path d="M${x+8} 300h8v12h-8m12 0h8v12h-8m-12 10h8v12h-8m12 0h8v12h-8" fill="#75f4ff"/>`;$('city').appendChild(g);g.addEventListener('click',selectBuilding);log('Novo edifício aprovado! A cidade ganhou mais um espaço.');};
+function selectBuilding(e){const el=e.currentTarget;$('detail').innerHTML='<b style="color:#dffaff">'+el.dataset.name+'</b><br>'+el.dataset.info;log('Você explorou: '+el.dataset.name+'.')}
+document.querySelectorAll('.building').forEach(el=>el.addEventListener('click',selectBuilding));
+$('photo').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;if(!file.type.startsWith('image/'))return;const url=URL.createObjectURL(file);const card=document.createElement('div');card.className='person';const av=document.createElement('div');av.className='avatar';const img=document.createElement('img');img.src=url;img.alt='Foto da equipe';av.appendChild(img);const b=document.createElement('b');b.textContent='Equipe Lunexia';const s=document.createElement('small');s.textContent='Construindo o futuro';card.append(av,b,s);$('staff').prepend(card);workers++;$('workers').textContent=workers;log('Foto da equipe adicionada ao painel de colaboradores.');});
+setNight(true);$('progressBar').style.width=progress+'%';
+setInterval(()=>{if(paused)return;minute+=5;const total=(8*60+minute)%(24*60);const hh=String(Math.floor(total/60)).padStart(2,'0'),mm=String(total%60).padStart(2,'0');$('clock').textContent=hh+':'+mm;if(total===6*60)setNight(false);if(total===18*60)setNight(true);if(minute%30===0){const events=['Equipe de manutenção verificou os painéis solares.','Novos moradores chegaram ao Residencial Aurora.','Transporte autônomo concluiu mais uma rota.','O parque recebeu novas mudas e áreas verdes.','Equipe de inovação apresentou uma melhoria urbana.'];log(events[Math.floor(Math.random()*events.length)]);}},1800);
+</script><!-- Lunexia v169: HTML Cidade Viva completo enviado por Amanda; apenas navegacao/atualizacao acrescentadas. -->
+<div id="lunexia-update" style="position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9999;display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;background:rgba(9,5,27,.86);border:1px solid rgba(237,75,255,.45);border-radius:999px;padding:6px 8px;color:#f7efff;font:700 11px system-ui,sans-serif;backdrop-filter:blur(10px)"><a href="cidade.html" style="color:#fff;text-decoration:none;border-radius:999px;padding:7px 10px;background:rgba(255,255,255,.14)">🏙️ Cidade Futurista</a><span>v169 · App v1.1</span><button id="lunexia-update-btn" type="button" style="border:0;border-radius:999px;padding:7px 10px;background:linear-gradient(135deg,#7c3aed,#ed4bff);color:#fff;font:800 11px system-ui,sans-serif;cursor:pointer">🔄 Atualizar agora</button></div>
+<script>(function(){var V=169;function go(v){location.replace(location.pathname+'?v='+v+'&t='+Date.now())}function check(){fetch('cidade-updates.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){if(d&&d.contentVersion>V)go(d.contentVersion)}).catch(function(){})}document.getElementById('lunexia-update-btn').addEventListener('click',function(){var b=this;b.textContent='Atualizando…';fetch('cidade-updates.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){var done=function(){go((d&&d.contentVersion)||V)};if(window.caches){caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}).then(done,done)}else done()}).catch(function(){location.reload()})});if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v='+V,{updateViaCache:'none'}).then(function(r){return r.update()}).catch(function(){})}check();setInterval(check,60000)})();</script>
+</body></html>

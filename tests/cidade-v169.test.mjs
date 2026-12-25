@@ -1,0 +1,10 @@
+import assert from 'node:assert';import fs from 'node:fs';
+const a=fs.readFileSync(new URL('../cidade.html',import.meta.url),'utf8');
+const b=fs.readFileSync(new URL('../cidade-viva.html',import.meta.url),'utf8');
+assert(a.length>3700000&&a.includes('Cidade Viva')&&a.includes('cidade-viva.html')&&a.includes('v169 · App v1.1'));
+for(const x of ['<title>Cidade Lunexia</title>','Universidade Lunexia','Cidade Futurista','cidade.html','v169 · App v1.1','Atualizar agora'])assert(b.includes(x),x);
+assert(b.length>20000);assert(!/https?:\/\/(?!www\.w3\.org\/2000\/svg)/.test(b));
+assert(JSON.parse(fs.readFileSync(new URL('../version.json',import.meta.url))).version===169);
+assert(JSON.parse(fs.readFileSync(new URL('../cidade-updates.json',import.meta.url))).contentVersion===169);
+assert(fs.readFileSync(new URL('../sw.js',import.meta.url),'utf8').includes('cidade-viva.html'));
+console.log('cidade-v169 ok',a.length,b.length);
