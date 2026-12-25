@@ -41,47 +41,10 @@ button.alt{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4
 .need .bar{margin:0}.teamrow{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.14)}
 #log{max-height:128px;overflow:auto;font-size:12px;line-height:1.5;color:#efe9ff;margin-top:8px}
 @media(prefers-reduced-motion:reduce){.face{animation:none}.agent{transition:none}}
-/* v173: a imagem de fundo ganha vida — mesmos elementos da foto em movimento */
-#bg{position:absolute;inset:-2.5%;background-size:cover;background-position:center 38%;animation:breathe 16s ease-in-out infinite alternate;will-change:transform}
-@keyframes breathe{from{transform:scale(1.01) translate(0,0)}to{transform:scale(1.065) translate(-.9%,-1.3%)}}
-#lifeLayer{position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none}
-.life{position:absolute;pointer-events:none}
-.veh{background-size:cover;background-position:center;border-radius:42%;-webkit-mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 58%,transparent 98%);mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 58%,transparent 98%);filter:drop-shadow(0 6px 8px rgba(0,0,0,.55)) brightness(1.08);will-change:transform,opacity}
-.veh:after{content:"";position:absolute;inset:38% -55% 30% 72%;background:linear-gradient(90deg,rgba(255,233,168,.75),transparent);filter:blur(5px);border-radius:50%}
-@keyframes drivePurple{0%{transform:translate(0,0);opacity:0}6%{opacity:1}88%{opacity:1}100%{transform:translate(-72vw,17vh);opacity:0}}
-@keyframes driveWhite{0%{transform:translate(0,0);opacity:0}6%{opacity:1}88%{opacity:1}100%{transform:translate(78vw,11vh);opacity:0}}
-@keyframes driveBus{0%{transform:translate(0,0);opacity:0}6%{opacity:1}88%{opacity:1}100%{transform:translate(88vw,7vh);opacity:0}}
-@keyframes driveCurve{0%{transform:translate(0,0) rotate(4deg);opacity:0}6%{opacity:1}50%{transform:translate(16vw,13vh) rotate(10deg)}88%{opacity:1}100%{transform:translate(34vw,30vh) rotate(16deg);opacity:0}}
-@keyframes driveScooter{0%{transform:translate(0,0);opacity:0}6%{opacity:1}88%{opacity:1}100%{transform:translate(56vw,9vh);opacity:0}}
-.glow{width:38px;height:38px;margin:-19px;border-radius:50%;background:radial-gradient(circle,rgba(255,220,140,.95),rgba(255,190,80,.35) 45%,transparent 70%);animation:glowPulse 2.6s ease-in-out infinite alternate;mix-blend-mode:screen}
-@keyframes glowPulse{from{transform:scale(.65);opacity:.45}to{transform:scale(1.35);opacity:1}}
-.moonHalo{width:150px;height:150px;margin:-75px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,120,.55),rgba(255,190,90,.18) 45%,transparent 70%);animation:glowPulse 4.5s ease-in-out infinite alternate;mix-blend-mode:screen}
-.drop{width:7px;height:12px;border-radius:50%;background:linear-gradient(#fff,#9fd8ff);box-shadow:0 0 7px #bfe6ff;animation:jet 1.15s ease-in infinite}
-@keyframes jet{0%{transform:translate(0,0) scale(1);opacity:0}18%{opacity:1}55%{transform:translate(calc(var(--dx)*.55),-68px) scale(.9)}100%{transform:translate(var(--dx),6px) scale(.7);opacity:0}}
-.ripple{border:2px solid rgba(190,230,255,.8);border-radius:50%;animation:ripple 2.8s ease-out infinite}
-@keyframes ripple{from{transform:scale(.25);opacity:.95}to{transform:scale(1.6);opacity:0}}
-.shimmer{background:linear-gradient(100deg,transparent,rgba(190,225,255,.5),transparent);background-size:220% 100%;animation:shimmer 3.4s linear infinite;border-radius:50%;mix-blend-mode:screen}
-@keyframes shimmer{from{background-position:180% 0}to{background-position:-60% 0}}
-.fallStreak{background:repeating-linear-gradient(180deg,rgba(210,240,255,.75) 0 7px,transparent 7px 15px);filter:blur(1.2px);animation:falling .8s linear infinite;border-radius:40%;mix-blend-mode:screen}
-@keyframes falling{from{background-position:0 -30px}to{background-position:0 30px}}
-.petal{width:8px;height:6px;border-radius:70% 20% 70% 20%;opacity:.9;animation:petalFall linear infinite}
-@keyframes petalFall{0%{transform:translate(0,-4vh) rotate(0)}100%{transform:translate(-9vw,52vh) rotate(560deg);opacity:.15}}
-.steam{width:10px;height:26px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.85),transparent 70%);filter:blur(2px);animation:steamUp 2.4s ease-in infinite}
-@keyframes steamUp{0%{transform:translateY(0) scale(.7);opacity:0}30%{opacity:.9}100%{transform:translateY(-38px) translateX(7px) scale(1.5);opacity:0}}
-.blinkDot{width:9px;height:9px;margin:-4px;border-radius:50%;background:#7df9ff;box-shadow:0 0 12px #7df9ff;animation:blinkDot 1.4s steps(2) infinite}
-@keyframes blinkDot{50%{opacity:.15}}
-.agent{animation:walkSway 2.2s ease-in-out infinite alternate}
-@keyframes walkSway{0%{margin-left:-34px;margin-top:-34px}50%{margin-top:-40px}100%{margin-left:-18px;margin-top:-34px}}
-
-.trail{height:7px;border-radius:99px;background:linear-gradient(90deg,transparent,rgba(255,233,168,.95),rgba(237,75,255,.55),transparent);filter:blur(1.5px);mix-blend-mode:screen}
-.star{width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff;animation:blinkDot 1.8s ease-in-out infinite alternate}
-.cloud{height:54px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,205,235,.5),transparent 70%);filter:blur(7px);animation:cloudDrift 22s linear infinite}
-@keyframes cloudDrift{from{transform:translateX(-16vw)}to{transform:translateX(58vw)}}
-@media(prefers-reduced-motion:reduce){.cloud,.star{animation:none}}
-@media(prefers-reduced-motion:reduce){#bg,.veh,.glow,.moonHalo,.drop,.ripple,.shimmer,.fallStreak,.petal,.steam,.blinkDot,.agent{animation:none}}
-
+#bg{position:absolute;inset:0;background-size:cover;background-position:center 38%}
+@media(prefers-reduced-motion:reduce){.face{animation:none}.agent{transition:none}}
 </style></head><body>
-<section id="scene" aria-label="Cidade Lunexia viva"><div id="bg"></div><div id="lifeLayer" aria-hidden="true"></div>
+<section id="scene" aria-label="Cidade Lunexia viva"><div id="bg"></div>
 <button class="hotspot" id="hsWork" aria-label="Entrar na Empresa Lunexia"><b>🏢 Entrar na empresa</b></button>
 <button class="hotspot" id="hsHome" aria-label="Ir ao bairro das casas"><b>🏠 Bairro da equipe</b></button>
 <button class="hotspot" id="hsCafe" aria-label="Café Lunexia"><b>☕ Café</b></button>
@@ -93,14 +56,14 @@ button.alt{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4
 <div id="detail">Toque em alguém da equipe para ver necessidades, decisão, tarefa e humor.</div>
 <h2 style="margin-top:14px">👥 Equipe vivendo agora</h2><div id="team"></div>
 <h2 style="margin-top:14px">💬 Conversas e decisões</h2><div id="log"></div></section>
-<div id="toast">🌙 A imagem de fundo ganhou vida: veículos, fonte, luzes e árvores da própria foto em movimento: cada um decide conforme energia, fome, humor e trabalho. Toque em ▶ Começar o dia.</div>
+<div id="toast">🌙 Fundo limpo dos modelos: cada um decide conforme energia, fome, humor e trabalho. Toque em ▶ Começar o dia.</div>
 <nav class="controls">
 <button id="start">▶ Começar o dia</button><button class="alt" id="pause">⏸ Pausar</button><button class="alt" id="speed">⏩ Acelerar</button>
 <button class="alt" id="chat">💬 Conversa em dupla</button><button class="alt" id="decide">🧠 Decidir agora</button><button class="alt" id="help">🤝 Ajudar colega</button><button class="alt" id="missionBtn">🎯 Missão</button><button class="alt" id="missionsToggle">📋 Missões</button>
 <button class="alt" id="backCity" style="display:none">🏙️ Voltar à cidade</button>
 </nav>
-<div id="update"><a href="cidade.html">🏙️ Futurista</a><a href="cidade-viva.html">🌆 Viva</a><span>v174 · App v1.1</span><button id="upd" type="button">🔄 Atualizar agora</button></div>
-<script src="cidade-fundo-vivo.js"></script><script src="cidade-modelo1.js"></script><script src="cidade-escritorio.js"></script><script src="cidade-bairro.js"></script>
+<div id="update"><a href="cidade.html">🏙️ Futurista</a><a href="cidade-viva.html">🌆 Viva</a><span>v175 · App v1.1</span><button id="upd" type="button">🔄 Atualizar agora</button></div>
+<script src="cidade-modelo1.js"></script><script src="cidade-escritorio.js"></script><script src="cidade-bairro.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const views={city:{img:window.CIDADE_MODELO1,label:'🏙️ Cidade viva'},office:{img:window.CIDADE_ESCRITORIO,label:'🏢 Escritório Lunexia'},bairro:{img:window.CIDADE_BAIRRO,label:'🏠 Bairro da equipe'}};
@@ -163,7 +126,7 @@ function toast(t){$('toast').textContent=t}
 function log(t){const d=document.createElement('div');d.textContent=t;$('log').prepend(d);while($('log').children.length>30)$('log').lastChild.remove()}
 function hourNow(){return Math.floor(minutes/60)}
 function phaseNow(){const h=hourNow();return[...phases].reverse().find(x=>h>=x[0])||phases[0]}
-function setView(v){view=v;$('bg').style.backgroundImage=`url(${views[v].img})`;document.querySelectorAll('#lifeLayer>[data-view]').forEach(e=>e.style.display=e.dataset.view===v?'':'none');$('viewName').textContent=views[v].label;
+function setView(v){view=v;$('bg').style.backgroundImage=`url(${views[v].img})`;$('viewName').textContent=views[v].label;
  $('backCity').style.display=v==='city'?'none':'';
  for(const id of['hsWork','hsHome','hsCafe','hsPark'])$(id).style.display=v==='city'?'':'none';placeAll()}
 function placeAll(){agents.forEach((a,i)=>{const list=(spots[view]&&spots[view][a.zone])||spots[view].work;
@@ -258,57 +221,10 @@ $('hsCafe').onclick=()=>{agents.forEach(a=>a.zone='cafe');placeAll();toast('☕ 
 $('hsPark').onclick=()=>{agents.forEach(a=>a.zone='park');placeAll();toast('⛲ Praça da Lua: descanso, conversa e ar puro.')};
 $('backCity').onclick=()=>{setView('city');toast('🏙️ Voltou à cidade Modelo 1.')};
 
-/* v173 fundo vivo: veículos recortados da própria imagem, fonte, luzes, árvores e lua em movimento */
-(function(){
- const L=$('lifeLayer'),F=window.CIDADE_FUNDO_VIVO||{};
- const mk=(view,cls,x,y,w,h,extra)=>{const e=document.createElement('div');e.className='life '+cls;e.dataset.view=view;
-  e.style.left=x+'%';e.style.top=y+'%';if(w)e.style.width=w+'px';if(h)e.style.height=h+'px';
-  if(extra)Object.assign(e.style,extra);L.appendChild(e);return e};
- const veh=(view,key,x,y,w,h,anim,dur,delay)=>{const e=mk(view,'veh',x,y,w,h);
-  e.style.backgroundImage=`url(${F[key]})`;e.style.animation=`${anim} ${dur}s linear ${delay}s infinite`;return e};
- const glows=(view,pts)=>pts.forEach((p,i)=>{const e=mk(view,'glow',p[0],p[1]);e.style.animationDelay=(-i*.37)+'s'});
- const fountain=(view,x,y,scale)=>{for(let i=0;i<16;i++){const d=mk(view,'drop',x,y);
-   d.style.setProperty('--dx',((i-7.5)*7*scale)+'px');d.style.animationDelay=(-i*.07)+'s'}
-  for(let i=0;i<3;i++){const r=mk(view,'ripple',x,y+2.2,86*scale,26*scale);
-   r.style.marginLeft=(-43*scale)+'px';r.style.animationDelay=(-i*.9)+'s'}};
- const petals=(view,n)=>{const colors=['#d9a7ff','#b79cff','#8fe3a8','#ffd6f2'];
-  for(let i=0;i<n;i++){const p=mk(view,'petal',12+Math.random()*80,8+Math.random()*46);
-   p.style.background=colors[i%4];p.style.animationDuration=(6+Math.random()*6)+'s';p.style.animationDelay=(-Math.random()*9)+'s'}};
- /* Modelo 1 — cidade */
- veh('city','carroRoxo',80,50,96,68,'drivePurple',9,-3);
- veh('city','carroBranco',2,70,112,74,'driveWhite',10,-5);
- veh('city','onibusCidade',-14,82,158,102,'driveBus',13,-7);
- mk('city','moonHalo',68,6.5);fountain('city',57,46.5,1);
- mk('city','shimmer',48,40,190,54);mk('city','shimmer',58,44,150,40).style.animationDelay='-1.7s';
- glows('city',[[30,18],[38,24],[26,30],[64,24],[70,30],[14,44],[84,40],[72,66],[90,72],[36,42],[58,58],[30,64],[82,84],[46,20],[20,52]]);
- petals('city',26);
- /* Modelo 2 — escritório */
- mk('office','moonHalo',64,6);
- glows('office',[[28,13],[42,15],[78,27],[88,30],[20,66],[80,50],[36,36],[66,62],[14,24],[58,18]]);
- [[30,88],[55,82],[66,84],[42,58]].forEach((p,i)=>{const e=mk('office','steam',p[0],p[1]);e.style.animationDelay=(-i*.6)+'s'});
- mk('office','blinkDot',61,20);mk('office','blinkDot',17,76).style.animationDelay='-.7s';
- petals('office',7);
- /* Modelo 3 — bairro */
- veh('bairro','carroBairro',26,42,90,62,'driveCurve',10,-4);
- veh('bairro','onibusBairro',12,50,116,106,'driveCurve',12,-6);
- veh('bairro','patinete',30,76,80,50,'driveScooter',8,-2);
- mk('bairro','moonHalo',80,10);fountain('bairro',57,35,.85);
- mk('bairro','fallStreak',37,17,16,64);mk('bairro','fallStreak',55,17,16,64).style.animationDelay='-.4s';
- mk('bairro','shimmer',52,28,170,46);
- glows('bairro',[[18,52],[88,34],[74,56],[92,62],[14,80],[46,42],[60,72],[84,90],[34,24],[66,20],[24,64],[80,44]]);
- petals('bairro',28);
- /* v174 vida real visivel: rastros de luz, estrelas e nuvens da propria cena */
- [['city',8,72,'driveWhite',10,-5],['city',64,55,'drivePurple',9,-3],['bairro',20,58,'driveCurve',12,-6]].forEach(t=>{
-  const e=mk(t[0],'trail',t[1],t[2],150,7);e.style.animation=`${t[3]} ${t[4]}s linear ${t[5]}s infinite`});
- ['city','bairro'].forEach(v=>{for(let i=0;i<22;i++){const e=mk(v,'star',4+Math.random()*92,2+Math.random()*15);
-  e.style.animationDelay=(-Math.random()*2)+'s'}
-  for(let i=0;i<3;i++){const e=mk(v,'cloud',6+i*26,3+i*4,190,54);e.style.animationDelay=(-i*7)+'s'}});
-
-})();
 agents.forEach(decide);setView('city');render();
 log('🌙 Vida ligada: cada funcionário decide conforme energia, fome, social, humor e foco.');
 </script>
-<script>(function(){var V=174;function go(v){location.replace(location.pathname+'?v='+v+'&t='+Date.now())}
+<script>(function(){var V=175;function go(v){location.replace(location.pathname+'?v='+v+'&t='+Date.now())}
 function check(){fetch('cidade-updates.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d&&d.contentVersion>V)go(d.contentVersion)}).catch(()=>{})}
 document.getElementById('upd').onclick=function(){this.textContent='Atualizando…';fetch('cidade-updates.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{const done=()=>go((d&&d.contentVersion)||V);if(window.caches)caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).then(done,done);else done()}).catch(()=>location.reload())};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v='+V,{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
