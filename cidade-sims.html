@@ -1,0 +1,135 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Cidade Lunexia — Modo Vida</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0b0620;color:#fff;overflow:hidden}
+#top{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;gap:6px;align-items:center;padding:8px;background:linear-gradient(180deg,rgba(11,6,32,.92),transparent)}
+#top b{font-size:15px;margin-right:auto}.pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:7px 10px;font-weight:800;font-size:12px}
+button{cursor:pointer}button.on{background:linear-gradient(135deg,#7c3aed,#ed4bff)}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#panel{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:6;background:rgba(16,8,43,.92);border:1px solid rgba(237,75,255,.45);border-radius:20px;padding:10px;backdrop-filter:blur(12px)}
+#who{display:flex;align-items:center;gap:8px}#face{font-size:30px}#who b{font-size:16px}#mood{opacity:.85;font-size:12px}
+#needs{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin:8px 0;font-size:11px}.bar{height:7px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#facc15)}
+#acts{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}#acts button{white-space:nowrap}
+#queue{font-size:12px;opacity:.92;margin-top:6px;min-height:16px}
+#build{display:none;gap:6px;overflow-x:auto;margin-top:6px}#build button{white-space:nowrap}
+a{color:#fff;text-decoration:none}
+</style></head><body>
+<canvas id="cv"></canvas>
+<div id="top"><b>🌙 Cidade Lunexia · Modo Vida</b><span class="pill" id="clock">07:00</span><span class="pill" id="money">§ 1.250</span>
+<button class="pill" id="pause">⏸</button><button class="pill" id="fast">▶▶</button><button class="pill" id="buildBtn">🔨 Construir</button></div>
+<div id="panel"><div id="who"><span id="face">👩🏽</span><div><b id="name">Amanda 👑</b><div id="mood">Chefe · feliz</div></div>
+<span style="margin-left:auto" class="pill">v177 · App v1.1</span><button class="pill" id="upd">🔄 Atualizar agora</button></div>
+<div id="needs"></div>
+<div id="acts">
+<button class="pill" data-act="trabalhar">💼 Trabalhar</button><button class="pill" data-act="comer">🍽️ Comer</button>
+<button class="pill" data-act="dormir">😴 Dormir</button><button class="pill" data-act="conversar">💬 Conversar</button>
+<button class="pill" data-act="brincar">🎮 Diversão</button><button class="pill" data-act="banho">🚿 Banho</button>
+<button class="pill" data-act="praca">🌳 Praça</button><button class="pill" data-act="casa">🏠 Casa</button></div>
+<div id="build">
+<button class="pill" data-build="sofa">🛋️ Sofá §120</button><button class="pill" data-build="planta">🪴 Planta §40</button>
+<button class="pill" data-build="mesa">🪑 Mesa §80</button><button class="pill" data-build="tv">📺 TV §200</button>
+<button class="pill" data-build="arvore">🌳 Árvore §60</button><span class="pill">toque num lote pra colocar</span></div>
+<div id="queue">Fila: livre · toque num morador ou lote · arraste pra mover a câmera</div>
+<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><a class="pill" href="cidade.html">🏙️ Futurista</a><a class="pill" href="cidade-viva.html">🌆 Viva</a><a class="pill" href="cidade-vida-trabalho.html">💜 Vida + Trabalho</a></div>
+</div>
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');let W,H,DPR=1;
+function rs(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',rs);rs();
+const TW=64,TH=32;let cam={x:0,y:90},drag=null,moved=false;
+const iso=(x,y)=>({x:W/2+cam.x+(x-y)*TW/2,y:cam.y+(x+y)*TH/2});
+const lots=[
+ {id:'empresa',name:'🏢 Empresa Lunexia',x:1,y:1,w:4,h:3,c:'#312e81',roof:'#7c3aed',icon:'🏢'},
+ {id:'casa1',name:'🏠 Casa Amanda',x:7,y:1,w:3,h:3,c:'#581c87',roof:'#ed4bff',icon:'🏠'},
+ {id:'casa2',name:'🏡 Casa da Equipe',x:1,y:6,w:3,h:3,c:'#164e63',roof:'#22d3ee',icon:'🏡'},
+ {id:'praca',name:'🌳 Praça da Lua',x:6,y:6,w:4,h:3,c:'#14532d',roof:'#facc15',icon:'🌙'},
+ {id:'cafe',name:'☕ Café',x:11,y:4,w:3,h:3,c:'#713f12',roof:'#f59e0b',icon:'☕'}];
+const spots={empresa:[3,2.5],casa1:[8.5,2.5],casa2:[2.5,7.5],praca:[8,7.5],cafe:[12.5,5.5]};
+const people=[
+ ['Amanda 👑','👩🏽','Chefe','#f59e0b',8.5,3],['Lunia 🌙','👩🏻','Gerente','#a855f7',3,3],
+ ['Marina','👩🏾','Produto','#22c55e',2.5,7],['Rafael','👨🏽','Engenharia','#38bdf8',4,2],
+ ['Beatriz','👩🏼','Design','#fb7185',8,8],['Omar','👨🏾','Parcerias','#facc15',12,5],
+ ['Aisha','👩🏿','Growth','#34d399',7,7],['Diego','👨🏻','Suporte','#f97316',2,8]
+].map((p,i)=>({name:p[0],face:p[1],job:p[2],color:p[3],x:p[4],y:p[5],tx:p[4],ty:p[5],
+ needs:{Fome:70-i*3,Energia:75, Diversão:60,Social:55,Higiene:80,Bexiga:70},queue:[],act:'livre',t:0,rel:50,gesture:'',phase:Math.random()*6}));
+let sel=people[0],money=1250,mins=7*60,speed=1,paused=false,buildMode=null,objects=JSON.parse(localStorage.getItem('cidade-sims-objetos')||'[]');
+const $=id=>document.getElementById(id);
+function say(s){$('queue').textContent=s}
+function go(p,lot,act){const s=spots[lot];p.tx=s[0]+(Math.random()-.5)*1.4;p.ty=s[1]+(Math.random()-.5)*1.2;p.act=act;p.t=0}
+function enqueue(p,act){p.queue.push(act);say('Fila de '+p.name+': '+p.queue.join(' → '));if(p.act==='livre')next(p)}
+function next(p){const a=p.queue.shift();if(!a){p.act='livre';return}
+ if(a==='trabalhar')go(p,'empresa','trabalhando 💼');else if(a==='comer')go(p,'cafe','comendo 🍽️');
+ else if(a==='dormir')go(p,p===people[0]?'casa1':'casa2','dormindo 😴');else if(a==='praca')go(p,'praca','na praça 🌳');
+ else if(a==='casa')go(p,p===people[0]?'casa1':'casa2','em casa 🏠');else if(a==='brincar')go(p,'praca','se divertindo 🎮');
+ else if(a==='banho')go(p,p===people[0]?'casa1':'casa2','banho 🚿');
+ else if(a==='conversar'){const o=people.find(q=>q!==p&&q.act!=='dormindo 😴')||people[1];p.tx=o.x+.7;p.ty=o.y;p.act='conversando 💬';p.partner=o;o.gesture='💬';p.rel=Math.min(100,p.rel+4)}
+ p.t=0}
+function autonomy(p){if(p.queue.length||p.act!=='livre')return;const n=p.needs,h=mins/60;
+ if(n.Fome<35)enqueue(p,'comer');else if(n.Energia<30||h>=22)enqueue(p,'dormir');
+ else if(n.Higiene<35)enqueue(p,'banho');else if(n.Social<35)enqueue(p,'conversar');
+ else if(h>=8&&h<17&&Math.random()<.7)enqueue(p,'trabalhar');else if(n['Diversão']<40)enqueue(p,'brincar')}
+function tick(dt){if(paused)return;mins+=dt*speed*2;if(mins>=1440)mins-=1440;
+ $('clock').textContent=String(Math.floor(mins/60)).padStart(2,'0')+':'+String(Math.floor(mins%60)).padStart(2,'0');
+ $('money').textContent='§ '+money.toLocaleString('pt-BR');
+ people.forEach(p=>{const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);
+  if(d>.08){p.x+=dx/d*dt*speed*1.6;p.y+=dy/d*dt*speed*1.6;p.phase+=dt*10}
+  else if(p.act!=='livre'){p.t+=dt*speed;const n=p.needs;
+   if(p.act.startsWith('comendo'))n.Fome=Math.min(100,n.Fome+dt*8);
+   if(p.act.startsWith('dormindo'))n.Energia=Math.min(100,n.Energia+dt*7);
+   if(p.act.startsWith('banho'))n.Higiene=Math.min(100,n.Higiene+dt*10);
+   if(p.act.startsWith('conversando')){n.Social=Math.min(100,n.Social+dt*8);p.gesture=['💬','😂','👋','❤️'][Math.floor(p.t)%4]}
+   if(p.act.startsWith('se divertindo'))n['Diversão']=Math.min(100,n['Diversão']+dt*8);
+   if(p.act.startsWith('trabalhando')&&p.t>6){money+=25;p.gesture='✅'}
+   if(p.t>7){p.act='livre';p.gesture='';next(p)}}
+  Object.keys(p.needs).forEach(k=>p.needs[k]=Math.max(0,p.needs[k]-dt*speed*.35));
+  if(Math.random()<dt*.08)autonomy(p)});
+ renderPanel()}
+function diamond(x,y,w,h,fill){const a=iso(x,y),b=iso(x+w,y),c=iso(x+w,y+h),d=iso(x,y+h);
+ ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle='rgba(255,255,255,.18)';ctx.stroke()}
+function box(l){diamond(l.x,l.y,l.w,l.h,'#1e1b4b');const hgt=l.id==='praca'?8:54;
+ const p1=iso(l.x,l.y+l.h),p2=iso(l.x+l.w,l.y+l.h),p3=iso(l.x+l.w,l.y);
+ ctx.fillStyle=l.c;ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.lineTo(p2.x,p2.y-hgt);ctx.lineTo(p1.x,p1.y-hgt);ctx.closePath();ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.14)';ctx.beginPath();ctx.moveTo(p2.x,p2.y);ctx.lineTo(p3.x,p3.y);ctx.lineTo(p3.x,p3.y-hgt);ctx.lineTo(p2.x,p2.y-hgt);ctx.closePath();ctx.fill();
+ diamond(l.x,l.y,l.w,l.h,l.roof);ctx.save();ctx.translate(0,-hgt);diamond(l.x,l.y,l.w,l.h,l.roof);ctx.restore();
+ for(let i=0;i<6;i++){ctx.fillStyle=mins>1080||mins<360?'#fde68a':'rgba(255,255,255,.55)';
+  ctx.fillRect(p1.x+18+i*((p2.x-p1.x-36)/5),p1.y-hgt+14+(i%2)*18,9,12)}
+ const c=iso(l.x+l.w/2,l.y+l.h/2);ctx.font='26px system-ui';ctx.textAlign='center';ctx.fillText(l.icon,c.x,c.y-hgt-8);
+ ctx.font='800 12px system-ui';ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=5;ctx.fillText(l.name,c.x,c.y-hgt+8);ctx.shadowBlur=0}
+function draw(){const night=mins>1080||mins<360;const g=ctx.createLinearGradient(0,0,0,H);
+ g.addColorStop(0,night?'#120826':'#312e81');g.addColorStop(1,night?'#1e1b4b':'#7c3aed');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.font='42px system-ui';ctx.fillText('🌙',W-70,86);
+ for(let x=0;x<15;x++)for(let y=0;y<11;y++)diamond(x,y,1,1,(x+y)%2?'#166534':'#15803d');
+ lots.slice().sort((a,b)=>a.x+a.y-b.x-b.y).forEach(box);
+ objects.forEach(o=>{const p=iso(o.x,o.y);ctx.font='28px system-ui';ctx.textAlign='center';ctx.fillText(o.icon,p.x,p.y)});
+ people.slice().sort((a,b)=>a.x+a.y-b.x-b.y).forEach(p=>{const s=iso(p.x,p.y),bob=Math.sin(p.phase)*2;
+  ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(s.x,s.y+4,16,6,0,0,7);ctx.fill();
+  if(p===sel){ctx.strokeStyle='#facc15';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(s.x,s.y+4,22,9,0,0,7);ctx.stroke()}
+  ctx.fillStyle=p.color;ctx.beginPath();ctx.roundRect(s.x-11,s.y-34+bob,22,30,9);ctx.fill();
+  ctx.font='24px system-ui';ctx.textAlign='center';ctx.fillText(p.face,s.x,s.y-36+bob);
+  if(p.gesture)ctx.fillText(p.gesture,s.x+24,s.y-52+bob);
+  ctx.font='800 11px system-ui';ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=4;
+  ctx.fillText(p.name,s.x,s.y+18);ctx.font='10px system-ui';ctx.fillText(p.act,s.x,s.y+31);ctx.shadowBlur=0})}
+function renderPanel(){$('face').textContent=sel.face;$('name').textContent=sel.name;
+ const avg=Object.values(sel.needs).reduce((a,b)=>a+b,0)/6;
+ $('mood').textContent=sel.job+' · '+(avg>65?'feliz 😊':avg>40?'ok 🙂':'precisa de cuidado 🥺')+' · relação '+Math.round(sel.rel)+' ❤️ · '+sel.act;
+ $('needs').innerHTML=Object.entries(sel.needs).map(([k,v])=>'<div>'+k+'<div class="bar"><i style="width:'+v+'%"></i></div></div>').join('')}
+let last=performance.now();function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;tick(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>enqueue(sel,b.dataset.act));
+$('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'▶':'⏸'};
+$('fast').onclick=e=>{speed=speed===1?3:1;e.target.classList.toggle('on',speed>1)};
+$('buildBtn').onclick=e=>{const b=$('build');const open=b.style.display!=='flex';b.style.display=open?'flex':'none';e.target.classList.toggle('on',open);say(open?'Modo construir: escolha um item e toque num lote':'Modo morar')};
+const prices={sofa:[120,'🛋️'],planta:[40,'🪴'],mesa:[80,'🪑'],tv:[200,'📺'],arvore:[60,'🌳']};
+document.querySelectorAll('[data-build]').forEach(b=>b.onclick=()=>{buildMode=b.dataset.build;say('Colocar '+b.textContent+' — toque num lote')});
+function pick(mx,my){let best=null,bd=55;people.forEach(p=>{const s=iso(p.x,p.y),d=Math.hypot(mx-s.x,my-(s.y-25));if(d<bd){bd=d;best=p}});
+ if(best){sel=best;renderPanel();say(sel.name+' selecionado · '+sel.act);return}
+ let bl=null;lots.forEach(l=>{const c=iso(l.x+l.w/2,l.y+l.h/2);if(Math.abs(mx-c.x)<110&&Math.abs(my-c.y)<75)bl=l});
+ if(bl&&buildMode){const[price,icon]=prices[buildMode];
+  if(money<price){say('Sem § suficiente 🥺');return}money-=price;
+  objects.push({x:bl.x+Math.random()*bl.w,y:bl.y+Math.random()*bl.h,icon});
+  localStorage.setItem('cidade-sims-objetos',JSON.stringify(objects));say(icon+' colocado em '+bl.name+' · § '+money);buildMode=null;return}
+ if(bl){say(bl.name+' · mandando '+sel.name+' pra lá');go(sel,bl.id,'indo pra '+bl.name)}}
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y};moved=false});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(Math.hypot(dx,dy)>6)moved=true;cam.x=drag.cx+dx;cam.y=drag.cy+dy});
+cv.addEventListener('pointerup',e=>{if(!moved)pick(e.clientX,e.clientY);drag=null});
+$('upd').onclick=async()=>{say('Atualizando…');try{const r=await fetch('cidade-updates.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();
+ if(j.contentVersion>177){if('caches'in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}location.reload()}else say('Já está na v177 ✨')}catch(e){location.reload()}};
+setInterval(()=>$('upd').click(),60000);renderPanel();
+</script></body></html>
