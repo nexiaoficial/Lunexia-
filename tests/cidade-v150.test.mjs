@@ -1,14 +1,10 @@
 import assert from 'node:assert';import fs from 'node:fs';
 const r=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
-const c=r('cidade-lunexia.js');
-assert.ok(c.includes('Modelo 2 elite'));
-assert.ok(c.includes("name==='Produto'")&&c.includes('#ffd95e'));
-assert.ok(c.includes("name==='Dados'")&&c.includes('heliporto')||c.includes("'H'"));
-assert.ok(r('cidade.html').includes('cidade-modelo2.js?v=159'));
-assert.ok(!r('app.html').includes('cidade-lunexia'));
-assert.ok(!r('index.html').includes('cidade-lunexia'));
-assert.ok(!r('gestao/equipe/index.html').includes('cidade-lunexia'));
-assert.ok(!r('gestao/orcamentos/index.html').includes('cidade-lunexia'));
-assert.equal(JSON.parse(r('version.json')).version,159);
-assert.equal(JSON.parse(r('gestao-updates.json')).apps.equipe.contentVersion,14);
-console.log('cidade-v150: Modelo 2 elite OK');
+const c=r('cidade.html');
+assert.ok(c.includes('cidade-modelo2.js?v=160')&&c.includes('CIDADE_MODELO2'));
+assert.ok(c.includes('object-fit:cover')&&c.includes('100dvh'));
+for(const proibido of ['Atualizar agora','missao','agente','plaquinha','HUD','hud','confete','button','<h1'])
+  assert.ok(!c.toLowerCase().includes(proibido.toLowerCase()),'nao devia ter '+proibido);
+assert.equal(JSON.parse(r('version.json')).version,160);
+assert.equal(JSON.parse(r('cidade-updates.json')).contentVersion,160);
+console.log('cidade-v160: somente imagem Modelo 2 OK');

@@ -1,10 +1,10 @@
 import assert from 'node:assert';import fs from 'node:fs';
 const r=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
 const c=r('cidade.html');
-assert.ok(c.includes('Cidade v159'));
-for(const trecho of ['PREDIO_EQUIPE','PORTAS','portaDe','dentroDe','entrarTrabalhar','sairConcluido','st-aguardando','Aguardando na porta','Na mesa:','Saindo pra calçada','Erro! Preciso de ajuda','class="pontos"','poste','rua4','rua5','--nomeEscala','data-camera="escritorio"','EQUIPE_FOTO','cidade-modelo2.js?v=159'])
- assert.ok(c.includes(trecho),'faltou '+trecho);
-assert.equal(JSON.parse(r('version.json')).version,159);
-assert.equal(JSON.parse(r('cidade-updates.json')).contentVersion,159);
-assert.ok(!r('app.html').includes('cidade-modelo2')&&!r('index.html').includes('cidade-modelo2'));
-console.log('cidade-v158: vídeo revisto adaptado Lunexia OK');
+assert.ok(c.includes('cidade-modelo2.js?v=160')&&c.includes('CIDADE_MODELO2'));
+assert.ok(c.includes('object-fit:cover')&&c.includes('100dvh'));
+for(const proibido of ['Atualizar agora','missao','agente','plaquinha','HUD','hud','confete','button','<h1'])
+  assert.ok(!c.toLowerCase().includes(proibido.toLowerCase()),'nao devia ter '+proibido);
+assert.equal(JSON.parse(r('version.json')).version,160);
+assert.equal(JSON.parse(r('cidade-updates.json')).contentVersion,160);
+console.log('cidade-v160: somente imagem Modelo 2 OK');
