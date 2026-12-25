@@ -1,0 +1,11 @@
+import assert from 'node:assert';import fs from 'node:fs';
+const r=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
+const c=r('cidade.html');
+assert.ok(c.includes('Cidade Lunexia — Jogo'));
+assert.ok(c.includes('Amanda')&&c.includes('chefe')&&c.includes('Lunia')&&c.includes('gerente'));
+assert.ok(c.includes('cidade-lunexia.js?v=152')&&c.includes('cidade-lunexia.css?v=152'));
+assert.ok(c.includes('cidadeLunexiaJogo.v1')&&c.includes('localStorage'));
+assert.ok(c.includes('Missões de hoje')&&c.includes('moedas')&&c.includes('estrelas'));
+assert.ok(r('sw.js').includes("'cidade.html'"));
+assert.equal(JSON.parse(r('version.json')).version,152);
+console.log('cidade-jogo: site próprio do jogo OK');

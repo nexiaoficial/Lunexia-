@@ -1,4 +1,4 @@
-/* v151 correções teste Jack — Novo projeto, módulos, slides, poster.
+/* v152 correções teste Jack — Novo projeto, módulos, slides, poster.
    Sem varredura periódica do DOM inteiro (a v149 rodava a cada 3s). */
 (function(){
 'use strict';

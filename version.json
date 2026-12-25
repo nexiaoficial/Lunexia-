@@ -1,8 +1,8 @@
 {
   "product": "Lunexia",
-  "version": 151,
-  "cache": "lunexia-v151",
+  "version": 152,
+  "cache": "lunexia-v152",
   "minAndroidShell": "2.0",
   "androidShell": "2.0",
-  "note": "Integração pacote Jack amplo + Cidade Modelo 2 elite preservada."
+  "note": "Cidade Lunexia ganha site próprio do jogo em cidade.html."
 }

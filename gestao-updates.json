@@ -5,20 +5,20 @@
     "equipe": {
       "versionCode": 27,
       "versionName": "2.7",
-      "contentVersion": 12,
+      "contentVersion": 13,
       "contentUrl": "https://lunexia.pages.dev/gestao/equipe/",
-      "contentHash": "8b8a7a3d57ee2a186fb6831462c6facdc81385dca9b634a7658d4919e705e1ba",
+      "contentHash": "2a5d9fb94757ea4d2f5f6af31ba855779b32655ab1e6426f17edb560104cb4f1",
       "downloadUrl": "https://muse.ai/files/1588312574358297/2198758327507779/upv92nbakqe7knlqxaxbmyht/Equipe-Lunexia-v2.7.apk",
-      "notes": "v151 pacote Jack + Cidade elite 🏙️ Atualizar agora."
+      "notes": "v152 Cidade jogo em site próprio cidade.html 🏙️ Atualizar agora."
     },
     "orcamentos": {
       "versionCode": 25,
       "versionName": "2.5",
-      "contentVersion": 12,
+      "contentVersion": 13,
       "contentUrl": "https://lunexia.pages.dev/gestao/orcamentos/",
-      "contentHash": "92fc80be7b6162e0eaf122c5567042f4b7dbf9f3e02c12fce0c1b1229e2e5667",
+      "contentHash": "8e8da006939031060d204ab4c7d0087be2766ed187e794d21111afd7d42a17fb",
       "downloadUrl": "https://muse.ai/files/1588312574358297/1836400280985873/pyhmfwl0u86cy6q5c1tim7ao/Orcamentos-Lunexia-v2.5.apk",
-      "notes": "v151 pacote Jack + Cidade elite 🏙️ Atualizar agora."
+      "notes": "v152 Cidade jogo em site próprio cidade.html 🏙️ Atualizar agora."
     }
   }
 }
