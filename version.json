@@ -1,8 +1,8 @@
 {
   "product": "Lunexia",
-  "version": 150,
-  "cache": "lunexia-v150",
+  "version": 151,
+  "cache": "lunexia-v151",
   "minAndroidShell": "2.0",
   "androidShell": "2.0",
-  "note": "Cidade Lunexia Modelo 2 elite: torres de vidro, heliportos, solar, neon."
+  "note": "Integração pacote Jack amplo + Cidade Modelo 2 elite preservada."
 }

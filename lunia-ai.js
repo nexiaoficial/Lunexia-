@@ -126,6 +126,7 @@ function cleanTopic(q){
   s=s.replace(/\b(com fotos?|com imagens|com tudo|with photos?|with images|con fotos|con imagenes|bem completo|completo|completa)\b/gi,'');
   s=s.replace(/\b(para o trabalho|para trabalho|para a faculdade|para faculdade|para a escola|para escola|for college|for school|para la universidad|para la escuela|para criancas|para crianças|for kids|para ninos|para niños)\b/gi,'');
   s=s.replace(/\b(em formato abnt|nas normas da abnt|abnt|formal|profissional|curto|curta|longo|longa|detalhado|detalhada)\b/gi,'');
+  s=s.replace(/^chamad[oa]\s+/i,'');
   s=s.replace(/\s+/g,' ').replace(/^[,.\-–—:; ]+|[,.\-–—:; ]+$/g,'');
   /* especificação não é tema: corta 'com ...' / ': ...' descritivo */
   if(s.length>34){var cut=s.split(/\s+com\s+|\s*:\s*/i)[0];if(cut.trim().length>=8)s=cut.trim()}
@@ -176,6 +177,27 @@ function shortTitle(topic,format,prompt,lang){
   out=(out||t.slice(0,46)).replace(/\s+(e|de|da|do|das|dos|para|pra|com|a|o|as|os|and|of|for|with|the|y|con|la|el)$/i,'');
   return cap(out);
 }
+
+/* Pedido simples com título/conteúdo dados pela pessoa: respeitar literal,
+   sem pesquisar nem encher de texto genérico (correção Jack v150). */
+function explicitTitle(q){
+  var m=/\b(?:chamad[oa]|titulad[oa]|nomead[oa]|named|called|titulad[oa]|llamad[oa])\s+["“”']?(.+?)(?=\s+com\s+(?:um\s+|uma\s+|o\s+|a\s+)?(?:texto|lista|itens?|conte[uú]do)\b|\s*[:\-–—]\s|\s+para\b|$)/i.exec(String(q||''));
+  if(!m)return '';
+  var t=m[1].replace(/["“”'.]+$/,'').replace(/\s+/g,' ').trim();
+  return t.length>=2&&t.length<=80?cap(t):'';
+}
+function userContent(q){
+  var s=String(q||'');
+  var m=/\bcom\s+(?:o\s+|a\s+)?(?:texto|conte[uú]do)\s*:\s*(.+)$/i.exec(s)
+      ||/\bcom\s+(?:uma\s+)?lista(?:\s+(?:curta|simples))?\s*:\s*(.+)$/i.exec(s)
+      ||/\b(?:lista|itens|tarefas?|items?)\s*:\s*(.+)$/i.exec(s);
+  if(!m)return null;
+  var raw=m[1].replace(/[.!?]+$/,'').trim();
+  if(!raw)return null;
+  var isList=/lista|itens|tarefas?|items?/i.test(m[0])||/,|;/.test(raw);
+  var items=isList?raw.split(/\s*[,;]\s*|\s+e\s+(?=[A-Za-zÀ-ÿ])/).map(function(x){return cap(x.trim())}).filter(Boolean):[];
+  return {text:raw,items:items.length>1?items:[]};
+}
 function parseIntent(prompt,langOverride){
   var q=String(prompt||'').trim(),n=norm(q),lang=langOverride||detectPromptLang(q,currentLang());
   var edit=detectEdit(q);
@@ -184,8 +206,11 @@ function parseIntent(prompt,langOverride){
   var tone=/formal|academico|acadêmico|abnt/.test(n)?'formal':/divertido|engracado|engraçado|fun|divertido/.test(n)?'fun':/profissional|professional|profesional/.test(n)?'professional':'clear';
   var size=/curto|curta|breve|short|breve|resumid/.test(n)?'short':/longo|longa|detalhado|detalhada|completo|completa|aprofundado|long|detailed|complete/.test(n)?'long':'medium';
   var wantsImages=/foto|imagem|photo|image|imagen|com tudo/.test(n)||true;
-  var topic=cleanTopic(q);
-  return {prompt:q,lang:lang,edit:edit,formats:formats.length?formats:['doc'],format:formats[0]||'doc',topic:topic,title:shortTitle(topic,formats[0]||'doc',q,lang),audience:audience,tone:tone,size:size,abnt:/abnt/.test(n),wantsImages:wantsImages,compound:formats.length>1};
+  var givenTitle=explicitTitle(q),given=userContent(q);
+  var topic=givenTitle||cleanTopic(q);
+  if(!givenTitle&&given&&formats[0]==='tasks')topic=lang==='en'?'Task list':lang==='es'?'Lista de tareas':'Lista de tarefas';
+  var simpleLocal=!!(givenTitle||given||(/\bsimples\b|\bsimple\b/.test(n)&&given));
+  return {prompt:q,lang:lang,edit:edit,formats:formats.length?formats:['doc'],format:formats[0]||'doc',topic:topic,title:givenTitle||shortTitle(topic,formats[0]||'doc',q,lang),givenTitle:givenTitle,userText:given?given.text:'',userItems:given?given.items:[],simpleLocal:simpleLocal,audience:audience,tone:tone,size:given?'short':size,abnt:/abnt/.test(n),wantsImages:wantsImages,compound:formats.length>1};
 }
 function searchQueries(topic){
   var t=topic,qs=[t];
@@ -414,6 +439,10 @@ function buildProposal(intent){
    +'<h2>Condições e próximos passos</h2><p>Esta proposta vale por 15 dias. Para aceitar, responda confirmando o plano escolhido e agendamos o início. Qualquer dúvida, estamos à disposição. 🌙</p>';
 }
 function buildDocument(intent,researchData){
+  if(intent.userItems&&intent.userItems.length)
+    return '<h1>'+esc(intent.title)+'</h1><ul>'+intent.userItems.map(function(i){return '<li>'+esc(i)+'</li>'}).join('')+'</ul>';
+  if(intent.userText)
+    return '<h1>'+esc(intent.title)+'</h1>'+intent.userText.split(/\n+/).map(function(par){return '<p>'+esc(par)+'</p>'}).join('');
   if(isResume(intent))return buildResume(intent);
   if(isBusinessProposal(intent))return buildProposal(intent);
   var lang=intent.lang,L=S(lang),secs=bestSections(researchData,intent.size);
@@ -446,6 +475,10 @@ function buildDocument(intent,researchData){
 }
 function bulletsFrom(text,max){return sentences(text,max||4).map(function(s){return s.length>180?s.slice(0,177)+'…':s})}
 function buildSlides(intent,researchData){
+  if(intent.userItems&&intent.userItems.length)
+    return ['<h1>'+esc(intent.title)+'</h1>','<h2>'+esc(intent.title)+'</h2><ul>'+intent.userItems.map(function(i){return '<li>'+esc(i)+'</li>'}).join('')+'</ul>','<h1>'+esc(S(intent.lang).thanks)+'</h1><p>Lunexia 🌙</p>'];
+  if(intent.userText)
+    return ['<h1>'+esc(intent.title)+'</h1><p>'+esc(intent.userText)+'</p>','<h1>'+esc(S(intent.lang).thanks)+'</h1><p>Lunexia 🌙</p>'];
   var lang=intent.lang,L=S(lang),secs=bestSections(researchData,intent.size==='short'?'short':'medium');
   var slides=[];
   slides.push('<h1>'+esc(intent.title)+'</h1><p>'+esc(introParagraph(intent,researchData).slice(0,260))+'</p>'+(researchData.images[0]?'<img src="'+esc(researchData.images[0].src)+'" alt="'+esc(researchData.images[0].caption||'')+'" style="max-width:70%;max-height:46%;border-radius:14px">':''));
@@ -542,7 +575,18 @@ function buildSheet(intent,researchData){
 }
 function buildSuiteData(intent,researchData){
   var lang=intent.lang,L=S(lang),secs=bestSections(researchData,'medium');
-  var intro=introParagraph(intent,researchData);
+  var hasResearch=!!(researchData&&(researchData.pages||[]).length);
+  var intro=hasResearch?introParagraph(intent,researchData)
+    :(lang==='en'?'About '+intent.topic+'.':lang==='es'?'Sobre '+intent.topic+'.':'Sobre '+intent.topic+'.');
+  if(intent.format==='notes'&&(intent.userText||(intent.userItems||[]).length))
+    return{body:intent.title+'\n\n'+(intent.userItems.length?intent.userItems.map(function(i){return '- '+i}).join('\n'):intent.userText),tags:intent.topic,color:'#7c6cff',pinned:true};
+  if(intent.format==='tasks'&&(intent.userItems||[]).length)
+    return{items:intent.userItems.map(function(text,i){return{id:uid(),text:text,done:false,priority:i===0?'high':'normal',due:''}})};
+  if(intent.format==='design'&&intent.userText)
+    return{format:'landscape',bg:'#312e81',bg2:'#a855f7',elements:[
+      {id:uid(),kind:'text',text:intent.title,x:8,y:12,w:84,h:26,color:'#ffffff',size:56,opacity:1},
+      {id:uid(),kind:'text',text:intent.userText.slice(0,120),x:10,y:46,w:76,h:22,color:'#e0e7ff',size:28,opacity:1},
+      {id:uid(),kind:'shape',text:'🌙 Lunexia',x:34,y:76,w:32,h:14,color:'#7c6cff',size:32,opacity:.95}]};
   switch(intent.format){
     case 'notes':return{body:intent.title+'\n\n'+intro+'\n\n'+secs.map(function(s){return '## '+s.heading+'\n'+s.paras.join('\n')}).join('\n\n')+(researchData.references.length?'\n\n'+L.refs+':\n'+researchData.references.map(function(r){return '- '+r.title+' — '+r.url}).join('\n'):''),tags:intent.topic,color:'#7c6cff',pinned:true};
     case 'tasks':{
@@ -550,7 +594,7 @@ function buildSuiteData(intent,researchData){
       steps.push(lang==='en'?'Review and deliver':lang==='es'?'Revisar y entregar':'Revisar e entregar');
       return{items:steps.map(function(text,i){return{id:uid(),text:text,done:false,priority:i===0?'high':'normal',due:''}})};
     }
-    case 'form':return{description:intro.slice(0,300),fields:[
+    case 'form':return{description:(hasResearch?intro.slice(0,300):(lang==='en'?'Form: '+intent.title+'. Fill in your details below.':lang==='es'?'Formulario: '+intent.title+'. Completa tus datos abajo.':'Formulário: '+intent.title+'. Preencha seus dados abaixo.')),fields:[
       {id:uid(),label:lang==='en'?'Name':lang==='es'?'Nombre':'Nome',type:'text',required:true,options:''},
       {id:uid(),label:'E-mail',type:'email',required:true,options:''},
       {id:uid(),label:(lang==='en'?'What do you know about ':lang==='es'?'¿Qué sabes sobre ':'O que você sabe sobre ')+intent.topic+'?',type:'long',required:false,options:''},
@@ -1347,7 +1391,7 @@ function handlePrompt(prompt,opts){
 
   var explicitTopic=/\bsobre\b|\babout\b|pesquis|research|investiga/.test(norm(q));
   var templateLike=/orcamento|budget|fluxo de caixa|controle|contrato|ata de|carta|post para|apresentacao de empresa|formulario|tarefas|lista de|design|convite/.test(norm(q));
-  var localOnly=isResume(intent)||isBusinessProposal(intent)||isBusinessEmail(intent)||(!explicitTopic&&templateLike)||(intent.format==='sheet'&&(isGradesSheet(intent.prompt,intent.topic)||isSalesSheet(intent.prompt,intent.topic)));
+  var localOnly=intent.simpleLocal||isResume(intent)||isBusinessProposal(intent)||isBusinessEmail(intent)||(!explicitTopic&&templateLike)||(intent.format==='sheet'&&(isGradesSheet(intent.prompt,intent.topic)||isSalesSheet(intent.prompt,intent.topic)));
   var creationResearch=localOnly
     ?Promise.resolve({ok:true,local:true,pages:[],images:[],references:[]})
     :research(intent.topic,intent.lang,opts.fetch,function(){prog.update(L.images)});

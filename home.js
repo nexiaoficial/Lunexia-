@@ -60,8 +60,9 @@ function greeting(){
  return g+(n?', <em>'+esc(n)+'</em>':'')+' 🌙';
 }
 function dateLine(){
- try{return new Intl.DateTimeFormat(lang()==='pt'?'pt-BR':lang(),
-  {weekday:'long',day:'numeric',month:'long'}).format(new Date());}
+ try{var d=new Intl.DateTimeFormat(lang()==='pt'?'pt-BR':lang(),
+  {weekday:'long',day:'numeric',month:'long'}).format(new Date());
+  return d.charAt(0).toUpperCase()+d.slice(1);}
  catch(e){return '';}
 }
 function relTime(ts){

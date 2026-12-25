@@ -27,7 +27,7 @@
 .lx-greeting{margin:10px 0 4px;font-size:clamp(1.7rem,4.4vw,3rem);line-height:1.08;letter-spacing:-.03em}
 .lx-greeting em{font-style:normal;background:linear-gradient(92deg,#93c5fd,#c4b5fd 55%,#f7c873);
   -webkit-background-clip:text;background-clip:text;color:transparent}
-.lx-date{color:#c7d2fe;font-weight:650;margin:0 0 14px;text-transform:capitalize}
+.lx-date{color:#c7d2fe;font-weight:650;margin:0 0 14px;text-transform:none}
 #home .hero h2{font-size:clamp(1.15rem,2.4vw,1.5rem);margin:0 0 6px}
 #home .hero>p{max-width:62ch;color:#dbe4ff;line-height:1.6}
 #home .hero-row{margin-top:18px}

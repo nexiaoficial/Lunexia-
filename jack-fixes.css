@@ -1,12 +1,91 @@
-/* v150 correções teste Jack — painéis, contraste, confirmação visível */
-.view.active .toolbar,.view.active .officebar,.word-ribbon,.fid-format-panel{overflow-x:auto!important;overflow-y:visible!important;flex-wrap:wrap!important;max-width:100%}
-aside,.sidebar,.panel,.studio-side,.suite-side{max-height:calc(100vh - 24px);overflow-y:auto!important;overflow-x:hidden}
-#xlTitle,#slideTitle,#odTitle,#suiteTitleInput{background:#fff!important;color:#24104f!important;border:1px solid #8b5cf6!important}
-#toast,.toast,.lx-toast{position:fixed!important;left:50%!important;transform:translateX(-50%);bottom:118px!important;z-index:99999!important;max-width:min(92vw,520px);background:#24104f!important;color:#fff!important;border:2px solid #ffd95e;padding:12px 16px;border-radius:14px;box-shadow:0 12px 32px #0008}
-#slideCanvas h1,#slideCanvas h2,#slideCanvas p{display:block;clear:both;margin:.35em 0;min-height:1.2em;outline:none}
+/* v151 correções teste Jack — painéis, contraste, chooser, mobile, movimento.
+   Paleta Lunexia: navy #101a4d → roxo #6d28d9 → lilás #c9b8ff → lua #ffd95e. */
+
+/* Barras de ferramentas: rolam na horizontal em vez de cortar botões */
+.view.active .toolbar,.view.active .officebar,.word-ribbon,.fid-format-panel{
+ overflow-x:auto;overflow-y:visible;flex-wrap:wrap;max-width:100%;
+ scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.studio-side,.suite-side,.panel{max-height:calc(100dvh - 24px);overflow-y:auto;overflow-x:hidden}
+.sidebar{overflow-y:auto;overflow-x:hidden}
+
+/* Títulos dos editores legíveis (nada de escuro-sobre-escuro) */
+#xlTitle,#slideTitle,#odTitle,#suiteTitleInput,#docTitle,#sheetTitle{
+ background:#fff!important;color:#24104f!important;border:1px solid #8b5cf6!important;
+ min-width:0;max-width:100%}
+.lx-settings-panel h3,.lx-cloud-status{color:#f4f1ff}
+html[data-lx-theme="light"] .lx-settings-panel h3,
+html[data-lx-theme="light"] .lx-cloud-status{color:#24104f}
+
+/* Toast de salvamento visível, acima do botão da Lunia, sem cortar texto */
+#toast,.toast,.lx-toast{position:fixed!important;left:50%!important;right:auto!important;
+ transform:translateX(-50%);bottom:118px!important;z-index:99999!important;
+ width:max-content;max-width:min(92vw,520px);white-space:normal;text-align:center;
+ background:#24104f!important;color:#fff!important;border:2px solid #ffd95e;
+ padding:12px 16px;border-radius:14px;box-shadow:0 12px 32px #0008}
+
+/* Slides: título e texto em blocos separados e editáveis */
+#slideCanvas h1,#slideCanvas h2,#slideCanvas h3,#slideCanvas p{
+ display:block;clear:both;margin:.35em 0;min-height:1.2em;outline:none;overflow-wrap:break-word}
 #slideCanvas h1{border-bottom:2px solid #ffd95e66;padding-bottom:.15em}
-input[type=date]{min-width:150px;color:#24104f;background:#fff}
-.lx-cloud-status,h3{color:inherit}
-[class*=badge],[class*=notif] [class*=count]{min-width:20px;max-width:28px;height:20px;overflow:hidden;text-overflow:ellipsis;flex:none}
-video.lx-show-video,video.lx-gate-video{background:#24104f url('lunexia-apresentacao-poster.jpg') center/cover no-repeat}
+#slideCanvas{overflow-wrap:break-word}
+
+/* Campos que cortavam: data, painéis laterais, prévias */
+input[type=date]{min-width:150px;max-width:100%;color:#24104f;background:#fff}
+.suite-field,.studio-field{min-width:0}
+.suite-field input,.suite-field select,.suite-field textarea,
+.studio-side input,.studio-side select,.studio-side textarea{max-width:100%;box-sizing:border-box}
+.canvas-stage,.video-canvas{max-width:100%}
+.thumb-list{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* Badge de notificações compacto */
+.lx-notif-badge{min-width:20px;max-width:30px;height:20px;overflow:hidden;flex:none}
+
+/* Vídeo de boas-vindas: capa oficial em vez de retângulo preto */
+video.lx-show-video,video.lx-gate-video{
+ background:#101a4d url('lunexia-apresentacao-poster.jpg') center/cover no-repeat}
+
+/* Escolher tipo de projeto */
+#lxNewChooser{position:fixed;inset:0;z-index:99998;background:rgba(16,26,77,.82);
+ display:grid;place-items:center;padding:16px;animation:lxChooserIn .28s cubic-bezier(.2,.9,.25,1) both}
+.lx-chooser-card{background:linear-gradient(160deg,#fff,#f3efff);color:#24104f;border-radius:22px;
+ padding:22px;max-width:540px;width:100%;box-shadow:0 24px 60px #0007;border:2px solid #ffd95e}
+.lx-chooser-card h2{margin:0 0 4px;color:#24104f}
+.lx-chooser-card p{margin:0 0 14px;color:#4c3a8f}
+.lx-chooser-grid{display:flex;flex-wrap:wrap;gap:8px}
+.lx-chooser-grid button{border:1px solid #8b5cf6;border-radius:999px;padding:11px 15px;min-height:44px;
+ background:#fff;color:#24104f;font-weight:700;cursor:pointer;
+ transition:transform .16s cubic-bezier(.2,.9,.25,1),background .16s,box-shadow .16s}
+.lx-chooser-grid button:hover,.lx-chooser-grid button:focus-visible{
+ background:#ede9ff;transform:translateY(-2px);box-shadow:0 8px 20px rgba(109,40,217,.28)}
+.lx-chooser-close{margin-top:16px;border:0;background:none;color:#6d28d9;font-weight:800;
+ cursor:pointer;min-height:44px;padding:8px 4px}
+@keyframes lxChooserIn{from{opacity:0}to{opacity:1}}
+
+/* Movimento sutil na paleta dela (complementa motion.css) */
+.lxc-detail{animation:lxDetailIn .32s cubic-bezier(.2,.9,.25,1) both}
+@keyframes lxDetailIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#lxCidade .lxc-tools button{transition:transform .16s cubic-bezier(.2,.9,.25,1),background .16s,color .16s}
+#lxCidade .lxc-tools button:hover{transform:translateY(-2px)}
+#lxCidade .lxc-tools button.on{box-shadow:0 6px 18px rgba(109,40,217,.45)}
+.lx-draft-bar{transition:opacity .25s,transform .25s cubic-bezier(.2,.9,.25,1)}
+
 @media(min-width:900px){.view.active{overflow-x:hidden}.studio-grid,.suite-grid{max-width:100%}}
+@media(max-width:760px){
+ #toast,.toast,.lx-toast{bottom:104px!important;max-width:calc(100vw - 24px)}
+ .lx-chooser-card{padding:18px;border-radius:18px}
+ .lx-chooser-grid button{flex:1 1 42%;min-height:48px}
+ input[type=date]{min-width:0;width:100%}
+ .studio-actions,.suite-actions{flex-wrap:wrap}
+ .studio-actions button,.suite-actions button{min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){
+ #lxNewChooser,.lxc-detail{animation:none!important}
+ .lx-chooser-grid button,#lxCidade .lxc-tools button,.lx-draft-bar{transition:none!important}
+ .lx-chooser-grid button:hover,#lxCidade .lxc-tools button:hover{transform:none}
+}
+
+/* Parcial pós-v149 já entregue, mantida na v150: entrada no celular */
+.lx-install-choice{display:flex;flex-wrap:wrap;gap:8px}
+.lx-install-choice button{flex:1 1 150px;min-height:48px;white-space:normal;line-height:1.25}
+#lxCidade .lxc-stage canvas{touch-action:pan-y}
+@media(max-width:480px){.lx-install-choice button{flex-basis:100%}}

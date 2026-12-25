@@ -1,6 +1,6 @@
 /* Lunexia — notificações: Lunia, criações, versões, suporte e Lunexia. */
 (function(){'use strict';if(window.LunexiaNotifications)return;
-var KEY='lunexia.notifications.v1',VER='lunexia.notifications.version',CUR='v138';
+var KEY='lunexia.notifications.v1',VER='lunexia.notifications.version',CUR='v151';
 var ICONS={chat:'💬',creation:'✨',version:'🚀',support:'🛟',lunexia:'🌙'};
 var TITLES={chat:'A Lunia respondeu',creation:'Sua criação ficou pronta',version:'Nova versão da Lunexia',support:'Resposta do suporte',lunexia:'Mensagem da Lunexia'};
 function read(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(a))return[];
@@ -13,7 +13,9 @@ function save(a){try{localStorage.setItem(KEY,JSON.stringify(a.slice(0,60)))}cat
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function notify(type,body,title){type=ICONS[type]?type:'lunexia';body=String(body||'').trim().slice(0,240);if(!body)return;
  var a=read(),now=Date.now();
- if(a[0]&&a[0].type===type&&a[0].body===body&&now-a[0].at<8000)return;
+ if(a.some(function(n){return n.type===type&&n.body===body&&now-n.at<300000}))return;
+ var chatOpen=document.querySelector('#luniaPanel.show,.lunia-panel.show');
+ if(chatOpen&&(type==='chat'||type==='creation'))return; /* já está vendo na tela */
  var rid=now+'-';try{var rb=new Uint8Array(6);crypto.getRandomValues(rb);rb.forEach(function(x){rid+=x.toString(36)});}catch(e){rid+=Math.random().toString(36).slice(2,8)}
  a.unshift({id:rid,type:type,title:String(title||TITLES[type]).slice(0,120),body:body,at:now,read:false});save(a);paint();
  try{if(window.Notification&&Notification.permission==='granted'&&document.hidden)new Notification(title||TITLES[type],{body:body})}catch(e){}}

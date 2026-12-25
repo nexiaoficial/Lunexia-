@@ -1,4 +1,4 @@
-/* Cidade Lunexia v150 Modelo 2 elite — cidade pixel-art isométrica original no final da página.
+/* Cidade Lunexia v151 Modelo 2 elite — cidade pixel-art isométrica original no final da página.
    Equipe viva: prédios=setores/projetos, bonequinhos=agentes nomeados,
    confete=conclusão, fumaça=erro, noite pelo relógio real, carros voadores. */
 (function(){
@@ -42,7 +42,7 @@ var STATES=['trabalhando','trabalhando','concluido','trabalhando','aguardando','
 var LABEL={trabalhando:'Trabalhando',concluido:'Concluído',erro:'Erro',aguardando:'Aguardando chefe',ocioso:'Descansando'};
 var W=1600,H=980,OX=800,OY=260,TW=76,TH=38;
 var view='cidade',sector='Produto',filter='todos',query='',selected=null;
-var cam={s:.98,x:-16,y:8},hoverAgent=-1,drag=null,particles=[],smoke=[],visible=false,raf=0,lastT=0,prevState={};
+var cam={s:.95,x:40,y:8},hoverAgent=-1,drag=null,particles=[],smoke=[],visible=false,raf=0,lastT=0,prevState={};
 var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function stateFor(i){var slot=Math.floor(Date.now()/45000);if((i+slot)%23===0)return'erro';return STATES[(i+slot)%STATES.length]}
@@ -499,7 +499,7 @@ function drawInterior(ctx,t){
  list.forEach(function(x,idx){
   var a=x[0],i=x[1],st=stateFor(i);
   var cols=Math.min(3,list.length),row=Math.floor(idx/3),col=idx%3;
-  var dx=300+col*500,dy=360+row*250;
+  var dx=300+col*500,dy=390+row*270;
   ctx.fillStyle='#8a5a3b';ctx.beginPath();ctx.roundRect(dx-150,dy,300,86,14);ctx.fill();
   ctx.fillStyle='#a06a42';ctx.beginPath();ctx.roundRect(dx-150,dy,300,26,14);ctx.fill();
   ctx.fillStyle='#111827';ctx.fillRect(dx-62,dy-74,124,80);
@@ -512,9 +512,9 @@ function drawInterior(ctx,t){
   drawPerson(ctx,dx,dy+118,a,st,t,0,1.15,true);
   window.__lxcAgents.push({i:i,x:dx,y:dy+70});
   /* balão de fala com a tarefa */
-  ctx.font='600 17px system-ui';var task=a[4].length>34?a[4].slice(0,33)+'…':a[4];var tw=Math.min(330,ctx.measureText(task).width+28);
-  ctx.fillStyle='#ffffffee';ctx.beginPath();ctx.roundRect(dx-tw/2,dy-168,tw,40,14);ctx.fill();
-  ctx.fillStyle='#24104f';ctx.fillText(task,dx,dy-142);
+  ctx.font='600 16px system-ui';var task=a[4].length>30?a[4].slice(0,29)+'…':a[4];var tw=Math.min(300,ctx.measureText(task).width+26);
+  ctx.fillStyle='#ffffffee';ctx.beginPath();ctx.roundRect(dx-tw/2,dy-158,tw,38,14);ctx.fill();
+  ctx.fillStyle='#24104f';ctx.fillText(task,dx,dy-133);
  });
  /* sofá, estante de livros, fotos da equipe e café — escritório humano */
  ctx.fillStyle='#6d28d9';ctx.beginPath();ctx.roundRect(120,560,240,86,20);ctx.fill();
@@ -545,9 +545,17 @@ function showSector(name){
 function setView(v,sec){
  view=v;if(sec)sector=sec;
  document.querySelectorAll('#lxCidade [data-view]').forEach(function(b){b.classList.toggle('on',b.dataset.view===v)});
- if(v==='cidade'){cam={s:.98,x:-16,y:8};detail('<h3>🌙 Cidade Lunexia</h3><p>Passe o mouse ou toque num bonequinho para ver o nome; toque num prédio para entrar. Arraste para passear, use +/− ou a rodinha para zoom. Confete = conclusão · fumaça = erro · à noite postes, faróis e janelas acendem pelo relógio real.</p>')}
+ document.querySelectorAll('#lxCidade [data-cam]').forEach(function(b){b.classList.remove('on')});
+ if(v==='cidade'){cam={s:.95,x:40,y:8};detail('<h3>🌙 Cidade Lunexia</h3><p>Passe o mouse ou toque num bonequinho para ver o nome; toque num prédio para entrar. Arraste para passear, use +/− ou a rodinha para zoom. Confete = conclusão · fumaça = erro · à noite postes, faróis e janelas acendem pelo relógio real.</p>')}
  else{burst(800,300,36);showSector(sector)}
  draw(performance.now());
+}
+function clampCam(){
+ /* nunca perder a cidade fora da faixa ao arrastar/zoom */
+ var minX=W-1600*cam.s-260,maxX=260,minY=H-980*cam.s-220,maxY=220;
+ cam.x=Math.max(Math.min(cam.x,maxX),Math.min(minX,maxX));
+ cam.y=Math.max(Math.min(cam.y,maxY),Math.min(minY,maxY));
+ if(cam.s<=.8){cam.x=(W-1600*cam.s)/2;cam.y=(H-980*cam.s)/2}
 }
 function stats(){
  var counts={trabalhando:0,concluido:0,erro:0,aguardando:0,ocioso:0};
@@ -564,6 +572,7 @@ function draw(t){
 }
 function loop(t){
  if(!visible){raf=0;return}
+ if(reduced){draw(t);stats();raf=0;return}
  draw(t);
  if(t-lastT>4000){lastT=t;stats()}
  raf=requestAnimationFrame(loop);
@@ -586,7 +595,9 @@ function init(){
  root.querySelector('.lxc-filter').onchange=function(e){filter=e.target.value;draw(performance.now())};
  root.querySelectorAll('[data-view]').forEach(function(b){b.onclick=function(){setView(b.dataset.view,b.dataset.view==='interior'?sector:null)}});
  root.querySelectorAll('[data-cam]').forEach(function(b){b.onclick=function(){
-   view='cidade';document.querySelectorAll('#lxCidade [data-view]').forEach(function(x){x.classList.toggle('on',x.dataset.view==='cidade')});
+   view='cidade';
+   document.querySelectorAll('#lxCidade [data-view]').forEach(function(x){x.classList.toggle('on',x.dataset.view==='cidade')});
+   document.querySelectorAll('#lxCidade [data-cam]').forEach(function(x){x.classList.toggle('on',x===b)});
    if(b.dataset.cam==='rua'){cam={s:1.9,x:-520,y:-560};detail('<h3>🚗 Rua</h3><p>Vista aproximada da rua principal ligando casas, Mercado e prédios.</p>')}
    else{cam={s:1.9,x:-720,y:-620};detail('<h3>🌳 Praça</h3><p>Vista aproximada da praça, lago e playground.</p>')}
    draw(performance.now())}});
@@ -595,7 +606,7 @@ function init(){
    var old=cam.s,ns=Math.max(.55,Math.min(2.8,cam.s+(b.dataset.z==='in'?.25:-.25)));
    /* zoom ancorado no centro: diminuir realmente afasta e recentra */
    cam.x=W/2-(W/2-cam.x)*(ns/old);cam.y=H/2-(H/2-cam.y)*(ns/old);cam.s=ns;
-   if(ns<=.8){cam.x=(W-1600*ns)/2;cam.y=(H-900*ns)/2}
+   clampCam();
    detail('<h3>🔎 Zoom '+Math.round(ns*100)+'%</h3><p>Arraste para passear. Rua e Praça aproximam; Cidade volta à vista inteira.</p>');
    draw(performance.now())}});
  function toWorld(e){var r=canvas.getBoundingClientRect();
@@ -611,7 +622,7 @@ function init(){
    var r=canvas.getBoundingClientRect(),k=W/r.width;
    var dx=(e.clientX-downAt.x)*k,dy=(e.clientY-downAt.y)*k;
    if(Math.abs(dx)+Math.abs(dy)>7)moved=true;
-   cam.x=downAt.cx+dx;cam.y=downAt.cy+dy;draw(performance.now())});
+   cam.x=downAt.cx+dx;cam.y=downAt.cy+dy;clampCam();draw(performance.now())});
  canvas.addEventListener('pointerup',function(e){
    var wasDrag=moved;downAt=null;if(wasDrag)return;
    var p=toWorld(e),best=null,bd=1e9;
@@ -623,7 +634,7 @@ function init(){
  canvas.addEventListener('wheel',function(e){e.preventDefault();if(view!=='cidade')return;
    var r=canvas.getBoundingClientRect(),mx=(e.clientX-r.left)/r.width*W,my=(e.clientY-r.top)/r.height*H;
    var old=cam.s,ns=Math.max(.55,Math.min(2.8,cam.s+(e.deltaY<0?.15:-.15)));
-   cam.x=mx-(mx-cam.x)*(ns/old);cam.y=my-(my-cam.y)*(ns/old);cam.s=ns;draw(performance.now())},{passive:false});
+   cam.x=mx-(mx-cam.x)*(ns/old);cam.y=my-(my-cam.y)*(ns/old);cam.s=ns;clampCam();draw(performance.now())},{passive:false});
  if('IntersectionObserver' in window){
    new IntersectionObserver(function(en){visible=en[0].isIntersecting;
      if(visible&&!raf){stats();raf=requestAnimationFrame(loop)}}).observe(root);
