@@ -1,0 +1,10 @@
+import assert from 'node:assert';import fs from 'node:fs';
+const r=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
+const c=r('cidade.html');
+assert.ok(c.includes('cidade-modelo2.js?v=162'));
+for(const fx of ['voa','rastro','drone','cascata','agua','neon','farol','lua','janela','respira'])assert.ok(c.includes(fx),fx);
+assert.ok(!/<button|HUD|miss/i.test(c));
+assert.ok(r('sw.js').includes("lunexia-v162")&&r('sw.js').includes('skipWaiting'));
+assert.equal(JSON.parse(r('version.json')).version,162);
+assert.equal(JSON.parse(r('cidade-updates.json')).contentVersion,162);
+console.log('cidade-v162 ok');

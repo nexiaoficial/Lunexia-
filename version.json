@@ -1,8 +1,8 @@
 {
   "product": "Lunexia",
-  "version": 161,
-  "cache": "lunexia-v161",
+  "version": 162,
+  "cache": "lunexia-v162",
   "minAndroidShell": "2.0",
   "androidShell": "2.0",
-  "note": "Cidade v161: somente a propria imagem Modelo 2 funcionando - veiculos, cascata, fontes, neon, farois, lua e janelas animados sobre a foto, nada adicionado fora da imagem."
+  "note": "Cidade v162: somente a propria imagem Modelo 2 funcionando - veiculos, cascata, fontes, neon, farois, lua e janelas animados sobre a foto, nada adicionado fora da imagem."
 }
