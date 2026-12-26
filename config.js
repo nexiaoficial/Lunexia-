@@ -37,6 +37,10 @@ window.LUNEXIA_FIREBASE_CONFIG = {
 };
 /* Cota inicial por conta na nuvem gratuita (20 MB). */
 window.LUNEXIA_CLOUD_QUOTA_BYTES = 20 * 1024 * 1024;
+/* MFA TOTP (v185): codigo pronto; a liberacao final e no projeto
+   Firebase (Authentication > Settings > upgrade Identity Platform +
+   habilitar TOTP). Sem SMS/Blaze. */
+window.LUNEXIA_MFA_TOTP = true;
 
 window.LUNEXIA_VERSION = 161;
 window.LUNEXIA_MIN_ANDROID_SHELL = '2.0';

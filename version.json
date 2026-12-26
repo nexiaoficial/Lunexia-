@@ -1,8 +1,8 @@
 {
   "product": "Lunexia",
-  "version": 184,
-  "cache": "lunexia-v184",
+  "version": 185,
+  "cache": "lunexia-v185",
   "minAndroidShell": "2.0",
   "androidShell": "2.1",
-  "note": "Lunia honesta v182 + login Google nativo app Android v2.1 com fallback. Cidade condomínio renumerar v185+."
+  "note": "Seguranca MFA TOTP opt-in site/app (Identity Platform, sem SMS/Blaze), QR/chave, codigos de recuperacao hash, desafio email/Google/nativo. Cidade condomínio renumerar v186+."
 }

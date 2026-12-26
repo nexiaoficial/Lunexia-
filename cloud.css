@@ -20,3 +20,8 @@
 .lx-cloud-danger{margin-top:14px;padding-top:12px;border-top:1px solid rgba(237,233,254,.35)}
 .lx-cloud button.danger{background:#fecaca;color:#7f1d1d!important}
 .lx-cloud form[hidden]{display:none}
+
+/* v185 MFA */
+.lx-mfa-codes{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.05rem;letter-spacing:.08em;background:rgba(255,255,255,.12);border-radius:12px;padding:12px}
+.lx-mfa-secret{font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all;letter-spacing:.06em}
+.lx-mfa-modal{box-shadow:0 24px 60px rgba(0,0,0,.45)}

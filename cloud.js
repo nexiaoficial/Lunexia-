@@ -11,6 +11,7 @@ var SDK='10.14.1',CHUNK=420000,MAX_PROJECT=8*1024*1024;
 var config=window.LUNEXIA_FIREBASE_CONFIG||null;
 var quota=Number(window.LUNEXIA_CLOUD_QUOTA_BYTES)||20*1024*1024;
 var auth=null,db=null,fbUser=null,ready=false,initPromise=null,redirectPending=false,syncing=false,lastStatus='local',lastError='',timer=null,unsub=null,pendingMsg='',pendingOk=false;
+var modAuth=null,modApi=null,modPromise=null,mfaSecret=null,mfaQrUri='',mfaUiOpen=false,mfaRecoveryCodes=null,mfaStatusCache=null;
 function clone(o){try{return JSON.parse(JSON.stringify(o))}catch(e){return null}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function lang(){var l='';try{l=localStorage.getItem('lunexia.lang')||''}catch(e){}l=String(l).slice(0,2);return['pt','en','es'].indexOf(l)>=0?l:'pt'}
@@ -29,7 +30,7 @@ function stripSecrets(v,depth){
  if(depth>24)return null;
  if(Array.isArray(v))return v.slice(0,20000).map(function(x){return stripSecrets(x,depth+1)});
  if(v&&typeof v==='object'){var out={};Object.keys(v).slice(0,2000).forEach(function(k){
-  if(/^(password|recovery|recoveryCode|deviceKey|creator|creatorKeyword|keyword|secret|token|credential|googleSub)$/i.test(k))return;
+  if(/^(password|recovery|recoveryCode|recoveryCodes|deviceKey|creator|creatorKeyword|keyword|secret|totpSecret|mfaSecret|token|credential|googleSub)$/i.test(k))return;
   if(k==='_ephemeral'||k==='_filled')return;
   out[k]=stripSecrets(v[k],depth+1)});return out}
  if(typeof v==='string')return v.slice(0,MAX_PROJECT);
@@ -70,14 +71,25 @@ function initFirebase(){
   try{auth.setPersistence(window.firebase.auth.Auth.Persistence.LOCAL).catch(function(){})}catch(e){}
   try{db.enablePersistence({synchronizeTabs:true}).catch(function(){})}catch(e){}
   ready=true;
-  auth.onAuthStateChanged(function(u){fbUser=u||null;
+  auth.onAuthStateChanged(function(u){fbUser=u||null;mfaStatusCache=null;
    var lu=localUser();
    /* Nunca sincroniza a conta local de uma pessoa na nuvem de outra. */
    if(u&&lu&&lu.firebaseUid&&lu.firebaseUid!==u.uid){signOutCloud();return}
    renderPanels();if(u&&lu&&lu.firebaseUid===u.uid)schedule(300);else if(!u)setStatus('local')});
+  initModular();
   /* Volta do login por redirecionamento (fallback quando o popup é bloqueado). */
-  var wasRedirect=false;try{wasRedirect=sessionStorage.getItem('lunexia.googleRedirect')==='1';sessionStorage.removeItem('lunexia.googleRedirect')}catch(e){}
-  auth.getRedirectResult().then(function(r){
+  var wasRedirect=false,mfaRedirect=false;try{wasRedirect=sessionStorage.getItem('lunexia.googleRedirect')==='1';sessionStorage.removeItem('lunexia.googleRedirect');mfaRedirect=sessionStorage.getItem('lunexia.mfaRedirect')==='1';sessionStorage.removeItem('lunexia.mfaRedirect')}catch(e){}
+  if(mfaRedirect){
+   initModular().then(function(api){
+    if(!api)throw{code:'lunexia/cloud-unavailable'};
+    return withMfa(function(){return api.getRedirectResult(modAuth)});
+   }).then(function(r){
+    if(r&&r.user){pendingMsg=L('Conta da nuvem conectada. Sincronizando seus projetos…','Cloud account connected. Syncing your projects…','Cuenta de la nube conectada. Sincronizando tus proyectos…');pendingOk=true;afterCloudLogin(r.user);location.reload()}
+   }).catch(function(e){
+    if(String(e&&e.code||'')==='lunexia/mfa-cancelled')return;
+    pendingMsg=friendlyError(e);pendingOk=false;try{sessionStorage.setItem('lunexia.gateGoogleError',pendingMsg)}catch(x){}setStatus('error',pendingMsg);renderPanels();showGateError(pendingMsg);
+   });
+  }else auth.getRedirectResult().then(function(r){
    if(r&&r.user){pendingMsg=L('Conta da nuvem conectada. Sincronizando seus projetos…','Cloud account connected. Syncing your projects…','Cuenta de la nube conectada. Sincronizando tus proyectos…');pendingOk=true;afterCloudLogin(r.user)}
    else if(wasRedirect&&!auth.currentUser){pendingMsg=friendlyError({code:'auth/missing-initial-state'});pendingOk=false;try{sessionStorage.setItem('lunexia.gateGoogleError',pendingMsg);sessionStorage.setItem('lunexia.gateGoogleErrorCode','auth/missing-initial-state')}catch(e){}setStatus('error',pendingMsg);renderPanels();showGateError(pendingMsg)}
   }).catch(function(e){pendingMsg=friendlyError(e);pendingOk=false;try{sessionStorage.setItem('lunexia.gateGoogleError',pendingMsg);sessionStorage.setItem('lunexia.gateGoogleErrorCode',String(e&&e.code||''))}catch(x){}setStatus('error',pendingMsg);renderPanels();showGateError(pendingMsg)});
@@ -123,10 +135,119 @@ function showGateError(text){
  if(!n){n=document.createElement('div');n.className='lx-notice';n.setAttribute('role','alert');box.insertBefore(n,box.firstChild)}
  n.textContent=text;n.classList.remove('ok');try{n.scrollIntoView({block:'center'})}catch(e){}
 }
+
+/* ===== MFA TOTP real (v185) =====
+   Firebase Authentication with Identity Platform + SDK modular.
+   Opt-in: quem nao ativou entra como antes. Sem SMS/Blaze.
+   O SDK compat nao expoe TOTP; o modular compartilha a mesma
+   persistencia (mesma chave) e, apos entrar, recarregamos para o
+   compat/Firestore enxergarem a sessao. */
+function initModular(){
+ if(modAuth&&modApi)return Promise.resolve(modApi);
+ if(modPromise)return modPromise;
+ if(!validConfig(config)||!/^https?:$/.test(String(location.protocol||'')))return Promise.resolve(null);
+ var base='https://www.gstatic.com/firebasejs/'+SDK+'/';
+ modPromise=Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js')]).then(function(m){
+  var app;try{app=m[0].initializeApp(config)}catch(e){app=m[0].getApp()}
+  modApi=m[1];modAuth=modApi.getAuth(app);
+  return modApi.setPersistence(modAuth,modApi.browserLocalPersistence).catch(function(){})
+   .then(function(){return modAuth.authStateReady?modAuth.authStateReady():null})
+   .then(function(){return modApi});
+ }).catch(function(){modPromise=null;modAuth=null;modApi=null;return null});
+ return modPromise;
+}
+function mfaPrompt(errorText){
+ return new Promise(function(resolve){
+  var old=document.querySelector('.lx-mfa-modal');if(old)old.remove();
+  var box=document.createElement('div');box.className='lx-cloud lx-mfa-modal';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');
+  box.style.cssText='position:fixed;left:12px;right:12px;top:12%;z-index:100001;max-width:460px;margin:auto';
+  box.innerHTML='<h3>🔐 '+esc(L('Verificação em duas etapas','Two-step verification','Verificación en dos pasos'))+'</h3><p>'+
+   esc(L('Digite o código de 6 dígitos do seu aplicativo autenticador.','Enter the 6-digit code from your authenticator app.','Escribe el código de 6 dígitos de tu aplicación autenticadora.'))+'</p>'+
+   (errorText?'<p class="lx-cloud-error" role="alert">'+esc(errorText)+'</p>':'')+
+   '<form data-mfa-form><label>'+esc(L('Código','Code','Código'))+'<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,9}" maxlength="9" required></label>'+
+   '<div class="lx-cloud-actions"><button type="submit" class="primary">'+esc(L('Confirmar e entrar','Confirm and sign in','Confirmar y entrar'))+'</button>'+
+   '<button type="button" data-mfa-cancel>'+esc(L('Cancelar','Cancel','Cancelar'))+'</button></div></form>';
+  document.body.appendChild(box);
+  var input=box.querySelector('input');if(input)input.focus();
+  box.querySelector('[data-mfa-cancel]').onclick=function(){box.remove();resolve(null)};
+  box.querySelector('[data-mfa-form]').onsubmit=function(ev){ev.preventDefault();var v=String(input.value||'').replace(/\D/g,'');if(v.length!==6){input.focus();return}box.remove();resolve(v)};
+ });
+}
+function resolveMfaChallenge(e){
+ if(!modApi||!modAuth)throw e;
+ var resolver=modApi.getMultiFactorResolver(modAuth,e);
+ var hint=(resolver.hints||[]).filter(function(h){return h.factorId===modApi.TotpMultiFactorGenerator.FACTOR_ID})[0];
+ if(!hint)throw{code:'lunexia/mfa-unsupported-factor'};
+ var attempts=0;
+ function tryOnce(errorText){
+  return mfaPrompt(errorText).then(function(code){
+   if(!code)throw{code:'lunexia/mfa-cancelled'};
+   var assertion=modApi.TotpMultiFactorGenerator.assertionForSignIn(hint.uid,code);
+   return resolver.resolveSignIn(assertion).catch(function(err){
+    attempts++;
+    if(attempts>=5)throw{code:'auth/too-many-requests'};
+    return tryOnce(L('Código incorreto ou expirado. Confira o autenticador e tente de novo.','Incorrect or expired code. Check your authenticator and try again.','Código incorrecto o vencido. Revisa el autenticador e inténtalo de nuevo.'));
+   });
+  });
+ }
+ return tryOnce('');
+}
+function withMfa(fn){
+ return Promise.resolve().then(fn).catch(function(e){
+  if(String(e&&e.code||'')==='auth/multi-factor-auth-required')return resolveMfaChallenge(e);
+  throw e;
+ });
+}
+function sha256Hex(text){
+ if(window.crypto&&crypto.subtle&&crypto.subtle.digest){
+  return crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)).then(function(buf){
+   return Array.prototype.map.call(new Uint8Array(buf),function(x){return ('0'+x.toString(16)).slice(-2)}).join('');
+  });
+ }
+ return Promise.resolve(hash(text));
+}
+function makeRecoveryCodes(){
+ var alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',codes=[];
+ for(var i=0;i<8;i++){var raw=new Uint8Array(12);crypto.getRandomValues(raw);var c='';for(var j=0;j<12;j++){if(j&&j%4===0)c+='-';c+=alphabet[raw[j]%alphabet.length]}codes.push(c)}
+ return codes;
+}
+function saveRecoveryHashes(codes){
+ if(!fbUser||!db)return Promise.resolve(false);
+ return Promise.all(codes.map(function(c){return sha256Hex(fbUser.uid+':'+c.replace(/-/g,''))})).then(function(hashes){
+  return userRef().collection('meta').doc('profile').set({mfaRecoveryHashes:hashes,mfaRecoveryAt:Date.now()},{merge:true}).then(function(){return true});
+ }).catch(function(){return false});
+}
+function mfaEnrolledFactors(){
+ return initModular().then(function(api){
+  if(!api||!modAuth.currentUser)return null;
+  try{return api.multiFactor(modAuth.currentUser).enrolledFactors||[]}catch(e){return[]}
+ });
+}
+function loadQrLib(){
+ if(window.qrcode)return Promise.resolve(true);
+ return loadScript('qrcode-generator.js?v=185').then(function(){return !!window.qrcode}).catch(function(){return false});
+}
+function drawQr(el,uri){
+ if(!el||!uri)return;
+ loadQrLib().then(function(ok){
+  if(!ok){el.textContent=L('Use a chave manual abaixo.','Use the manual key below.','Usa la clave manual abajo.');return}
+  try{
+   var qr=window.qrcode(0,'M');qr.addData(uri);qr.make();
+   el.innerHTML=qr.createSvgTag({cellSize:5,margin:12,scalable:true});
+   var svg=el.querySelector('svg');if(svg){svg.style.width='220px';svg.style.height='220px';svg.style.background='#fff';svg.style.borderRadius='12px'}
+  }catch(e){el.textContent=L('Use a chave manual abaixo.','Use the manual key below.','Usa la clave manual abajo.')}
+ });
+}
+
 function googleRedirect(p){
  try{sessionStorage.setItem('lunexia.googleRedirect','1')}catch(e){}
  pendingMsg=L('Redirecionando para entrar com Google…','Redirecting to sign in with Google…','Redirigiendo para entrar con Google…');
  pendingOk=true;renderPanels();
+ if(modApi&&modAuth){
+  try{sessionStorage.setItem('lunexia.mfaRedirect','1')}catch(e){}
+  var mp=new modApi.GoogleAuthProvider();mp.setCustomParameters({prompt:'select_account'});
+  return modApi.signInWithRedirect(modAuth,mp).then(function(){return null});
+ }
  return auth.signInWithRedirect(p).then(function(){return null});
 }
 function signInGoogleRedirect(){
@@ -176,6 +297,26 @@ function nativeGoogleToken(bridge){
  });
 }
 function signInWithNativeToken(idToken){
+ if(modApi&&modAuth){
+  var mcred=modApi.GoogleAuthProvider.credential(idToken);
+  var mcurrent=modAuth.currentUser;
+  if(mcurrent){
+   var mproviders=(mcurrent.providerData||[]).map(function(x){return x.providerId});
+   if(mproviders.indexOf('google.com')<0){
+    return withMfa(function(){return modApi.linkWithCredential(mcurrent,mcred)}).then(function(r){afterCloudLogin(r.user);location.reload();return r.user}).catch(function(e){
+     var c=String(e&&e.code||'');
+     if(c.indexOf('credential-already-in-use')>=0||c.indexOf('account-exists')>=0||c.indexOf('email-already')>=0)throw{code:'lunexia/google-account-exists'};
+     throw e;
+    });
+   }
+  }
+  return withMfa(function(){return modApi.signInWithCredential(modAuth,mcred)}).then(function(r){
+   if(r&&r.user){afterCloudLogin(r.user);location.reload();return r.user}return null;
+  }).catch(function(e){
+   if(String(e&&e.code||'').indexOf('account-exists-with-different-credential')>=0)throw{code:'lunexia/google-account-exists'};
+   throw e;
+  });
+ }
  var cred=window.firebase.auth.GoogleAuthProvider.credential(idToken);
  var current=auth.currentUser;
  if(current){
@@ -218,7 +359,7 @@ function nativeOrRedirect(p){
   var code=String(e&&e.code||'');
   /* Cancelou no seletor: respeita, sem empurrar redirect. */
   if(code==='lunexia/native-cancelled')throw{code:'lunexia/native-cancelled'};
-  if(code==='lunexia/google-account-exists')throw e;
+  if(code==='lunexia/google-account-exists'||code==='lunexia/mfa-cancelled')throw e;
   if(code.indexOf('auth/')===0)throw e;
   /* Sem credencial Android configurada, sem conta no aparelho ou
      qualquer falha nativa: fluxo atual continua valendo. */
@@ -242,6 +383,16 @@ function signInGoogle(){
  /* Dentro do app Android (WebView novo) redirect na mesma janela é o fluxo
     confiável; no Chrome/PWA, popup síncrono no toque evita perder estado. */
  if(isAndroidWebView())return nativeOrRedirect(p);
+ if(modApi&&modAuth){
+  var mp2=new modApi.GoogleAuthProvider();mp2.setCustomParameters({prompt:'select_account'});
+  return withMfa(function(){return modApi.signInWithPopup(modAuth,mp2)}).then(function(r){
+   if(r&&r.user){afterCloudLogin(r.user);location.reload();return r.user}return null;
+  }).catch(function(e){
+   var c2=String(e&&e.code||'');
+   if(/popup-blocked|operation-not-supported|web-storage-unsupported|internal-error/.test(c2))return googleRedirect(p);
+   throw e;
+  });
+ }
  return auth.signInWithPopup(p).then(function(r){
   if(r&&r.user){afterCloudLogin(r.user);return r.user}return null;
  }).catch(function(e){
@@ -257,10 +408,25 @@ function signInGoogle(){
 }
 function signInEmail(email,password,create,profile,opts){
  return initFirebase().then(function(ok){if(!ok)throw{code:'lunexia/cloud-unavailable'};
+  return initModular();
+ }).then(function(api){
+  if(api&&modAuth){
+   if(create){
+    return api.createUserWithEmailAndPassword(modAuth,email,password).then(function(r){
+     /* Verificacao de e-mail e requisito do MFA: envia ja no cadastro. */
+     if(r.user&&!r.user.emailVerified)api.sendEmailVerification(r.user).catch(function(){});
+     return r;
+    });
+   }
+   return withMfa(function(){return api.signInWithEmailAndPassword(modAuth,email,password)});
+  }
   return create?auth.createUserWithEmailAndPassword(email,password):auth.signInWithEmailAndPassword(email,password);
  }).then(function(r){
   if(profile&&profile.name&&r.user.updateProfile)r.user.updateProfile({displayName:String(profile.name).slice(0,120)}).catch(function(){});
-  var linked=afterCloudLogin(r.user,profile,opts);r.user.localUser=linked;return r.user});
+  var linked=afterCloudLogin(r.user,profile,opts);r.user.localUser=linked;
+  /* Sessao criada no SDK modular: recarrega para compat/Firestore verem. */
+  if(modApi&&!(opts&&opts.noReload))location.reload();
+  return r.user});
 }
 /* Cadastro/migração: cria se não existe; se já existe, entra com a mesma senha. */
 function createOrSignInEmail(email,password,profile,opts){
@@ -269,7 +435,7 @@ function createOrSignInEmail(email,password,profile,opts){
   throw e;});
 }
 function resetPassword(email){return initFirebase().then(function(ok){if(!ok)throw new Error('config');return auth.sendPasswordResetEmail(email)})}
-function signOutCloud(){if(unsub){unsub();unsub=null}return auth?auth.signOut():Promise.resolve()}
+function signOutCloud(){if(unsub){unsub();unsub=null}var jobs=[];if(auth)jobs.push(auth.signOut());if(modApi&&modAuth)jobs.push(modApi.signOut(modAuth));return Promise.all(jobs)}
 
 function userRef(){return db.collection('users').doc(fbUser.uid)}
 function fetchRemoteProject(doc){
@@ -305,7 +471,7 @@ function uploadProfile(st,meta){
  var data=profileData(st),payload=JSON.stringify(data),h=hash(payload);
  if(meta.profileHash===h)return Promise.resolve(0);
  var rev=(Number(meta.profileRev)||0)+1;
- return userRef().collection('meta').doc('profile').set({schema:1,rev:rev,hash:h,payload:payload,deviceId:deviceId(),updatedAt:window.firebase.firestore.FieldValue.serverTimestamp()})
+ return userRef().collection('meta').doc('profile').set({schema:1,rev:rev,hash:h,payload:payload,deviceId:deviceId(),updatedAt:window.firebase.firestore.FieldValue.serverTimestamp()},{merge:true})
  .then(function(){meta.profileHash=h;meta.profileRev=rev;return payload.length});
 }
 function applyRemoteState(st,meta,remoteProfile){
@@ -477,6 +643,14 @@ function friendlyError(e){
  if(code.indexOf('internal-error')>=0)return L('O Google recusou abrir dentro deste navegador/app. Use o botão “Abrir no Chrome” abaixo ou tente redirecionar aqui.','Google refused to open inside this browser/app. Use the “Open in Chrome” button below or try redirecting here.','Google se negó a abrir dentro de este navegador/app. Usa el botón “Abrir en Chrome” abajo o intenta redirigir aquí.');
  if(code.indexOf('operation-not-allowed')>=0)return L('Login com Google ainda não liberado na configuração da Lunexia. Avise o suporte.','Google sign-in is not enabled in Lunexia settings yet. Please tell support.','El acceso con Google aún no está liberado en la configuración de Lunexia. Avisa al soporte.');
  if(code.indexOf('invalid-api-key')>=0||code.indexOf('app-not-authorized')>=0||code.indexOf('invalid-credential')>=0&&false)return L('Configuração do Google da Lunexia precisa de ajuste. Avise o suporte.','Lunexia Google settings need adjustment. Please tell support.','La configuración de Google de Lunexia necesita ajuste. Avisa al soporte.');
+ if(code.indexOf('mfa-cancelled')>=0)return L('Verificação em duas etapas cancelada. Toque de novo quando quiser.','Two-step verification cancelled. Tap again whenever you like.','Verificación en dos pasos cancelada. Toca de nuevo cuando quieras.');
+ if(code.indexOf('multi-factor-auth-required')>=0)return L('Digite o código do seu aplicativo autenticador para concluir a entrada.','Enter your authenticator app code to finish signing in.','Escribe el código de tu aplicación autenticadora para terminar de entrar.');
+ if(code.indexOf('invalid-verification-code')>=0||code.indexOf('invalid-multi-factor')>=0)return L('Código incorreto ou expirado. Confira o autenticador e tente de novo.','Incorrect or expired code. Check your authenticator and try again.','Código incorrecto o vencido. Revisa el autenticador e inténtalo de nuevo.');
+ if(code.indexOf('unverified-email')>=0)return L('Confirme seu e-mail primeiro: enviamos um link de verificação. Depois volte aqui para ativar.','Verify your email first: we sent a verification link. Then come back here to enable it.','Confirma tu correo primero: enviamos un enlace de verificación. Después vuelve aquí para activarlo.');
+ if(code.indexOf('second-factor-already-in-use')>=0)return L('Este autenticador já está cadastrado nesta conta.','This authenticator is already enrolled on this account.','Este autenticador ya está registrado en esta cuenta.');
+ if(code.indexOf('maximum-second-factor')>=0)return L('Limite de autenticadores atingido nesta conta. Desative o atual antes de cadastrar outro.','Authenticator limit reached on this account. Disable the current one before adding another.','Límite de autenticadores alcanzado en esta cuenta. Desactiva el actual antes de registrar otro.');
+ if(code.indexOf('mfa-unsupported')>=0)return L('O segundo fator desta conta não é por aplicativo autenticador. Fale com o suporte da Lunexia.','This account second factor is not an authenticator app. Please contact Lunexia support.','El segundo factor de esta cuenta no es por aplicación autenticadora. Habla con el soporte de Lunexia.');
+ if(code.indexOf('operation-not-allowed')>=0&&pendingMsg.indexOf('MFA')>=0)return L('MFA ainda não liberado no projeto da Lunexia. Avise o suporte.','MFA is not enabled in the Lunexia project yet. Please tell support.','MFA aún no está liberado en el proyecto de Lunexia. Avisa al soporte.');
  if(code.indexOf('too-many-requests')>=0)return L('Muitas tentativas agora. Aguarde alguns minutos e tente de novo.','Too many attempts now. Wait a few minutes and try again.','Demasiados intentos ahora. Espera unos minutos e inténtalo de nuevo.');
  if(code.indexOf('network')>=0)return L('Sem internet agora. Tente de novo.','Offline now. Try again.','Sin internet ahora. Inténtalo de nuevo.');
  return L('Não consegui concluir agora. Tente de novo.','Could not finish now. Try again.','No pude terminar ahora. Inténtalo de nuevo.');
@@ -494,6 +668,78 @@ function strongConfirm(kind){
  var typed=prompt(text,'');
  return typed!==null&&String(typed).trim().toUpperCase()===word;
 }
+
+function mfaPanelHtml(){
+ var h='<div class="lx-cloud-danger"><p><strong>🔐 '+esc(L('Segurança — verificação em duas etapas (MFA)','Security — two-step verification (MFA)','Seguridad — verificación en dos pasos (MFA)'))+'</strong><br><small>'+
+  esc(L('Opcional. Com o MFA ativo, além da senha/Google, a entrada pede um código de 6 dígitos do seu aplicativo autenticador (Google Authenticator, Authy etc.). Sem SMS e sem custo.','Optional. With MFA on, sign-in also asks for a 6-digit code from your authenticator app (Google Authenticator, Authy etc.), besides password/Google. No SMS, no cost.','Opcional. Con MFA activo, además de la contraseña/Google, la entrada pide un código de 6 dígitos de tu aplicación autenticadora (Google Authenticator, Authy etc.). Sin SMS y sin costo.'))+'</small></p>';
+ if(mfaRecoveryCodes){
+  h+='<p><strong>'+esc(L('Guarde estes códigos de recuperação agora. Eles aparecem uma única vez:','Save these recovery codes now. They are shown only once:','Guarda estos códigos de recuperación ahora. Aparecen una única vez:'))+'</strong></p><p class="lx-mfa-codes">'+mfaRecoveryCodes.map(esc).join('<br>')+'</p><small>'+
+   esc(L('Guardamos só a impressão digital (hash) deles, nunca os códigos. Se você perder o autenticador, um código ajuda o suporte a confirmar que é você e remover o MFA manualmente — ele não entra sozinho na conta.','We store only their fingerprint (hash), never the codes. If you lose your authenticator, a code helps support confirm it is you and remove MFA manually — it does not sign in by itself.','Guardamos solo su huella (hash), nunca los códigos. Si pierdes el autenticador, un código ayuda al soporte a confirmar que eres tú y quitar el MFA manualmente: no entra solo en la cuenta.'))+'</small>'+
+   '<div class="lx-cloud-actions"><button type="button" class="primary" data-mfa-dismiss-codes>'+esc(L('Já guardei','I saved them','Ya los guardé'))+'</button></div>';
+  return h+'</div>';
+ }
+ if(mfaSecret){
+  h+='<p>'+esc(L('1) Escaneie o QR Code com o autenticador ou digite a chave manual. 2) Digite o código de 6 dígitos que aparecer.','1) Scan the QR code with your authenticator or type the manual key. 2) Enter the 6-digit code it shows.','1) Escanea el código QR con el autenticador o escribe la clave manual. 2) Escribe el código de 6 dígitos que aparezca.'))+'</p>'+
+   '<div data-mfa-qr style="text-align:center"></div>'+
+   '<p><small>'+esc(L('Chave manual (não compartilhe):','Manual key (do not share):','Clave manual (no la compartas):'))+'</small><br><strong class="lx-mfa-secret">'+esc(mfaSecret.secretKey||'')+'</strong></p>'+
+   '<form data-mfa-enroll-form><label>'+esc(L('Código do autenticador','Authenticator code','Código del autenticador'))+'<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,9}" maxlength="9" required></label>'+
+   '<div class="lx-cloud-actions"><button type="submit" class="primary">'+esc(L('Ativar MFA','Enable MFA','Activar MFA'))+'</button><button type="button" data-mfa-cancel-enroll>'+esc(L('Cancelar','Cancel','Cancelar'))+'</button></div></form>';
+  return h+'</div>';
+ }
+ if(!mfaStatusCache){
+  return h+'<p><small>'+esc(L('Conferindo o estado do MFA…','Checking MFA status…','Revisando el estado del MFA…'))+'</small></p></div>';
+ }
+ if(mfaStatusCache.unavailable){
+  return h+'<p><small>'+esc(L('Não consegui carregar o módulo de segurança agora. Confira a internet e reabra as Configurações.','Could not load the security module now. Check your connection and reopen Settings.','No pude cargar el módulo de seguridad ahora. Revisa internet y reabre la Configuración.'))+'</small></p></div>';
+ }
+ var factors=mfaStatusCache.factors||[];
+ var providers=(fbUser.providerData||[]).map(function(x){return x.providerId});
+ var needsPassword=providers.indexOf('password')>=0;
+ function reauthFields(actionLabel,attr){
+  if(needsPassword)return '<form '+attr+'><label>'+esc(L('Confirme sua senha','Confirm your password','Confirma tu contraseña'))+'<input name="password" type="password" autocomplete="current-password" required></label><div class="lx-cloud-actions"><button type="submit" class="primary">'+esc(actionLabel)+'</button></div></form>';
+  return '<div class="lx-cloud-actions"><button type="button" class="primary" '+attr+'-btn>'+esc(actionLabel)+'</button></div>';
+ }
+ if(factors.length){
+  h+='<p class="lx-cloud-ok">✅ '+esc(L('MFA ativo nesta conta.','MFA is on for this account.','MFA activo en esta cuenta.'))+'</p>';
+  h+=reauthFields(L('Desativar MFA','Disable MFA','Desactivar MFA'),'data-mfa-disable-form');
+  h+='<div class="lx-cloud-actions"><button type="button" data-mfa-new-codes>'+esc(L('Gerar novos códigos de recuperação','Generate new recovery codes','Generar nuevos códigos de recuperación'))+'</button></div>';
+ }else{
+  if(!mfaStatusCache.verified){
+   h+='<p><small>'+esc(L('Para ativar, primeiro confirme seu e-mail pelo link que enviamos.','To enable it, first verify your email using the link we sent.','Para activarlo, primero confirma tu correo con el enlace que enviamos.'))+'</small></p><div class="lx-cloud-actions"><button type="button" data-mfa-verify-email>'+esc(L('Enviar link de verificação','Send verification link','Enviar enlace de verificación'))+'</button></div>';
+  }
+  h+=reauthFields(L('Ativar MFA com autenticador','Enable MFA with authenticator','Activar MFA con autenticador'),'data-mfa-enable-form');
+ }
+ return h+'</div>';
+}
+function reauthModular(password){
+ return initModular().then(function(api){
+  if(!api||!modAuth.currentUser)throw{code:'lunexia/cloud-unavailable'};
+  var user=modAuth.currentUser;
+  var providers=(user.providerData||[]).map(function(x){return x.providerId});
+  if(providers.indexOf('password')>=0){
+   if(!password)throw{code:'auth/requires-recent-login'};
+   var cred=api.EmailAuthProvider.credential(user.email,password);
+   return withMfa(function(){return api.reauthenticateWithCredential(user,cred)});
+  }
+  if(providers.indexOf('google.com')>=0){
+   var bridge=nativeBridge();
+   if(bridge){
+    return nativeGoogleToken(bridge).then(function(idToken){
+     var cred2=api.GoogleAuthProvider.credential(idToken);
+     return withMfa(function(){return api.reauthenticateWithCredential(user,cred2)});
+    });
+   }
+   var p=new api.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account',login_hint:user.email||''});
+   if(isAndroidWebView()){
+    try{sessionStorage.setItem('lunexia.googleRedirect','1');sessionStorage.setItem('lunexia.mfaRedirect','1')}catch(e){}
+    return api.reauthenticateWithRedirect(user,p);
+   }
+   return withMfa(function(){return api.reauthenticateWithPopup(user,p)});
+  }
+  return null;
+ });
+}
+
 function panelHtml(){
  var meta=loadMeta(),used=0;Object.keys(meta.known).forEach(function(id){used+=Number(meta.known[id].bytes)||0});
  var lu=localUser();
@@ -502,6 +748,7 @@ function panelHtml(){
  h+='<small>'+esc(L('Limite gratuito inicial: ','Free initial limit: ','Límite gratuito inicial: ')+fmtBytes(quota)+' · '+L('usado nesta conta: ','used in this account: ','usado en esta cuenta: ')+fmtBytes(used)+'. '+L('Arquivo pesado acima do limite fica só neste aparelho, com aviso.','Heavy files above the limit stay only on this device, with a notice.','Archivo pesado sobre el límite queda solo en este aparato, con aviso.'))+'</small>';
  if(fbUser){
   h+='<p>'+esc(fbUser.email||'')+'</p><div class="lx-cloud-actions"><button type="button" class="primary" data-cloud-sync>'+esc(L('Sincronizar agora','Sync now','Sincronizar ahora'))+'</button></div>';
+  h+=mfaPanelHtml();
   h+='<div class="lx-cloud-danger"><p><strong>'+esc(L('Apagar só a nuvem','Delete only the cloud','Borrar solo la nube'))+'</strong><br><small>'+esc(L('Apaga os dados sincronizados. Sua conta e a cópia neste aparelho ficam.','Deletes synced data. Your account and the copy on this device stay.','Borra los datos sincronizados. Tu cuenta y la copia en este aparato quedan.'))+'</small></p>'+
      '<button type="button" data-cloud-delete>'+esc(L('Apagar só a nuvem','Delete only the cloud','Borrar solo la nube'))+'</button></div>';
   h+='<div class="lx-cloud-danger"><p><strong>'+esc(L('Apagar minha conta inteira','Delete my whole account','Borrar mi cuenta entera'))+'</strong><br><small>'+esc(L('Apaga conta, dados sincronizados e a cópia desta conta neste aparelho. Depois você pode criar outra conta.','Deletes the account, synced data and this account’s copy on this device. You can create another account afterwards.','Borra la cuenta, los datos sincronizados y la copia de esta cuenta en este aparato. Después puedes crear otra cuenta.'))+'</small></p>'+
@@ -544,13 +791,107 @@ function wirePanel(box){
  if(delForm)delForm.addEventListener('submit',busy(function(){
   return deleteAccount(delForm.password.value);
  }));
+
+ /* --- MFA --- */
+ if(fbUser&&!mfaStatusCache&&!mfaUiOpen){
+  mfaEnrolledFactors().then(function(factors){
+   if(factors===null)mfaStatusCache={unavailable:true};
+   else mfaStatusCache={factors:factors,verified:!!(modAuth&&modAuth.currentUser&&modAuth.currentUser.emailVerified)};
+   renderPanels(true);
+  });
+ }
+ var qrEl=box.querySelector('[data-mfa-qr]');if(qrEl&&mfaQrUri)drawQr(qrEl,mfaQrUri);
+ function startEnroll(password){
+  mfaUiOpen=true;
+  return reauthModular(password).then(function(){
+   return modAuth.currentUser.reload();
+  }).then(function(){
+   var user=modAuth.currentUser;
+   if(!user.emailVerified){
+    return modApi.sendEmailVerification(user).then(function(){throw{code:'auth/unverified-email'}});
+   }
+   return modApi.multiFactor(user).getSession();
+  }).then(function(session){
+   return modApi.TotpMultiFactorGenerator.generateSecret(session);
+  }).then(function(secret){
+   mfaSecret=secret;
+   mfaQrUri=secret.generateQrCodeUrl(fbUser.email||'Lunexia','Lunexia');
+   renderPanels(true);
+   msg(L('Escaneie o QR Code e digite o código para ativar.','Scan the QR code and enter the code to enable.','Escanea el código QR y escribe el código para activar.'),true);
+  }).catch(function(e){mfaUiOpen=false;mfaSecret=null;throw e});
+ }
+ var enableForm=box.querySelector('[data-mfa-enable-form]');
+ if(enableForm)enableForm.addEventListener('submit',busy(function(){return startEnroll(enableForm.password.value)}));
+ var enableBtn=box.querySelector('[data-mfa-enable-form-btn]');
+ if(enableBtn)enableBtn.addEventListener('click',busy(function(){return startEnroll('')}));
+ var verifyBtn=box.querySelector('[data-mfa-verify-email]');
+ if(verifyBtn)verifyBtn.addEventListener('click',busy(function(){
+  return initModular().then(function(api){
+   if(!api||!modAuth.currentUser)throw{code:'lunexia/cloud-unavailable'};
+   return api.sendEmailVerification(modAuth.currentUser);
+  }).then(function(){msg(L('Link de verificação enviado para seu e-mail.','Verification link sent to your email.','Enlace de verificación enviado a tu correo.'),true)});
+ }));
+ var enrollForm=box.querySelector('[data-mfa-enroll-form]');
+ if(enrollForm)enrollForm.addEventListener('submit',busy(function(){
+  var code=String(enrollForm.code.value||'').replace(/\D/g,'');
+  if(code.length!==6)throw{code:'auth/invalid-verification-code'};
+  var assertion=modApi.TotpMultiFactorGenerator.assertionForEnrollment(mfaSecret,code);
+  return modApi.multiFactor(modAuth.currentUser).enroll(assertion,L('Aplicativo autenticador','Authenticator app','Aplicación autenticadora')).then(function(){
+   mfaSecret=null;mfaQrUri='';mfaStatusCache=null;
+   mfaRecoveryCodes=makeRecoveryCodes();
+   return saveRecoveryHashes(mfaRecoveryCodes);
+  }).then(function(saved){
+   renderPanels(true);
+   msg(saved?L('MFA ativado! Guarde os códigos de recuperação.','MFA enabled! Save the recovery codes.','¡MFA activado! Guarda los códigos de recuperación.')
+            :L('MFA ativado! Guarde os códigos; não consegui guardar o hash agora.','MFA enabled! Save the codes; I could not store the hash now.','¡MFA activado! Guarda los códigos; no pude guardar el hash ahora.'),true);
+  });
+ }));
+ var cancelEnroll=box.querySelector('[data-mfa-cancel-enroll]');
+ if(cancelEnroll)cancelEnroll.addEventListener('click',function(){mfaSecret=null;mfaQrUri='';mfaUiOpen=false;renderPanels(true)});
+ var dismissCodes=box.querySelector('[data-mfa-dismiss-codes]');
+ if(dismissCodes)dismissCodes.addEventListener('click',function(){mfaRecoveryCodes=null;mfaUiOpen=false;mfaStatusCache=null;renderPanels(true)});
+ function disableMfa(password){
+  return reauthModular(password).then(function(){
+   var factors=modApi.multiFactor(modAuth.currentUser).enrolledFactors||[];
+   var chain=Promise.resolve();
+   factors.forEach(function(f){chain=chain.then(function(){return modApi.multiFactor(modAuth.currentUser).unenroll(f.uid)})});
+   return chain;
+  }).then(function(){
+   mfaStatusCache=null;
+   if(db&&fbUser)return userRef().collection('meta').doc('profile').set({mfaRecoveryHashes:[],mfaRecoveryAt:Date.now()},{merge:true}).catch(function(){});
+  }).then(function(){renderPanels(true);msg(L('MFA desativado.','MFA disabled.','MFA desactivado.'),true)});
+ }
+ var disableForm=box.querySelector('[data-mfa-disable-form]');
+ if(disableForm)disableForm.addEventListener('submit',busy(function(){
+  if(!confirm(L('Desativar a verificação em duas etapas desta conta?','Disable two-step verification for this account?','¿Desactivar la verificación en dos pasos de esta cuenta?')))return null;
+  return disableMfa(disableForm.password.value);
+ }));
+ var disableBtn=box.querySelector('[data-mfa-disable-form-btn]');
+ if(disableBtn)disableBtn.addEventListener('click',busy(function(){
+  if(!confirm(L('Desativar a verificação em duas etapas desta conta?','Disable two-step verification for this account?','¿Desactivar la verificación en dos pasos de esta cuenta?')))return null;
+  return disableMfa('');
+ }));
+ var newCodes=box.querySelector('[data-mfa-new-codes]');
+ if(newCodes)newCodes.addEventListener('click',busy(function(){
+  var pw='';
+  var providers=(fbUser.providerData||[]).map(function(x){return x.providerId});
+  if(providers.indexOf('password')>=0){pw=prompt(L('Confirme sua senha para gerar novos códigos:','Confirm your password to generate new codes:','Confirma tu contraseña para generar nuevos códigos:'),'')||'';if(!pw)return null}
+  mfaUiOpen=true;
+  return reauthModular(pw).then(function(){
+   mfaRecoveryCodes=makeRecoveryCodes();
+   return saveRecoveryHashes(mfaRecoveryCodes);
+  }).then(function(){renderPanels(true);msg(L('Novos códigos gerados. Os antigos deixaram de valer.','New codes generated. The old ones no longer work.','Nuevos códigos generados. Los antiguos ya no valen.'),true)})
+  .catch(function(e){mfaUiOpen=false;throw e});
+ }));
+
  var localDel=box.querySelector('[data-local-delete-account]');
  if(localDel)localDel.addEventListener('click',function(){
   if(!strongConfirm('account'))return;
   deleteLocalAccountData();location.reload();
  });
 }
-function renderPanels(){
+function renderPanels(force){
+ if(mfaUiOpen&&!force&&document.querySelector('[data-lx-cloud-panel]'))return;
  document.querySelectorAll('[data-lx-cloud-panel]').forEach(function(box){box.innerHTML=panelHtml();wirePanel(box)});
 }
 function injectPanels(){
@@ -590,6 +931,7 @@ function deleteLocalAccountData(){
 }
 function reauthenticate(password){
  if(!fbUser)return Promise.resolve(false);
+ if(modApi&&modAuth&&modAuth.currentUser&&modAuth.currentUser.uid===fbUser.uid)return reauthModular(password);
  var providers=(fbUser.providerData||[]).map(function(p){return p.providerId});
  if(providers.indexOf('password')>=0){
   if(!password)throw{code:'auth/requires-recent-login'};
@@ -611,7 +953,10 @@ function deleteAccount(password){
  var user=fbUser;
  return reauthenticate(password)
   .then(function(){return deleteCloudData()})
-  .then(function(){return user.delete()})
+  .then(function(){
+   if(modApi&&modAuth&&modAuth.currentUser&&modAuth.currentUser.uid===user.uid)return modApi.deleteUser(modAuth.currentUser);
+   return user.delete();
+  })
   .then(function(){fbUser=null;deleteLocalAccountData();location.reload();return true});
 }
 function observe(){
@@ -634,10 +979,10 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.LunexiaCloud={
- version:'135',configured:function(){return validConfig(config)},user:function(){return fbUser?{uid:fbUser.uid,email:fbUser.email||''}:null},
+ version:'185',configured:function(){return validConfig(config)},user:function(){return fbUser?{uid:fbUser.uid,email:fbUser.email||''}:null},
  status:function(){return{status:lastStatus,error:lastError,configured:validConfig(config),signedIn:!!fbUser,quota:quota}},
  signInGoogle:signInGoogle,signInGoogleRedirect:signInGoogleRedirect,signInEmail:signInEmail,createOrSignInEmail:createOrSignInEmail,resetPassword:resetPassword,signOut:signOutCloud,friendlyError:friendlyError,deleteAccount:deleteAccount,
- syncNow:syncNow,deleteCloudData:deleteCloudData,renderPanels:renderPanels,
- _test:{validConfig:validConfig,friendlyError:friendlyError,androidShellVersion:androidShellVersion,isAndroidWebView:isAndroidWebView,stripSecrets:stripSecrets,cleanProject:cleanProject,eligible:eligible,chunksOf:chunksOf,hash:hash,conflictCopy:conflictCopy}
+ syncNow:syncNow,deleteCloudData:deleteCloudData,renderPanels:renderPanels,mfaStatus:function(){return mfaStatusCache},initModular:initModular,
+ _test:{validConfig:validConfig,friendlyError:friendlyError,makeRecoveryCodes:makeRecoveryCodes,sha256Hex:sha256Hex,mfaPanelHtml:mfaPanelHtml,androidShellVersion:androidShellVersion,isAndroidWebView:isAndroidWebView,stripSecrets:stripSecrets,cleanProject:cleanProject,eligible:eligible,chunksOf:chunksOf,hash:hash,conflictCopy:conflictCopy}
 };
 })();
