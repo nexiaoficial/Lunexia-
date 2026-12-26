@@ -13,5 +13,5 @@ assert.deepEqual(adminAccess({admin:'root'},true,1).role,'');
 const rules=fs.readFileSync(new URL('../firestore.rules',import.meta.url),'utf8');
 assert(rules.includes("adminRole() == 'chefe'")&&rules.includes('email_verified'));
 const v=JSON.parse(fs.readFileSync(new URL('../version.json',import.meta.url),'utf8'));
-assert.equal(v.version,186);
+assert.ok(v.version>=186);
 console.log('admin-v186 ok 6/6');

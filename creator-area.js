@@ -134,8 +134,18 @@ async function checkIntegrity(slot) {
       'Could not check the version right now.', 'No pude comprobar la versión ahora.');
   }
 }
+function adminAllowed() {
+  try { var a = window.LunexiaCloud && window.LunexiaCloud.adminStatus && window.LunexiaCloud.adminStatus();
+    return !!(a && a.allowed && (a.role === 'chefe' || a.role === 'gerente')); } catch (e) { return false; }
+}
 function renderInto(slot, opts) {
   if (!slot) return;
+  /* v187: administracao so chefe/gerente (claim+e-mail verificado+MFA). Cliente comum: nada. */
+  if (!adminAllowed()) { slot.innerHTML = ''; slot.hidden = true;
+    if (!slot.__lxAdminWait) { slot.__lxAdminWait = setInterval(function () {
+      if (adminAllowed()) { clearInterval(slot.__lxAdminWait); slot.__lxAdminWait = null; slot.hidden = false; renderInto(slot, opts); }
+    }, 2000); setTimeout(function(){ if(slot.__lxAdminWait){clearInterval(slot.__lxAdminWait);slot.__lxAdminWait=null;} }, 60000); }
+    return; }
   lastSlot = slot;
   lastOpts = opts || {};
   var r = record();

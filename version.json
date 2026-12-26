@@ -1,8 +1,8 @@
 {
   "product": "Lunexia",
-  "version": 186,
-  "cache": "lunexia-v186",
+  "version": 187,
+  "cache": "lunexia-v187",
   "minAndroidShell": "2.0",
   "androidShell": "2.1",
-  "note": "Papeis admin chefe/gerente por custom claim + email verificado + MFA, sem emails no bundle, regras Firestore claims preparadas. Cidade renumerar v187+."
+  "note": "Admin chefe/gerente claim+email verificado+MFA; UI criadora/estatisticas escondida cliente comum. Cidade renumerar v188+."
 }

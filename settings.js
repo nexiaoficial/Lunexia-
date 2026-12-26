@@ -196,13 +196,11 @@ function panelHTML(key){
    row(L('Vibração','Vibration','Vibración'),L('Vibrar no celular quando houver aviso.','Vibrate on mobile alerts.','Vibrar en el celular con avisos.'),switchPref('vibration',L('Vibração','Vibration','Vibración')));
  }
  if(key==='privacy')return '<h3>'+L('Privacidade','Privacy','Privacidad')+'</h3><p>'+
-  L('Sua conta sincroniza automaticamente entre aparelhos. O contador de visitas só aparece para a criadora.',
-    'Your account syncs automatically across devices. The visit counter only appears to the creator.',
-    'Tu cuenta se sincroniza automáticamente entre aparatos. El contador de visitas solo aparece para la creadora.')+'</p>'+
+  L('Sua conta sincroniza automaticamente entre aparelhos.',
+    'Your account syncs automatically across devices.',
+    'Tu cuenta se sincroniza automáticamente entre aparatos.')+'</p>'+
   row(L('Rascunhos','Drafts','Borradores'),L('Só salvam quando você clica em “Salvar rascunho” no editor. Digitar não salva sozinho.','They only save when you tap “Save draft” in the editor. Typing never saves by itself.','Solo se guardan al tocar “Guardar borrador” en el editor. Escribir no guarda solo.'),'<span class="lx-set-value">🌙</span>')+
-  row(L('Contagem de visitas neste aparelho','Visit counting on this device','Conteo de visitas en este aparato'),
-   L('Sem cookies e sem dados pessoais; números só para a criadora.','No cookies and no personal data; numbers only for the creator.','Sin cookies ni datos personales; números solo para la creadora.'),
-   switchPref('visitCount',L('Contagem de visitas','Visit counting','Conteo de visitas')))+
+  
   '<div class="lx-set-actions"><a class="lx-set-secondary" style="text-decoration:none" href="privacy.html" target="_blank" rel="noopener noreferrer">'+L('Política de Privacidade','Privacy Policy','Política de Privacidad')+'</a>'+
   '<a class="lx-set-secondary" style="text-decoration:none" href="terms.html" target="_blank" rel="noopener noreferrer">'+L('Termos de Serviço','Terms of Service','Términos de Servicio')+'</a></div>';
  if(key==='data'){

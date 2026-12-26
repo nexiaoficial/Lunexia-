@@ -225,7 +225,7 @@ function mfaEnrolledFactors(){
 }
 function loadQrLib(){
  if(window.qrcode)return Promise.resolve(true);
- return loadScript('qrcode-generator.js?v=186').then(function(){return !!window.qrcode}).catch(function(){return false});
+ return loadScript('qrcode-generator.js?v=187').then(function(){return !!window.qrcode}).catch(function(){return false});
 }
 function drawQr(el,uri){
  if(!el||!uri)return;
@@ -1033,7 +1033,7 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.LunexiaCloud={
- version:'186',configured:function(){return validConfig(config)},user:function(){return fbUser?{uid:fbUser.uid,email:fbUser.email||''}:null},
+ version:'187',configured:function(){return validConfig(config)},user:function(){return fbUser?{uid:fbUser.uid,email:fbUser.email||''}:null},
  status:function(){return{status:lastStatus,error:lastError,configured:validConfig(config),signedIn:!!fbUser,quota:quota}},
  signInGoogle:signInGoogle,signInGoogleRedirect:signInGoogleRedirect,signInEmail:signInEmail,createOrSignInEmail:createOrSignInEmail,resetPassword:resetPassword,signOut:signOutCloud,friendlyError:friendlyError,deleteAccount:deleteAccount,
  syncNow:syncNow,deleteCloudData:deleteCloudData,renderPanels:renderPanels,mfaStatus:function(){return mfaStatusCache},adminStatus:function(){return adminStatusCache},initModular:initModular,
