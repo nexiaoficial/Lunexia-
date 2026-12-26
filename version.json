@@ -1,8 +1,8 @@
 {
   "product": "Lunexia",
-  "version": 187,
-  "cache": "lunexia-v187",
+  "version": 188,
+  "cache": "lunexia-v188",
   "minAndroidShell": "2.0",
   "androidShell": "2.1",
-  "note": "Admin chefe/gerente claim+email verificado+MFA; UI criadora/estatisticas escondida cliente comum. Cidade renumerar v188+."
+  "note": "Botao Verificar atualizacao + Atualizar agora com carregando/carregou versao atual e nova, sem loop e dados preservados. Cidade renumerar v189+."
 }

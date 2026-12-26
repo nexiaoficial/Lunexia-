@@ -232,8 +232,10 @@ function panelHTML(key){
     :L('A opção de instalar aparece na tela de abertura, ao criar conta — para abrir em tela cheia, com ícone próprio.',
        'The install option appears on the opening screen, when creating an account — full-screen, with its own icon.',
        'La opción de instalar aparece en la pantalla inicial, al crear cuenta, en pantalla completa y con icono propio.'))+'</p>'+
+   '<p data-lx-update-state role="status" aria-live="polite">🌙 '+L('Versão atual','Current version','Versión actual')+': <strong>v'+(Number(window.LUNEXIA_VERSION)||188)+'</strong></p>'+
    '<div class="lx-set-actions">'+
-   '<button type="button" class="lx-set-secondary" data-lx-update>'+L('Buscar atualização','Check for updates','Buscar actualización')+'</button></div>'+
+   '<button type="button" class="lx-set-secondary" data-lx-update>🔄 '+L('Verificar atualização','Check for updates','Verificar actualización')+'</button>'+
+   '<button type="button" class="primary-btn" data-lx-update-now hidden>⬆️ '+L('Atualizar agora','Update now','Actualizar ahora')+'</button></div>'+
    '<p>'+L('No iPhone: Compartilhar → Adicionar à Tela de Início.','On iPhone: Share → Add to Home Screen.','En iPhone: Compartir → Añadir a pantalla de inicio.')+'</p>';
  }
  if(key==='help')return '<div data-lx-help-slot></div>';
@@ -368,13 +370,30 @@ function bindPanel(panel,key){
   applyPrefs(DEFAULTS);render(key,true);
   var fresh=document.querySelector('[data-lx-settings-panel="'+key+'"]');
   if(fresh)status(fresh,L('Preferências restauradas.','Preferences reset.','Preferencias restauradas.'));});
- var update=panel.querySelector('[data-lx-update]');
+ var update=panel.querySelector('[data-lx-update]'),updateNow=panel.querySelector('[data-lx-update-now]'),updateState=panel.querySelector('[data-lx-update-state]');
+ function paintUpdate(st){
+  if(!updateState||!st)return;
+  var cur=Number(st.current)||Number(window.LUNEXIA_VERSION)||188,remote=Number(st.remote)||0;
+  if(st.phase==='checking')updateState.innerHTML='⏳ '+L('Carregando… verificando atualização. Versão atual','Loading… checking for updates. Current version','Cargando… verificando actualización. Versión actual')+': <strong>v'+cur+'</strong>';
+  else if(st.phase==='applying')updateState.innerHTML='⏳ '+L('Carregando versão nova','Loading new version','Cargando versión nueva')+' <strong>v'+remote+'</strong> · '+L('atual','current','actual')+' v'+cur+'…';
+  else if(st.phase==='new'){updateState.innerHTML='⬆️ '+L('Carregou: nova versão','Loaded: new version','Cargó: nueva versión')+' <strong>v'+remote+'</strong> '+L('disponível. Versão atual','available. Current version','disponible. Versión actual')+': <strong>v'+cur+'</strong>';if(updateNow){updateNow.hidden=false;updateNow.dataset.version=String(remote);}}
+  else if(st.phase==='latest'){updateState.innerHTML='✅ '+L('Carregou: você já está na última versão','Loaded: you are on the latest version','Cargó: ya estás en la última versión')+' <strong>v'+cur+'</strong>';if(updateNow)updateNow.hidden=true;}
+  else if(st.phase==='loaded')updateState.innerHTML='✅ '+L('Carregou a versão','Loaded version','Cargó la versión')+' <strong>v'+cur+'</strong>';
+  else if(st.phase==='error')updateState.innerHTML='⚠️ '+L('Não carregou a verificação. Versão atual','Could not load the check. Current version','No cargó la verificación. Versión actual')+': <strong>v'+cur+'</strong>. '+L('Tente de novo.','Try again.','Inténtalo de nuevo.');
+  if(update)update.disabled=(st.phase==='checking'||st.phase==='applying');
+  if(updateNow)updateNow.disabled=(st.phase==='applying');
+ }
+ if(updateState){
+  if(window.LunexiaUpdates&&window.LunexiaUpdates.state)paintUpdate(window.LunexiaUpdates.state());
+  window.addEventListener('lunexia:update-state',function(ev){if(document.body.contains(updateState))paintUpdate(ev.detail);});
+ }
  if(update)update.addEventListener('click',function(){
-  if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(regs){
-   regs.forEach(function(r){if(r.update)r.update();});
-   status(panel,L('Verificação de atualização feita. Recarregue para aplicar, se houver novidade.','Update check done. Reload to apply, if there is anything new.','Verificación hecha. Recarga para aplicar, si hay novedades.'));
-  }).catch(function(){});}
-  else status(panel,L('Atualização automática não suportada neste navegador.','Automatic updates are not supported in this browser.','Actualización automática no compatible en este navegador.'));});
+  paintUpdate({phase:'checking',current:Number(window.LUNEXIA_VERSION)||188});
+  if(window.LunexiaUpdates&&window.LunexiaUpdates.check)window.LunexiaUpdates.check(true).then(paintUpdate);
+  else paintUpdate({phase:'error',current:Number(window.LUNEXIA_VERSION)||188});});
+ if(updateNow)updateNow.addEventListener('click',function(){
+  var v=Number(updateNow.dataset.version)||0;
+  if(window.LunexiaUpdates&&window.LunexiaUpdates.apply)window.LunexiaUpdates.apply(v);});
  var creatorSlot=panel.querySelector('[data-lx-creator-slot]');
  var versionTap=panel.querySelector('[data-lx-version-tap]');
  if(creatorSlot&&versionTap&&window.LunexiaCreatorArea){

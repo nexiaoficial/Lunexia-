@@ -1,4 +1,4 @@
-/* Lunexia v141 PWA — instalar, navegação inferior e atualização automática segura.
+/* Lunexia v188 PWA — instalar, navegação inferior e atualização automática segura.
    Não altera funções existentes; só adiciona instalação e atalhos. */
 (function(){
 'use strict';
@@ -10,9 +10,9 @@ var LABELS={
 function lang(){var l='';try{l=localStorage.getItem('lunexia.lang')||''}catch(e){} l=String(l).toLowerCase().slice(0,2); if(!LABELS[l])l=String(navigator.language||'pt').toLowerCase().slice(0,2); return LABELS[l]?l:'pt'}
 var t=function(){return LABELS[lang()]};
 var UPDATE_LABELS={
- pt:{ready:'Nova versão da Lunexia pronta.',updating:'Atualizando a Lunexia…',reload:'Atualizar agora',later:'Depois',dirty:'Há edição não salva. Salve o rascunho ou confirme recarregar e perder só esta edição aberta.',shell:'Atualize o aplicativo Lunexia: esta versão antiga do app pode bloquear o login com Google. Instale o APK novo por cima; seus dados ficam.'},
- en:{ready:'A new Lunexia version is ready.',updating:'Updating Lunexia…',reload:'Update now',later:'Later',dirty:'There is an unsaved edit. Save the draft or confirm reloading and losing only this open edit.',shell:'Update the Lunexia app: this old app version may block Google sign-in. Install the new APK over it; your data stays.'},
- es:{ready:'Nueva versión de Lunexia lista.',updating:'Actualizando Lunexia…',reload:'Actualizar ahora',later:'Después',dirty:'Hay una edición sin guardar. Guarda el borrador o confirma recargar y perder solo esta edición abierta.',shell:'Actualiza la aplicación Lunexia: esta versión antigua puede bloquear el acceso con Google. Instala el APK nuevo encima; tus datos quedan.'}
+ pt:{ready:'Nova versão da Lunexia pronta.',checking:'Carregando… verificando atualização',loadedLatest:'Carregou: última versão',loadedNew:'Carregou: nova versão disponível',loaded:'Carregou a versão',current:'atual',newVersion:'nova',updating:'Carregando a versão nova…',reload:'Atualizar agora',later:'Depois',dirty:'Há edição não salva. Salve o rascunho ou confirme recarregar e perder só esta edição aberta.',shell:'Atualize o aplicativo Lunexia: esta versão antiga do app pode bloquear o login com Google. Instale o APK novo por cima; seus dados ficam.'},
+ en:{ready:'A new Lunexia version is ready.',checking:'Loading… checking for updates',loadedLatest:'Loaded: latest version',loadedNew:'Loaded: new version available',loaded:'Loaded version',current:'current',newVersion:'new',updating:'Loading the new version…',reload:'Update now',later:'Later',dirty:'There is an unsaved edit. Save the draft or confirm reloading and losing only this open edit.',shell:'Update the Lunexia app: this old app version may block Google sign-in. Install the new APK over it; your data stays.'},
+ es:{ready:'Nueva versión de Lunexia lista.',checking:'Cargando… verificando actualización',loadedLatest:'Cargó: última versión',loadedNew:'Cargó: nueva versión disponible',loaded:'Cargó la versión',current:'actual',newVersion:'nueva',updating:'Cargando la versión nueva…',reload:'Actualizar ahora',later:'Después',dirty:'Hay una edición sin guardar. Guarda el borrador o confirma recargar y perder solo esta edición abierta.',shell:'Actualiza la aplicación Lunexia: esta versión antigua puede bloquear el acceso con Google. Instala el APK nuevo encima; tus datos quedan.'}
 };
 function ut(){return UPDATE_LABELS[lang()]}
 function shellVersion(){var m=String(navigator.userAgent||'').match(/LunexiaApp\/(\d+)\.(\d+)/);return m?Number(m[1])*100+Number(m[2]):0}
@@ -34,6 +34,23 @@ function shouldAutoReload(local,remote,guard){
  return remote>local&&!(guard&&guard.version===remote&&guard.reloads>=1);
 }
 window.LunexiaUpdateGuard={shouldAutoReload:shouldAutoReload,read:readUpdateGuard};
+var updateState={phase:'idle',current:Number(window.LUNEXIA_VERSION)||0,remote:0};
+function setUpdateState(phase,remote){
+ updateState={phase:phase,current:Number(window.LUNEXIA_VERSION)||0,remote:Number(remote)||updateState.remote||0};
+ try{window.dispatchEvent(new CustomEvent('lunexia:update-state',{detail:updateState}))}catch(e){}
+ return updateState;
+}
+function showLoadedToast(){
+ var target=0;try{target=Number(sessionStorage.getItem('lunexia.updatedTo'))||0}catch(e){}
+ var local=Number(window.LUNEXIA_VERSION)||0;
+ if(!target||target!==local||!document.body)return;
+ try{sessionStorage.removeItem('lunexia.updatedTo')}catch(e){}
+ setUpdateState('loaded',local);
+ var toast=document.createElement('div');toast.className='lx-loaded-toast';toast.setAttribute('role','status');
+ toast.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:100001;max-width:560px;margin:auto;background:linear-gradient(135deg,#17113d,#3b1d7a);color:#fff;border:1px solid #f5c451;border-radius:16px;padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,.45);font:700 14px system-ui,sans-serif;text-align:center';
+ toast.textContent='✅ '+ut().loaded+' v'+local;document.body.appendChild(toast);
+ setTimeout(function(){toast.remove()},6000);
+}
 function markReloadAttempt(version){
  var g=readUpdateGuard();
  if(g.version!==version)g={version:version,attemptedAt:0,reloads:0,dismissedAt:0};
@@ -43,7 +60,7 @@ function reloadOnceForVersion(version,manual){
  var g=readUpdateGuard();
  if(!manual&&!shouldAutoReload(Number(window.LUNEXIA_VERSION)||0,version,g)){showUpdateBanner(version,false);return Promise.resolve(false)}
  if(pendingReloadVersion===version)return Promise.resolve(false);
- pendingReloadVersion=version;markReloadAttempt(version);
+ pendingReloadVersion=version;markReloadAttempt(version);setUpdateState('applying',version);
  function go(){
   var done=false;
   function nav(){if(done)return;done=true;try{var u=new URL(location.href);u.searchParams.set('lxv',String(version));location.replace(u.toString())}catch(e){location.reload()}}
@@ -66,7 +83,7 @@ function showUpdateBanner(version,shellOnly){
  var old=document.querySelector('.lx-update-banner');if(old)old.remove();
  var bar=document.createElement('div');bar.className='lx-update-banner';bar.setAttribute('role','status');
  bar.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:100001;max-width:560px;margin:auto;background:linear-gradient(135deg,#17113d,#3b1d7a);color:#fff;border:1px solid #f5c451;border-radius:16px;padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,.45);font:600 14px system-ui,sans-serif';
- var msg=document.createElement('div');msg.textContent=shellOnly?ut().shell:ut().ready;bar.appendChild(msg);
+ var msg=document.createElement('div');msg.textContent=shellOnly?ut().shell:('⬆️ '+ut().loadedNew+': v'+version+' · '+ut().current+' v'+(Number(window.LUNEXIA_VERSION)||0));bar.appendChild(msg);
  var row=document.createElement('div');row.style.cssText='display:flex;gap:8px;margin-top:10px;flex-wrap:wrap';
  if(!shellOnly){
   var go=document.createElement('button');go.type='button';go.textContent=ut().reload;
@@ -76,7 +93,7 @@ function showUpdateBanner(version,shellOnly){
    bar.remove();updateShownFor=0;
    var toast=document.createElement('div');toast.className='lx-updating-toast';toast.setAttribute('role','status');
    toast.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:100001;max-width:560px;margin:auto;background:linear-gradient(135deg,#17113d,#3b1d7a);color:#fff;border:1px solid #f5c451;border-radius:16px;padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,.45);font:600 14px system-ui,sans-serif;text-align:center';
-   toast.textContent='🌙 '+ut().updating;document.body.appendChild(toast);
+   toast.textContent='⏳ '+ut().updating+' v'+version+' · '+ut().current+' v'+(Number(window.LUNEXIA_VERSION)||0)+'…';document.body.appendChild(toast);
    reloadOnceForVersion(version,true);
   });row.appendChild(go);
  }
@@ -88,25 +105,38 @@ function showUpdateBanner(version,shellOnly){
  });
  row.appendChild(later);bar.appendChild(row);document.body.appendChild(bar);
 }
-function checkVersion(force){
- if(location.protocol.indexOf('http')!==0||updateCheckInFlight)return;
+function checkVersion(force,manual){
+ var local=Number(window.LUNEXIA_VERSION)||0;
+ if(location.protocol.indexOf('http')!==0){setUpdateState('error',0);return Promise.resolve(updateState)}
+ if(updateCheckInFlight)return Promise.resolve(updateState);
  var now=Date.now();
- if(!force&&now-lastUpdateCheck<UPDATE_CHECK_COOLDOWN)return;
- lastUpdateCheck=now;updateCheckInFlight=true;
- fetch('version.json?ts='+now,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){
-  if(!v)return;
+ if(!force&&now-lastUpdateCheck<UPDATE_CHECK_COOLDOWN)return Promise.resolve(updateState);
+ lastUpdateCheck=now;updateCheckInFlight=true;setUpdateState('checking',0);
+ if(swRegistration&&swRegistration.update)swRegistration.update().catch(function(){});
+ return fetch('version.json?ts='+now,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('version');return r.json()}).then(function(v){
   var minShell=String(v.minAndroidShell||'2.0').split('.');var minNum=Number(minShell[0])*100+Number(minShell[1]||0);
-  if(shellVersion()>0&&shellVersion()<minNum){showUpdateBanner('shell'+minNum,true);return}
-  var remote=Number(v.version)||0,local=Number(window.LUNEXIA_VERSION)||0;
+  if(shellVersion()>0&&shellVersion()<minNum){setUpdateState('new',Number(v.version)||0);showUpdateBanner('shell'+minNum,true);return updateState}
+  var remote=Number(v.version)||0;
   if(remote<=local){
    var g=readUpdateGuard();
    if(g.version&&g.version<=local)writeUpdateGuard({version:local,attemptedAt:g.attemptedAt||0,reloads:0,dismissedAt:0});
-   var old=document.querySelector('.lx-update-banner');if(old)old.remove();updateShownFor=0;return;
+   var old=document.querySelector('.lx-update-banner');if(old)old.remove();updateShownFor=0;
+   return setUpdateState('latest',remote||local);
   }
-  if(isDirty()||!shouldAutoReload(local,remote,readUpdateGuard()))showUpdateBanner(remote,false);
+  setUpdateState('new',remote);
+  if(manual||isDirty()||!shouldAutoReload(local,remote,readUpdateGuard()))showUpdateBanner(remote,false);
   else reloadOnceForVersion(remote,false);
- }).catch(function(){}).then(function(){updateCheckInFlight=false});
+  return updateState;
+ }).catch(function(){return setUpdateState('error',0)}).then(function(st){updateCheckInFlight=false;return st});
 }
+function applyUpdate(version){
+ version=Number(version)||updateState.remote||0;
+ if(!version)return checkVersion(true,true);
+ if(isDirty()&&!window.confirm(ut().dirty))return Promise.resolve(updateState);
+ setUpdateState('applying',version);
+ return reloadOnceForVersion(version,true).then(function(){return updateState});
+}
+window.LunexiaUpdates={check:function(manual){return checkVersion(true,manual!==false)},apply:applyUpdate,state:function(){return updateState},current:function(){return Number(window.LUNEXIA_VERSION)||0}};
 var standalone=window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
 var deferred=null;
 
@@ -197,7 +227,7 @@ document.addEventListener('lunexia:langchange',function(){setTimeout(relabel,0)}
 window.addEventListener('lunexia:langchange',function(){setTimeout(relabel,0)});
 window.addEventListener('storage',function(e){if(e.key==='lunexia.lang')relabel()});
 
-function init(){makeBottomNav();paintGate();relabel();[600,1800,3400].forEach(function(ms){setTimeout(function(){paintGate();relabel()},ms)});window.addEventListener('resize',relabel);if(window.MutationObserver){var gateMo=new MutationObserver(function(){paintGate();if(!document.querySelector('#lxGate'))gateMo.disconnect()});gateMo.observe(document.body,{childList:true,subtree:true});setTimeout(function(){gateMo.disconnect()},30000)}
+function init(){showLoadedToast();makeBottomNav();paintGate();relabel();[600,1800,3400].forEach(function(ms){setTimeout(function(){paintGate();relabel()},ms)});window.addEventListener('resize',relabel);if(window.MutationObserver){var gateMo=new MutationObserver(function(){paintGate();if(!document.querySelector('#lxGate'))gateMo.disconnect()});gateMo.observe(document.body,{childList:true,subtree:true});setTimeout(function(){gateMo.disconnect()},30000)}
  if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   navigator.serviceWorker.register('sw.js').then(function(reg){swRegistration=reg;
    function upd(force){if(!force&&Date.now()-lastUpdateCheck<UPDATE_CHECK_COOLDOWN)return;if(reg&&reg.update)reg.update().catch(function(){});checkVersion(force)}
