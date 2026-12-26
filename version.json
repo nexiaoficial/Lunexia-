@@ -1,8 +1,8 @@
 {
   "product": "Lunexia",
-  "version": 185,
-  "cache": "lunexia-v185",
+  "version": 186,
+  "cache": "lunexia-v186",
   "minAndroidShell": "2.0",
   "androidShell": "2.1",
-  "note": "Seguranca MFA TOTP opt-in site/app (Identity Platform, sem SMS/Blaze), QR/chave, codigos de recuperacao hash, desafio email/Google/nativo. Cidade condomínio renumerar v186+."
+  "note": "Papeis admin chefe/gerente por custom claim + email verificado + MFA, sem emails no bundle, regras Firestore claims preparadas. Cidade renumerar v187+."
 }

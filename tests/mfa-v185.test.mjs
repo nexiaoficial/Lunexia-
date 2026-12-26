@@ -17,9 +17,9 @@ assert.ok(cloud.includes('mfaRecoveryHashes'));
 assert.ok(!cloud.includes('PhoneMultiFactorGenerator'), 'sem SMS');
 assert.ok(cloud.includes('não entra sozinho'), 'recuperacao honesta');
 assert.ok(read('qrcode-generator.js').includes('MIT license'));
-assert.equal(JSON.parse(read('version.json')).version, 185);
-assert.ok(read('sw.js').includes("lunexia-v185"));
-assert.ok(read('app.html').includes('cloud.js?v=185'));
+assert.ok(JSON.parse(read('version.json')).version>=185);
+assert.ok(/lunexia-v18[5-9]/.test(read('sw.js')));
+assert.ok(/cloud\.js\?v=18[5-9]/.test(read('app.html')));
 ok('estrutura MFA TOTP sem SMS, v185');
 
 // QR local gera SVG (segredo nao sai do aparelho)

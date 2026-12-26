@@ -1,0 +1,17 @@
+import assert from 'node:assert';
+import fs from 'node:fs';
+const src=fs.readFileSync(new URL('../cloud.js',import.meta.url),'utf8');
+assert(!/@gmail\.com/.test(src),'sem emails admin no bundle');
+assert(src.includes("claims.admin"),'claim admin');
+assert(src.includes("'chefe'")&&src.includes("'gerente'"),'papeis');
+const fn=src.match(/function adminAccess\(claims,verified,mfaCount\)\{[\s\S]*?\n\}/)[0];
+const adminAccess=eval('('+fn.replace('function adminAccess','function')+')');
+assert.deepEqual(adminAccess({},true,1),{role:'',allowed:false,missing:[]});
+assert.deepEqual(adminAccess({admin:'chefe'},true,1),{role:'chefe',allowed:true,missing:[]});
+assert.deepEqual(adminAccess({admin:'gerente'},false,0),{role:'gerente',allowed:false,missing:['email','mfa']});
+assert.deepEqual(adminAccess({admin:'root'},true,1).role,'');
+const rules=fs.readFileSync(new URL('../firestore.rules',import.meta.url),'utf8');
+assert(rules.includes("adminRole() == 'chefe'")&&rules.includes('email_verified'));
+const v=JSON.parse(fs.readFileSync(new URL('../version.json',import.meta.url),'utf8'));
+assert.equal(v.version,186);
+console.log('admin-v186 ok 6/6');

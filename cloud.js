@@ -11,7 +11,7 @@ var SDK='10.14.1',CHUNK=420000,MAX_PROJECT=8*1024*1024;
 var config=window.LUNEXIA_FIREBASE_CONFIG||null;
 var quota=Number(window.LUNEXIA_CLOUD_QUOTA_BYTES)||20*1024*1024;
 var auth=null,db=null,fbUser=null,ready=false,initPromise=null,redirectPending=false,syncing=false,lastStatus='local',lastError='',timer=null,unsub=null,pendingMsg='',pendingOk=false;
-var modAuth=null,modApi=null,modPromise=null,mfaSecret=null,mfaQrUri='',mfaUiOpen=false,mfaRecoveryCodes=null,mfaStatusCache=null;
+var modAuth=null,modApi=null,modPromise=null,mfaSecret=null,mfaQrUri='',mfaUiOpen=false,mfaRecoveryCodes=null,mfaStatusCache=null,adminStatusCache=null;
 function clone(o){try{return JSON.parse(JSON.stringify(o))}catch(e){return null}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function lang(){var l='';try{l=localStorage.getItem('lunexia.lang')||''}catch(e){}l=String(l).slice(0,2);return['pt','en','es'].indexOf(l)>=0?l:'pt'}
@@ -71,7 +71,7 @@ function initFirebase(){
   try{auth.setPersistence(window.firebase.auth.Auth.Persistence.LOCAL).catch(function(){})}catch(e){}
   try{db.enablePersistence({synchronizeTabs:true}).catch(function(){})}catch(e){}
   ready=true;
-  auth.onAuthStateChanged(function(u){fbUser=u||null;mfaStatusCache=null;
+  auth.onAuthStateChanged(function(u){fbUser=u||null;mfaStatusCache=null;adminStatusCache=null;
    var lu=localUser();
    /* Nunca sincroniza a conta local de uma pessoa na nuvem de outra. */
    if(u&&lu&&lu.firebaseUid&&lu.firebaseUid!==u.uid){signOutCloud();return}
@@ -225,7 +225,7 @@ function mfaEnrolledFactors(){
 }
 function loadQrLib(){
  if(window.qrcode)return Promise.resolve(true);
- return loadScript('qrcode-generator.js?v=185').then(function(){return !!window.qrcode}).catch(function(){return false});
+ return loadScript('qrcode-generator.js?v=186').then(function(){return !!window.qrcode}).catch(function(){return false});
 }
 function drawQr(el,uri){
  if(!el||!uri)return;
@@ -669,6 +669,48 @@ function strongConfirm(kind){
  return typed!==null&&String(typed).trim().toUpperCase()===word;
 }
 
+/* --- Papéis admin v186: claim do servidor (chefe|gerente) + e-mail verificado + MFA.
+   Nenhum e-mail admin no código público; quem concede/revoga é o servidor (custom claims). --- */
+function adminAccess(claims,verified,mfaCount){
+ var role=claims&&typeof claims.admin==='string'?claims.admin:'';
+ if(role!=='chefe'&&role!=='gerente')return{role:'',allowed:false,missing:[]};
+ var missing=[];
+ if(!verified)missing.push('email');
+ if(!mfaCount)missing.push('mfa');
+ return{role:role,allowed:missing.length===0,missing:missing};
+}
+function refreshAdminStatus(){
+ return initModular().then(function(api){
+  if(!api||!modAuth.currentUser)return null;
+  var user=modAuth.currentUser;
+  return user.getIdTokenResult(false).then(function(r){
+   var factors=[];try{factors=api.multiFactor(user).enrolledFactors||[]}catch(e){}
+   return adminAccess(r&&r.claims,!!user.emailVerified,factors.length);
+  });
+ }).catch(function(){return null});
+}
+function adminPanelHtml(){
+ if(!adminStatusCache||!adminStatusCache.role)return '';
+ var a=adminStatusCache;
+ var title=a.role==='chefe'
+  ?L('👑 Área Admin Chefe','👑 Chief Admin area','👑 Área Admin Jefa')
+  :L('🌙 Área Admin Gerente','🌙 Manager Admin area','🌙 Área Admin Gerente');
+ var h='<div class="lx-cloud-danger"><p><strong>'+esc(title)+'</strong><br><small>';
+ if(!a.allowed){
+  h+=esc(L('Papel reconhecido, mas o acesso admin só abre com e-mail verificado e MFA ativo. Faltando: ','Role recognized, but admin access only opens with verified email and MFA on. Missing: ','Rol reconocido, pero el acceso admin solo abre con correo verificado y MFA activo. Falta: ')+
+   a.missing.map(function(m){return m==='email'?L('verificar e-mail','verify email','verificar correo'):L('ativar MFA','enable MFA','activar MFA')}).join(' · ')+
+   L('. Use o bloco Segurança acima e depois toque em conferir de novo.','. Use the Security block above, then tap check again.','. Usa el bloque Seguridad de arriba y luego toca revisar de nuevo.'))+'</small></p>';
+ }else if(a.role==='chefe'){
+  h+=esc(L('Poder total: conceder/revogar gerente, preços, auditoria e apagar. A gerente nunca apaga a chefe nem concede admin.','Full power: grant/revoke manager, pricing, audit and deletion. The manager never deletes the chief or grants admin.','Poder total: conceder/revocar gerente, precios, auditoría y borrar. La gerente nunca borra a la jefa ni concede admin.'))+'</small></p>';
+  h+='<p class="lx-cloud-ok">✅ '+esc(L('Admin Chefe ativo (e-mail verificado + MFA).','Chief Admin active (verified email + MFA).','Admin Jefa activa (correo verificado + MFA).'))+'</p>';
+ }else{
+  h+=esc(L('Operação: suporte, publicar e testar. Sem apagar a chefe, sem mudar preço sozinha e sem conceder admin. Revogável pela chefe.','Operations: support, publishing and testing. Cannot delete the chief, change pricing alone or grant admin. Revocable by the chief.','Operación: soporte, publicar y probar. Sin borrar a la jefa, sin cambiar precios sola y sin conceder admin. Revocable por la jefa.'))+'</small></p>';
+  h+='<p class="lx-cloud-ok">✅ '+esc(L('Admin Gerente ativo (e-mail verificado + MFA).','Manager Admin active (verified email + MFA).','Admin Gerente activa (correo verificado + MFA).'))+'</p>';
+ }
+ h+='<div class="lx-cloud-actions"><button type="button" data-admin-refresh>'+esc(L('Conferir papel de novo','Check role again','Revisar rol de nuevo'))+'</button></div>';
+ return h+'</div>';
+}
+
 function mfaPanelHtml(){
  var h='<div class="lx-cloud-danger"><p><strong>🔐 '+esc(L('Segurança — verificação em duas etapas (MFA)','Security — two-step verification (MFA)','Seguridad — verificación en dos pasos (MFA)'))+'</strong><br><small>'+
   esc(L('Opcional. Com o MFA ativo, além da senha/Google, a entrada pede um código de 6 dígitos do seu aplicativo autenticador (Google Authenticator, Authy etc.). Sem SMS e sem custo.','Optional. With MFA on, sign-in also asks for a 6-digit code from your authenticator app (Google Authenticator, Authy etc.), besides password/Google. No SMS, no cost.','Opcional. Con MFA activo, además de la contraseña/Google, la entrada pide un código de 6 dígitos de tu aplicación autenticadora (Google Authenticator, Authy etc.). Sin SMS y sin costo.'))+'</small></p>';
@@ -749,6 +791,7 @@ function panelHtml(){
  if(fbUser){
   h+='<p>'+esc(fbUser.email||'')+'</p><div class="lx-cloud-actions"><button type="button" class="primary" data-cloud-sync>'+esc(L('Sincronizar agora','Sync now','Sincronizar ahora'))+'</button></div>';
   h+=mfaPanelHtml();
+  h+=adminPanelHtml();
   h+='<div class="lx-cloud-danger"><p><strong>'+esc(L('Apagar só a nuvem','Delete only the cloud','Borrar solo la nube'))+'</strong><br><small>'+esc(L('Apaga os dados sincronizados. Sua conta e a cópia neste aparelho ficam.','Deletes synced data. Your account and the copy on this device stay.','Borra los datos sincronizados. Tu cuenta y la copia en este aparato quedan.'))+'</small></p>'+
      '<button type="button" data-cloud-delete>'+esc(L('Apagar só a nuvem','Delete only the cloud','Borrar solo la nube'))+'</button></div>';
   h+='<div class="lx-cloud-danger"><p><strong>'+esc(L('Apagar minha conta inteira','Delete my whole account','Borrar mi cuenta entera'))+'</strong><br><small>'+esc(L('Apaga conta, dados sincronizados e a cópia desta conta neste aparelho. Depois você pode criar outra conta.','Deletes the account, synced data and this account’s copy on this device. You can create another account afterwards.','Borra la cuenta, los datos sincronizados y la copia de esta cuenta en este aparato. Después puedes crear otra cuenta.'))+'</small></p>'+
@@ -800,6 +843,17 @@ function wirePanel(box){
    renderPanels(true);
   });
  }
+
+ if(fbUser&&!adminStatusCache){
+  adminStatusCache={role:'',allowed:false,missing:[],loading:true};
+  refreshAdminStatus().then(function(a){adminStatusCache=a||{role:'',allowed:false,missing:[]};renderPanels(true)});
+ }
+ var adminRefresh=box.querySelector('[data-admin-refresh]');
+ if(adminRefresh)adminRefresh.addEventListener('click',busy(function(){
+  return refreshAdminStatus().then(function(a){adminStatusCache=a||{role:'',allowed:false,missing:[]};renderPanels(true);
+   msg(adminStatusCache.role?L('Papel conferido: '+adminStatusCache.role+'.','Role checked: '+adminStatusCache.role+'.','Rol revisado: '+adminStatusCache.role+'.')
+    :L('Nenhum papel admin nesta conta ainda.','No admin role on this account yet.','Ningún rol admin en esta cuenta aún.'),true)});
+ }));
  var qrEl=box.querySelector('[data-mfa-qr]');if(qrEl&&mfaQrUri)drawQr(qrEl,mfaQrUri);
  function startEnroll(password){
   mfaUiOpen=true;
@@ -979,10 +1033,10 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.LunexiaCloud={
- version:'185',configured:function(){return validConfig(config)},user:function(){return fbUser?{uid:fbUser.uid,email:fbUser.email||''}:null},
+ version:'186',configured:function(){return validConfig(config)},user:function(){return fbUser?{uid:fbUser.uid,email:fbUser.email||''}:null},
  status:function(){return{status:lastStatus,error:lastError,configured:validConfig(config),signedIn:!!fbUser,quota:quota}},
  signInGoogle:signInGoogle,signInGoogleRedirect:signInGoogleRedirect,signInEmail:signInEmail,createOrSignInEmail:createOrSignInEmail,resetPassword:resetPassword,signOut:signOutCloud,friendlyError:friendlyError,deleteAccount:deleteAccount,
- syncNow:syncNow,deleteCloudData:deleteCloudData,renderPanels:renderPanels,mfaStatus:function(){return mfaStatusCache},initModular:initModular,
- _test:{validConfig:validConfig,friendlyError:friendlyError,makeRecoveryCodes:makeRecoveryCodes,sha256Hex:sha256Hex,mfaPanelHtml:mfaPanelHtml,androidShellVersion:androidShellVersion,isAndroidWebView:isAndroidWebView,stripSecrets:stripSecrets,cleanProject:cleanProject,eligible:eligible,chunksOf:chunksOf,hash:hash,conflictCopy:conflictCopy}
+ syncNow:syncNow,deleteCloudData:deleteCloudData,renderPanels:renderPanels,mfaStatus:function(){return mfaStatusCache},adminStatus:function(){return adminStatusCache},initModular:initModular,
+ _test:{validConfig:validConfig,friendlyError:friendlyError,makeRecoveryCodes:makeRecoveryCodes,sha256Hex:sha256Hex,mfaPanelHtml:mfaPanelHtml,adminAccess:adminAccess,adminPanelHtml:adminPanelHtml,androidShellVersion:androidShellVersion,isAndroidWebView:isAndroidWebView,stripSecrets:stripSecrets,cleanProject:cleanProject,eligible:eligible,chunksOf:chunksOf,hash:hash,conflictCopy:conflictCopy}
 };
 })();
